@@ -1700,8 +1700,7 @@ html .bz-scope .bz-news form{
 }
 html .bz-scope section.bz-search .bz-search__form input,
 html .bz-scope .bz-news input[type=email]{flex:1;min-width:0;margin:0}
-html .bz-scope section.bz-search .bz-search__form button,
-html .bz-scope .bz-news button{
+html .bz-scope section.bz-search .bz-search__form button{
   height:var(--bz-control-h);
   min-height:var(--bz-control-h);
   padding:0 var(--bz-sp-24);
@@ -1711,6 +1710,28 @@ html .bz-scope .bz-news button{
   color:var(--bz-on-gold);
   font:600 var(--bz-fs-btn)/1 var(--bz-font-sans);
   white-space:nowrap;
+}
+html .bz-scope .bz-news button{
+  height:var(--bz-control-h);
+  min-height:var(--bz-control-h);
+  padding:0 var(--bz-sp-24);
+  border:1px solid var(--bz-line-2);
+  border-radius:var(--bz-r-pill);
+  background:transparent;
+  color:var(--bz-text);
+  font:600 var(--bz-fs-btn)/1 var(--bz-font-sans);
+  white-space:nowrap;
+  transition:border-color var(--bz-dur-hover) var(--bz-ease-standard);
+}
+html .bz-scope .bz-news button:hover{
+  border-color:var(--bz-gold);
+}
+html .bz-scope .bz-news button:focus-visible{
+  outline:2px solid var(--bz-gold);
+  outline-offset:2px;
+}
+@media (width < 768px){
+  html .bz-scope .bz-news button{min-height:48px}
 }
 @media (max-width:479px){
   html .bz-scope section.bz-search .bz-search__form,
@@ -1741,6 +1762,7 @@ html .bz-scope .bz-news small,
 html .bz-page-ayurveda .bz-news small{
   color:var(--bz-text-2);
   font-size:var(--bz-fs-sm);
+  line-height:1.6;
 }
 
 /* Anche a Cento e FAQ. */
@@ -1884,10 +1906,6 @@ html .bz-page-cura-di-se .cura-routine .cura-switch > button {
   background:transparent;
   color:inherit;
 }
-html .bz-page-cura-di-se .cura-routine .cura-switch > button[aria-pressed=true] {
-  background:transparent;
-  color:var(--bz-on-gold);
-}
 
 html .bz-page-cart .cart-page .item-description h2,
 html .bz-scope .cart-overlay .cart-row a {
@@ -1913,6 +1931,12 @@ html .bz-scope.bz-page-cart .cart-page h1 {
 @media (width < 768px){
   html .bz-page-home .bestsellers.picked [data-picked-panel] > :nth-child(n+5),
   html .bz-page-home .bestsellers.picked [data-picked-panel] > :nth-child(3):last-child {
+    display:none;
+  }
+}
+
+@media (768px <= width < 1024px){
+  html .bz-scope .picked [data-picked-panel] > :nth-child(n+4){
     display:none;
   }
 }

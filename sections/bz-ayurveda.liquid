@@ -1,11 +1,8 @@
 <div class="bz-stack ayurveda">
   <section class="ay-hero" aria-labelledby="ay-h1">
     <div class="ay-copy">
-      <nav class="ay-bc" aria-label="Percorso">
-        <a href="{{ routes.root_url }}">Home</a><span aria-hidden="true" class="ay-bc-sep">/</span>
-        <a href="{{ pages['cura-di-se'].url | default: '/pages/cura-di-se' }}">Cura di sé</a><span aria-hidden="true" class="ay-bc-sep">/</span>
-        <span aria-current="page">Ayurveda</span>
-      </nav>
+      {% assign parent_url = pages['cura-di-se'].url | default: '/pages/cura-di-se' %}
+      {% render 'bz-breadcrumb', parent_label: 'Cura di sé', parent_url: parent_url, current_label: 'Ayurveda' %}
       <h1 id="ay-h1">Che cos'è l'<em>Ayurveda</em></h1>
       <p class="ay-lead">{{ section.settings.intro | escape }}</p>
       <a class="ay-soft" href="#prodotti">{% render 'bz-nav-label', label: 'Scopri le categorie' %}</a>

@@ -119,12 +119,6 @@ section.bz-404 .bz-404__grid {
   margin-top: 28px;
 }
 
-@media (width < 1024px) {
-  .bz-scope section.bz-404 .bz-404__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 section.bz-search .bz-search__pager {
   display: flex;
   flex-wrap: wrap;
@@ -147,7 +141,8 @@ section.bz-404 :focus-visible {
   }
 }
 
-section.bz-search {
+section.bz-search,
+section.bz-404 {
   padding-inline: 0;
 }
 /* ch → em: larghezze indipendenti dal font di ripiego (giro G2) */

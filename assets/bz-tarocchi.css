@@ -166,7 +166,7 @@
 .bz-tarocchi .tc__front .tc__num{margin-top:0}
 /* disco 74cqw della carta: l'area è larga 92cqw, quindi 74/92 = 80,4% dell'area = 62k con k = 1,2973cqw (dell'area);
    l'area prende l'altezza che avanza (almeno 78cqw) e il disco ci sta al centro */
-.bz-tarocchi .tc__art{flex:1 0 78cqw;margin:1.5cqw 0 1cqw;--k:min(1.2973cqw,1.6129cqh)}
+.bz-tarocchi .tc__art{flex:1 1 78cqw;margin:1.5cqw 0 1cqw;--k:min(1.2973cqw,1.6129cqh)}
 .bz-tarocchi .tc__cart{--cpad:1.5cqw;width:100%;margin-inline:0;padding:2.6cqw var(--cpad) 2.6cqw}
 .bz-tarocchi .tc__title{--tfit:calc((92cqw - 2 * var(--cpad)) / 7.2);font-size:max(min(9.5px,var(--tfit)),min(12cqw,var(--tfit)))}
 @media (min-width:768px){.bz-tarocchi .tc__title{font-size:max(min(9.5px,var(--tfit)),min(12cqw,var(--tfit),calc((74cqw - 4px - var(--cpad)) / 7.2)))}}
@@ -207,12 +207,22 @@
 /* ==========================================================================
    GIRO DEFINITIVO (19/11 notte) · regole universali
    FRONTE · nome: Baskervville 400 (come nei giri approvati), nessun tracking. Il corpo qui è il TETTO;
-   decks.js (fitTexts) misura ogni nome senza trasformazioni e lo riduce finché sta nella fascia con
-   aria laterale pari allo spazio cornice-bordo (3,6cqw), poi a capo bilanciato, mai sotto 9px.
+   bz-tarocchi.js adatta il nome alla fascia del cartiglio con un minimo di 12px.
+   I nomi più lunghi possono andare a capo.
    Vale con qualsiasi font (anche il ripiego di sistema, se il webfont non arrivasse).
    ========================================================================== */
-.bz-tarocchi .tc__title{font-weight:400;letter-spacing:0;font-size:13cqw}
-@media (min-width:768px){.bz-tarocchi .tc__title{font-size:min(13cqw,calc((74cqw - 4px - var(--cpad)) / 7.2))}}
+.bz-tarocchi .tc__title {
+  margin-inline: auto;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-size: max(var(--bz-fs-xs), 13cqw);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 768px) {
+  .bz-tarocchi .tc__title {
+    font-size: max(var(--bz-fs-xs), min(13cqw, calc((74cqw - 4px - var(--cpad)) / 7.2)));
+  }
+}
 
 /* RETRO · stessa carta del fronte: stesso bordo esterno, stesso filetto interno (3,6cqw, raggio 2,6cqw), stesso raggio.
    Unità unica u = 3,6cqw (lo spazio cornice-bordo del fronte). Margine dal filetto al contenuto = 1u su tutti e 4 i lati
@@ -316,7 +326,7 @@
 .bz-tarocchi .deck.has-sel .deck__open{opacity:1;transform:none;pointer-events:auto}
 .bz-tarocchi .deck__open:focus-visible{outline:2px solid #f3e2b6;outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.bz-tarocchi .deck__actions{display:none}}
-@media (min-width:1024px){
+@media (min-width:768px){
   .bz-tarocchi .deck{--deck-max-height:520px}
   .bz-tarocchi .deck__body{padding-block:var(--bz-sp-12)}
 }

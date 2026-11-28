@@ -24,7 +24,7 @@
   <p>{{ text | escape }}</p>
   <a class="bz-btn bz-btn--gold" href="{{ button_href | escape }}">{{ button_label | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   {%- if card_count > 0 -%}
-    <div class="plp pgrid bz-catalog-grid bz-404__grid">
+    <div class="pgrid bz-catalog-grid bz-404__grid">
       {%- for product in available_picks limit: card_count -%}
         {% render 'bz-product-card', card: product, style: 'plp' %}
       {%- endfor -%}

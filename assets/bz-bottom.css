@@ -279,10 +279,10 @@
 .bz-news button {
   height: 44px;
   padding: 0 18px;
-  border: 0;
+  border: 1px solid var(--bz-line-2);
   border-radius: 999px;
-  background: #17130d;
-  color: #eee7db;
+  background: transparent;
+  color: var(--bz-text);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
