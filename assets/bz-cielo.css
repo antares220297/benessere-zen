@@ -39,9 +39,9 @@
 #cielo .vv-dy{width:44px;height:44px;margin:-22px 0 0 -22px}
 #cielo .vv-a .vv-dy{transform:rotate(var(--a)) translateY(calc(var(--D)*-.355))}
 #cielo .vv-b .vv-dy{transform:rotate(var(--a)) translateY(calc(var(--D)*-.268))}
-#cielo .vv-mo span{font:italic calc(var(--D)*.042)/1 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--goldl);letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.6);transition:opacity .2s,color .3s}
+#cielo .vv-mo span{font:italic calc(var(--D)*.042)/1 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--goldl);letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.6);transition:opacity var(--bz-dur-hover)}
 /* giorni: Baskervville 500 a ~17 px (D 390), avorio pieno, ombra scura per il contrasto */
-#cielo .vv-dy span{display:grid;place-items:center;width:calc(var(--D)*.084);height:calc(var(--D)*.084);border-radius:50%;font:500 calc(var(--D)*.044)/1 Baskervville,"Baskervville Fallback",Georgia,serif;font-variant-numeric:lining-nums;color:#fbf5e8;text-shadow:0 1px 2px rgba(0,0,0,.85);transition:opacity .2s,background-color .3s,color .3s}
+#cielo .vv-dy span{display:grid;place-items:center;width:calc(var(--D)*.084);height:calc(var(--D)*.084);border-radius:50%;font:500 calc(var(--D)*.044)/1 Baskervville,"Baskervville Fallback",Georgia,serif;font-variant-numeric:lining-nums;color:#fbf5e8;text-shadow:0 1px 2px rgba(0,0,0,.85);transition:opacity var(--bz-dur-hover)}
 #cielo .vv-flip span{transform:rotate(180deg)}
 #cielo .vv-mo[aria-checked=true] span{color:#fff6e2;text-shadow:0 0 10px rgba(232,208,154,.75),0 1px 0 rgba(0,0,0,.6)}
 #cielo .vv-dy[aria-checked=true] span{background:radial-gradient(circle at 35% 30%,#f3e2b0,#c9a96e 60%,#94733c);color:#1a120c;text-shadow:none;box-shadow:0 0 12px rgba(232,208,154,.55)}
@@ -94,12 +94,23 @@
 #cielo .c3-med.is-out{opacity:0;transform:translateY(8px) scale(.96)}
 #cielo .c3-ring{display:block;width:min(100%,104px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#d8c7a4;box-shadow:0 0 0 2px #b08d4f,0 0 0 5px #efe3c8,0 0 0 6px rgba(110,72,36,.5),0 8px 16px rgba(60,35,15,.3)}
 #cielo .c3-ring img{display:block;width:100%;height:100%;object-fit:cover}
-#cielo .c3-med .c2-sub{margin-top:12px;font:italic 13px/1.2 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--ox)}
+#cielo .c3-med .c2-sub{margin-top:12px;font:italic 13px/1.4 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--ox)}
 #cielo .c3-med .c2-name{display:block;overflow:visible;font:15px/1.25 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--ink)}
 #cielo .c3-med .c2-price{font:17px/1.3 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--ink)}
-/* biglietto: apertura morbida con grid-template-rows 0fr→1fr (eccezione chiesta) */
-#cielo .c3-fold{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
-#cielo .c3-fold.is-open{grid-template-rows:1fr;opacity:1}
+/* Il biglietto prende subito la sua altezza. Solo la comparsa è animata. */
+#cielo .c3-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-8px);
+}
+#cielo .c3-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--bz-dur-standard) var(--bz-ease-enter),
+    transform var(--bz-dur-standard) var(--bz-ease-enter);
+}
 #cielo .c3-fold>div{min-height:0;overflow:hidden}
 #cielo .c3-gift .c3-in{padding-top:16px}
 #cielo .c3-gift .c3-line{display:block;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(110,72,36,.4),transparent);margin-bottom:6px}
@@ -127,7 +138,7 @@
 #cielo .c2-facts dt{font:500 12px/1.2 Figtree,"Figtree Fallback",Arial,sans-serif;letter-spacing:.02em;color:var(--gold)}
 #cielo .c3-cart h3 em{font-style:italic;color:#8a6420}
 #cielo .c3-per{font:13px/1.3 Figtree,"Figtree Fallback",Arial,sans-serif;color:var(--ink2)}
-#cielo .c3-med .c2-sub{font:500 12px/1.2 Figtree,"Figtree Fallback",Arial,sans-serif;color:var(--ox)}
+#cielo .c3-med .c2-sub{font:500 var(--bz-fs-xs)/1.4 Figtree,"Figtree Fallback",Arial,sans-serif;color:var(--ox)}
 #cielo .c3-med .c2-name{font:500 14px/1.3 Figtree,"Figtree Fallback",Arial,sans-serif;color:var(--ink)}
 #cielo .c3-med .c2-price{font:17px/1.3 Baskervville,"Baskervville Fallback",Georgia,serif;font-variant-numeric:lining-nums;color:var(--ink)}
 #cielo .c2-check{font:14px Figtree,"Figtree Fallback",Arial,sans-serif}
@@ -142,10 +153,10 @@
 #cielo .vv-dy{border-radius:50%}
 #cielo .c3-ringw{position:relative;display:block;width:min(100%,104px)}
 #cielo .c3-ringw .c3-ring{width:100%}
-#cielo .c3-ring img{transition:opacity .3s,filter .3s}
-#cielo .c3-check{position:absolute;top:2%;right:2%;z-index:1;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(110,72,36,.55);background:rgba(239,227,200,.92);color:#211b11;box-shadow:0 2px 6px rgba(60,35,15,.25);transition:background-color .2s,border-color .2s}
+#cielo .c3-ring img{transition:opacity var(--bz-dur-hover)}
+#cielo .c3-check{position:absolute;top:2%;right:2%;z-index:1;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(110,72,36,.55);background:rgba(239,227,200,.92);color:#211b11;box-shadow:0 2px 6px rgba(60,35,15,.25)}
 #cielo .c3-check svg{width:18px;height:18px;opacity:0;transition:opacity .2s}
-#cielo .c3-med.is-off .c3-ring img{opacity:.42;filter:grayscale(.7)}
+#cielo .c3-med.is-off .c3-ring img{opacity:.72}
 #cielo .c3-med.is-off .c2-price,#cielo .c3-med.is-off .c2-name{opacity:.6}
 #cielo .c3-deal:not([hidden]){display:inline-block!important}#cielo .c3-deal{position:relative;margin:0;border:0;cursor:default;padding:5px 12px;border-radius:999px;background:rgba(110,28,28,.09);font:600 12.5px/1.3 Figtree,"Figtree Fallback",Arial,sans-serif;color:var(--ox)}
 #cielo .c3-deal.is-hint{background:transparent;font-weight:500;color:var(--ink2);cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(110,72,36,.35)}
@@ -246,7 +257,7 @@
 #cielo .c3-cart h3::after{background:linear-gradient(90deg,rgba(232,208,154,.55),transparent)}
 #cielo .c3-rule{display:none}
 #cielo .c3-per{margin-top:8px;font:italic 16px/1.3 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--iv2)}
-#cielo .c3-med .c2-sub{font:600 11px/1.2 Figtree,"Figtree Fallback",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--goldl)}
+#cielo .c3-med .c2-sub{font:600 var(--bz-fs-xs)/1.4 Figtree,"Figtree Fallback",Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--goldl)}
 #cielo .c3-med .c2-name{font:17px/1.25 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--iv)}
 #cielo .c3-med .c2-price{font:17px/1.3 Baskervville,"Baskervville Fallback",Georgia,serif;font-variant-numeric:lining-nums;color:var(--iv)}
 #cielo .c3-med.is-off .c2-price,#cielo .c3-med.is-off .c2-name{opacity:.62}
@@ -274,7 +285,7 @@
 #cielo .c3-ringw{width:100%;max-width:150px}
 #cielo .c3-ring{width:100%;aspect-ratio:3/4;border-radius:999px 999px 12px 12px;box-shadow:0 0 0 1px #c9a96e,0 0 0 5px #0d1529,0 0 0 6px rgba(232,208,154,.5),0 18px 30px rgba(0,0,0,.5)}
 #cielo .c3-check{top:auto;right:auto;bottom:-13px;left:calc(50% - 13px)}
-#cielo .c3-med .c2-sub{margin-top:24px;font-size:10.5px;letter-spacing:.07em}
+#cielo .c3-med .c2-sub{margin-top:24px;letter-spacing:.07em}
 #cielo .c3-med .c2-name{margin-top:4px}
 @media (min-width:1024px){
  #cielo .c3-cart{padding:0;margin-top:0!important}
@@ -300,7 +311,7 @@
 #cielo .c2-name a{color:inherit;text-decoration:none;overflow-wrap:anywhere}
 #cielo .c2-name a:hover{text-decoration:underline}
 #cielo .c3-cart-error{margin:8px 0 0;color:var(--iv);font-size:14px}
-@media (max-width:360px){#cielo .c2-facts div{min-width:0;padding-inline:4px}#cielo .c3-med .c2-sub{font-size:9px}}
+@media (max-width:360px){#cielo .c2-facts div{min-width:0;padding-inline:4px}}
 
 @media (max-width:767px){
   #cielo .c3-stage{container-type:inline-size}

@@ -1,7 +1,5 @@
 (function () {
   const variantSelector = '[data-bz-variant]:checked, input[type="hidden"][data-bz-variant]';
-  const unavailable = 'Alcuni pezzi non sono disponibili nella quantità scelta. Controlla le quantità e riprova.';
-  const addError = 'Non è stato possibile aggiungere al carrello. Riprova.';
   const discountRate = 0.10;
 
   function discountedTotal(full) {
@@ -12,20 +10,28 @@
     const form = root.querySelector('form.bb-buy');
     if (!form) return;
 
+    const texts = JSON.parse(root.querySelector('[data-bz-purchase-texts]').textContent);
+    function text(id, values = {}) {
+      return texts[id].replace(/\{(\w+)\}/g, (placeholder, key) => values[key] ?? placeholder);
+    }
+
     const input = form.querySelector('[data-main-qty]');
     const row = form.querySelector('#bbRow');
     const ship = form.querySelector('[data-ship]');
+    const shipText = ship.querySelector('[data-ship-text]');
     const status = form.querySelector('#bbStatus');
     const bottom = root.querySelector('#bbBottom');
     const bottomAction = bottom?.querySelector('.bb-bottom__action');
     const bottomState = bottom?.querySelector('[data-bottom-state]');
-    const bottomPrefix = bottom?.querySelector('[data-bottom-prefix]');
-    const bottomQuantity = bottom?.querySelector('[data-bottom-quantity]');
+    const bottomActionLabel = bottom?.querySelector('[data-bottom-action-label]');
+    const bottomSummaryMobile = bottom?.querySelector('[data-bottom-summary-mobile]');
+    const bottomSummaryDesktop = bottom?.querySelector('[data-bottom-summary-desktop]');
     const bottomFull = bottom?.querySelector('[data-bottom-full]');
     const bottomTotal = bottom?.querySelector('[data-bottom-total]');
     const bottomDiscount = bottom?.querySelector('[data-bottom-discount]');
     const buttons = [...root.querySelectorAll('[data-atc]')];
     const mainButton = form.querySelector('[data-atc]');
+    const mainLabel = mainButton.querySelector('[data-atc-label]');
     const demoOffer = root.dataset.demoOffer === '1' &&
       new URLSearchParams(window.location.search).get('bz_demo_sconto') === '1';
     const errors = root.querySelectorAll('[data-bz-buy-status]');
@@ -33,12 +39,14 @@
     const stage = root.querySelector('#BzStage');
     const frame = root.querySelector('[data-bz-frame]');
     const galleryVariant = root.querySelector('[data-bz-gallery-variant]');
+    const lastPiece = root.querySelector('[data-bz-last-piece]');
     const price = root.querySelector('[data-bz-price]');
     const productName = form.dataset.name;
     const threshold = Number(ship.dataset.threshold);
     const header = document.querySelector('.bz-chrome');
     let cartTotal = Number(root.dataset.bzCartTotal);
     let state = '';
+    let submittedAriaLabel;
     let cartOpener;
 
     function money(cents) {
@@ -141,7 +149,7 @@
     }
 
     function selectAllPairs(ritual) {
-      ritual.querySelectorAll('[data-pair]').forEach(pair => {
+      ritual.querySelectorAll('[data-pair][data-available="true"]').forEach(pair => {
         pair.dataset.q = Math.max(1, Number(pair.dataset.q));
       });
     }
@@ -159,9 +167,14 @@
       const unit = Number(variant?.dataset.bzVariant ?? form.dataset.unit);
       const ritual = root.querySelector('.bb-rit');
       const offerEnabled = ritual?.dataset.offer === 'on' || demoOffer;
-      if (ritual) ritual.hidden = !available;
 
       const pairs = [...(ritual?.querySelectorAll('[data-pair]') ?? [])];
+      const availablePairs = pairs.filter(pair => pair.dataset.available === 'true');
+      const setSize = availablePairs.length + 1;
+      if (ritual) {
+        ritual.hidden = !available || setSize < 2;
+        if (setSize >= 2) ritual.dataset.setSize = String(setSize);
+      }
       const items = [{ id: Number(variant?.value), quantity }];
       const missing = [];
       let pieces = quantity;
@@ -169,13 +182,18 @@
       let setFull = full;
       pairs.forEach(pair => {
         const pairAvailable = pair.dataset.available === 'true';
-        const count = pairAvailable ? Number(pair.dataset.q) : 0;
+        pair.hidden = !pairAvailable;
+        if (!pairAvailable) return;
+
+        const count = Number(pair.dataset.q);
         const cents = Number(pair.dataset.cents);
-        pair.querySelector('[data-pair-qty]').textContent = count;
+        const pairQuantity = pair.querySelector('[data-pair-qty]');
+        const pairPieces = pair.querySelector('[data-pair-pieces]');
+        if (pairQuantity.textContent !== String(count)) pairQuantity.textContent = count;
+        const pieceLabel = text(count === 1 ? 'qty.piece_one' : 'qty.piece_many', { n: count });
+        if (pairPieces.textContent !== pieceLabel) pairPieces.textContent = pieceLabel;
         pair.querySelector('[data-pstep="-1"]').setAttribute('aria-disabled', String(count === 0));
-        const plus = pair.querySelector('[data-pstep="1"]');
-        plus.disabled = !pairAvailable;
-        plus.setAttribute('aria-disabled', String(!pairAvailable || count === 99));
+        pair.querySelector('[data-pstep="1"]').setAttribute('aria-disabled', String(count === 99));
         if (!available) return;
 
         setFull += Math.max(1, count) * cents;
@@ -188,7 +206,8 @@
         pieces += count;
       });
 
-      const complete = items.length === 3 && new Set(items.map(item => item.id)).size === 3;
+      const complete = setSize >= 2 && items.length === setSize &&
+        new Set(items.map(item => item.id)).size === setSize;
       const discounted = complete && offerEnabled;
       const total = discounted ? discountedTotal(full) : full;
       root.querySelectorAll('[data-step]').forEach(step => {
@@ -197,21 +216,29 @@
       });
       price.textContent = money(unit);
 
-      const label = !available ? 'Esaurito' : state === 'done' ? 'Aggiunto' :
-        pieces > quantity ? 'Aggiungi · ' + money(total) : 'Aggiungi al carrello';
-      const ariaLabel = state === 'done' || !available ? label :
-        'Aggiungi ' + pieces + (pieces === 1 ? ' pezzo' : ' pezzi') + (discounted ? '' : ' di ' + productName) +
-        ' al carrello, totale ' + money(total) + (discounted ? ', sconto del 10% incluso' : '');
-      form.querySelector('[data-atc-label]').textContent = label;
+      const paired = pieces - quantity;
+      const showTotal = paired > 0 || quantity >= 2;
+      const totalLabel = money(total);
+      const productValues = { prodotto: productName, n: pieces, totale: totalLabel };
+      const label = text(showTotal ? 'atc.with_total' : 'atc.default', productValues);
+      let ariaId = 'atc.aria.default';
+      if (!available) ariaId = 'atc.aria.sold_out';
+      else if (discounted) ariaId = 'atc.aria.with_total_discount';
+      else if (showTotal) ariaId = pieces === 1 ? 'atc.aria.with_total_one' : 'atc.aria.with_total_many';
+      const ariaLabel = text(ariaId, productValues);
+      const stateLabel = !available ? text('atc.sold_out') : state === 'done' ? text('atc.added') : '';
+      if (state !== 'loading') mainLabel.textContent = stateLabel || label;
       if (bottom) {
-        const paired = pieces - quantity;
-        const stateLabel = state === 'done' || !available ? label : '';
-        const totalLabel = money(total);
-        bottomAction.hidden = Boolean(stateLabel);
-        bottomState.hidden = !stateLabel;
-        bottomState.textContent = stateLabel;
-        bottomPrefix.hidden = paired > 0;
-        bottomQuantity.textContent = quantity + ' pz' + (paired ? ' · +' + paired + ' dal rituale' : '');
+        if (state !== 'loading') {
+          bottomAction.hidden = Boolean(stateLabel);
+          bottomActionLabel.textContent = label;
+          bottomState.hidden = !stateLabel;
+          bottomState.textContent = stateLabel;
+        }
+        const summaryValues = { prodotto: productName, n: quantity, extra: paired };
+        const mobileSummary = paired > 0 ? 'bar.summary.ritual' : 'bar.summary.product';
+        bottomSummaryMobile.textContent = text(mobileSummary, summaryValues);
+        bottomSummaryDesktop.textContent = text('bar.summary.desktop_qty', summaryValues);
         bottomFull.hidden = !discounted;
         bottomFull.textContent = discounted ? money(full) : '';
         bottomDiscount.hidden = !discounted;
@@ -228,34 +255,42 @@
         else button.removeAttribute('aria-busy');
         if (available) button.removeAttribute('aria-disabled');
         else button.setAttribute('aria-disabled', 'true');
-        button.setAttribute('aria-label', ariaLabel);
+        button.setAttribute('aria-label', state && available ? submittedAriaLabel : ariaLabel);
       });
 
       const offer = ritual?.querySelector('.bb-set');
-      if (offer) offer.hidden = !offerEnabled;
+      if (offer) offer.hidden = !offerEnabled || ritual.hidden;
       if (offer && !offer.hidden) {
         const setDiscounted = discountedTotal(setFull);
+        offer.querySelector('[data-set-title]').textContent = text('set.title.' + setSize);
         offer.querySelector('[data-set-full]').textContent = money(setFull);
         offer.querySelector('[data-set-disc]').textContent = money(setDiscounted);
-        offer.querySelector('[data-set-save]').textContent = 'Risparmi ' + money(setFull - setDiscounted);
-        offer.querySelector('[data-set-hint]').textContent = discounted ? 'Su tutti i ' + pieces + ' pezzi dei tre prodotti' :
-          missing.length === 1 ? 'Manca solo ' + missing[0] + ' per lo sconto' :
-            'Con ' + productName + ' e i due abbinati, almeno un pezzo ciascuno';
+        const saved = offer.querySelector('[data-set-save]');
+        saved.hidden = !discounted;
+        saved.textContent = discounted ? text('set.save', { importo: money(setFull - setDiscounted) }) : '';
+        const hintId = discounted ? 'set.hint.all.' + setSize :
+          paired > 0 && missing.length === 1 ? 'set.hint.missing' : 'set.hint.none.' + setSize;
+        offer.querySelector('[data-set-hint]').textContent = text(hintId, { ...productValues, nome: missing[0] });
         const chooseAll = offer.querySelector('[data-set-all]');
+        chooseAll.querySelector('[data-set-choose]').textContent = text('set.choose.' + setSize);
         chooseAll.hidden = discounted;
-        chooseAll.disabled = pairs.some(pair => pair.dataset.available !== 'true');
-        chooseAll.setAttribute('aria-disabled', String(chooseAll.disabled));
         offer.querySelector('[data-set-ok]').hidden = !discounted;
       }
 
       const projected = cartTotal + total;
       const left = threshold - projected;
       ship.classList.toggle('is-free', left <= 0);
-      ship.querySelector('[data-ship-text]').innerHTML = left > 0 ?
-        'Ti mancano <b>' + money(left) + '</b> per la spedizione gratuita' : 'Spedizione gratuita inclusa';
+      if (left > 0) {
+        const [before, after] = texts['ship.missing'].split('{importo}');
+        const amount = document.createElement('b');
+        amount.textContent = money(left);
+        shipText.replaceChildren(before, amount, after);
+      } else {
+        shipText.textContent = text('ship.free');
+      }
       ship.querySelector('[data-ship-bar]').style.transform =
         'scaleX(' + Math.min(1, Math.max(0.02, projected / threshold)).toFixed(3) + ')';
-      return { available, items, complete, discounted };
+      return { available, items, complete, discounted, setSize, ariaLabel };
     }
 
     thumbs.forEach(thumb => {
@@ -282,17 +317,20 @@
         render();
       } else if (control.hasAttribute('data-pstep')) {
         const pair = control.closest('[data-pair]');
-        pair.dataset.q = Number(pair.dataset.q) + Number(control.dataset.pstep);
-        if (render().discounted) announce('Sconto del 10% applicato a tutti e tre');
+        const previous = Number(pair.dataset.q);
+        pair.dataset.q = previous + Number(control.dataset.pstep);
+        const { discounted, setSize } = render();
+        if (previous === 0 && discounted) announce(text('status.discount.' + setSize));
       } else {
         const ritual = control.closest('.bb-rit');
         selectAllPairs(ritual);
-        render();
+        const { discounted, setSize } = render();
+        if (!discounted) return;
         const confirmation = ritual.querySelector('[data-set-ok]');
         confirmation.classList.remove('bb-in');
         void confirmation.offsetWidth;
         confirmation.classList.add('bb-in');
-        announce('Tutti e tre scelti: sconto del 10% applicato');
+        announce(text('status.set_all.' + setSize));
       }
     });
 
@@ -307,6 +345,7 @@
       const imageId = radio.dataset.imageId || root.dataset.featuredImageId;
       thumbs.find(thumb => thumb.dataset.imageId === imageId)?.click();
       if (galleryVariant) galleryVariant.textContent = radio.dataset.variantTitle;
+      if (lastPiece) lastPiece.hidden = radio.dataset.lastPiece !== 'true';
       showError('');
       render();
     });
@@ -319,9 +358,10 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (state) return;
-      const { available, items, complete } = render();
+      const { available, items, complete, setSize, ariaLabel } = render();
       if (!available) return;
-      if (complete) {
+      // The existing cart integration recognises the three-product ritual.
+      if (complete && setSize === 3) {
         const ids = items.map(item => item.id).sort((a, b) => a - b);
         const properties = { _bz_rituale: 'r-' + ids.join('-'), _bz_rituale_n: '3' };
         items.forEach(item => { item.properties = properties; });
@@ -329,14 +369,16 @@
 
       showError('');
       cartOpener = buttons.includes(event.submitter) ? event.submitter : mainButton;
+      submittedAriaLabel = ariaLabel;
       state = 'loading';
       render();
+      announce(text('status.loading'));
       try {
         const result = await window.bzAddItems(items);
         if (!result || result.status || result.description || result.message) throw result;
         state = 'done';
         render();
-        announce('Aggiunto al carrello');
+        announce(text('status.added'));
         setTimeout(() => {
           state = '';
           render();
@@ -347,7 +389,7 @@
         const isUnavailable = Number(error?.status) === 422 ||
           availabilityError.test(error?.description) || availabilityError.test(error?.message);
         state = '';
-        showError(isUnavailable ? unavailable : addError);
+        showError(text(isUnavailable ? 'error.stock' : 'error.add'));
         render();
       }
     }, true);

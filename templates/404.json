@@ -17,7 +17,7 @@
         "button_label": "Vedi i gioielli",
         "button_link": "/collections/gioielli-con-pietre",
         "collection": "gioielli-con-pietre",
-        "limit": 3
+        "limit": "4"
       }
     }
   },

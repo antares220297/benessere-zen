@@ -10,7 +10,7 @@
 .lb{--pw:367px;--ph:514px;--fs:16.7px;--sw:430px;--sh:580px;--cx:21px;--cy:12px;--cw:374px;--ch:521px;--tx:21px;--ty:12px;--tdx:0px;position:relative;padding:var(--bz-section-gap) 0 0;overflow-x:hidden;overflow-x:clip}
 .lb::before{content:"";position:absolute;left:50%;top:calc(var(--bz-section-gap) + 60px);width:min(1500px,180vw);height:calc(var(--sh) + 120px);transform:translateX(-50%);background:radial-gradient(closest-side,rgba(201,169,110,.12),rgba(201,169,110,.045) 55%,transparent);pointer-events:none}
 .lb-wrap{position:relative}
-#libro .lb-kick{margin:0 0 6px;color:var(--bz-gold);font:600 11px/1.4 var(--bz-font-sans);letter-spacing:.22em;text-transform:uppercase}
+#libro .lb-kick{margin:0 0 6px;color:var(--bz-gold);font:600 var(--bz-fs-xs)/1.4 var(--bz-font-sans);letter-spacing:.22em;text-transform:uppercase}
 #libro .lb-head h2{margin:0;font:400 var(--bz-fs-h2)/var(--bz-lh-h2) var(--bz-font-serif)}
 #libro .lb-head h2 em{color:var(--bz-gold)}
 #libro .lb-lead{margin:8px 0 0;color:var(--bz-text-2);font-size:15px;line-height:1.45}
@@ -41,8 +41,8 @@
 /* tutte sul taglio destro: segnapagina di seta infilati tra i fogli, a filo del bordo, sfalsati in altezza */
 .lb-tabs--v{position:absolute;left:100%;top:5.5%;display:flex;flex-direction:column;gap:.62em} .lb .tab{position:relative;pointer-events:auto;margin:0;padding:0;border:0;cursor:pointer;color:#efe3cc;font:inherit;-webkit-tap-highlight-color:transparent;
   background:linear-gradient(90deg,rgba(20,10,8,.62),rgba(20,10,8,.22) 28%,rgba(20,10,8,0) 55%),var(--tbg) center/100% 100% no-repeat;
-  box-shadow:.05em .08em .14em rgba(0,0,0,.45);filter:saturate(.62) brightness(.8);transition:transform 260ms cubic-bezier(.2,.7,.2,1),filter 260ms} .lb .tab span{display:block;font:italic 400 .72em/1 "IM Fell English",Baskervville,"Baskervville Fallback",serif;letter-spacing:.02em;white-space:nowrap;color:#f7eedd;text-shadow:0 0 2px rgba(0,0,0,.7),0 1px 1px rgba(0,0,0,.6)} .lb .tab::before{content:"";position:absolute;top:-6px;bottom:-6px;left:-16px;right:-10px} .lb .tab--v{width:1.45em;height:6.3em;margin-left:-.42em;border-radius:0 .12em .12em 0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center} .lb .tab--v span{transform:translateX(.14em)} .lb .tab--v:nth-child(2){margin-left:-.36em} .lb .tab--v:nth-child(3){margin-left:-.46em} .lb .tab--v:nth-child(4){margin-left:-.39em} .lb .tab-0{--tbg:url(libro-linguetta-0.webp?v=1)} .lb .tab-1{--tbg:url(libro-linguetta-1.webp?v=1)} .lb .tab-2{--tbg:url(libro-linguetta-2.webp?v=1)} .lb .tab-3{--tbg:url(libro-linguetta-3.webp?v=1)} .lb .tab-4{--tbg:url(libro-linguetta-0.webp?v=1)} .lb .tab-5{--tbg:url(libro-linguetta-1.webp?v=1)} .lb .tab[aria-current="true"]{filter:saturate(.85) brightness(.95);transform:translateX(.12em)} .lb .tab[aria-current="true"]::after{content:"";position:absolute;right:.22em;top:.7em;bottom:.7em;width:1px;background:rgba(239,227,204,.7)}
-@media (hover:hover){ .lb .tab:hover{filter:saturate(.8) brightness(.92)}} .lb .tab:focus-visible{outline:2px solid var(--bz-gold);outline-offset:2px}
+  box-shadow:.05em .08em .14em rgba(0,0,0,.45);opacity:.8;transition:transform var(--bz-dur-standard) var(--bz-ease-enter),opacity var(--bz-dur-standard)} .lb .tab span{display:block;font:italic 400 .72em/1 "IM Fell English",Baskervville,"Baskervville Fallback",serif;letter-spacing:.02em;white-space:nowrap;color:#f7eedd;text-shadow:0 0 2px rgba(0,0,0,.7),0 1px 1px rgba(0,0,0,.6)} .lb .tab::before{content:"";position:absolute;top:-6px;bottom:-6px;left:-16px;right:-10px} .lb .tab--v{width:1.45em;height:6.3em;margin-left:-.42em;border-radius:0 .12em .12em 0;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center} .lb .tab--v span{transform:translateX(.14em)} .lb .tab--v:nth-child(2){margin-left:-.36em} .lb .tab--v:nth-child(3){margin-left:-.46em} .lb .tab--v:nth-child(4){margin-left:-.39em} .lb .tab-0{--tbg:url(libro-linguetta-0.webp?v=1)} .lb .tab-1{--tbg:url(libro-linguetta-1.webp?v=1)} .lb .tab-2{--tbg:url(libro-linguetta-2.webp?v=1)} .lb .tab-3{--tbg:url(libro-linguetta-3.webp?v=1)} .lb .tab-4{--tbg:url(libro-linguetta-0.webp?v=1)} .lb .tab-5{--tbg:url(libro-linguetta-1.webp?v=1)} .lb .tab[aria-current="true"]{opacity:1;transform:translateX(.12em)} .lb .tab[aria-current="true"]::after{content:"";position:absolute;right:.22em;top:.7em;bottom:.7em;width:1px;background:rgba(239,227,204,.7)}
+@media (hover:hover){ .lb .tab:hover{opacity:1}} .lb .tab:focus-visible{outline:2px solid var(--bz-gold);outline-offset:2px}
 
 /* Il reset dei paragrafi prevale sul tema, lasciando priorità alle classi tipografiche del libro. */
 html section.lb :where(.lb-stage, .lb-dlg-b) p{color:inherit;margin-top:0;max-width:none;font-size:inherit;line-height:inherit;hyphens:inherit}
@@ -97,7 +97,7 @@ section.lb .lb-x{color:#3b1f3f}
 .lb:not(.is-enhanced)-gl,.lb:not(.is-enhanced)-ribbon,.lb:not(.is-enhanced)-open,.lb:not(.is-enhanced)-tabs,.lb:not(.is-enhanced)-ctrl,.lb:not(.is-enhanced)-poster{display:none}
 .lb:not(.is-enhanced)-flip{position:static;width:auto;height:auto}
 .lb:not(.is-enhanced)-flip .pg{position:relative;width:auto;max-width:520px;height:auto;margin:0 auto 12px;opacity:1;visibility:visible}.lb:not(.is-enhanced) .pg-in{position:relative}.lb:not(.is-enhanced) .pg--hard{display:none}
-@media (prefers-reduced-motion:reduce){.lb-tabs, .lb .tab,.lb-ribbon>*, .lb .rb-knot img{transition:opacity 220ms linear!important;transform:none!important}.lb[data-state="closed"] .lb-tabs{transform:translateX(var(--tdx))!important}}
+@media (prefers-reduced-motion:reduce){.lb-tabs,.lb-ribbon>*, .lb .rb-knot img{transition:opacity 220ms linear!important;transform:none!important}.lb[data-state="closed"] .lb-tabs{transform:translateX(var(--tdx))!important}}
 
 /* WebGL: i segnapagina veri sono nella scena (incollati ai fogli); i bottoni restano, invisibili, sopra di loro */
 .lb:not(.is-plain) .lb-tabs{left:0;top:0;width:100%;height:100%;transform:none!important;transition:none}
@@ -113,7 +113,7 @@ section.lb .lb-x{color:#3b1f3f}
 /* [g9d] selettore leggero: pillole a misura di testo, centrate; bordo oro sottile e tenue, IM Fell corsivo avorio smorzato;
    altezza visiva 33px, area di tocco 45px con un ::before invisibile; attiva piena avorio con testo scuro */
 .lb-chap{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px;margin:14px 0 0}
-#libro .lb-ch{position:relative;display:inline-flex;align-items:center;height:33px;margin:0;padding:0 14px;border:1px solid rgba(201,169,110,.28);border-radius:999px;background:transparent;font:italic 400 15px/1 "IM Fell English",var(--bz-font-serif,Georgia),serif;color:rgba(238,231,219,.72);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+#libro .lb-ch{position:relative;display:inline-flex;align-items:center;height:33px;margin:0;padding:0 14px;border:1px solid rgba(201,169,110,.28);border-radius:999px;background:transparent;font:italic 400 15px/1 "IM Fell English",var(--bz-font-serif,Georgia),serif;color:rgba(238,231,219,.72);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #libro .lb-ch::before{content:"";position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px}
 @media (min-resolution:2dppx){#libro .lb-ch{border-width:.5px}}
 #libro .lb-ch[aria-current]{background:var(--bz-text,#eee7db);border-color:var(--bz-text,#eee7db);color:var(--bz-bg,#141312)}
@@ -130,7 +130,7 @@ section.lb .lb-x{color:#3b1f3f}
   }
 }
 @media (min-width:768px){#libro .lb-ch{padding:0 18px}}
-@media (prefers-reduced-motion:reduce){#libro .lb-ch{transition:none}}
+@media (prefers-reduced-motion:reduce){.lb .tab{transition:none;transform:none!important}}
 
 /* [g9d] a 430 la sezione resta in uno schermo: aria sopra la sezione 50px (tema 56) */
 @media (max-width:767px){.lb{padding-top:50px}.lb::before{top:110px}}

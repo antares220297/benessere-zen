@@ -931,14 +931,6 @@
         "faq-11",
         "faq-12"
       ]
-    },
-    "bz_newsletter": {
-      "type": "bz-newsletter",
-      "settings": {
-        "heading": "Novità,",
-        "heading_accent": "via email",
-        "note": "Ti scriviamo quando arrivano pietre nuove o tornano quelle finite."
-      }
     }
   },
   "order": [
@@ -949,7 +941,6 @@
     "bz_ritual",
     "bz_cielo",
     "bz_officina",
-    "bz_store",
-    "bz_newsletter"
+    "bz_store"
   ]
 }

@@ -599,20 +599,36 @@
 
   const hero = q('[data-bz-hero]');
   if (hero) {
+    const heroSection = hero.closest('.home-hero');
     const slides = qa('.hero-slide', hero);
     const navigation = q('.hero-navigation', hero);
     const buttons = qa('[data-hero-target]', navigation);
+    const desktop = matchMedia('(min-width: 1024px)');
     let index = 0;
     let timer;
-    let hovered = matchMedia('(any-hover: hover)').matches && hero.matches(':hover');
+    let advances = 0;
+    let stopped = heroSection.contains(document.activeElement) ||
+      (matchMedia('(any-hover: hover)').matches && heroSection.matches(':hover'));
+    let swipeStart;
+
+    function stopAutoplay() {
+      stopped = true;
+      clearTimeout(timer);
+    }
 
     function schedule() {
       clearTimeout(timer);
-      if (hovered || hero.contains(document.activeElement) || document.hidden || reduced.matches) return;
-      timer = setTimeout(() => showSlide((index + 1) % slides.length), 3000);
+      if (stopped || !desktop.matches || document.hidden || reduced.matches) return;
+      timer = setTimeout(() => {
+        showSlide((index + 1) % slides.length);
+        advances += 1;
+        if (advances === slides.length) stopAutoplay();
+        else schedule();
+      }, 6000);
     }
 
     function showSlide(next) {
+      if (next === index) return;
       index = next;
       slides.forEach((slide, i) => {
         const active = i === index;
@@ -624,28 +640,40 @@
         if (i === index) control.setAttribute('aria-current', 'true');
         else control.removeAttribute('aria-current');
       });
-      schedule();
     }
 
     navigation.hidden = false;
     navigation.addEventListener('click', event => {
       const button = event.target.closest('[data-hero-target]');
-      if (button) showSlide(Number(button.dataset.heroTarget));
+      if (!button) return;
+      stopAutoplay();
+      showSlide(Number(button.dataset.heroTarget));
     });
-    hero.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'touch') return;
-      hovered = true;
-      schedule();
+    heroSection.addEventListener('pointerdown', stopAutoplay);
+    heroSection.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'touch') stopAutoplay();
     });
-    hero.addEventListener('pointerleave', event => {
-      if (event.pointerType === 'touch') return;
-      hovered = false;
-      schedule();
+    heroSection.addEventListener('focusin', stopAutoplay);
+    hero.addEventListener('touchstart', event => {
+      swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    hero.addEventListener('touchcancel', () => { swipeStart = null; });
+    hero.addEventListener('touchend', event => {
+      const start = swipeStart;
+      swipeStart = null;
+      if (!start || event.touches.length) return;
+      const end = [...event.changedTouches].find(touch => touch.identifier === start.identifier);
+      if (!end) return;
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+      if (event.cancelable) event.preventDefault();
+      stopAutoplay();
+      showSlide((index + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
     });
-    hero.addEventListener('focusin', schedule);
-    hero.addEventListener('focusout', () => queueMicrotask(schedule));
     document.addEventListener('visibilitychange', schedule);
     reduced.addEventListener('change', schedule);
+    desktop.addEventListener('change', schedule);
     schedule();
   }
 
@@ -945,7 +973,7 @@
       const build = () => {
         const W = stage.clientWidth; if (!W) return;
         svg.setAttribute('viewBox', `0 0 ${W} ${W}`); svg.replaceChildren(); orbs = [];
-        const fsN = Math.max(17, Math.min(22, 6.9 + .029 * W)), fsE = W < 400 ? 10.5 : 11;
+        const fsN = Math.max(17, Math.min(22, 6.9 + .029 * W)), fsE = 12;
         const rIn = .29 * W * 1.04 + Math.max(6, .016 * W);
         const defs = el('defs', {}, svg);
         C.forEach((c, i) => {

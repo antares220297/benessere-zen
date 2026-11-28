@@ -48,15 +48,7 @@
 {%- capture display_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
 {%- assign stage_image = current.featured_image | default: product.featured_image -%}
 <div class="bz bz-product" data-bz-product="{{ product.id }}" data-featured-image-id="{{ product.featured_image.id }}" data-bz-cart-total="{{ cart.total_price }}"{% if allow_demo_offer %} data-demo-offer="1"{% endif %}>
-  <nav class="bz-crumb" aria-label="Percorso">
-    <a href="{{ routes.root_url }}">Home</a>
-    <span aria-hidden="true">›</span>
-    {%- if collection -%}
-      <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
-      <span aria-hidden="true">›</span>
-    {%- endif -%}
-    <span>{{ display_name | escape }}</span>
-  </nav>
+  {% render 'bz-breadcrumb', parent_label: collection.title, parent_url: collection.url, current_label: display_name %}
 
   <section class="bz-pdp">
     <div class="bz-gal">
@@ -79,9 +71,7 @@
           {{ stage_image | image_url: width: 1400 | image_tag: alt: stage_alt, id: 'BzStage', loading: 'eager', fetchpriority: 'high', preload: true, widths: '600, 1000, 1400', sizes: '(min-width: 861px) 45vw, 95vw', width: 900, height: 900 }}
         {%- endif -%}
         <div class="bz-stage__badges">
-          {%- if current.inventory_management != blank and current.inventory_quantity == 1 and current.available -%}
-            <span class="bz-badge bz-stock--low">Ultimo pezzo</span>
-          {%- endif -%}
+          <span class="bz-badge bz-stock--low" data-bz-last-piece role="img" aria-label="{% render 'bz-product-texts', id: 'badge.last.aria' %}"{% unless current.inventory_management != blank and current.inventory_quantity == 1 and current.available %} hidden{% endunless %}>{% render 'bz-product-texts', id: 'badge.last' %}</span>
         </div>
         {%- if product.has_only_default_variant == false or product.images.size > 1 -%}
         <div class="bz-stage__note">
@@ -105,7 +95,7 @@
       {%- endif -%}
       <div class="bz-buy__price">
         <strong data-bz-price>{% render 'bz-money', cents: current.price %}</strong>
-        <small>IVA inclusa</small>
+        <small>{% render 'bz-product-texts', id: 'price.tax' %}</small>
       </div>
       {%- form 'product', product, id: main_form_id, class: 'bb-buy', data-name: display_name, data-unit: current.price -%}
         {%- if product.variants.size == 1 -%}
@@ -113,7 +103,7 @@
         {%- endif -%}
         <div class="bb-row" id="bbRow">
           {% render 'bb-stepper', kind: 'main' %}
-          {% render 'bb-atc', available: current.available %}
+          {% render 'bb-atc', available: current.available, name: display_name %}
         </div>
         <p class="bz-upsell__status" data-bz-buy-status hidden></p>
         <div class="bb-ship{% if projected_total >= threshold %} is-free{% endif %}" data-ship data-threshold="{{ threshold }}">
@@ -121,10 +111,10 @@
             {% render 'bb-icon', name: 'local_shipping' %}
             <span data-ship-text>
               {%- if projected_total >= threshold -%}
-                Spedizione gratuita inclusa
+                {%- render 'bz-product-texts', id: 'ship.free' -%}
               {%- else -%}
                 {%- assign missing = threshold | minus: projected_total -%}
-                Ti mancano <b>{% render 'bz-money', cents: missing %}</b> per la spedizione gratuita
+                {%- render 'bz-product-texts', id: 'ship.missing', cents: missing -%}
               {%- endif -%}
             </span>
           </p>
@@ -160,10 +150,10 @@
       {%- endif -%}
       <p class="bz-buy__disclaimer">I significati appartengono alla tradizione e non sostituiscono il parere di un medico.</p>
       {%- if product.variants.size > 1 -%}
-        <div class="bz-variants" role="group" aria-label="Variante">
+        <div class="bz-variants" role="group" aria-label="{% render 'bz-product-texts', id: 'variant.group' %}">
           {%- for variant in product.variants -%}
             <label>
-              <input type="radio" name="id" form="{{ main_form_id }}" value="{{ variant.id }}"{% if variant.id == current.id %} checked{% endif %} data-bz-variant="{{ variant.price }}" data-available="{{ variant.available }}" data-variant-title="{{ variant.title | escape }}" data-image-id="{{ variant.featured_image.id }}">
+              <input type="radio" name="id" form="{{ main_form_id }}" value="{{ variant.id }}"{% if variant.id == current.id %} checked{% endif %} data-bz-variant="{{ variant.price }}" data-available="{{ variant.available }}" data-variant-title="{{ variant.title | escape }}" data-image-id="{{ variant.featured_image.id }}"{% if variant.inventory_management != blank and variant.inventory_quantity == 1 and variant.available %} data-last-piece="true"{% endif %}>
               <span>{{ variant.title | escape }}</span>
             </label>
           {%- endfor -%}
@@ -248,24 +238,28 @@
   </div>
   {%- endif -%}
 
-  <div class="bb-bottom" id="bbBottom" role="region" aria-label="Riepilogo acquisto" aria-hidden="true" inert>
+  <div class="bb-bottom" id="bbBottom" role="region" aria-label="{% render 'bz-product-texts', id: 'bar.region' %}" aria-hidden="true" inert>
     <div class="bb-bottom__in">
       {%- if stage_image -%}
         {{ stage_image | image_url: width: 96, height: 96, crop: 'center' | image_tag: class: 'bb-bottom__img', width: 48, height: 48, alt: '' }}
       {%- endif -%}
       <div class="bb-bottom__text">
         <span class="bb-bottom__name">{{ display_name | escape }}</span>
-        <span class="bb-bottom__summary"><span data-bottom-prefix>{{ display_name | escape }} · </span><span data-bottom-quantity>1 pz</span></span>
+        <span class="bb-bottom__summary">
+          <span class="bb-sm" data-bottom-summary-mobile>{% render 'bz-product-texts', id: 'bar.summary.product', prodotto: display_name, n: 1 %}</span>
+          <span class="bb-lg" data-bottom-summary-desktop>{% render 'bz-product-texts', id: 'bar.summary.desktop_qty', n: 1 %}</span>
+        </span>
       </div>
       <div class="bb-bottom__prices">
         <s class="bb-was" data-bottom-full hidden></s>
         <span class="bb-price" data-bottom-total aria-live="polite">{% render 'bz-money', cents: current.price %}</span>
-        <span class="bb-badge" data-bottom-discount hidden>−10%</span>
+        <span class="bb-badge" data-bottom-discount role="img" aria-label="{% render 'bz-product-texts', id: 'badge.discount.aria' %}" hidden>{% render 'bz-product-texts', id: 'badge.discount' %}</span>
       </div>
-      {% render 'bb-atc', available: current.available, form_id: main_form_id %}
+      {% render 'bb-atc', available: current.available, name: display_name, form_id: main_form_id %}
     </div>
     <p class="bz-upsell__status bb-bottom__error" data-bz-buy-status hidden></p>
   </div>
+  {% render 'bz-product-texts' %}
 </div>
 <script type="application/ld+json">
   {

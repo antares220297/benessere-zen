@@ -71,51 +71,49 @@
           break
         endif
       endfor
-      if first.id
-        assign complement_handles = complements | split: ','
-        for candidate in complement_handles
-          assign item = all_products[candidate]
-          if item.available and item.id != product.id and item.id != first.id and item.featured_image
-            assign second = item
+      assign complement_handles = complements | split: ','
+      for candidate in complement_handles
+        assign item = all_products[candidate]
+        if item.available and item.id != product.id and item.id != first.id and item.featured_image
+          assign second = item
+          break
+        endif
+      endfor
+
+      if second == nil and complements == blank
+        for col in product.collections
+          unless col.handle == 'all' or col.handle == 'frontpage'
+            for item in col.products
+              unless item.available and item.id != product.id and item.id != first.id and item.featured_image
+                continue
+              endunless
+              if use_mineral
+                assign item_stone = item.metafields.custom.pietre.value | first
+                assign item_stone = item_stone | default: item.metafields.custom.pietra.value
+                assign item_mineral = item_stone.system.handle | default: item_stone.handle
+                if item_mineral == mineral
+                  assign second = item
+                endif
+              else
+                capture item_family
+                  render 'bz-libro-famiglia', product: item
+                endcapture
+                assign item_line = item.title | split: '|' | first | split: ' - ' | first | downcase | strip
+                if item_family == family
+                  if item_line == line or family == 'candele'
+                    assign second = item
+                  endif
+                endif
+              endif
+              if second.id
+                break
+              endif
+            endfor
+          endunless
+          if second.id
             break
           endif
         endfor
-
-        if second == nil and complements == blank
-          for col in product.collections
-            unless col.handle == 'all' or col.handle == 'frontpage'
-              for item in col.products
-                unless item.available and item.id != product.id and item.id != first.id and item.featured_image
-                  continue
-                endunless
-                if use_mineral
-                  assign item_stone = item.metafields.custom.pietre.value | first
-                  assign item_stone = item_stone | default: item.metafields.custom.pietra.value
-                  assign item_mineral = item_stone.system.handle | default: item_stone.handle
-                  if item_mineral == mineral
-                    assign second = item
-                  endif
-                else
-                  capture item_family
-                    render 'bz-libro-famiglia', product: item
-                  endcapture
-                  assign item_line = item.title | split: '|' | first | split: ' - ' | first | downcase | strip
-                  if item_family == family
-                    if item_line == line or family == 'candele'
-                      assign second = item
-                    endif
-                  endif
-                endif
-                if second.id
-                  break
-                endif
-              endfor
-            endunless
-            if second.id
-              break
-            endif
-          endfor
-        endif
       endif
     elsif recommendations.performed
       for item in recommendations.products
@@ -131,41 +129,54 @@
     else
       assign rec_url = routes.product_recommendations_url | append: '?section_id=' | append: section_id | append: '&product_id=' | append: product.id | append: '&limit=10&intent=complementary'
     endif
+
+    assign total = current.price
+    assign pair_slots = ''
+    if first.first_available_variant.available
+      assign pair_slots = 'first'
+      assign total = total | plus: first.first_available_variant.price
+    endif
+    if second.first_available_variant.available
+      if pair_slots != blank
+        assign pair_slots = pair_slots | append: ','
+      endif
+      assign pair_slots = pair_slots | append: 'second'
+      assign total = total | plus: second.first_available_variant.price
+    endif
+    assign available_pairs = pair_slots | split: ','
   -%}
-  {%- if first.id and second.id and product.featured_image -%}
+  {%- if available_pairs.size > 0 -%}
     {%- liquid
-      assign first_variant = first.first_available_variant
-      assign second_variant = second.first_available_variant
-      assign total = first_variant.price | plus: second_variant.price | plus: current.price
+      assign set_size = available_pairs.size | plus: 1
+      assign title_id = 'set.title.' | append: set_size
+      assign hint_id = 'set.hint.none.' | append: set_size
+      assign choose_id = 'set.choose.' | append: set_size
       assign reduced = total | times: 0.9 | round
-      assign saved = total | minus: reduced
     -%}
-    <section class="bb-rit" aria-labelledby="bbRitT-{{ section_id }}" data-offer="{% if show_offer %}on{% else %}off{% endif %}"{% unless current.available %} hidden{% endunless %}>
-      <h2 class="bb-rit__t" id="bbRitT-{{ section_id }}">Completa <em>il rituale</em></h2>
+    <section class="bb-rit" aria-label="{% render 'bz-product-texts', id: 'ritual.aria' %}" data-set-size="{{ set_size }}" data-offer="{% if show_offer %}on{% else %}off{% endif %}"{% unless current.available %} hidden{% endunless %}>
+      <h2 class="bb-rit__t" aria-label="{% render 'bz-product-texts', id: 'ritual.title' %}">{% render 'bz-product-texts', id: 'ritual.title_html' %}</h2>
       <ul class="bb-rit__list" role="list">
-        {%- for row in (1..2) -%}
+        {%- for slot in available_pairs -%}
           {%- liquid
             assign item = first
-            assign variant = first_variant
-            unless forloop.first
+            if slot == 'second'
               assign item = second
-              assign variant = second_variant
-            endunless
+            endif
+            assign variant = item.first_available_variant
             capture name
               render 'bz-product-name', product: item
             endcapture
             assign subtitle = item.metafields.custom.variante_vetrina.value | strip
-            assign row_id = 'bbRitName-' | append: section_id | append: '-' | append: row
           -%}
           <li class="bb-rit__row" data-pair data-bz-pair-handle="{{ item.handle | escape }}" data-cents="{{ variant.price }}" data-variant="{{ variant.id }}" data-name="{{ name | escape }}" data-available="{{ variant.available }}" data-q="0">
             {{ item.featured_image | image_url: width: 128, height: 128, crop: 'center' | image_tag: class: 'bb-rit__img', width: 64, height: 64, alt: '', loading: 'lazy' }}
             <div class="bb-rit__tx">
-              <span class="bb-rit__nm" id="{{ row_id }}">{{ name | escape }}</span>
+              <span class="bb-rit__nm">{{ name | escape }}</span>
               {%- if subtitle != blank -%}<span class="bb-rit__sb">{{ subtitle | escape }}</span>{%- endif -%}
             </div>
             <div class="bb-rit__act">
               <span class="bb-price">{% render 'bz-money', cents: variant.price %}</span>
-              {% render 'bb-stepper', kind: 'pair', labelledby: row_id, available: variant.available %}
+              {% render 'bb-stepper', kind: 'pair', name: name, available: variant.available %}
             </div>
           </li>
         {%- endfor -%}
@@ -173,12 +184,12 @@
       {%- if show_offer or include_demo_footer -%}
         <div class="bb-set" data-set{% unless show_offer %} hidden{% endunless %}>
           <div class="bb-set__tx">
-            <p class="bb-set__k"><span data-set-title>Tutti e tre insieme</span> <span class="bb-badge">−10%</span></p>
-            <p class="bb-set__p"><s class="bb-was" data-set-full>{% render 'bz-money', cents: total %}</s> <span class="bb-price" data-set-disc>{% render 'bz-money', cents: reduced %}</span> <span class="bb-save" data-set-save>Risparmi {% render 'bz-money', cents: saved %}</span></p>
-            <p class="bb-set__hint" data-set-hint>Con {{ main_name | escape }} e i due abbinati, almeno un pezzo ciascuno</p>
+            <p class="bb-set__k"><span data-set-title>{% render 'bz-product-texts', id: title_id %}</span> <span class="bb-badge" role="img" aria-label="{% render 'bz-product-texts', id: 'badge.discount.aria' %}">{% render 'bz-product-texts', id: 'badge.discount' %}</span></p>
+            <p class="bb-set__p"><s class="bb-was" data-set-full>{% render 'bz-money', cents: total %}</s> <span class="bb-price" data-set-disc>{% render 'bz-money', cents: reduced %}</span> <span class="bb-save" data-set-save hidden></span></p>
+            <p class="bb-set__hint" data-set-hint>{% render 'bz-product-texts', id: hint_id, prodotto: main_name %}</p>
           </div>
-          <button type="button" class="bb-btn bb-btn--secondary" data-set-all>{% render 'bb-icon', name: 'add' %}<span>Scegli tutti e tre</span></button>
-          <p class="bb-set__ok" data-set-ok hidden>{% render 'bb-icon', name: 'check' %}<span>Sconto del 10% applicato</span></p>
+          <button type="button" class="bb-btn bb-btn--secondary" data-set-all>{% render 'bb-icon', name: 'add' %}<span data-set-choose>{% render 'bz-product-texts', id: choose_id %}</span></button>
+          <p class="bb-set__ok" data-set-ok hidden>{% render 'bb-icon', name: 'check' %}<span>{% render 'bz-product-texts', id: 'set.ok' %}</span></p>
         </div>
       {%- endif -%}
     </section>

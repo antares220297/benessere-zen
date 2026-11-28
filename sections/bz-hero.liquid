@@ -1,7 +1,9 @@
 <section class="home-hero" aria-label="In primo piano">
   <div class="hero-slides" data-bz-hero>
     <div class="hero-slide hero-slide--featured active" role="group" aria-label="1 di 3">
-      <img class="hero-photo" src="{{ 'bz-negozio-home-hero-negozio.jpg' | asset_url }}" srcset="{% render 'bz-cover-srcset', asset: 'bz-negozio-home-hero-negozio.jpg', width: 1600 %}" sizes="(min-width: 1440px) 798px, (min-width: 1024px) 57vw, 95vw" alt="{{ section.settings.image_alt | escape }}" width="1600" height="900" loading="eager" fetchpriority="high">
+      <div class="hero-visual">
+        <img class="hero-photo" src="{{ 'bz-negozio-home-hero-negozio.jpg' | asset_url }}" srcset="{% render 'bz-cover-srcset', asset: 'bz-negozio-home-hero-negozio.jpg', width: 1600 %}" sizes="(min-width: 1440px) 798px, (min-width: 1024px) 57vw, 95vw" alt="{{ section.settings.image_alt | escape }}" width="1600" height="900" loading="eager" fetchpriority="high">
+      </div>
       <div class="hero-copy">
         <h1>{{ section.settings.heading | escape }} <em>{{ section.settings.heading_accent | escape }}</em></h1>
         <p>{{ section.settings.text | escape }}</p>
@@ -12,7 +14,9 @@
       </div>
     </div>
     <div class="hero-slide hero-slide--featured" role="group" aria-hidden="true" inert aria-label="2 di 3">
-      <img class="hero-photo" src="{{ 'bz-negozio-home-hero-incensi.jpg' | asset_url }}" srcset="{% render 'bz-cover-srcset', asset: 'bz-negozio-home-hero-incensi.jpg', width: 1600 %}" sizes="(min-width: 1440px) 798px, (min-width: 1024px) 57vw, 95vw" alt="Banco con portaincensi e statuette nel negozio Benessere Zen a Cento" width="1600" height="900" loading="lazy">
+      <div class="hero-visual">
+        <img class="hero-photo" src="{{ 'bz-negozio-home-hero-incensi.jpg' | asset_url }}" srcset="{% render 'bz-cover-srcset', asset: 'bz-negozio-home-hero-incensi.jpg', width: 1600 %}" sizes="(min-width: 1440px) 798px, (min-width: 1024px) 57vw, 95vw" alt="Banco con portaincensi e statuette nel negozio Benessere Zen a Cento" width="1600" height="900" loading="lazy">
+      </div>
       <div class="hero-copy">
         <h2>{{ section.settings.slide_2_heading | escape }} <em>{{ section.settings.slide_2_accent | escape }}</em></h2>
         <p>{{ section.settings.slide_2_text | escape }}</p>
@@ -22,7 +26,9 @@
       </div>
     </div>
     <div class="hero-slide hero-slide--featured" role="group" aria-hidden="true" inert aria-label="3 di 3">
-      <img class="hero-photo" src="{{ 'bz-cover-cura-di-se-v3b.jpg' | asset_url }}" srcset="{% render 'bz-cover-srcset', asset: 'bz-cover-cura-di-se-v3b.jpg', width: 1280 %}" sizes="(min-width: 1440px) 798px, (min-width: 1024px) 57vw, 95vw" alt="{{ section.settings.slide_3_alt | escape }}" width="1280" height="720" loading="lazy">
+      <div class="hero-visual">
+        <img class="hero-photo" src="{{ 'bz-cover-cura-di-se-v3b.jpg' | asset_url }}" srcset="{% render 'bz-cover-srcset', asset: 'bz-cover-cura-di-se-v3b.jpg', width: 1280 %}" sizes="(min-width: 1440px) 798px, (min-width: 1024px) 57vw, 95vw" alt="{{ section.settings.slide_3_alt | escape }}" width="1280" height="720" loading="lazy">
+      </div>
       <div class="hero-copy">
         <h2>{{ section.settings.slide_3_heading | escape }} <em>{{ section.settings.slide_3_accent | escape }}</em></h2>
         <p>{{ section.settings.slide_3_text | escape }}</p>
@@ -56,7 +62,7 @@
         {%- elsif block.settings.collection != blank and block.settings.collection.image -%}
           {{ block.settings.collection.image | image_url: width: 900 | image_tag: alt: block.settings.image_alt, loading: 'lazy', widths: '400, 700, 900', sizes: tile_sizes }}
         {%- endif -%}
-        {%- if block.settings.badge != blank -%}<span class="badge">{{ block.settings.badge | escape }}</span>{%- endif -%}
+        {%- if block.settings.badge != blank -%}<span class="bz-badge bz-badge--outlined">{{ block.settings.badge | escape }}</span>{%- endif -%}
         <div>
           <h2>{{ block.settings.title | escape }} <em>{{ block.settings.accent | escape }}</em></h2>
           <p>{{ block.settings.text | escape }}</p>

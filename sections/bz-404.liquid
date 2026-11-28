@@ -11,7 +11,9 @@
   if button_href == blank
     assign button_href = '/collections/gioielli-con-pietre'
   endif
-  assign card_limit = section.settings.limit | default: 3 | plus: 0
+  assign available_picks = picks.products | where: 'available', true
+  assign card_limit = section.settings.limit | default: 4 | plus: 1 | divided_by: 2 | times: 2
+  assign card_count = available_picks.size | at_most: card_limit | divided_by: 2 | times: 2
   assign heading = section.settings.title | default: "Questa pagina non c'è"
   assign text = section.settings.text | default: 'Il link non porta a un prodotto o a una collezione.'
   assign button_label = section.settings.button_label | default: 'Vedi i gioielli'
@@ -21,14 +23,10 @@
   <h1 id="Bz404Title-{{ section.id }}">{{ heading | escape }}</h1>
   <p>{{ text | escape }}</p>
   <a class="bz-btn bz-btn--gold" href="{{ button_href | escape }}">{{ button_label | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  {%- if picks != blank and picks.products_count > 0 -%}
-    <div class="bz-404__grid">
-      {%- assign shown = 0 -%}
-      {%- for product in picks.products -%}
-        {%- if shown < card_limit and product.available -%}
-          {% render 'bz-card', product: product, eager: true %}
-          {%- assign shown = shown | plus: 1 -%}
-        {%- endif -%}
+  {%- if card_count > 0 -%}
+    <div class="plp pgrid bz-catalog-grid bz-404__grid">
+      {%- for product in available_picks limit: card_count -%}
+        {% render 'bz-product-card', card: product, style: 'plp' %}
       {%- endfor -%}
     </div>
   {%- endif -%}
@@ -72,13 +70,14 @@
       "info": "Se è vuota, mostriamo gioielli con pietre."
     },
     {
-      "type": "range",
+      "type": "select",
       "id": "limit",
-      "min": 1,
-      "max": 3,
-      "step": 1,
       "label": "Numero di pezzi",
-      "default": 3
+      "options": [
+        { "value": "2", "label": "2" },
+        { "value": "4", "label": "4" }
+      ],
+      "default": "4"
     }
   ],
   "presets": [

@@ -278,6 +278,7 @@
   /* Movimento */
   --bz-dur-press:100ms;
   --bz-dur-hover:150ms;
+  --bz-dur-standard:250ms;
   --bz-dur-toast:220ms;
   --bz-dur-ui:260ms;
   --bz-dur-menu:200ms;

@@ -4,7 +4,7 @@
   <h1 id="cart-title">Il tuo <em>carrello</em></h1>
   {%- if cart.item_count == 0 -%}
     <p class="cart-empty">Il tuo carrello è vuoto.</p>
-    <a class="continue-shopping" href="{{ routes.all_products_collection_url }}">Scopri i prodotti</a>
+    <a class="btn gold" href="{{ routes.all_products_collection_url }}">Scopri i prodotti</a>
   {%- else -%}
   <div class="cart-layout">
     <div class="cart-products">

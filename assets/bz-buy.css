@@ -9,7 +9,7 @@
   height:var(--bb-h);min-width:0;margin:0;padding:0 var(--bz-sp-24)!important;border-radius:var(--bz-r-pill)!important;
   font:600 16px/1 var(--bz-font-sans)!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;cursor:pointer;
   box-shadow:none!important;-webkit-tap-highlight-color:transparent;
-  transition:background-color var(--bz-dur-hover) var(--bz-ease-standard),border-color var(--bz-dur-hover) var(--bz-ease-standard),transform var(--bz-dur-press) var(--bz-ease-standard)}
+  transition:transform var(--bz-dur-press) var(--bz-ease-standard)}
 .bb-btn--primary.bb-btn--primary{background:var(--bz-gold)!important;color:var(--bz-on-gold)!important;border:0!important}
 .bb-btn--secondary.bb-btn--secondary{background:transparent!important;color:var(--bz-text)!important;border:1px solid var(--bz-line-field)!important;font-weight:500!important}
 @media (hover:hover){.bb-btn--primary.bb-btn--primary:hover{background:var(--bz-gold-hover)!important}.bb-btn--secondary.bb-btn--secondary:hover{border-color:var(--bz-gold)!important}}
@@ -20,7 +20,7 @@
 .bb-btn .i-load,.bb-btn .i-ok{opacity:0}
 .bb-btn__lb{overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums tabular-nums}
 .bb-btn.is-loading{pointer-events:none}
-.bb-btn.is-loading .i-bag{opacity:0}.bb-btn.is-loading .i-load{opacity:1;animation:bb-spin 900ms linear infinite}
+.bb-btn.is-loading .i-bag{opacity:0}.bb-btn.is-loading .i-load{opacity:1;animation:bb-spin var(--bz-dur-ambient) linear infinite}
 .bb-btn.is-done .i-bag{opacity:0}.bb-btn.is-done .i-ok{opacity:1}
 .bb-btn[aria-disabled=true]{opacity:.38;pointer-events:none}
 .bb-atc.bb-btn--secondary[aria-disabled=true]{color:var(--bz-text-3)!important;border-color:var(--bz-line-field)!important;opacity:1;pointer-events:auto;cursor:default}
@@ -32,7 +32,7 @@
   width:120px;height:var(--bb-h);border:1px solid var(--bz-line-field);border-radius:var(--bz-r-pill);background:var(--bz-surface);color:var(--bz-text)}
 .bb-qty .bb-qty__b{display:grid!important;place-items:center;width:var(--bb-h);height:100%;margin:0;padding:0!important;border:0!important;
   background:none!important;box-shadow:none!important;border-radius:var(--bz-r-pill)!important;color:var(--bz-text)!important;cursor:pointer;
-  -webkit-tap-highlight-color:transparent;transition:color var(--bz-dur-hover) var(--bz-ease-standard)}
+  -webkit-tap-highlight-color:transparent}
 .bb-qty .bb-qty__b[aria-disabled=true]{color:var(--bz-text-3)!important;cursor:default}
 @media (hover:hover){.bb-qty .bb-qty__b:not([aria-disabled=true]):hover{color:var(--bz-gold)!important}}
 .bb-qty__b:active:not([aria-disabled=true]) .bb-i{transform:scale(.9)}
@@ -52,7 +52,7 @@ output.bb-qty__n{display:grid!important;place-items:center}
 .bb-ship__t{display:flex;align-items:center;gap:var(--bz-sp-8);margin:0;font:400 14px/1.5 var(--bz-font-sans);color:var(--bz-text-2)}
 .bb-ship__t b{font-weight:600;color:var(--bz-text);white-space:nowrap}
 .bb-ship__bar{height:2px;margin:var(--bz-sp-8) 0 0 28px;border-radius:var(--bz-r-pill);background:var(--bz-line-2);overflow:hidden}
-.bb-ship__bar i{display:block;height:100%;background:var(--bz-gold);transform-origin:0 50%;transition:transform var(--bz-dur-ui) var(--bz-ease-standard)}
+.bb-ship__bar i{display:block;height:100%;background:var(--bz-gold);transform-origin:0 50%;transition:transform var(--bz-dur-standard) var(--bz-ease-standard)}
 .bb-ship.is-free .bb-ship__bar{display:none}
 
 /* ===== Voci descrizione: icone nei benefici, chevron 300 ===== */
@@ -93,7 +93,7 @@ html .bz-product .bb-rit__t{margin:0 0 var(--bz-sp-8)!important;font:400 var(--b
 .bb-set__p{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:var(--bz-sp-8);margin-top:var(--bz-sp-4)!important}
 .bb-set__hint{margin-top:var(--bz-sp-4)!important;font:400 14px/1.5 var(--bz-font-sans);color:var(--bz-text-2)}
 .bb-set .bb-btn--secondary{width:100%;margin-top:var(--bz-sp-16)}
-.bb-set[hidden],.bb-set .bb-btn[hidden],.bb-set__ok[hidden]{display:none!important}
+.bb-rit__row[hidden],.bb-set[hidden],.bb-set [hidden],.bz-product [data-bz-last-piece][hidden]{display:none!important}
 .bb-set__ok{display:flex;align-items:center;gap:var(--bz-sp-8);min-height:var(--bb-h);margin-top:var(--bz-sp-16)!important;font:500 16px/1.4 var(--bz-font-sans);color:var(--bz-text)}
 .bb-set__ok .bb-i{color:var(--bz-gold)}
 .bb-in{animation:bb-in var(--bz-dur-hover) var(--bz-ease-enter) both}
@@ -102,9 +102,9 @@ html .bz-product .bb-rit__t{margin:0 0 var(--bz-sp-8)!important;font:400 var(--b
 /* ===== Barra fissa in basso ===== */
 .bb-bottom{--bb-bottom-height:calc(64px + env(safe-area-inset-bottom));position:fixed;inset:auto 0 0;z-index:70;height:var(--bb-bottom-height);background:var(--bz-surface);
   opacity:0;transform:translateY(100%);pointer-events:none;
-  transition:opacity 160ms var(--bz-ease-standard),transform 160ms var(--bz-ease-standard)}
+  transition:opacity var(--bz-dur-hover) var(--bz-ease-standard),transform var(--bz-dur-hover) var(--bz-ease-standard)}
 .bb-bottom::before{content:"";position:absolute;inset:0 0 auto;border-top:1px solid var(--bz-line)}
-.bb-bottom.is-on{opacity:1;transform:none;pointer-events:auto;transition-duration:200ms;transition-timing-function:ease-out}
+.bb-bottom.is-on{opacity:1;transform:none;pointer-events:auto;transition-duration:var(--bz-dur-standard);transition-timing-function:var(--bz-ease-enter)}
 .bb-bottom__in{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;
   column-gap:var(--bz-sp-8);box-sizing:border-box;height:100%;margin:0 auto;
   padding:var(--bz-sp-8) var(--bz-margin) calc(var(--bz-sp-8) + env(safe-area-inset-bottom))}
@@ -146,7 +146,7 @@ html .bz-product .bb-rit__t{margin:0 0 var(--bz-sp-8)!important;font:400 var(--b
   .bz-scope .bb-bottom__img{display:block;width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none}
   .bb-bottom__text{flex:1}
   .bb-bottom__name{display:block;font:400 18px/1.25 var(--bz-font-serif);color:var(--bz-text)}
-  .bb-bottom [data-bottom-prefix],.bb-bottom .bb-sm{display:none}
+  .bb-bottom .bb-sm{display:none}
   .bb-bottom .bb-lg{display:inline}
   .bb-bottom__prices{gap:var(--bz-sp-8)}
   .bb-bottom__prices .bb-price{font-size:22px;order:1}

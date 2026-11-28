@@ -316,6 +316,10 @@
 .bz-tarocchi .deck.has-sel .deck__open{opacity:1;transform:none;pointer-events:auto}
 .bz-tarocchi .deck__open:focus-visible{outline:2px solid #f3e2b6;outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.bz-tarocchi .deck__actions{display:none}}
+@media (min-width:1024px){
+  .bz-tarocchi .deck{--deck-max-height:520px}
+  .bz-tarocchi .deck__body{padding-block:var(--bz-sp-12)}
+}
 /* una colonna: testo sopra e mazzo sotto, padding e sfumature come Chi siamo sotto i 600px (girate: qui il mazzo sta sotto) */
 .bz-tarocchi.tar-1col .deck,.bz-tarocchi.tar-1col .deck--des{grid-template-columns:minmax(0,1fr)}
 .bz-tarocchi.tar-1col .deck__head,.bz-tarocchi.tar-1col .deck--des .deck__head{grid-column:1;grid-row:1;padding:26px 24px 30px;background:linear-gradient(0deg,var(--tint-end),transparent 40%),var(--tint)}

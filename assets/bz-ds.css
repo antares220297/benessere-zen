@@ -190,6 +190,7 @@ html .bz-scope .btn.outline{
   box-shadow:none;
 }
 html .bz-scope .btn.outline:not(:focus-visible){outline:none}
+html .bz-page-il-negozio .btn[data-tour-open]{transition:none}
 @media (hover:hover){
   html .bz-scope .btn.gold:hover,
   html .bz-scope a.gold:hover,
@@ -531,6 +532,7 @@ html .bz-page-home .home-hero>:is(.hero-slides,.photo-card){
 html .bz-page-home .home-hero>.hero-slides{
   display:grid;
   min-height:420px;
+  touch-action:pan-y pinch-zoom;
 }
 html .bz-page-home .hero-slide--featured{
   position:relative;
@@ -542,7 +544,11 @@ html .bz-page-home .hero-slide--featured .hero-photo{
   object-position:center;
   filter:none;
 }
-html .bz-page-home .hero-slide--featured::after{
+html .bz-page-home .hero-slide--featured::after{content:none}
+html .bz-page-home .hero-visual::after{
+  content:"";
+  position:absolute;
+  inset:0;
   background:linear-gradient(180deg,rgba(20,19,18,.26) 0%,rgba(20,19,18,.66) 55%,rgba(20,19,18,.80) 100%);
 }
 html .bz-page-home .hero-slide--featured .hero-copy{
@@ -619,21 +625,11 @@ html .bz-page-home .home-hero>.photo-card .btn.ivory{
   color:var(--bz-bg);
   font:600 var(--bz-fs-btn)/1 var(--bz-font-sans);
 }
-html .bz-page-home .home-hero>.photo-card .badge{
+html .bz-page-home .home-hero>.photo-card .bz-badge{
   position:absolute;
   top:var(--bz-sp-16);
   left:var(--bz-sp-16);
   z-index:1;
-  display:inline-flex;
-  align-items:center;
-  height:var(--bz-sp-24);
-  margin:0;
-  padding:0 10px;
-  border-radius:var(--bz-r-pill);
-  background:var(--bz-gold);
-  color:var(--bz-on-gold);
-  font:600 var(--bz-fs-xs)/1 var(--bz-font-sans);
-  letter-spacing:.04em;
 }
 html .bz-page-home .home-hero>.bz-trust{
   display:grid;
@@ -678,7 +674,7 @@ html .bz-page-home .home-hero>.bz-trust svg{
     aspect-ratio:4/3;
     max-height:520px;
   }
-  html .bz-page-home .hero-slide--featured::after{
+  html .bz-page-home .hero-visual::after{
     background:linear-gradient(90deg,rgba(20,19,18,.84) 0%,rgba(20,19,18,.58) 55%,rgba(20,19,18,.20) 100%);
   }
   html .bz-page-home .hero-slide--featured .hero-copy{padding:var(--bz-sp-40)}
@@ -805,7 +801,7 @@ html .bz-scope .pgrid{
 }
 @media (min-width:1024px){
   html .bz-scope .pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  html .bz-scope .pgrid:has(>.bz-product-tile:nth-child(3):last-child){
+  html .bz-scope .pgrid:not(.bz-catalog-grid):has(>.bz-product-tile:nth-child(3):last-child){
     --card-w:calc((min(100vw,var(--bz-container-max)) - 2 * var(--bz-margin) - 3 * var(--bz-grid-gap)) / 4);
     grid-template-columns:repeat(3,var(--card-w));
     justify-content:center;
@@ -1587,6 +1583,12 @@ html .bz-scope .bz-badge:where(.bz-stock--low){
   border:1px solid var(--bz-gold);
   color:var(--bz-gold);
 }
+html .bz-scope .bz-badge:where(.bz-badge--outlined,.pcard .bz-stock--soldout){
+  box-sizing:border-box;
+  background:rgba(20,19,18,.72);
+  border:1px solid var(--bz-line-2);
+  color:var(--bz-text-2);
+}
 html .bz-scope .bz-badge__dot{display:none}
 html .bz-scope .bz-product-tile__media>.bz-badge{
   position:absolute;
@@ -1902,7 +1904,21 @@ html .bz-scope .cart-overlay .drawer [data-cart-content] > .btn,
 html .bz-scope .cart-overlay .cart-checkout-form .btn {min-height:44px;width:100%}
 html .bz-scope .cart-overlay .drawer .close {width:44px;height:44px}
 
+html .bz-scope.bz-page-cart .cart-page h1 {
+  font-size:28px!important;
+  line-height:1.1!important;
+  letter-spacing:0;
+}
+
+@media (width < 768px){
+  html .bz-page-home .bestsellers.picked [data-picked-panel] > :nth-child(n+5),
+  html .bz-page-home .bestsellers.picked [data-picked-panel] > :nth-child(3):last-child {
+    display:none;
+  }
+}
+
 @media (min-width:1024px){
+  html .bz-scope.bz-page-cart .cart-page h1 {font-size:40px!important}
   html .bz-scope .picked [data-picked-panel] {
     grid-template-columns:repeat(5,minmax(0,1fr));
   }
@@ -2013,30 +2029,51 @@ html .bz-scope .bz-main-collections img {
   html .bz-scope.plp .toolbar{justify-content:flex-end}
 }
 @media (min-width:1440px){
-  html .bz-scope .pgrid.bz-catalog-grid:where(:not(:has(>.bz-product-tile:nth-child(3):last-child))){
+  html .bz-scope .pgrid.bz-catalog-grid{
     grid-template-columns:repeat(6,minmax(0,1fr));
   }
 }
 
-/* The card sets the height. All three slides fill its box. */
-html .bz-page-home .home-hero .hero-slide {
+/* Keep the photo dissolve independent of the copy. */
+html .bz-page-home .home-hero .hero-slide,
+html .bz-page-home .home-hero .hero-slide.active {
+  position:absolute;
+  inset:0;
+  z-index:auto;
+  opacity:1;
+  transition:none;
+}
+html .bz-page-home .home-hero .hero-visual {
   position:absolute;
   inset:0;
   z-index:0;
-  visibility:hidden;
-  /* Keep the outgoing image under the incoming one until the fade ends. */
-  transition:opacity 0s linear .9s, visibility 0s linear .9s;
+  opacity:0;
+  pointer-events:none;
 }
-html .bz-page-home .home-hero .hero-slide.active {
+html .bz-page-home .home-hero .active .hero-visual {
   z-index:1;
-  visibility:visible;
-  transition:opacity .9s cubic-bezier(.4,0,.2,1), visibility 0s;
+  opacity:1;
+}
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
+  html .bz-page-home .home-hero .hero-visual {
+    /* Hold the outgoing photo under the incoming one to avoid a dip in brightness. */
+    transition:opacity 0s linear var(--bz-dur-ambient);
+  }
+  html .bz-page-home .home-hero .active .hero-visual {
+    transition:opacity var(--bz-dur-ambient) var(--bz-ease-standard);
+  }
 }
 html .bz-page-home .home-hero > .photo-card::after {
   background:var(--bz-veil-badge) !important;
 }
 html .bz-page-home .home-hero .hero-copy {
   padding-block-end:var(--bz-sp-64);
+  opacity:0;
+  transition:opacity var(--bz-dur-hover) linear;
+}
+html .bz-page-home .home-hero .active .hero-copy {
+  opacity:1;
+  transition-delay:var(--bz-dur-hover);
 }
 html .bz-page-home .home-hero .hero-copy h2 {
   font-size:clamp(36px,5vw,64px) !important;
@@ -2078,9 +2115,8 @@ html .bz-page-home .hero-navigation button:focus-visible {
   outline-offset:1px;
 }
 @media (prefers-reduced-motion:reduce) {
-  html .bz-page-home .home-hero .hero-slide {
-    animation:none!important;
-    transition:none!important;
+  html .bz-page-home .home-hero .hero-copy {
+    transition:none;
   }
 }
 

@@ -1,4 +1,12 @@
-<button class="bb-btn {% if available %}bb-btn--primary{% else %}bb-btn--secondary{% endif %} bb-atc{% if form_id %} bb-bottom__btn{% endif %}" type="submit"{% if form_id %} form="{{ form_id }}"{% endif %} data-atc aria-describedby="bbStatus"{% unless available %} disabled aria-disabled="true"{% endunless %}>
+{%- liquid
+  assign label_id = 'atc.default'
+  assign aria_id = 'atc.aria.default'
+  unless available
+    assign label_id = 'atc.sold_out'
+    assign aria_id = 'atc.aria.sold_out'
+  endunless
+-%}
+<button class="bb-btn {% if available %}bb-btn--primary{% else %}bb-btn--secondary{% endif %} bb-atc{% if form_id %} bb-bottom__btn{% endif %}" type="submit"{% if form_id %} form="{{ form_id }}"{% endif %} data-atc aria-label="{% render 'bz-product-texts', id: aria_id, prodotto: name %}"{% unless available %} disabled aria-disabled="true"{% endunless %}>
   <span class="bb-btn__ic">
     {% render 'bb-icon', name: 'shopping_bag', icon_class: 'i-bag' %}
     {% render 'bb-icon', name: 'progress_activity', icon_class: 'i-load' %}
@@ -6,12 +14,10 @@
   </span>
   <span class="bb-btn__lb"{% unless form_id %} data-atc-label{% endunless %}>
     {%- if form_id -%}
-      <span class="bb-bottom__action"{% unless available %} hidden{% endunless %}><span class="bb-lg">Aggiungi al carrello</span><span class="bb-sm">Aggiungi</span></span>
-      <span data-bottom-state{% if available %} hidden{% endif %}>{% unless available %}Esaurito{% endunless %}</span>
-    {%- elsif available -%}
-      Aggiungi al carrello
+      <span class="bb-bottom__action"{% unless available %} hidden{% endunless %}><span class="bb-lg" data-bottom-action-label>{% render 'bz-product-texts', id: 'atc.default' %}</span><span class="bb-sm">{% render 'bz-product-texts', id: 'atc.short' %}</span></span>
+      <span data-bottom-state{% if available %} hidden{% endif %}>{% unless available %}{% render 'bz-product-texts', id: label_id %}{% endunless %}</span>
     {%- else -%}
-      Esaurito
+      {% render 'bz-product-texts', id: label_id %}
     {%- endif -%}
   </span>
 </button>

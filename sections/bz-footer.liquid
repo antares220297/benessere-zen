@@ -19,7 +19,7 @@
           {%- if block.type == 'payments' -%}
             {%- assign pays = block.settings.methods | split: ',' -%}
             {%- for pay in pays -%}
-              <a href="{{ section.settings.terms_link | default: shop.terms_of_service.url }}">{{ pay | strip | escape }}</a>
+              <span class="footer-payment">{{ pay | strip | escape }}</span>
             {%- endfor -%}
           {%- elsif block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
             {%- for link in block.settings.menu.links -%}
@@ -44,9 +44,13 @@
   <div class="footer-bottom">
     <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}{% if section.settings.vat != blank %} · {{ section.settings.vat | escape }}{% endif %}</span>
     <span>
-      {%- if section.settings.privacy_link != blank -%}<a href="{{ section.settings.privacy_link }}">Privacy</a>{%- else -%}Privacy{%- endif -%}
-      · Cookie ·
-      {%- if section.settings.terms_link != blank -%}<a href="{{ section.settings.terms_link }}">Termini di vendita</a>{%- else -%}Termini di vendita{%- endif -%}
+      {%- assign privacy_url = section.settings.privacy_link | default: shop.privacy_policy.url -%}
+      {%- assign terms_url = section.settings.terms_link | default: shop.terms_of_service.url -%}
+      {%- if privacy_url != blank -%}<a href="{{ privacy_url | escape }}">Privacy</a>{%- else -%}Privacy{%- endif -%}
+      {{- ' · ' -}}
+      <button class="footer-cookie" type="button" onclick="window.privacyBanner &amp;&amp; window.privacyBanner.showPreferences()">Cookie</button>
+      {{- ' · ' -}}
+      {%- if terms_url != blank -%}<a href="{{ terms_url | escape }}">Termini di vendita</a>{%- else -%}Termini di vendita{%- endif -%}
       <br>
       <a href="/pages/chi-siamo?view=crediti-immagini">Crediti immagini</a>
     </span>

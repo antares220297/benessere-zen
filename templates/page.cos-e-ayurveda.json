@@ -268,22 +268,11 @@
         "faq-5",
         "faq-6"
       ]
-    },
-    "newsletter": {
-      "type": "bz-newsletter",
-      "settings": {
-        "heading": "Novità,",
-        "heading_accent": "via email",
-        "placeholder": "La tua email",
-        "button_label": "Iscriviti",
-        "note": "Ti scriviamo quando arrivano pietre nuove o tornano quelle finite."
-      }
     }
   },
   "order": [
     "page",
     "timeline",
-    "details",
-    "newsletter"
+    "details"
   ]
 }

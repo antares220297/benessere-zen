@@ -24,19 +24,8 @@
   color: #c9a96e;
 }
 
-.bz-crumb {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
+.bz-product .crumbs {
   padding: 6px 24px 16px;
-  color: #958d7f;
-  font-size: 13px;
-}
-
-.bz-crumb a {
-  color: #958d7f;
-  text-decoration: none;
 }
 
 .bz-product,
@@ -359,7 +348,7 @@
   .bz-pdp,
   .bz-dbento,
   .bz-related,
-  .bz-crumb {
+  .bz-product .crumbs {
     padding-inline: 0;
   }
 

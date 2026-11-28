@@ -41,12 +41,12 @@
   </a>
   <div class="product-bottom bz-product-tile__bottom">
     <div class="price{% if card_style == 'plp' and card.available == false %} out{% endif %}">{% render 'bz-money', cents: variant.price %}</div>
-    {%- if variant.available -%}
+    {%- if variant.available or card_style == 'plp' and card.available == false -%}
       <button
         class="add"
         type="button"
         {% if card.available and variant %}data-bz-add="{{ variant.id }}"{% else %}disabled aria-disabled="true"{% endif %}
-        aria-label="{% if card.available %}Aggiungi al carrello: {{ display_name | escape }}{% else %}{{ display_name | escape }}: esaurito{% endif %}"
+        aria-label="{% if card.available %}Aggiungi al carrello: {{ display_name | escape }}{% else %}{{ 'bz.stock.sold_out' | t | escape }}: {{ display_name | escape }}{% endif %}"
       >{% render 'bz-icon', name: 'add' %}</button>
     {%- endif -%}
   </div>

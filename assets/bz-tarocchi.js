@@ -36,6 +36,7 @@
        carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
     ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965};
   const MOB=()=>innerWidth<768;
+  const DESKTOP=()=>innerWidth>=1024;
   const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
   const spNow=()=>MOB()?P.spMobile:P.sp;
   const rotNow=()=>MOB()?P.rotMobile:P.rot, curveNow=()=>MOB()?P.curveMobile:P.curve, wideNow=()=>MOB()?P.wideMobile:P.wide, stagNow=()=>MOB()?P.stagMobile:0;
@@ -163,6 +164,12 @@
 
       /* posa di una carta (serve sia al disegno sia al calcolo dell'ingombro) */
       function rowOf(i){ let s=0,r=0; while(i>=s+rowsArr[r]){ s+=rowsArr[r]; r++; } return [r,i-s]; }
+      function stackOrder(i, upperRowFirst) {
+        const [row, col] = rowOf(i);
+        const rel = col - (rowsArr[row] - 1) / 2;
+        // On desktop the upper row covers the top of the lower cards, leaving both rows' titles exposed.
+        return 11 + (upperRowFirst ? 1 - row : row) * 12 - Math.round(Math.abs(rel) * 2);
+      }
       function pose(i,o,g){
         const open=o.open, act=open?o.act:-1, [row,col]=rowOf(i), cnt=rowsArr[row], rel=col-(cnt-1)/2;
         // riposo: pila ordinata a fronte in su al centro, a metà tra le due file (ogni carta 0,6px sopra la precedente)
@@ -177,8 +184,11 @@
         const isA=i===act;
         if(act>=0&&!isA&&rowOf(act)[0]===row) x+=Math.sign(i-act)*g.pushX;
         let rot=a, sc=act>=0?(isA?g.scale:.97):1;
-        if(isA){ const grow=(sc-1)*g.ch/2; // la fila sopra cresce verso il basso, quella sotto verso l'alto: resta nell'ingombro delle file
-          y+=row===0?grow-g.lift:-grow-g.lift; rot=a*.12;
+        if(isA){ const grow=(sc-1)*g.ch/2;
+          // Center the selected desktop card vertically within the shorter panel.
+          if(g.desktop) y=g.rowGap/2;
+          else y+=row===0?grow-g.lift:-grow-g.lift;
+          rot=a*.12;
           const r=rad(rot), ex=sc*(g.cw/2*Math.cos(r)+g.ch/2*Math.abs(Math.sin(r))); x=Math.max(-(g.hw-ex),Math.min(g.hw-ex,x)); }
         return {rel,isA,x,y,rot,sc};
       }
@@ -189,20 +199,49 @@
           const ex=p.sc*(g.cw/2*c+g.ch/2*sn), ey=p.sc*(g.cw/2*sn+g.ch/2*c), cy=p.y+g.ch/2;
           minX=Math.min(minX,p.x-ex); maxX=Math.max(maxX,p.x+ex); minY=Math.min(minY,cy-ey); maxY=Math.max(maxY,cy+ey); }
         return {minX,maxX,minY,maxY,w:Math.max(-minX,maxX)}; }
+      function desktopGeometry(g) {
+        const bodyStyle = getComputedStyle(stage.parentElement);
+        const actions = openBtn.parentElement;
+        const actionsHeight = actions.offsetHeight ? actions.offsetHeight + parseFloat(getComputedStyle(actions).marginTop) : 0;
+        const maxHeight = parseFloat(getComputedStyle(root).getPropertyValue('--deck-max-height'));
+        const verticalSpace = maxHeight - 2 * root.clientTop - parseFloat(bodyStyle.paddingTop) -
+          parseFloat(bodyStyle.paddingBottom) - actionsHeight;
+        const maxRel = (Math.ceil(n / 2) - 1) / 2;
+        const angle = rad(maxRel * g.rot);
+        const cardEdge = g.cw / 2 * Math.cos(angle) + g.ch / 2 * Math.sin(angle);
+        const maxOffset = g.hw - cardEdge - g.pushX;
+        g.sp = g.sp3 = Math.min(g.cw * .98, maxOffset / Math.max(1, Math.min(2, maxRel)));
+        g.rowGap = n > 1 ? Math.max(0, Math.floor(verticalSpace - g.ch - 4)) : 0;
+        while (g.rowGap > 0) {
+          const bounds = extent(g);
+          const excess = Math.ceil(bounds.maxY - bounds.minY + 4 - verticalSpace);
+          if (excess <= 0) break;
+          g.rowGap = Math.max(0, g.rowGap - excess);
+        }
+      }
       /* le carte a destra stanno sopra: di ogni carta coperta resta una striscia a sinistra larga quanto il passo.
          Il titolo delle coperte scivola a sinistra (al massimo fino al bordo interno del cartiglio) quanto basta per stare nella striscia. */
       function geom(){
-        const W=stage.clientWidth; let spk=spNow(), cw=fit10(W,spk);
+        const W=stage.clientWidth, desktop=DESKTOP();
+        let spk=spNow(), cw=desktop ? Math.round(Math.min(240,220+(innerWidth-1024)/20)) : fit10(W,spk);
         // mobile: carta mai sotto cwMinMobile (78px: «Concentrazione» intero a 9,5px); se non ci sta, si stringe il passo del 5+5
         const ch=cw*RAT();
         // carta al tetto (schermi larghi): lo spazio che avanza allarga il passo, fino a spMax, senza rimpicciolire la carta
-        if(!MOB()&&cw>=P.cap) while(spk+.01<=P.spMax&&fit10(W,spk+.01)>=P.cap) spk+=.01;
+        if(!desktop&&!MOB()&&cw>=P.cap) while(spk+.01<=P.spMax&&fit10(W,spk+.01)>=P.cap) spk+=.01;
         const sp=cw*spk, sp3=cw*(MOB()?P.sp3Mobile:Math.max(P.sp3,spk)), fine=FINE.matches;
-        root.style.setProperty('--cw',cw+'px'); root.style.setProperty('--sa',FINE.matches?1.1:(MOB()?1.3:1.15));
-        const g={cw,ch,sp,sp3,rot:rotNow(),wide:wideNow(),stag:stagNow(),rowGap:ch*(MOB()?P.rowGapRef:P.rowGap),arc:MOB()?P.arcMobile:null,xs:MOB()?arcSqueeze(W,cw,ch):1,curve:ch*curveNow(),ck:.34,pushX:MOB()?0:cw*.05,lift:ch*(fine?.05:.07),scale:fine?1.1:(MOB()?1.3:1.15),hw:W/2-(MOB()?P.edgeMobile:P.edge)};
+        const g = {
+          cw, ch, sp, sp3, desktop, rot:desktop ? 3 : rotNow(), wide:wideNow(), stag:stagNow(),
+          rowGap:ch * (MOB() ? P.rowGapRef : P.rowGap), arc:MOB() ? P.arcMobile : null,
+          xs:MOB() ? arcSqueeze(W,cw,ch) : 1, curve:ch * (desktop ? .01 : curveNow()), ck:.34,
+          pushX:MOB() ? 0 : cw * .05, lift:ch * (fine ? .05 : .07),
+          scale:desktop || fine ? 1.1 : (MOB() ? 1.3 : 1.15), hw:W / 2 - (MOB() ? P.edgeMobile : P.edge)
+        };
+        if (desktop) desktopGeometry(g);
+        root.style.setProperty('--cw', cw + 'px');
+        root.style.setProperty('--sa', g.scale);
         // GIRO DEFINITIVO · parte scoperta del cartiglio di ogni carta nella posa aperta (coordinate della carta, px dal bordo sinistro):
         // tolgo dalla fascia del nome l'ingombro reale (ruotato) di ogni carta che le sta sopra; il nome si adatta a quella parte e ci si centra.
-        const PO=els.map((_,i)=>pose(i,{open:true,act:-1},g)), Z=els.map((_,i)=>1+rowOf(i)[0]*12+(10-Math.round(Math.abs(PO[i].rel)*2)));
+        const PO=els.map((_,i)=>pose(i,{open:true,act:-1},g)), Z=els.map((_,i)=>stackOrder(i,desktop));
         const clipX=(pts,y0,y1)=>{ const cut=(P,f,k)=>{ const o=[]; for(let q=0;q<P.length;q++){ const A=P[q],B=P[(q+1)%P.length],ia=f(A),ib=f(B);
             if(ia) o.push(A); if(ia!==ib){ const t=(k-A[1])/(B[1]-A[1]); o.push([A[0]+t*(B[0]-A[0]),k]); } } return o; };
           let P=cut(pts,v=>v[1]>=y0,y0); if(P.length) P=cut(P,v=>v[1]<=y1,y1); return P.length?[Math.min(...P.map(v=>v[0])),Math.max(...P.map(v=>v[0]))]:null; };
@@ -221,7 +260,7 @@
         els.forEach((el,i)=>el.style.setProperty('--tx',tx[i].toFixed(1)+'px'));
         const e=extent(g), top=-e.minY+2, H=Math.ceil(e.maxY-e.minY+4);
         G={W,top,H,H0:H,...g,ext:e};
-        root.style.setProperty('--cw',cw+'px'); root.style.setProperty('--sa',g.scale); stage.style.setProperty('--top',top+'px'); stage.style.height=H+'px';
+        stage.style.setProperty('--top',top+'px'); stage.style.height=H+'px';
       }
       function render(instant){
         const open=st.open||RM.matches;
@@ -230,15 +269,14 @@
         els.forEach((el,i)=>{ const p=pose(i,o,G);
           el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
           const was=el.classList.contains('is-active');
-          // ordine come la mano di carte di Michael: in ogni fila la centrale davanti, poi a scalare verso i bordi; la fila sotto sopra quella sopra
-          const [rw]=rowOf(i), zb=1+rw*12+(10-Math.round(Math.abs(p.rel)*2));
+          const zb=stackOrder(i,G.desktop&&open);
           el.style.zIndex=p.isA?50:(was?49:zb); el.classList.toggle('is-active',p.isA);
           // apertura e chiusura a cascata dal centro della fila; scelta: la carta esce e poi gira (flip con 140ms di ritardo);
           // lasciata: prima si rigira, poi rientra (spostamento con 260ms di ritardo)
           let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*45+rowOf(i)[0]*60), fd=0;
           if(!RM.matches){ if(p.isA&&!was){ d=0; fd=140; } else if(was&&!p.isA){ d=260; fd=0; } }
           el.style.setProperty('--d',d+'ms'); el.style.setProperty('--fd',fd+'ms');
-          if(!p.isA&&was) later(()=>{ if(!el.classList.contains('is-active')) el.style.zIndex=zb; },900);
+          if(!p.isA&&was) later(()=>{ if(!el.classList.contains('is-active')) el.style.zIndex=stackOrder(i,G.desktop&&(st.open||RM.matches)); },900);
           if(i===st.sel) links[i].setAttribute('aria-current','true'); else links[i].removeAttribute('aria-current'); });
         root.classList.toggle('has-sel',st.sel>=0&&open);
         openBtn.tabIndex = st.sel>=0&&open ? 0 : -1;
@@ -259,8 +297,7 @@
       /* desktop: la carta (posa aperta) sotto il puntatore; vince quella sopra */
       function pickFromPointer(e){
         const r=stage.getBoundingClientRect(), px=e.clientX-r.left-r.width/2, py=e.clientY-r.top;
-        // vince la carta che sta davanti (stesso ordine di render: fila sotto, poi la più vicina al centro)
-        const zOf=i=>{ const [r,c]=rowOf(i); return r*12-Math.abs(c-(rowsArr[r]-1)/2)*2; };
+        const zOf=i=>stackOrder(i,G.desktop);
         for(const i of [...Array(n).keys()].sort((a,b)=>zOf(b)-zOf(a))){ const p=pose(i,{open:true,act:-1},G), t=-rad(p.rot), dx=px-p.x, dy=py-(G.top+p.y+G.ch/2);
           const u=dx*Math.cos(t)-dy*Math.sin(t), v=dx*Math.sin(t)+dy*Math.cos(t); if(Math.abs(u)<=G.cw/2&&Math.abs(v)<=G.ch/2) return i; }
         return -1;
