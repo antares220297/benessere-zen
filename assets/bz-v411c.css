@@ -660,7 +660,6 @@ html .open-badge{background:none}
 html main>section .text-link{color:var(--gold)}
 
 
-html .ritual-row input:checked+.set-check{background:#c9a96e}
 /* 4 - porte: una foto vera per porta + link testuali, crossfade sulla categoria (solo desktop) */
 html .door>p{min-height:0;margin-bottom:0}
 html .door .door-media{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;margin:22px 0 20px;background:#1a1714}

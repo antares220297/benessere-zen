@@ -326,25 +326,23 @@
 }
 /* ch → em: larghezze indipendenti dal font di ripiego (giro G2) */
 
-@media (min-width: 1440px) {
-  .bz-page-home #cielo .vv > .c5-inv {
-    background: transparent;
-    border: 1px solid var(--bz-gold);
-    color: var(--bz-text);
-    box-shadow: none;
-  }
-  .bz-page-home #cielo .vv > .c5-inv::after {
-    background: transparent;
-    border-right: 1px solid var(--bz-gold);
-    border-bottom: 1px solid var(--bz-gold);
-  }
-  .bz-page-home #cielo .c2-cta {
-    background: transparent;
-    border-color: var(--bz-line-2);
-    color: var(--bz-text);
-    box-shadow: none;
-  }
-  .bz-page-home #cielo .c2-cta:hover:not(:disabled) {
-    border-color: var(--bz-gold);
-  }
+.bz-page-home #cielo .vv > .c5-inv {
+  background: transparent;
+  border: 1px solid var(--bz-gold);
+  color: var(--bz-text);
+  box-shadow: none;
+}
+.bz-page-home #cielo .vv > .c5-inv::after {
+  background: transparent;
+  border-right: 1px solid var(--bz-gold);
+  border-bottom: 1px solid var(--bz-gold);
+}
+.bz-page-home #cielo .c2-cta {
+  background: transparent;
+  border-color: var(--bz-line-2);
+  color: var(--bz-text);
+  box-shadow: none;
+}
+.bz-page-home #cielo .c2-cta:hover:not(:disabled) {
+  border-color: var(--bz-gold);
 }

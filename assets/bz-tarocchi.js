@@ -8,7 +8,8 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const FINE = matchMedia('(hover:hover) and (pointer:fine)');
   const rad = degrees => degrees * Math.PI / 180;
-  const label = title => title.replace(/\s+/g, ' ').trim();
+  const plainTitle = title => title.replace(/\u00ad/g, '');
+  const label = title => plainTitle(title).replace(/\s+/g, ' ').trim();
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -36,7 +37,6 @@
        carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
     ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965};
   const MOB=()=>innerWidth<768;
-  const MIN_TITLE_SIZE = 12;
   const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
   const rotNow=()=>MOB()?P.rotMobile:P.rot, curveNow=()=>MOB()?P.curveMobile:P.curve, wideNow=()=>MOB()?P.wideMobile:P.wide, stagNow=()=>MOB()?P.stagMobile:0;
   /* 20/11 00:12 (Michael): mantieni il margine laterale del ventaglio mobile. */
@@ -95,19 +95,15 @@
 <span class="tc__face tc__front"><span class="tc__num"><i class="tc__bz"></i></span><span class="tc__art"><span class="tc__sym tc__sym--art">${art}</span></span>
 <span class="tc__cart"><span class="tc__title">${escape(card.title)}</span></span></span>
 <span class="tc__face tc__back"><span class="tc__seal"><img src="${escape(backs[deck])}" width="320" height="279" alt="" decoding="async"></span>
-<span class="tc__bgroup"><span class="tc__bname">${escape(card.title)}</span><span class="tc__brule"></span>
+<span class="tc__bgroup"><span class="tc__bname">${escape(plainTitle(card.title))}</span><span class="tc__brule"></span>
 <span class="tc__stones">${card.stones.filter(Boolean).map(stone => `<span>${escape(stone)}</span>`).join('')}</span>${motto}</span>
 <span class="tc__brand">Benessere Zen</span></span></span>`;
     }
 
-    /* GIRO DEFINITIVO · i testi stanno SEMPRE nelle loro fasce, con qualsiasi font (anche il ripiego di sistema).
-       Misura senza trasformazioni (copia nascosta nello stesso contenitore, offsetWidth), quindi vale anche sulle carte ruotate.
-       Fronte: aria laterale = spazio cornice-bordo (3,6% della carta); prima si riduce il corpo, poi a capo bilanciato,
-       mai sotto 12px (in extremis tracking fino a −0,04em). Retro: il nome sta nella larghezza del gruppo; se il gruppo
-       non ci sta in altezza si stringe prima il motto (fino a 0,85), poi i passi (fino a 0,4u). */
+    /* Il fitting del retro conserva la tipografia del nome e del motto a carta girata. */
     function natW(el,ws){ const m=el.cloneNode(true); m.style.cssText+=';position:absolute;visibility:hidden;left:0;top:0;width:max-content;max-width:none;min-height:0;margin:0;padding:0;white-space:'+(ws||'pre')+';display:block';
       el.parentElement.appendChild(m); const w=m.offsetWidth; m.remove(); return w; }
-    function fitLine(t,avail,minPx){
+    function fitBackLine(t,avail,minPx){
       t.style.fontSize=t.style.letterSpacing=t.style.whiteSpace=''; const f0=parseFloat(getComputedStyle(t).fontSize);
       if (f0 < minPx) t.style.fontSize = minPx + 'px';
       const base = Math.max(f0, minPx);
@@ -123,27 +119,12 @@
         while(w2>avail&&l2>-.04){ l2=Math.max(-.04,l2-.005); t.style.letterSpacing=l2.toFixed(3)+'em'; w2=natW(t); }
          }
       t.style.fontSize=(Math.floor(f*100)/100)+'px'; return f; }
-    function fitTexts(root,lims){
-      root.querySelectorAll('.tc').forEach((li,ix)=>{
+    function fitBacks(root){
+      root.querySelectorAll('.tc').forEach(li=>{
         const cw=li.offsetWidth; if(!cw) return;
-        const t=li.querySelector('.tc__title'), L=lims[ix];
-        const titleWidth = L.band[1] - L.band[0];
-        t.style.maxWidth = titleWidth + 'px';
-        const fontSize = fitLine(t, titleWidth - 1, MIN_TITLE_SIZE);
-        const visibleWidth = L.vis[1] - L.vis[0] - 1;
-        const naturalWidth = natW(t);
-        if (naturalWidth > visibleWidth) {
-          const visibleSize = Math.max(MIN_TITLE_SIZE, fontSize * visibleWidth / naturalWidth);
-          if (visibleSize < fontSize) t.style.fontSize = Math.floor(visibleSize * 100) / 100 + 'px';
-          const fittedWidth = natW(t);
-          if (fittedWidth > visibleWidth) {
-            const gaps = Math.max(1, t.textContent.trim().length - 1);
-            t.style.letterSpacing = Math.max(-.04, (visibleWidth - fittedWidth) / (gaps * visibleSize)).toFixed(3) + 'em';
-          }
-        }
         const b=li.querySelector('.tc__back'), g=b.querySelector('.tc__bgroup'), nm=b.querySelector('.tc__bname'), mo=b.querySelector('.tc__bmotto');
         b.style.removeProperty('--mk'); b.style.removeProperty('--g');
-        fitLine(nm,g.clientWidth-1,1);
+        fitBackLine(nm,g.clientWidth-1,1);
         const cs=getComputedStyle(b), u=parseFloat(cs.getPropertyValue('--u'))||.036*cw;
         const need=()=>{ const k=[...g.children]; const gap=parseFloat(getComputedStyle(g).rowGap)||0; return k.reduce((a,e)=>a+e.offsetHeight,0)+gap*(k.length+1); };
         // spazio per il gruppo: alto della carta − padding − sigillo − firma (il gruppo ha anche un passo libero sopra e sotto)
@@ -183,7 +164,12 @@
           const offset = index % 1 === 0 ? t : g.arc[Math.floor(index)].map((value,j) => value+(g.arc[Math.ceil(index)][j]-value)*(index%1));
           x=sg*offset[0]*g.cw*(cnt>3?g.xs:1); a=sg*offset[2]; y=row*g.rowGap+offset[1]*g.ch; }
         const isA=i===act;
-        if(act>=0&&!isA&&rowOf(act)[0]===row) x+=Math.sign(i-act)*g.pushX;
+        if (act >= 0 && !isA && rowOf(act)[0] === row && g.pushX) {
+          const angle = rad(a);
+          const edge = .97 * (g.cw / 2 * Math.cos(angle) + g.ch / 2 * Math.abs(Math.sin(angle)));
+          const limit = Math.max(0, g.hw - edge);
+          x = Math.max(-limit, Math.min(limit, x + Math.sign(i - act) * g.pushX));
+        }
         let rot=a, sc=act>=0?(isA?g.scale:.97):1;
         if(isA){ const grow=(sc-1)*g.ch/2;
           // Center the selected desktop card vertically within the shorter panel.
@@ -200,7 +186,7 @@
           const ex=p.sc*(g.cw/2*c+g.ch/2*sn), ey=p.sc*(g.cw/2*sn+g.ch/2*c), cy=p.y+g.ch/2;
           minX=Math.min(minX,p.x-ex); maxX=Math.max(maxX,p.x+ex); minY=Math.min(minY,cy-ey); maxY=Math.max(maxY,cy+ey); }
         return {minX,maxX,minY,maxY,w:Math.max(-minX,maxX)}; }
-      function desktopGeometry(g) {
+      function desktopGeometry(g, reservePush = true) {
         const bodyStyle = getComputedStyle(stage.parentElement);
         const actions = openBtn.parentElement;
         const actionsHeight = actions.offsetHeight ? actions.offsetHeight + parseFloat(getComputedStyle(actions).marginTop) : 0;
@@ -210,7 +196,7 @@
         const maxRel = (Math.ceil(n / 2) - 1) / 2;
         const angle = rad(maxRel * g.rot);
         const cardEdge = g.cw / 2 * Math.cos(angle) + g.ch / 2 * Math.sin(angle);
-        const maxOffset = g.hw - cardEdge - g.pushX;
+        const maxOffset = g.hw - cardEdge - (reservePush ? g.pushX : 0);
         g.sp = g.sp3 = Math.min(g.cw * .98, maxOffset / Math.max(1, Math.min(2, maxRel)));
         g.rowGap = n > 1 ? Math.max(0, Math.floor(verticalSpace - g.ch - 4)) : 0;
         while (g.rowGap > 0) {
@@ -220,8 +206,42 @@
           g.rowGap = Math.max(0, g.rowGap - excess);
         }
       }
-      /* le carte a destra stanno sopra: di ogni carta coperta resta una striscia a sinistra larga quanto il passo.
-         Il titolo delle coperte scivola a sinistra (al massimo fino al bordo interno del cartiglio) quanto basta per stare nella striscia. */
+      // Misura il fronte con il font corrente, usando gli stessi punti di a capo del cartiglio.
+      function titleMetrics(title) {
+        const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+        const probe = title.cloneNode(true);
+        Object.assign(probe.style, {
+          position: 'absolute', visibility: 'hidden', height: 'auto', maxWidth: 'none',
+          margin: '0', textAlign: 'start', transform: 'none'
+        });
+        title.parentElement.appendChild(probe);
+        let low = 1, high = natW(probe, 'pre') + 2;
+        while (high - low > 1) {
+          const width = Math.floor((low + high) / 2);
+          probe.style.width = width + 'px';
+          if (probe.scrollWidth > width || probe.offsetHeight > Math.ceil(2 * lineHeight)) {
+            low = width;
+          } else {
+            high = width;
+          }
+        }
+        probe.remove();
+        return { width: high + 1, height: 2 * lineHeight };
+      }
+
+      function mobileGeometry(g, width, rotation) {
+        const maxRel = (Math.ceil(n / 2) - 1) / 2;
+        const [, , angle] = P.arcMobile[Math.min(2, Math.ceil(maxRel))];
+        const r = rad(angle * rotation);
+        const edge = g.cw / 2 * Math.cos(r) + g.ch / 2 * Math.sin(r);
+        const maxOffset = width / 2 - sideMob(width) - edge;
+        const step = Math.min(g.cw * .98, maxOffset / Math.max(1, Math.min(2, maxRel)));
+        g.arc = P.arcMobile.map(([, drop, a], index) => [
+          step * index / g.cw, drop, a * rotation
+        ]);
+        g.xs = 1;
+      }
+
       function geom(){
         const W = stage.clientWidth;
         const desktop = !MOB();
@@ -242,25 +262,76 @@
         if (desktop) desktopGeometry(g);
         root.style.setProperty('--cw', cw + 'px');
         root.style.setProperty('--sa', g.scale);
-        // GIRO DEFINITIVO · parte scoperta del cartiglio di ogni carta nella posa aperta (coordinate della carta, px dal bordo sinistro):
-        // tolgo dalla fascia del nome l'ingombro reale (ruotato) di ogni carta che le sta sopra; il nome si adatta a quella parte e ci si centra.
-        const PO=els.map((_,i)=>pose(i,{open:true,act:-1},g)), Z=els.map((_,i)=>stackOrder(i,desktop));
+        const titles = els.map(el => el.querySelector('.tc__title'));
+        const metrics = titles.map(titleMetrics);
         const clipX=(pts,y0,y1)=>{ const cut=(P,f,k)=>{ const o=[]; for(let q=0;q<P.length;q++){ const A=P[q],B=P[(q+1)%P.length],ia=f(A),ib=f(B);
             if(ia) o.push(A); if(ia!==ib){ const t=(k-A[1])/(B[1]-A[1]); o.push([A[0]+t*(B[0]-A[0]),k]); } } return o; };
           let P=cut(pts,v=>v[1]>=y0,y0); if(P.length) P=cut(P,v=>v[1]<=y1,y1); return P.length?[Math.min(...P.map(v=>v[0])),Math.max(...P.map(v=>v[0]))]:null; };
-        const lims=els.map((li,i)=>{ const t=li.querySelector('.tc__title'),cart=t.parentElement,pad=.036*cw, cl=cart.offsetLeft, cr=cl+cart.offsetWidth;
-          const y0=cart.offsetTop-ch/2, y1=y0+cart.offsetHeight; let segs=[[0,cw]];
-          for(let j=0;j<n;j++){ if(Z[j]<=Z[i]) continue; const a=rad(PO[i].rot), b=rad(PO[j].rot), dx=PO[j].x-PO[i].x, dy=PO[j].y-PO[i].y;
-            const pts=[[-cw/2,-ch/2],[cw/2,-ch/2],[cw/2,ch/2],[-cw/2,ch/2]].map(([u,v])=>{ const X=dx+u*Math.cos(b)-v*Math.sin(b), Y=dy+u*Math.sin(b)+v*Math.cos(b);
-              return [X*Math.cos(a)+Y*Math.sin(a)+cw/2, -X*Math.sin(a)+Y*Math.cos(a)]; });
-            const xs=clipX(pts,y0,y1); if(!xs) continue;
-            segs=segs.flatMap(([s0,e0])=>{ const o=[]; if(xs[0]>s0) o.push([s0,Math.min(e0,xs[0])]); if(xs[1]<e0) o.push([Math.max(s0,xs[1]),e0]); return o.filter(q=>q[1]-q[0]>.5); }); }
-          segs.sort((p,q)=>(q[1]-q[0])-(p[1]-p[0])); const sg=segs[0]||[cw/2,cw/2];
-          return {band:[cl+pad,cr-pad],vis:[Math.max(sg[0]+2,cl+pad),Math.min(sg[1]-2,cr-pad)],mid:(cl+cr)/2}; });
-        fitTexts(root,lims);
-        const tx=els.map((li,i)=>{ const L=lims[i]; if(L.vis[0]<=L.band[0]+.01&&L.vis[1]>=L.band[1]-.01) return 0; const w=Math.min(L.band[1]-L.band[0],natW(li.querySelector('.tc__title')));
-          let c=(L.vis[0]+L.vis[1])/2; c=Math.min(Math.max(c,L.band[0]+w/2),L.band[1]-w/2); return c-L.mid; });
-        els.forEach((el,i)=>el.style.setProperty('--tx',tx[i].toFixed(1)+'px'));
+        function visibleBands() {
+          const poses = els.map((_, i) => pose(i, { open: true, act: -1 }, g));
+          const order = els.map((_, i) => stackOrder(i, desktop));
+          return titles.map((title, i) => {
+            const front = title.parentElement.parentElement;
+            const inset = .036 * cw;
+            const center = title.parentElement.offsetTop + title.offsetTop + front.clientTop +
+              metrics[i].height / 2 - ch / 2;
+            const half = metrics[i].height / 2 + 1;
+            let segments = [[inset, cw - inset]];
+            for (let j = 0; j < n; j++) {
+              if (order[j] < order[i] || (order[j] === order[i] && j <= i)) continue;
+              const a = rad(poses[i].rot), b = rad(poses[j].rot);
+              const dx = poses[j].x - poses[i].x, dy = poses[j].y - poses[i].y;
+              const corners = [[-cw/2,-ch/2],[cw/2,-ch/2],[cw/2,ch/2],[-cw/2,ch/2]].map(([u, v]) => {
+                const x = dx + u * Math.cos(b) - v * Math.sin(b);
+                const y = dy + u * Math.sin(b) + v * Math.cos(b);
+                return [x * Math.cos(a) + y * Math.sin(a) + cw / 2, -x * Math.sin(a) + y * Math.cos(a)];
+              });
+              const covered = clipX(corners, center - half, center + half);
+              if (!covered) continue;
+              const [left, right] = covered;
+              segments = segments.flatMap(([start, end]) => [
+                [start, Math.min(end, left - 1)], [Math.max(start, right + 1), end]
+              ].filter(([from, to]) => to > from));
+            }
+            segments.sort(([a, b], [c, d]) => (d - c) - (b - a));
+            return segments[0] || [cw / 2, cw / 2];
+          });
+        }
+
+        const clearance = bands => Math.min(...bands.map(([left, right], i) =>
+          Math.floor(right - left) - metrics[i].width));
+        let bands = visibleBands();
+        if (clearance(bands) < 0 && innerWidth < 1440) {
+          // Prova prima il passo più ampio consentito dal pannello, poi riduci la rotazione.
+          let best = clearance(bands);
+          let geometry = { ...g };
+          for (const rotation of [1, .75, .5, .25, 0]) {
+            if (desktop) {
+              g.rot = 3 * rotation;
+              desktopGeometry(g, false);
+            } else {
+              mobileGeometry(g, W, rotation);
+            }
+            const candidate = visibleBands();
+            const space = clearance(candidate);
+            if (space > best) {
+              best = space;
+              geometry = { ...g };
+              bands = candidate;
+            }
+            if (space >= 0) break;
+          }
+          Object.assign(g, geometry);
+        }
+
+        els.forEach((el, i) => {
+          const [left, right] = bands[i];
+          const width = Math.floor(right - left);
+          el.style.setProperty('--title-min-width', metrics[i].width + 'px');
+          el.style.setProperty('--title-width', Math.max(metrics[i].width, width) + 'px');
+          el.style.setProperty('--tx', ((left + right - cw) / 2).toFixed(2) + 'px');
+        });
+        fitBacks(root);
         const e=extent(g), top=-e.minY+2, H=Math.ceil(e.maxY-e.minY+4);
         G={W,top,H,H0:H,...g,ext:e};
         stage.style.setProperty('--top',top+'px'); stage.style.height=H+'px';

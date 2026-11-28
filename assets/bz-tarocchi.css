@@ -42,17 +42,6 @@
 .bz-tarocchi .tc__cart{--cpad:max(2.5px,2.5cqw);position:relative;width:calc(100% + 6cqw);margin-inline:-3cqw;padding:3.4cqw var(--cpad) 3.2cqw;border-top:1px solid rgba(201,169,110,.5);border-bottom:1px solid rgba(201,169,110,.5)}
 .bz-tarocchi .tc__cart::before,.bz-tarocchi .tc__cart::after{content:"";position:absolute;left:50%;width:2.6cqw;height:2.6cqw;background:var(--goldl);transform:translate(-50%,-50%) rotate(45deg)}
 .bz-tarocchi .tc__cart::before{top:0}.bz-tarocchi .tc__cart::after{top:100%}
-/* titolo: stesso corpo su tutte le 14 carte e spazio SEMPRE riservato a due righe (2 × 1,16em), centrato in verticale:
-   «Agitazione e rabbia» e «Tristezza e poco slancio» vanno a capo senza spingere il cartiglio né toccare pietre o cornice */
-/* corpo del nome uguale per tutte le carte del mazzo, deciso dalla parola più lunga («Concentrazione»: larga 7,0 em in Baskervville; 7,2 con margine):
-   - deve stare intera su una riga nel cartiglio:            (90cqw − 2·cpad) / 7,2
-   - da 768 in su, sulla carta coperta deve stare nella striscia scoperta (passo 0,79 × carta − 5cqw di bordo − cpad − 4px):
-                                                              (74cqw − 4px − cpad) / 7,2
-   - mai più grande di prima (11,2cqw). Niente sillabazione, niente parole spezzate. */
-/* nome: almeno 9,5px quando il cartiglio lo consente (carte piccole a 360) */
-.bz-tarocchi .tc__title{--tfit:calc((90cqw - 2 * var(--cpad)) / 7.2);display:flex;align-items:center;justify-content:center;min-height:2.32em;
-  font:400 max(min(9.5px,var(--tfit)),min(11.2cqw,var(--tfit)))/1.16 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);color:#f3ead8;text-wrap:balance;white-space:pre-line;hyphens:none;overflow-wrap:normal;word-break:normal}
-@media (min-width:768px){.bz-tarocchi .tc__title{font-size:min(11.2cqw,var(--tfit),calc((74cqw - 4px - var(--cpad)) / 7.2))}}
 .bz-tarocchi .tc__motto{display:block;margin-top:1.6cqw;font:italic 400 7.4cqw/1.2 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);color:rgba(227,203,149,.82)}
 .bz-tarocchi.no-motti .tc__motto{display:none}
 /* pietre: 10px; su carte sotto i ~72px scenderebbero fino a 7cqw per restare dentro la carta (oggi la carta più piccola è 79,5px: sempre 10px) */
@@ -168,9 +157,6 @@
    l'area prende l'altezza che avanza (almeno 78cqw) e il disco ci sta al centro */
 .bz-tarocchi .tc__art{flex:1 1 78cqw;margin:1.5cqw 0 1cqw;--k:min(1.2973cqw,1.6129cqh)}
 .bz-tarocchi .tc__cart{--cpad:1.5cqw;width:100%;margin-inline:0;padding:2.6cqw var(--cpad) 2.6cqw}
-.bz-tarocchi .tc__title{--tfit:calc((92cqw - 2 * var(--cpad)) / 7.2);font-size:max(min(9.5px,var(--tfit)),min(12cqw,var(--tfit)))}
-@media (min-width:768px){.bz-tarocchi .tc__title{font-size:max(min(9.5px,var(--tfit)),min(12cqw,var(--tfit),calc((74cqw - 4px - var(--cpad)) / 7.2)))}}
-
 
 /* 19/11 23:10: su mobile la carta è 3:5 come nel riferimento di Michael (ricerca/iphone-michael-2302/riferimento.png, Gioia 146×242) */
 @media (max-width:767.98px){.bz-tarocchi .deck .tc{aspect-ratio:3/5}}
@@ -198,30 +184,24 @@
 .bz-tarocchi .tc .tc__sym--art img{filter:brightness(1.32) contrast(1.18) saturate(1.15) drop-shadow(0 0 .45px rgba(255,236,180,.95)) drop-shadow(0 0 calc(2.2*var(--k)) rgba(227,203,149,.34))}
 .bz-tarocchi .tc .tc__sym--art img:is(.tc__art-image--amore,.tc__art-image--comunicazione,.tc__art-image--purificazione,.tc__art-image--confusione,.tc__art-image--serenita){
   filter:brightness(1.36) contrast(1.18) saturate(1.15) drop-shadow(0 0 .6px #f3dfa6) drop-shadow(0 0 .6px #f3dfa6) drop-shadow(0 0 calc(2.2*var(--k)) rgba(227,203,149,.34))}
-/* nomi: Baskervville 500 (più marcato e, in questo taglio, più stretto: «Concentrazione» 6,28em), tracking .02em, avorio pieno.
-   Corpo uguale su tutte le carte, deciso da «Concentrazione» (6,55em con il tracking; 6,75 con margine) */
-.bz-tarocchi .tc__title{--tfit:calc((92cqw - 2 * var(--cpad)) / 6.75);font-weight:500;letter-spacing:.02em;color:#fbf4e4;text-shadow:0 1px 2px rgba(0,0,0,.55);
-  font-size:max(min(9.5px,var(--tfit)),min(13cqw,var(--tfit)))}
-@media (min-width:768px){.bz-tarocchi .tc__title{font-size:max(min(9.5px,var(--tfit)),min(13cqw,var(--tfit),calc((74cqw - 4px - var(--cpad)) / 6.75)))}}
-
-/* ==========================================================================
-   GIRO DEFINITIVO (19/11 notte) · regole universali
-   FRONTE · nome: Baskervville 400 (come nei giri approvati), nessun tracking. Il corpo qui è il TETTO;
-   bz-tarocchi.js adatta il nome alla fascia del cartiglio con un minimo di 12px.
-   I nomi più lunghi possono andare a capo.
-   Vale con qualsiasi font (anche il ripiego di sistema, se il webfont non arrivasse).
-   ========================================================================== */
+/* Titolo del fronte: il cartiglio riserva sempre lo spazio per due righe. */
 .bz-tarocchi .tc__title {
-  margin-inline: auto;
-  font-weight: 400;
+  display: block;
+  align-content: center;
+  --title-current-width: max(100%, var(--title-min-width, 0px));
+  width: var(--title-current-width);
+  height: 2.3em;
+  margin-inline: calc((100% - var(--title-current-width)) / 2);
+  font: 400 var(--bz-fs-xs)/1.15 var(--serif);
   letter-spacing: 0;
-  font-size: max(var(--bz-fs-xs), 13cqw);
-  overflow-wrap: anywhere;
-}
-@media (min-width: 768px) {
-  .bz-tarocchi .tc__title {
-    font-size: max(var(--bz-fs-xs), min(13cqw, calc((74cqw - 4px - var(--cpad)) / 7.2)));
-  }
+  color: #fbf4e4;
+  text-shadow: 0 1px 2px rgba(0,0,0,.55);
+  white-space: pre-line;
+  text-wrap: balance;
+  text-align: center;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
 }
 
 /* RETRO · stessa carta del fronte: stesso bordo esterno, stesso filetto interno (3,6cqw, raggio 2,6cqw), stesso raggio.
@@ -317,7 +297,10 @@
 .bz-tarocchi .tc__hit:focus-visible{outline:2px solid #f3e2b6;outline-offset:5px}
 /* titoli delle carte coperte: scivolano a sinistra nella striscia scoperta (mazzo aperto); la carta attiva torna centrata */
 .bz-tarocchi .deck .tc__title{transition:transform var(--title-duration) var(--bz-ease-enter)}
-.bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title{transform:translateX(var(--tx,0px))}
+.bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+  --title-current-width: var(--title-width, 100%);
+  transform: translateX(var(--tx, 0px));
+}
 /* «Apri la carta» (touch): spazio sempre riservato, niente salti di layout */
 .bz-tarocchi .deck__actions{display:flex;justify-content:center;align-items:center;min-height:52px;margin-top:6px}
 .bz-tarocchi .deck__open{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:999px;

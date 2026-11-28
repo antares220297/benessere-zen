@@ -1149,8 +1149,9 @@ html .bz-scope .ritual-section .set-check svg{
   opacity:0;
 }
 html .bz-scope .ritual-section input:checked+.set-check{
-  border-color:var(--bz-gold);
-  background:var(--bz-gold);
+  border:1px solid var(--bz-gold);
+  background:transparent;
+  color:var(--bz-gold);
 }
 html .bz-scope .ritual-section input:checked+.set-check svg{opacity:1}
 html .bz-scope .ritual-section input:focus-visible+.set-check{
