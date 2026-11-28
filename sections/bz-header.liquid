@@ -11,10 +11,10 @@
     {% render 'bz-menu', menu: section.settings.menu %}
   </nav>
   <div class="header-actions">
-    <a data-bz-header-search href="{{ routes.search_url }}" aria-label="{{ section.settings.search_label | default: 'Cerca' | escape }}">{% render 'bz-icon', name: 'hdr-search' %}</a>
-    <a class="bz-header-account" href="{{ routes.account_url }}" aria-label="{{ section.settings.account_label | default: 'Account' | escape }}">{% render 'bz-icon', name: 'hdr-account' %}</a>
+    <a data-bz-header-search href="{{ routes.search_url }}" aria-label="{{ section.settings.search_label | default: 'Cerca' | escape }}">{% render 'bz-icon', name: 'magnifying-glass' %}</a>
+    <a class="bz-header-account" href="{{ routes.account_url }}" aria-label="{{ section.settings.account_label | default: 'Account' | escape }}">{% render 'bz-icon', name: 'user' %}</a>
     <button type="button" data-bz-header-cart="{{ section.settings.cart_label | default: 'Carrello' | escape }}" data-cart-open aria-label="{{ section.settings.cart_label | default: 'Carrello' | escape }}{% if cart.item_count > 0 %}, {{ cart.item_count }} {% if cart.item_count == 1 %}pezzo{% else %}pezzi{% endif %}{% endif %}">
-      {% render 'bz-icon', name: 'hdr-bag' %}
+      {% render 'bz-icon', name: 'bag-simple' %}
       <span class="bz-cart-count" data-cart-count aria-hidden="true"{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>
     </button>
     <button class="menu-toggle" type="button" data-bz-burger aria-label="Apri menu" aria-expanded="false" aria-controls="bz-mobile"><span class="bz-burger-icon" aria-hidden="true"><span></span><span></span><span></span></span></button>
@@ -28,7 +28,7 @@
       {% render 'bz-menu', menu: section.settings.menu %}
       <div class="bz-mobile-tools">
         <a href="{{ routes.search_url }}">{% render 'bz-icon', name: 'search', icon_class: 'bz-ico bz-ico--lg' %} {{ section.settings.search_label | default: 'Cerca' | escape }}</a>
-        <a href="{{ routes.account_url }}">{% render 'bz-icon', name: 'hdr-account' %} {{ section.settings.account_label | default: 'Account' | escape }}</a>
+        <a href="{{ routes.account_url }}">{% render 'bz-icon', name: 'user' %} {{ section.settings.account_label | default: 'Account' | escape }}</a>
         <button type="button" data-cart-open>{% render 'bz-icon', name: 'shopping_bag' %} {{ section.settings.cart_label | default: 'Carrello' | escape }}</button>
       </div>
       <div class="phone-bottom">

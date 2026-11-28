@@ -55,6 +55,10 @@ body:has(.bz-hero) {
 .bz-btn svg {
   width: 16px;
   height: 16px;
+}
+
+.bz-btn svg:where([viewBox="0 0 24 24"]),
+.bz-picked__all svg:where([viewBox="0 0 24 24"]) {
   stroke: currentColor;
   fill: none;
   stroke-width: 1.7;
@@ -206,6 +210,10 @@ body:has(.bz-hero) {
 .bz-card__add svg {
   width: 16px;
   height: 16px;
+}
+
+.bz-hero__add svg:where([viewBox="0 0 24 24"]),
+.bz-card__add svg:where([viewBox="0 0 24 24"]) {
   stroke: currentColor;
   stroke-width: 2;
   fill: none;
@@ -571,13 +579,9 @@ body:has(.bz-hero) {
   text-decoration: none;
 }
 
-.bz-picked__all svg,
-.bz-btn svg {
+.bz-picked__all svg {
   width: 16px;
   height: 16px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.7;
 }
 
 .bz-wave {

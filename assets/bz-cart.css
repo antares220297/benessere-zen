@@ -698,9 +698,6 @@ a.bz-drawer__go.bz-drawer__shop {
 .bz-drawer__go svg {
   width: 16px;
   height: 16px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.7;
 }
 
 .bz-drawer__empty {
