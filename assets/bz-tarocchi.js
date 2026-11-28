@@ -297,7 +297,6 @@
           const original = originalTitles[i];
           const text = s1 ? label(original) : original;
           if (title.textContent !== text) title.textContent = text;
-          if (!s1) title.style.removeProperty('--bz-deck-title-angle');
           if (key === 'senti') title.style.removeProperty('font-size');
         });
 
@@ -391,7 +390,6 @@
         const act=st.active>=0?st.active:st.sel, o={open,act};
         els.forEach((el,i)=>{ const p=pose(i,o,G);
           el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
-          if (G.s1) titles[i].style.setProperty('--bz-deck-title-angle', -p.rot + 'deg');
           const was=el.classList.contains('is-active');
           const zb=stackOrder(i,G.desktop&&open);
           el.style.zIndex=p.isA?50:(was?49:zb); el.classList.toggle('is-active',p.isA);

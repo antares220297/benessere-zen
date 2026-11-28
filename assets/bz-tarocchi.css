@@ -343,7 +343,6 @@
     white-space: nowrap;
     text-wrap: nowrap;
     overflow: visible;
-    rotate: var(--bz-deck-title-angle, 0deg);
   }
   .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
     transform: none;
