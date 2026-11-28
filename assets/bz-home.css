@@ -57,13 +57,6 @@ body:has(.bz-hero) {
   height: 16px;
 }
 
-.bz-btn svg:where([viewBox="0 0 24 24"]),
-.bz-picked__all svg:where([viewBox="0 0 24 24"]) {
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.7;
-}
-
 .bz-btn--gold {
   background: linear-gradient(180deg, var(--goldl), var(--gold));
   color: #17130d;
@@ -210,13 +203,6 @@ body:has(.bz-hero) {
 .bz-card__add svg {
   width: 16px;
   height: 16px;
-}
-
-.bz-hero__add svg:where([viewBox="0 0 24 24"]),
-.bz-card__add svg:where([viewBox="0 0 24 24"]) {
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
 }
 
 .bz-hero__side {

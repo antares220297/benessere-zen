@@ -22,7 +22,7 @@
 <section class="bz bz-404" aria-labelledby="Bz404Title-{{ section.id }}">
   <h1 id="Bz404Title-{{ section.id }}">{{ heading | escape }}</h1>
   <p>{{ text | escape }}</p>
-  <a class="bz-btn bz-btn--gold" href="{{ button_href | escape }}">{{ button_label | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  <a class="bz-btn bz-btn--gold" href="{{ button_href | escape }}">{{ button_label | escape }} {% render 'bz-icon', name: 'arrow_forward' %}</a>
   {%- if card_count > 0 -%}
     <div class="pgrid bz-catalog-grid bz-404__grid">
       {%- for product in available_picks limit: card_count -%}

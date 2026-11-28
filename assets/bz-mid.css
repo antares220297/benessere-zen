@@ -591,9 +591,6 @@
 .bz-intent__cta svg {
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
 }
 
 .bz-intent__card:hover .bz-intent__cta,
@@ -1126,9 +1123,6 @@
 .bz-doors__go svg {
   width: 16px;
   height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
 }
 
 @media (max-width: 860px) {

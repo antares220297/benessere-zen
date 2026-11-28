@@ -70,7 +70,7 @@
           </div>
         {%- endif -%}
         {%- if section.settings.button_label != blank -%}
-          <a class="bz-btn bz-btn--gold" href="{{ section.settings.button_link | default: lead.url }}">{{ section.settings.button_label | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="bz-btn bz-btn--gold" href="{{ section.settings.button_link | default: lead.url }}">{{ section.settings.button_label | escape }} {% render 'bz-icon', name: 'arrow_forward' %}</a>
         {%- endif -%}
       </div>
     </div>
@@ -81,7 +81,7 @@
         <div>
           {%- if section.settings.stat_text != blank -%}<p>{{ section.settings.stat_text | escape }}</p>{%- endif -%}
           {%- if section.settings.stat_link_label != blank and section.settings.stat_link != blank -%}
-            <a class="bz-picked__all bz-bento__more" href="{{ section.settings.stat_link }}">{{ section.settings.stat_link_label | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="bz-picked__all bz-bento__more" href="{{ section.settings.stat_link }}">{{ section.settings.stat_link_label | escape }} {% render 'bz-icon', name: 'arrow_forward' %}</a>
           {%- endif -%}
         </div>
       </div>
@@ -108,7 +108,7 @@
           <form class="bz-card__form bz-bento__add" action="{{ routes.cart_add_url }}" method="post">
             <input type="hidden" name="id" value="{{ feat_variant.id }}">
             <button class="bz-card__add" type="submit" aria-label="Aggiungi {{ featured_name | escape }}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              {% render 'bz-icon', name: 'add' %}
             </button>
           </form>
         {%- endif -%}
@@ -123,7 +123,7 @@
       {%- endif -%}
       <div class="bz-bento__caption">
         <h3>{{ section.settings.side_title | escape }} <em>{{ section.settings.side_accent | escape }}</em></h3>
-        <span class="bz-picked__all">{{ section.settings.side_label | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        <span class="bz-picked__all">{{ section.settings.side_label | escape }} {% render 'bz-icon', name: 'arrow_forward' %}</span>
       </div>
     </a>
 
@@ -155,7 +155,7 @@
           {%- endif -%}
           {%- if block.settings.title != blank -%}<strong>{{ block.settings.title | escape }}</strong>{%- endif -%}
           {%- if block.settings.text != blank -%}<em>{{ block.settings.text | escape }}</em>{%- endif -%}
-          <span class="bz-intent__cta">{{ visit_label | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="bz-intent__cta">{{ visit_label | escape }} {% render 'bz-icon', name: 'arrow_forward' %}</span>
         </a>
       {%- endif -%}
       {%- endif -%}
