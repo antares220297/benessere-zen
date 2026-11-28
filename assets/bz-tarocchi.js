@@ -37,6 +37,7 @@
        carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
     ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965};
   const MOB=()=>innerWidth<768;
+  const S1=()=>!MOB() && innerWidth<1280;
   const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
   const rotNow=()=>MOB()?P.rotMobile:P.rot, curveNow=()=>MOB()?P.curveMobile:P.curve, wideNow=()=>MOB()?P.wideMobile:P.wide, stagNow=()=>MOB()?P.stagMobile:0;
   /* 20/11 00:12 (Michael): mantieni il margine laterale del ventaglio mobile. */
@@ -141,6 +142,8 @@
       if (!n) return null;
       fan.innerHTML=deckCards.map((card,i)=>`<li class="tc tc--${escape(card.slug)}" data-i="${i}"><a class="tc__hit" href="${escape(card.href)}" aria-label="${escape(label(card.title || ''))}, carta ${i+1} di ${n}" data-i="${i}">${face(card,key)}</a></li>`).join('');
       const els=[...fan.children],links=els.map(e=>e.firstElementChild);
+      const titles = els.map(el => el.querySelector('.tc__title'));
+      const originalTitles = titles.map(title => title.textContent);
       const rowsArr=n%2===0?[n/2,n/2]:[Math.floor(n/2),Math.ceil(n/2)];
       let st={open:false,active:-1,sel:-1},G={},lastPtr='mouse',downIdx=-1;
 
@@ -206,6 +209,29 @@
           g.rowGap = Math.max(0, g.rowGap - excess);
         }
       }
+
+      function s1Geometry(width) {
+        const maxRel = (Math.ceil(n / 2) - 1) / 2;
+        const angle = rad(2 * maxRel);
+        let cw = Math.min(154, Math.floor((width - 8) / (1 + 1.925 * maxRel)));
+        const availableStep = () => {
+          const extra = cw * .75 * Math.sin(angle) + 2;
+          return (width - cw - 2 * extra) / Math.max(1, 2 * maxRel);
+        };
+        let step = availableStep();
+        while (step < 120 && cw > 128) {
+          cw -= 2;
+          step = availableStep();
+        }
+        const ch = cw * 1.5;
+        const sp = Math.min(step, cw * .88);
+        const rowGap = Math.round(ch * .94);
+        const curve = 6;
+        const top = 8;
+        const height = top + rowGap + ch + curve * maxRel ** 2 + 10;
+        return { cw, ch, sp, sp3: sp, rot: 2, rowGap, curve, top, height };
+      }
+
       // Misura il fronte con il font corrente, usando gli stessi punti di a capo del cartiglio.
       function titleMetrics(title) {
         const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
@@ -245,7 +271,8 @@
       function geom(){
         const W = stage.clientWidth;
         const desktop = !MOB();
-        const cw = desktop
+        const s1 = S1() ? s1Geometry(W) : null;
+        const cw = s1 ? s1.cw : desktop
           ? Math.round(innerWidth < 1024
             ? 180 + (innerWidth - 768) * 20 / 255
             : Math.min(240, 220 + (innerWidth - 1024) / 20))
@@ -259,10 +286,25 @@
           pushX:MOB() ? 0 : cw * .05, lift:ch * (fine ? .05 : .07),
           scale:desktop || fine ? 1.1 : (MOB() ? 1.3 : 1.15), hw:W / 2 - (MOB() ? P.edgeMobile : P.edge)
         };
-        if (desktop) desktopGeometry(g);
         root.style.setProperty('--cw', cw + 'px');
         root.style.setProperty('--sa', g.scale);
-        const titles = els.map(el => el.querySelector('.tc__title'));
+        titles.forEach((title, i) => {
+          const original = originalTitles[i];
+          const text = s1 ? label(original) : original;
+          if (title.textContent !== text) title.textContent = text;
+          if (!s1) title.style.removeProperty('--bz-deck-title-angle');
+        });
+
+        if (s1) {
+          fitBacks(root);
+          const { top, height } = s1;
+          G = { ...g, ...s1, s1: true, W, H: height, H0: height };
+          stage.style.setProperty('--top', top + 'px');
+          stage.style.height = height + 'px';
+          return;
+        }
+
+        if (desktop) desktopGeometry(g);
         const metrics = titles.map(titleMetrics);
         const clipX=(pts,y0,y1)=>{ const cut=(P,f,k)=>{ const o=[]; for(let q=0;q<P.length;q++){ const A=P[q],B=P[(q+1)%P.length],ia=f(A),ib=f(B);
             if(ia) o.push(A); if(ia!==ib){ const t=(k-A[1])/(B[1]-A[1]); o.push([A[0]+t*(B[0]-A[0]),k]); } } return o; };
@@ -342,6 +384,7 @@
         const act=st.active>=0?st.active:st.sel, o={open,act};
         els.forEach((el,i)=>{ const p=pose(i,o,G);
           el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
+          if (G.s1) titles[i].style.setProperty('--bz-deck-title-angle', -p.rot + 'deg');
           const was=el.classList.contains('is-active');
           const zb=stackOrder(i,G.desktop&&open);
           el.style.zIndex=p.isA?50:(was?49:zb); el.classList.toggle('is-active',p.isA);
@@ -410,7 +453,7 @@
     }
 
     function equalize() {
-      if (decks.length < 2 || section.classList.contains('tar-1col')) return;
+      if (decks.length < 2 || S1() || section.classList.contains('tar-1col')) return;
       const height = Math.max(...decks.map(deck => deck.G.H0));
       for (const deck of decks) {
         const g = deck.G;

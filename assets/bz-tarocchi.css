@@ -309,9 +309,45 @@
 .bz-tarocchi .deck.has-sel .deck__open{opacity:1;transform:none;pointer-events:auto}
 .bz-tarocchi .deck__open:focus-visible{outline:2px solid #f3e2b6;outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.bz-tarocchi .deck__actions{display:none}}
-@media (min-width:768px){
+@media (min-width:1280px){
   .bz-tarocchi .deck{--deck-max-height:520px}
   .bz-tarocchi .deck__body{padding-block:var(--bz-sp-12)}
+}
+@media (768px <= width < 1280px) {
+  .bz-tarocchi .deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bz-tarocchi :is(.deck--des, .deck--senti) .deck__head {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 36px 36px 8px;
+    background: var(--tint);
+  }
+  .bz-tarocchi .deck__head p {
+    max-width: 38em;
+  }
+  .bz-tarocchi :is(.deck--des, .deck--senti) .deck__body {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 20px 20px 28px;
+  }
+  .bz-tarocchi :is(.deck--des, .deck--senti) .deck__body::after {
+    background: linear-gradient(180deg, var(--tint-end), transparent 28%);
+  }
+  .bz-tarocchi .deck .tc__title {
+    width: 100%;
+    height: auto;
+    margin-inline: 0;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-wrap: nowrap;
+    overflow: visible;
+    rotate: var(--bz-deck-title-angle, 0deg);
+  }
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    transform: none;
+  }
 }
 /* una colonna: testo sopra e mazzo sotto, padding e sfumature come Chi siamo sotto i 600px (girate: qui il mazzo sta sotto) */
 .bz-tarocchi.tar-1col .deck,.bz-tarocchi.tar-1col .deck--des{grid-template-columns:minmax(0,1fr)}
