@@ -1142,34 +1142,76 @@ html .bz-scope .ritual-section .ritual-thumb img{
 }
 html .bz-scope .ritual-section .set-check{
   position:absolute;
-  top:6px;
-  left:6px;
+  top:8px;
+  left:8px;
   z-index:1;
   display:grid;
   place-items:center;
-  width:22px;
-  height:22px;
-  border:1.5px solid rgba(238,231,219,.7);
-  border-radius:6px;
-  background:rgba(20,19,18,.72);
+  width:26px;
+  height:26px;
+  border:2px solid color-mix(in srgb, var(--bz-text) 96%, transparent);
+  border-radius:50%;
+  background:color-mix(in srgb, var(--bz-bg) 50%, transparent);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
   color:var(--bz-bg);
+  box-shadow:0 1px 4px rgba(0,0,0,.35);
+  isolation:isolate;
+}
+html .bz-scope .ritual-section .set-check::before{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:50%;
+  z-index:-1;
+  background:var(--bz-text);
+  box-shadow:0 1px 3px rgba(0,0,0,.4),0 3px 10px rgba(0,0,0,.28);
+  opacity:0;
+  transform:scale(.6);
+  transition:opacity 180ms ease,transform 180ms ease;
 }
 html .bz-scope .ritual-section .set-check svg{
-  width:var(--bz-icon-sm);
-  height:var(--bz-icon-sm);
+  width:18px;
+  height:18px;
   opacity:0;
+  transform:scale(.7);
+  transition:opacity 180ms ease,transform 180ms ease;
 }
 html .bz-scope .ritual-section input:checked+.set-check{
-  border:1px solid var(--bz-gold);
+  border:2px solid transparent;
   background:transparent;
-  color:var(--bz-gold);
+  box-shadow:none;
 }
-html .bz-scope .ritual-section input:checked+.set-check svg{opacity:1}
+html .bz-scope .ritual-section input:checked+.set-check::before,
+html .bz-scope .ritual-section input:checked+.set-check svg{
+  opacity:1;
+  transform:scale(1);
+}
 html .bz-scope .ritual-section input:focus-visible+.set-check{
-  outline:var(--bz-focus-width) solid var(--bz-focus-color);
+  outline:var(--bz-focus-width) solid var(--bz-text);
   outline-offset:var(--bz-focus-offset);
 }
-html .bz-scope .ritual-row:has(input:not(:checked)) .ritual-thumb{opacity:.7}
+html .bz-scope .ritual-section .ritual-row-media::after{
+  content:"";
+  position:absolute;
+  inset:-3px;
+  border-radius:calc(var(--bz-r-img) + 3px);
+  border:1px solid color-mix(in srgb, var(--bz-text) 60%, transparent);
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 180ms ease;
+}
+html .bz-scope .ritual-section .ritual-row:has(input:checked) .ritual-row-media::after{
+  opacity:1;
+}
+html .bz-scope .ritual-row:has(input:not(:checked)) .ritual-thumb{opacity:.62}
+@media (prefers-reduced-motion:reduce){
+  html .bz-scope .ritual-section .set-check::before,
+  html .bz-scope .ritual-section .set-check svg,
+  html .bz-scope .ritual-section .ritual-row-media::after{
+    transition:none;
+  }
+}
 html .bz-scope .ritual-section .ritual-item{
   display:flex;
   flex-direction:column;
