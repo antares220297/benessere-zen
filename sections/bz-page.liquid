@@ -7,15 +7,15 @@
     {% render 'bz-main-collections' %}
   {%- elsif page.handle == 'spedizioni' -%}
     <div class="bz-page__body rte">
-      <p>Spediamo da Cento (Ferrara). In Italia la spedizione è gratuita per ordini da {{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€. Sotto quella cifra c'è la spedizione Express a {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€.</p>
-      <p>Il costo esatto lo vedi sempre al pagamento, prima di confermare.</p>
-      <h2>Ritiro in negozio</h2>
-      <p>Se preferisci, paghi sul sito e ritiri in negozio, in Via Marcello Provenzali 1 a Cento (Ferrara). Orari e contatti sono nella pagina <a href="{{ routes.root_url }}{% unless routes.root_url == '/' %}/{% endunless %}pages/il-negozio">Il negozio</a>.</p>
-      {%- if shop.refund_policy.url != blank -%}
-        <p>Per i resi consulta l’<a href="{{ shop.refund_policy.url }}">informativa sui rimborsi</a>.</p>
-      {%- endif -%}
+      <p>Spediamo con BRT, solo in Italia. La consegna richiede da 1 a 3 giorni lavorativi. La spedizione è gratuita per ordini da {{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€; sotto quella cifra costa {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€. Il costo esatto lo vedi sempre al pagamento, prima di confermare.</p>
+      <p>Se preferisci, paghi sul sito e ritiri in negozio, gratis: al pagamento scegli «Ritiro in negozio» e di norma l'ordine è pronto in 4 ore. Indirizzo, orari e contatti sono nella pagina <a href="{{ routes.root_url }}{% unless routes.root_url == '/' %}/{% endunless %}pages/il-negozio">Il negozio</a>.</p>
+      <h2>Resi</h2>
+      <p>Hai 14 giorni dalla ricezione per recedere, senza dirci il motivo. Scrivi a <a href="mailto:info@benesserezen.shop">info@benesserezen.shop</a> con il numero d'ordine: ti rispondiamo con le istruzioni per il reso. Il prodotto deve essere integro, non usato e nella confezione originale, insieme alla ricevuta o a una prova d'acquisto. Non accettiamo pacchi inviati senza una richiesta di reso.</p>
+      <p>La spedizione del reso è a carico tuo. Ti rimborsiamo il prezzo del prodotto e anche la spedizione di andata, quella standard, entro 14 giorni da quando ci comunichi il recesso, sul metodo di pagamento che hai usato.</p>
+      <p>Cosmetici e prodotti per l'igiene che hai aperto non si possono rendere; se sono ancora sigillati, puoi restituirli. Gli incensi e gli altri prodotti si possono rendere se sono integri e non usati.</p>
+      <p>Controlla l'ordine appena arriva: se un pezzo è difettoso, danneggiato o non è quello giusto, scrivici subito. Il testo completo è nell'<a href="{{ shop.refund_policy.url | default: '/policies/refund-policy' | escape }}">informativa sui rimborsi</a>.</p>
       <h2>Chi spedisce</h2>
-      <p>Benessere Zen di Balboni Simona, P. IVA 02091600383. Sede legale in Via Olindo Malagodi 2, 44042 Cento FE.</p>
+      <p>Benessere Zen di Balboni Simona, P. IVA 02091600383. Sede legale: Via Olindo Malagodi 2, 44042 Cento FE.</p>
     </div>
   {%- elsif page.content != blank -%}
     <div class="bz-page__body rte">{{ page.content }}</div>

@@ -35,7 +35,7 @@
             <details name="home-faq-{{ tab_index }}" {% if first_question %}open{% endif %} {{ block.shopify_attributes }}>
               <summary>{{ block.settings.question | escape }}</summary>
               <div class="faq-answer">{%- if block.id == 'faq-0' -%}
-                  <p>La spedizione Express costa {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€, ed è gratuita da {{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€ di spesa.</p>
+                  <p>Spediamo con BRT, solo in Italia. La spedizione costa {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€ ed è gratuita per ordini da {{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€. La consegna richiede da 1 a 3 giorni lavorativi. Il costo esatto lo vedi al pagamento, prima di confermare.</p>
                 {%- else -%}
                   {{ block.settings.answer }}
                 {%- endif -%}</div>

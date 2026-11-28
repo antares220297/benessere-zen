@@ -50,11 +50,11 @@
       <form class="cart-checkout-form" action="{{ routes.cart_url }}" method="post">
         <button class="btn gold checkout" type="submit" name="checkout">{% render 'bz-nav-label', label: 'Vai al pagamento' %}</button>
       </form>
-      <p>Spediamo solo in Italia. Il corriere Express è {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€, gratuito da {{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€.</p>
+      <p>Spediamo con BRT, solo in Italia. La consegna richiede da 1 a 3 giorni lavorativi. La spedizione costa {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€ ed è gratuita da {{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€.</p>
       <div class="pickup-note">
         {% render 'bz-icon', name: 'storefront' %}
         {% render 'bz-open-badge', variant: 'compact', linked: true %}
-        <p><strong>Ritiri un ordine?</strong> Al pagamento scegli <em>Ritiro gratuito in negozio</em>.</p>
+        <p><strong>Ritiri un ordine?</strong> Al pagamento scegli <em>Ritiro in negozio</em>: è gratuito.</p>
       </div>
       <p>{% render 'bz-hours', part: 'summary' %}</p>
     </aside>
