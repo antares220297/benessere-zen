@@ -213,10 +213,11 @@
       function s1Geometry(width) {
         const maxRel = (Math.ceil(n / 2) - 1) / 2;
         const spacedRows = key === 'senti' && n === 6;
-        const widthMaxRel = spacedRows ? 2 : maxRel;
+        const widthMaxRel = maxRel;
         const angle = rad(2 * widthMaxRel);
-        let cw = Math.min(154, Math.floor((width - 8) / (1 + 1.925 * widthMaxRel)));
+        let cw = spacedRows ? 154 : Math.min(154, Math.floor((width - 8) / (1 + 1.925 * widthMaxRel)));
         const availableStep = () => {
+          if (spacedRows) return cw + 12;
           const extra = cw * .75 * Math.sin(angle) + 2;
           return (width - cw - 2 * extra) / Math.max(1, 2 * widthMaxRel);
         };
@@ -226,21 +227,14 @@
           step = availableStep();
         }
         const ch = cw * 1.5;
-        const sp = Math.min(step, cw * .88);
-        const rowGap = Math.round(ch * .94);
+        const sp = spacedRows ? step : Math.min(step, cw * .88);
         const curve = 6;
+        const rowGap = spacedRows
+          ? Math.ceil(ch * Math.cos(angle) + cw * Math.sin(angle) + curve * maxRel ** 2)
+          : Math.round(ch * .94);
         const top = 8;
         const height = top + rowGap + ch + curve * maxRel ** 2 + 10;
-        return { cw, ch, sp, sp3: spacedRows ? cw + 12 : sp, rot: 2, rowGap, curve, top, height };
-      }
-
-      function fitS1SentiTitles() {
-        const needsSmallerTitles = titles.some(title =>
-          natW(title, 'nowrap') + 12 > parseFloat(getComputedStyle(title.parentElement).width)
-        );
-        if (needsSmallerTitles) {
-          titles.forEach(title => { title.style.fontSize = '12.5px'; });
-        }
+        return { cw, ch, sp, sp3: sp, rot: 2, rowGap, curve, top, height };
       }
 
       // Misura il fronte con il font corrente, usando gli stessi punti di a capo del cartiglio.
@@ -308,7 +302,7 @@
         });
 
         if (s1) {
-          if (key === 'senti') fitS1SentiTitles();
+          if (key === 'senti') titles.forEach(title => { title.style.fontSize = '12.5px'; });
           fitBacks(root);
           const { top, height } = s1;
           G = { ...g, ...s1, s1: true, W, H: height, H0: height };
