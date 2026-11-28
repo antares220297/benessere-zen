@@ -356,6 +356,29 @@
 @media (max-width:767.98px){
   .bz-tarocchi .tar-table{gap:54px}
   .bz-tarocchi .deck__more{font-size:13px}
+  .bz-tarocchi .tc__cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: calc(2.3em + 5.2cqw);
+  }
+  .bz-tarocchi .deck .tc__title,
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    width: max-content;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    font-size: var(--bz-mobile-title-size, 11px);
+    letter-spacing: -.03em;
+    text-align: center;
+    white-space: nowrap;
+    text-wrap: nowrap;
+    -webkit-hyphens: none;
+    hyphens: none;
+    overflow: visible;
+    transform: none;
+  }
 }
 .bz-tarocchi .tar-credit{margin:18px 0 0;text-align:center;font:400 12px/1.4 var(--sans);color:var(--mute,#958d7f)}
 .bz-tarocchi .tar-credit a{color:inherit}

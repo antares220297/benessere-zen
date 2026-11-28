@@ -10,6 +10,16 @@
   const rad = degrees => degrees * Math.PI / 180;
   const plainTitle = title => title.replace(/\u00ad/g, '');
   const label = title => plainTitle(title).replace(/\s+/g, ' ').trim();
+  const mobileDesOrder = [
+    'intuizione', 'gioia', 'abbondanza', 'concentrazione', 'comunicazione',
+    'coraggio', 'amore', 'protezione', 'purificazione', 'serenita'
+  ];
+  const mobileDesSlots = new Map(mobileDesOrder.map((slug, slot) => [slug, slot]));
+  const mobileTitles = new Map([
+    ['concentrazione', 'Focus'], ['comunicazione', 'Dialogo'], ['purificazione', 'Purezza'],
+    ['agitazione', 'Rabbia'], ['tristezza', 'Tristezza'], ['blocco', 'Blocco']
+  ]);
+  const clamp01 = value => Math.max(0, Math.min(1, value));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -50,9 +60,6 @@
     const targetWidth = (width - 2 * sideMob(width)) / (2 * extent);
     return Math.floor(Math.max(targetWidth, referenceWidth * P.cwShrink) * 10) / 10;
   }
-  /* telefoni stretti (sotto ~410px): la carta non scende sotto cwMinRef (72px); l'arco si stringe in larghezza quanto serve */
-  function arcSqueeze(W,cw,ch){ const [tx,,ro]=P.arcMobile[2], r=rad(ro), ext=cw/2*Math.cos(r)+ch/2*Math.sin(r);
-    return Math.min(1,(W/2-sideMob(W)-ext)/(tx*cw)); }
   function init(section) {
     if (instances.has(section)) return;
 
@@ -144,11 +151,23 @@
       const els=[...fan.children],links=els.map(e=>e.firstElementChild);
       const titles = els.map(el => el.querySelector('.tc__title'));
       const originalTitles = titles.map(title => title.textContent);
+      const mobileSlots = [];
+      if (key === 'desideri') {
+        const rank = card => mobileDesSlots.get(card.slug) ?? mobileDesSlots.size;
+        deckCards.map((_, i) => i)
+          .sort((a, b) => rank(deckCards[a]) - rank(deckCards[b]))
+          .forEach((i, slot) => { mobileSlots[i] = slot; });
+      }
       const rowsArr=n%2===0?[n/2,n/2]:[Math.floor(n/2),Math.ceil(n/2)];
       let st={open:false,active:-1,sel:-1},G={},lastPtr='mouse',downIdx=-1;
 
       /* posa di una carta (serve sia al disegno sia al calcolo dell'ingombro) */
-      function rowOf(i){ let s=0,r=0; while(i>=s+rowsArr[r]){ s+=rowsArr[r]; r++; } return [r,i-s]; }
+      function rowOf(i) {
+        let col = MOB() ? (mobileSlots[i] ?? i) : i;
+        let row = 0;
+        while (col >= rowsArr[row]) col -= rowsArr[row++];
+        return [row, col];
+      }
       function stackOrder(i, upperRowFirst) {
         const [row, col] = rowOf(i);
         const rel = col - (rowsArr[row] - 1) / 2;
@@ -165,7 +184,7 @@
           const index = cnt > 5 ? Math.abs(rel)*2/edge : Math.abs(rel);
           const t=g.arc[Math.round(index)], sg=Math.sign(rel);
           const offset = index % 1 === 0 ? t : g.arc[Math.floor(index)].map((value,j) => value+(g.arc[Math.ceil(index)][j]-value)*(index%1));
-          x=sg*offset[0]*g.cw*(cnt>3?g.xs:1); a=sg*offset[2]; y=row*g.rowGap+offset[1]*g.ch; }
+          x=sg*offset[0]*g.cw; a=sg*offset[2]; y=row*g.rowGap+offset[1]*g.ch; }
         const isA=i===act;
         if (act >= 0 && !isA && rowOf(act)[0] === row && g.pushX) {
           const angle = rad(a);
@@ -260,17 +279,28 @@
         return { width: high + 1, height: 2 * lineHeight };
       }
 
-      function mobileGeometry(g, width, rotation) {
+      function mobileGeometry(g, width, viewportWidth) {
         const maxRel = (Math.ceil(n / 2) - 1) / 2;
-        const [, , angle] = P.arcMobile[Math.min(2, Math.ceil(maxRel))];
-        const r = rad(angle * rotation);
+        const angleT = key === 'desideri' ? clamp01((390 - viewportWidth) / 15) : 0;
+        const reductions = [0, 1.5, 2.5];
+        const angles = P.arcMobile.map(([, , angle], index) => angle * .75 - reductions[index] * angleT);
+        const r = rad(angles[maxRel >= 2 ? 2 : 1]);
         const edge = g.cw / 2 * Math.cos(r) + g.ch / 2 * Math.sin(r);
         const maxOffset = width / 2 - sideMob(width) - edge;
-        const step = Math.min(g.cw * .98, maxOffset / Math.max(1, Math.min(2, maxRel)));
-        g.arc = P.arcMobile.map(([, drop, a], index) => [
-          step * index / g.cw, drop, a * rotation
+        const step = Math.min(g.cw * .98, Math.max(0, maxOffset / Math.max(1, Math.min(2, maxRel))));
+        g.arc = P.arcMobile.map(([, drop], index) => [
+          step * index / g.cw, drop, angles[index]
         ]);
-        g.xs = 1;
+      }
+
+      function finishGeometry(g, width) {
+        fitBacks(root);
+        const bounds = extent(g);
+        const top = -bounds.minY + 2;
+        const height = Math.ceil(bounds.maxY - bounds.minY + 4);
+        G = { W: width, top, H: height, H0: height, ...g, ext: bounds };
+        stage.style.setProperty('--top', top + 'px');
+        stage.style.height = height + 'px';
       }
 
       function geom(){
@@ -287,7 +317,7 @@
         const g = {
           cw, ch, sp: cw * P.spMobile, sp3: cw * P.sp3Mobile, desktop, rot:desktop ? 3 : rotNow(), wide:wideNow(), stag:stagNow(),
           rowGap:ch * (MOB() ? P.rowGapRef : P.rowGap), arc:MOB() ? P.arcMobile : null,
-          xs:MOB() ? arcSqueeze(W,cw,ch) : 1, curve:ch * (desktop ? .01 : curveNow()), ck:.34,
+          curve:ch * (desktop ? .01 : curveNow()), ck:.34,
           pushX:MOB() ? 0 : cw * .05, lift:ch * (fine ? .05 : .07),
           scale:desktop || fine ? 1.1 : (MOB() ? 1.3 : 1.15), hw:W / 2 - (MOB() ? P.edgeMobile : P.edge)
         };
@@ -295,10 +325,23 @@
         root.style.setProperty('--sa', g.scale);
         titles.forEach((title, i) => {
           const original = originalTitles[i];
-          const text = s1 ? label(original) : original;
+          const text = desktop ? (s1 ? label(original) : original)
+            : (mobileTitles.get(deckCards[i].slug) ?? label(original));
           if (title.textContent !== text) title.textContent = text;
           if (key === 'senti') title.style.removeProperty('font-size');
         });
+
+        if (!desktop) {
+          const viewportWidth = document.documentElement.clientWidth;
+          if (key === 'desideri') {
+            const fontT = clamp01((430 - viewportWidth) / 55);
+            root.style.setProperty('--bz-mobile-title-size', (11 - .5 * fontT).toFixed(2) + 'px');
+          }
+          mobileGeometry(g, W, viewportWidth);
+          finishGeometry(g, W);
+          return;
+        }
+        root.style.removeProperty('--bz-mobile-title-size');
 
         if (s1) {
           if (key === 'senti') titles.forEach(title => { title.style.fontSize = '12.5px'; });
@@ -310,7 +353,7 @@
           return;
         }
 
-        if (desktop) desktopGeometry(g);
+        desktopGeometry(g);
         const metrics = titles.map(titleMetrics);
         const clipX=(pts,y0,y1)=>{ const cut=(P,f,k)=>{ const o=[]; for(let q=0;q<P.length;q++){ const A=P[q],B=P[(q+1)%P.length],ia=f(A),ib=f(B);
             if(ia) o.push(A); if(ia!==ib){ const t=(k-A[1])/(B[1]-A[1]); o.push([A[0]+t*(B[0]-A[0]),k]); } } return o; };
@@ -354,12 +397,8 @@
           let best = clearance(bands);
           let geometry = { ...g };
           for (const rotation of [1, .75, .5, .25, 0]) {
-            if (desktop) {
-              g.rot = 3 * rotation;
-              desktopGeometry(g, false);
-            } else {
-              mobileGeometry(g, W, rotation);
-            }
+            g.rot = 3 * rotation;
+            desktopGeometry(g, false);
             const candidate = visibleBands();
             const space = clearance(candidate);
             if (space > best) {
@@ -379,10 +418,7 @@
           el.style.setProperty('--title-width', Math.max(metrics[i].width, width) + 'px');
           el.style.setProperty('--tx', ((left + right - cw) / 2).toFixed(2) + 'px');
         });
-        fitBacks(root);
-        const e=extent(g), top=-e.minY+2, H=Math.ceil(e.maxY-e.minY+4);
-        G={W,top,H,H0:H,...g,ext:e};
-        stage.style.setProperty('--top',top+'px'); stage.style.height=H+'px';
+        finishGeometry(g, W);
       }
       function render(instant){
         const open=st.open||RM.matches;
