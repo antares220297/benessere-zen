@@ -14,7 +14,7 @@
       <p>{% render 'bz-hours', part: 'footer' %}</p>
     </div>
     {%- for block in section.blocks -%}
-        <details open {{ block.shopify_attributes }}>
+        <details open{% if block.id == 'col-help' and block.settings.link_1 == '/pages/spedizioni' %} class="bz-footer-help"{% endif %} {{ block.shopify_attributes }}>
           <summary>{{ block.settings.heading | escape }}</summary>
           {%- if block.type == 'payments' -%}
             {%- assign pays = block.settings.methods | split: ',' -%}

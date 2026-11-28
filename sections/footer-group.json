@@ -44,14 +44,14 @@
           "type": "links",
           "settings": {
             "heading": "Aiuto",
-            "label_1": "Resi",
-            "link_1": "/policies/refund-policy",
-            "label_2": "Contatti",
-            "link_2": "/pages/contact",
-            "label_3": "",
-            "link_3": "",
-            "label_4": "",
-            "link_4": ""
+            "label_1": "Spedizioni",
+            "link_1": "/pages/spedizioni",
+            "label_2": "Resi",
+            "link_2": "/policies/refund-policy",
+            "label_3": "Domande frequenti",
+            "link_3": "/pages/faq",
+            "label_4": "Contatti",
+            "link_4": "/pages/contact"
           }
         },
         "col-social": {
