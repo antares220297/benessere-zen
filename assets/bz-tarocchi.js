@@ -212,11 +212,13 @@
 
       function s1Geometry(width) {
         const maxRel = (Math.ceil(n / 2) - 1) / 2;
-        const angle = rad(2 * maxRel);
-        let cw = Math.min(154, Math.floor((width - 8) / (1 + 1.925 * maxRel)));
+        const spacedRows = key === 'senti' && n === 6;
+        const widthMaxRel = spacedRows ? 2 : maxRel;
+        const angle = rad(2 * widthMaxRel);
+        let cw = Math.min(154, Math.floor((width - 8) / (1 + 1.925 * widthMaxRel)));
         const availableStep = () => {
           const extra = cw * .75 * Math.sin(angle) + 2;
-          return (width - cw - 2 * extra) / Math.max(1, 2 * maxRel);
+          return (width - cw - 2 * extra) / Math.max(1, 2 * widthMaxRel);
         };
         let step = availableStep();
         while (step < 120 && cw > 128) {
@@ -229,7 +231,16 @@
         const curve = 6;
         const top = 8;
         const height = top + rowGap + ch + curve * maxRel ** 2 + 10;
-        return { cw, ch, sp, sp3: sp, rot: 2, rowGap, curve, top, height };
+        return { cw, ch, sp, sp3: spacedRows ? cw + 12 : sp, rot: 2, rowGap, curve, top, height };
+      }
+
+      function fitS1SentiTitles() {
+        const needsSmallerTitles = titles.some(title =>
+          natW(title, 'nowrap') + 12 > parseFloat(getComputedStyle(title.parentElement).width)
+        );
+        if (needsSmallerTitles) {
+          titles.forEach(title => { title.style.fontSize = '12.5px'; });
+        }
       }
 
       // Misura il fronte con il font corrente, usando gli stessi punti di a capo del cartiglio.
@@ -293,9 +304,11 @@
           const text = s1 ? label(original) : original;
           if (title.textContent !== text) title.textContent = text;
           if (!s1) title.style.removeProperty('--bz-deck-title-angle');
+          if (key === 'senti') title.style.removeProperty('font-size');
         });
 
         if (s1) {
+          if (key === 'senti') fitS1SentiTitles();
           fitBacks(root);
           const { top, height } = s1;
           G = { ...g, ...s1, s1: true, W, H: height, H0: height };
