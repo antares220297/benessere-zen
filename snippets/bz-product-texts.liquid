@@ -61,12 +61,12 @@ variant.group=Variante
   {%- liquid
     assign prefix = id | append: '='
     for entry in entries
-      assign entry = entry | strip
-      assign key = entry | split: '=' | first
+      assign clean = entry | strip
+      assign key = clean | split: '=' | first
       if key != id
         continue
       endif
-      assign value = entry | remove_first: prefix
+      assign value = clean | remove_first: prefix
       case id
         when 'ritual.title_html'
           echo value | escape | replace: '&lt;em&gt;', '<em>' | replace: '&lt;/em&gt;', '</em>'
@@ -95,10 +95,10 @@ variant.group=Variante
   <script type="application/json" data-bz-purchase-texts>
     {
       {%- for entry in entries %}
-        {%- assign entry = entry | strip -%}
-        {%- assign key = entry | split: '=' | first -%}
+        {%- assign clean = entry | strip -%}
+        {%- assign key = clean | split: '=' | first -%}
         {%- assign prefix = key | append: '=' -%}
-        {%- assign value = entry | remove_first: prefix -%}
+        {%- assign value = clean | remove_first: prefix -%}
         {{ key | json }}: {{ value | json | replace: '<', '\u003c' }}{% unless forloop.last %},{% endunless %}
       {%- endfor %}
     }
