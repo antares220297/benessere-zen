@@ -3,7 +3,6 @@ main.bz-main.bz-page-faq {
 }
 
 html .bz-scope .bz-faq-page {
-  --bz-dur-ui: 250ms;
   box-sizing: border-box;
   max-width: var(--bz-container-max);
   margin-inline: auto;
