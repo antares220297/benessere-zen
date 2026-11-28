@@ -14,25 +14,45 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
 
-  const P = { rowGap: 1.02, wide: 1, edge: 16 };
-  const MOBILE_CW = 80;
-  const MOBILE_ARC = [[0, 0, 0], [.893, .087, 12.35], [1.770, .277, 19.1]];
-  const MOBILE_ROW_GAP = 1.124;
-  const MOBILE_DESIDERI = [
-    'abbondanza', 'amore', 'gioia', 'comunicazione', 'protezione',
-    'intuizione', 'concentrazione', 'purificazione', 'serenita', 'coraggio'
-  ];
-  const MOBILE_TITLES = new Map(Object.entries({
-    comunicazione: 'Dialogo',
-    concentrazione: 'Focus',
-    purificazione: 'Purezza',
-    agitazione: 'Rabbia',
-    tristezza: 'Tristezza',
-    blocco: 'Blocco'
-  }));
+  /* geometria comune ai due mazzi.
+     rot: gradi per posizione nella fila; curve: discesa delle carte esterne (× altezza carta); rowGap: distanza tra le file (× altezza);
+     wide: la fila sotto è più larga; sp: passo tra le carte (× larghezza) che lascia leggere per intero i nomi delle carte coperte a 1440
+     (0,6 sotto i 768px, dove i nomi coperti sono parziali come in M1); fw: il mazzo da 10 occupa l'85% della colonna; cap: carta massima. */
+  /* 19/11 sera (Michael da iPhone): carte più grandi.
+     Sotto i 768px il 5+5 aperto riempie il pannello lasciando sideMobile (18px) per lato; passo 0,5: la striscia scoperta di ogni carta
+     resta larga come prima (0,5 × 94 ≈ 0,6 × 79 = 47px a 390), le carte crescono del 19%. Il 3+3 usa la stessa carta.
+     Da 768 in su il 10 occupa il 92% della colonna (era 85%), tetto 156px (era 140): sempre ≥ 16px dal bordo del pannello.
+     edge: distanza minima della carta estratta (ingrandita) dal bordo dello stage. */
+  /* 19/11 notte (Michael: «allargare un po' tutte… trovare l'equilibrio»).
+     Mobile: file da 3 a passo 0,8 (nomi interi, la carta non cambia); file da 5 da 0,5 a 0,55 (carta −6%).
+     Per avere ≥85% di nome anche su Concentrazione/Comunicazione nel 5+5 servirebbe passo 0,73 → carta 72,5px a 390: nome 8,1px e le pietre (10px)
+     non ci stanno più (il disco scende al 12% della carta). Misure in shots/finale-pannelli/controlli.md.
+     Desktop: file da 3 a passo 0,95; quando la carta è al tetto anche il passo del 5+5 cresce fino a spMax. */
+  /* 19/11 22:45 (riferimento di Michael, ricerca/iphone-michael-2158/rif-arco-michael.png): su mobile ogni fila è un arco a mano di carte.
+     Carta centrale dritta e più alta, laterali ±6° e ±12° (rotMobile 6 per posizione) con caduta 0,07 × altezza × posizione² (0,07 e 0,28);
+     carte quasi affiancate (passo 0,78 della carta nel 5+5, 0,85 nel 3+3; nomi coperti ≥ 85%), fila sotto uguale (wideMobile 1), file distanziate 1,1 × altezza. Il 3+3 segue la stessa logica.
+     Desktop invariato. */
+  const P={rowGap:1.02,wide:1,spMobile:.78,sp3Mobile:.85,edge:16,edgeMobile:8,rotMobile:6,curveMobile:.07,wideMobile:1,stagMobile:0,
+    /* 19/11 23:10: mobile misurato carta per carta su ricerca/iphone-michael-2302/riferimento.png (Gioia 146×242 px immagine, pannello 732 px):
+       carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
+    ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965};
   const MOB=()=>innerWidth<768;
   const S1=()=>!MOB() && innerWidth<1280;
-
+  const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
+  const rotNow=()=>MOB()?P.rotMobile:P.rot, curveNow=()=>MOB()?P.curveMobile:P.curve, wideNow=()=>MOB()?P.wideMobile:P.wide, stagNow=()=>MOB()?P.stagMobile:0;
+  /* 20/11 00:12 (Michael): mantieni il margine laterale del ventaglio mobile. */
+  const sideMob=W=>Math.max(7,Math.min(11,7+(W-318)/70*4));
+  function fitMobile(width) {
+    const [offset, , rotation] = P.arcMobile[2];
+    const angle = rad(rotation);
+    const extent = offset + .5 * Math.cos(angle) + RAT() / 2 * Math.sin(angle);
+    const referenceWidth = Math.max(P.cwMinRef, (width - 2 * P.sideRef) / (2 * extent));
+    const targetWidth = (width - 2 * sideMob(width)) / (2 * extent);
+    return Math.floor(Math.max(targetWidth, referenceWidth * P.cwShrink) * 10) / 10;
+  }
+  /* telefoni stretti (sotto ~410px): la carta non scende sotto cwMinRef (72px); l'arco si stringe in larghezza quanto serve */
+  function arcSqueeze(W,cw,ch){ const [tx,,ro]=P.arcMobile[2], r=rad(ro), ext=cw/2*Math.cos(r)+ch/2*Math.sin(r);
+    return Math.min(1,(W/2-sideMob(W)-ext)/(tx*cw)); }
   function init(section) {
     if (instances.has(section)) return;
 
@@ -125,43 +145,29 @@
       const titles = els.map(el => el.querySelector('.tc__title'));
       const originalTitles = titles.map(title => title.textContent);
       const rowsArr=n%2===0?[n/2,n/2]:[Math.floor(n/2),Math.ceil(n/2)];
-      let mobileSlots;
       let st={open:false,active:-1,sel:-1},G={},lastPtr='mouse',downIdx=-1;
 
       /* posa di una carta (serve sia al disegno sia al calcolo dell'ingombro) */
       function rowOf(i){ let s=0,r=0; while(i>=s+rowsArr[r]){ s+=rowsArr[r]; r++; } return [r,i-s]; }
-      function rowOfCard(i) {
-        return rowOf(mobileSlots?.[i] ?? i);
-      }
       function stackOrder(i, upperRowFirst) {
-        const [row, col] = rowOfCard(i);
+        const [row, col] = rowOf(i);
         const rel = col - (rowsArr[row] - 1) / 2;
         // On desktop the upper row covers the top of the lower cards, leaving both rows' titles exposed.
         return 11 + (upperRowFirst ? 1 - row : row) * 12 - Math.round(Math.abs(rel) * 2);
       }
       function pose(i,o,g){
-        const open=o.open, act=open?o.act:-1, [row,col]=rowOfCard(i), cnt=rowsArr[row], rel=col-(cnt-1)/2;
+        const open=o.open, act=open?o.act:-1, [row,col]=rowOf(i), cnt=rowsArr[row], rel=col-(cnt-1)/2;
         // riposo: pila ordinata a fronte in su al centro, a metà tra le due file (ogni carta 0,6px sopra la precedente)
         if(!open) return {rel,isA:false,x:0,y:g.rowGap/2-i*.6,rot:0,sc:1};
-        let x, a, y;
-        if (g.arc) {
-          const index = cnt > 5 ? Math.abs(rel) * 2 / ((cnt - 1) / 2) : Math.abs(rel);
-          const lower = g.arc[Math.floor(index)];
-          const upper = g.arc[Math.ceil(index)];
-          const [offset, drop, angle] = lower.map((value, j) => value + (upper[j] - value) * (index % 1));
-          const side = Math.sign(rel);
-          x = side * offset;
-          a = side * angle;
-          y = row * g.rowGap + drop * g.ch;
-        } else {
-          const wf = row === rowsArr.length - 1 ? g.wide : 1;
-          const stagger = rowsArr.length > 1 ? (row === 0 ? 1 : -1) * g.stag / 2 : 0;
-          x = (rel * wf * Math.min(1, 4 / Math.max(1, cnt - 1)) + stagger) * (cnt <= 3 ? g.sp3 : g.sp);
-          a = rel * g.rot;
-          y = row * g.rowGap + g.curve * rel * rel;
-        }
+        const k=open?1:g.ck, wf=row===rowsArr.length-1?g.wide:1, st=rowsArr.length>1?(row===0?1:-1)*g.stag/2:0;
+        let x=(rel*wf*Math.min(1,4/Math.max(1,cnt-1))+st)*(cnt<=3?g.sp3:g.sp)*k, a=rel*g.rot*(open?1:.45), y=row*g.rowGap+g.curve*rel*rel*(open?1:.45)+(open?0:g.ch*.03);
+        if(g.arc){ const edge = (cnt-1)/2;
+          const index = cnt > 5 ? Math.abs(rel)*2/edge : Math.abs(rel);
+          const t=g.arc[Math.round(index)], sg=Math.sign(rel);
+          const offset = index % 1 === 0 ? t : g.arc[Math.floor(index)].map((value,j) => value+(g.arc[Math.ceil(index)][j]-value)*(index%1));
+          x=sg*offset[0]*g.cw*(cnt>3?g.xs:1); a=sg*offset[2]; y=row*g.rowGap+offset[1]*g.ch; }
         const isA=i===act;
-        if (act >= 0 && !isA && rowOfCard(act)[0] === row && g.pushX) {
+        if (act >= 0 && !isA && rowOf(act)[0] === row && g.pushX) {
           const angle = rad(a);
           const edge = .97 * (g.cw / 2 * Math.cos(angle) + g.ch / 2 * Math.abs(Math.sin(angle)));
           const limit = Math.max(0, g.hw - edge);
@@ -177,9 +183,9 @@
         return {rel,isA,x,y,rot,sc};
       }
       const states=()=>{ const S=[{open:false,act:-1},{open:true,act:-1}]; for(let j=0;j<n;j++) S.push({open:true,act:j}); return S; };
-      /* ingombro delle pose richieste. Coordinate: x dal centro dello stage, y dal top delle carte */
-      function extent(g, configurations = states()){ let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
-        for(const o of configurations) for(let i=0;i<n;i++){ const p=pose(i,o,g), r=rad(p.rot), c=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r));
+      /* ingombro su tutti gli stati raggiungibili. Coordinate: x dal centro dello stage, y dal top delle carte */
+      function extent(g){ let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+        for(const o of states()) for(let i=0;i<n;i++){ const p=pose(i,o,g), r=rad(p.rot), c=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r));
           const ex=p.sc*(g.cw/2*c+g.ch/2*sn), ey=p.sc*(g.cw/2*sn+g.ch/2*c), cy=p.y+g.ch/2;
           minX=Math.min(minX,p.x-ex); maxX=Math.max(maxX,p.x+ex); minY=Math.min(minY,cy-ey); maxY=Math.max(maxY,cy+ey); }
         return {minX,maxX,minY,maxY,w:Math.max(-minX,maxX)}; }
@@ -254,77 +260,36 @@
         return { width: high + 1, height: 2 * lineHeight };
       }
 
-      function mobileGeometry(width) {
-        const cw = MOBILE_CW;
-        const ch = cw * (5 / 3);
-        const rowGap = ch * MOBILE_ROW_GAP;
-        const rotK = key === 'desideri' ? .40 : .75;
-        const maxRel = (Math.max(...rowsArr) - 1) / 2;
-        const angle = rad(MOBILE_ARC[Math.min(2, Math.ceil(maxRel))][2] * rotK);
-        const flare = cw / 2 * Math.cos(angle) + ch / 2 * Math.sin(angle);
-        const panel = root.getBoundingClientRect();
-        const stageRect = stage.getBoundingClientRect();
-        const insetL = stageRect.left - panel.left;
-        const insetR = panel.right - stageRect.right;
-        const half = width / 2;
-        const maxStep = (half + Math.min(insetL, insetR) - 10 - flare) / Math.max(1, maxRel);
-        const step = Math.min(cw * .98, Math.max(0, maxStep));
-        const arc = MOBILE_ARC.map(([, drop, rotation], i) => [step * i, drop, rotation * rotK]);
-        const fine = FINE.matches;
-        const g = {
-          cw, ch, rowGap, arc, desktop: false,
-          scale: fine ? 1.1 : 1.3,
-          lift: ch * (fine ? .05 : .07),
-          hw: half - 8
-        };
-        const bounds = extent(g, [{ open: true, act: -1 }]);
-        const top = -bounds.minY + 8;
-        const H = Math.ceil(bounds.maxY - bounds.minY + 16);
-        return { ...g, W: width, top, H, H0: H };
+      function mobileGeometry(g, width, rotation) {
+        const maxRel = (Math.ceil(n / 2) - 1) / 2;
+        const [, , angle] = P.arcMobile[Math.min(2, Math.ceil(maxRel))];
+        const r = rad(angle * rotation);
+        const edge = g.cw / 2 * Math.cos(r) + g.ch / 2 * Math.sin(r);
+        const maxOffset = width / 2 - sideMob(width) - edge;
+        const step = Math.min(g.cw * .98, maxOffset / Math.max(1, Math.min(2, maxRel)));
+        g.arc = P.arcMobile.map(([, drop, a], index) => [
+          step * index / g.cw, drop, a * rotation
+        ]);
+        g.xs = 1;
       }
 
       function geom(){
         const W = stage.clientWidth;
-        if (MOB()) {
-          if (key === 'desideri' && !mobileSlots) {
-            const ranks = deckCards.map(({ slug }, i) => {
-              const rank = MOBILE_DESIDERI.indexOf(slug);
-              return rank < 0 ? MOBILE_DESIDERI.length + i : rank;
-            });
-            mobileSlots = [];
-            ranks.map((_, i) => i).sort((a, b) => ranks[a] - ranks[b])
-              .forEach((i, slot) => { mobileSlots[i] = slot; });
-          }
-          G = mobileGeometry(W);
-          root.dataset.cw = G.cw;
-          root.style.setProperty('--cw', G.cw + 'px');
-          root.style.setProperty('--sa', G.scale);
-          stage.style.setProperty('--top', G.top + 'px');
-          stage.style.height = G.H + 'px';
-          titles.forEach((title, i) => {
-            const text = MOBILE_TITLES.get(deckCards[i].slug) ?? label(originalTitles[i]);
-            if (title.textContent !== text) title.textContent = text;
-            if (key === 'senti') title.style.removeProperty('font-size');
-          });
-          fitBacks(root);
-          return;
-        }
-
-        if (!G.desktop && G.cw) {
-          mobileSlots = undefined;
-          delete root.dataset.cw;
-        }
+        const desktop = !MOB();
         const s1 = S1() ? s1Geometry(W) : null;
-        const cw = s1 ? s1.cw : Math.round(innerWidth < 1024
-          ? 180 + (innerWidth - 768) * 20 / 255
-          : Math.min(240, 220 + (innerWidth - 1024) / 20));
-        const ch = cw * 1.5;
+        const cw = s1 ? s1.cw : desktop
+          ? Math.round(innerWidth < 1024
+            ? 180 + (innerWidth - 768) * 20 / 255
+            : Math.min(240, 220 + (innerWidth - 1024) / 20))
+          : fitMobile(W);
+        const ch = cw * RAT();
         const fine = FINE.matches;
         const g = {
-          cw, ch, desktop: true, rot: 3, wide: P.wide, stag: 0,
-          rowGap: ch * P.rowGap, curve: ch * .01,
-          pushX: cw * .05, lift: ch * (fine ? .05 : .07),
-          scale: 1.1, hw: W / 2 - P.edge
+          cw, ch, sp: cw * P.spMobile, sp3: cw * P.sp3Mobile, desktop, rot:desktop ? 3 : rotNow(), wide:wideNow(), stag:stagNow(),
+          rowGap:ch * (MOB() ? P.rowGapRef : P.rowGap), arc:MOB() ? P.arcMobile : null,
+          xs:MOB() ? arcSqueeze(W,cw,ch) : 1, curve:ch * (desktop ? .01 : curveNow()), ck:.34,
+          pushX:MOB() ? 0 : cw * .05, lift:ch * (fine ? .05 : .07),
+          scale:desktop || fine ? 1.1 : (MOB() ? 1.3 : 1.15), hw:W / 2 - (MOB() ? P.edgeMobile : P.edge)
         };
         root.style.setProperty('--cw', cw + 'px');
         root.style.setProperty('--sa', g.scale);
@@ -345,14 +310,14 @@
           return;
         }
 
-        desktopGeometry(g);
+        if (desktop) desktopGeometry(g);
         const metrics = titles.map(titleMetrics);
         const clipX=(pts,y0,y1)=>{ const cut=(P,f,k)=>{ const o=[]; for(let q=0;q<P.length;q++){ const A=P[q],B=P[(q+1)%P.length],ia=f(A),ib=f(B);
             if(ia) o.push(A); if(ia!==ib){ const t=(k-A[1])/(B[1]-A[1]); o.push([A[0]+t*(B[0]-A[0]),k]); } } return o; };
           let P=cut(pts,v=>v[1]>=y0,y0); if(P.length) P=cut(P,v=>v[1]<=y1,y1); return P.length?[Math.min(...P.map(v=>v[0])),Math.max(...P.map(v=>v[0]))]:null; };
         function visibleBands() {
           const poses = els.map((_, i) => pose(i, { open: true, act: -1 }, g));
-          const order = els.map((_, i) => stackOrder(i, true));
+          const order = els.map((_, i) => stackOrder(i, desktop));
           return titles.map((title, i) => {
             const front = title.parentElement.parentElement;
             const inset = .036 * cw;
@@ -389,8 +354,12 @@
           let best = clearance(bands);
           let geometry = { ...g };
           for (const rotation of [1, .75, .5, .25, 0]) {
-            g.rot = 3 * rotation;
-            desktopGeometry(g, false);
+            if (desktop) {
+              g.rot = 3 * rotation;
+              desktopGeometry(g, false);
+            } else {
+              mobileGeometry(g, W, rotation);
+            }
             const candidate = visibleBands();
             const space = clearance(candidate);
             if (space > best) {
@@ -426,7 +395,7 @@
           el.style.zIndex=p.isA?50:(was?49:zb); el.classList.toggle('is-active',p.isA);
           // apertura e chiusura a cascata dal centro della fila; scelta: la carta esce e poi gira (flip con 140ms di ritardo);
           // lasciata: prima si rigira, poi rientra (spostamento con 260ms di ritardo)
-          let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*45+rowOfCard(i)[0]*60), fd=0;
+          let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*45+rowOf(i)[0]*60), fd=0;
           if(!RM.matches){ if(p.isA&&!was){ d=0; fd=140; } else if(was&&!p.isA){ d=260; fd=0; } }
           el.style.setProperty('--d',d+'ms'); el.style.setProperty('--fd',fd+'ms');
           if(!p.isA&&was) later(()=>{ if(!el.classList.contains('is-active')) el.style.zIndex=stackOrder(i,G.desktop&&(st.open||RM.matches)); },900);

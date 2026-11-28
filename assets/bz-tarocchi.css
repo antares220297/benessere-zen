@@ -348,57 +348,11 @@
     transform: none;
   }
 }
-/* Ventagli mobile approvati nel mockup a 430 px. */
-.bz-tarocchi.tar-1col .deck {
-  grid-template-columns: minmax(0, 1fr);
-  margin-inline: -14px;
-  overflow: hidden;
-}
-.bz-tarocchi.tar-1col .deck .deck__head {
-  grid-column: 1;
-  grid-row: 1;
-  padding: 26px 38px 30px;
-  background: linear-gradient(0deg, var(--tint-end), transparent 40%), var(--tint);
-}
-.bz-tarocchi.tar-1col .deck .deck__body {
-  grid-column: 1;
-  grid-row: 2;
-  padding: 10px 0 32px;
-  overflow: visible;
-}
-.bz-tarocchi.tar-1col .deck .deck__body::after {
-  background: linear-gradient(180deg, var(--tint-end), transparent 35%);
-}
-.bz-tarocchi.tar-1col .deck__stage {
-  overflow: visible;
-}
-.bz-tarocchi.tar-1col .deck .tc__title,
-.bz-tarocchi.tar-1col .deck.is-open .tc:not(.is-active) .tc__title {
-  --title-current-width: 100%;
-  width: max-content;
-  max-width: 100%;
-  height: auto;
-  min-height: 0;
-  margin-inline: auto;
-  transform: none;
-  font: 400 11.5px/1.15 var(--bz-font-serif);
-  letter-spacing: normal;
-  white-space: nowrap;
-  text-wrap: nowrap;
-  hyphens: none;
-  -webkit-hyphens: none;
-  overflow: visible;
-  transition: none;
-}
-.bz-tarocchi.tar-1col .tc__cart {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(2.3em + 5.2cqw);
-  box-sizing: border-box;
-  width: 100%;
-  margin-inline: 0;
-}
+/* una colonna: testo sopra e mazzo sotto, padding e sfumature come Chi siamo sotto i 600px (girate: qui il mazzo sta sotto) */
+.bz-tarocchi.tar-1col .deck,.bz-tarocchi.tar-1col .deck--des{grid-template-columns:minmax(0,1fr)}
+.bz-tarocchi.tar-1col .deck__head,.bz-tarocchi.tar-1col .deck--des .deck__head{grid-column:1;grid-row:1;padding:26px 24px 30px;background:linear-gradient(0deg,var(--tint-end),transparent 40%),var(--tint)}
+.bz-tarocchi.tar-1col .deck__body,.bz-tarocchi.tar-1col .deck--des .deck__body{grid-column:1;grid-row:2;padding:10px 0 22px}
+.bz-tarocchi.tar-1col .deck__body::after,.bz-tarocchi.tar-1col .deck--des .deck__body::after{background:linear-gradient(180deg,var(--tint-end),transparent 35%)}
 @media (max-width:767.98px){
   .bz-tarocchi .tar-table{gap:54px}
   .bz-tarocchi .deck__more{font-size:13px}
