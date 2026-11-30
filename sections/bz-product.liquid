@@ -102,6 +102,16 @@
         <strong data-bz-price>{% render 'bz-money', cents: current.price %}</strong>
         <small>{% render 'bz-product-texts', id: 'price.tax' %}</small>
       </div>
+      {%- if product.variants.size > 1 -%}
+        <div class="bz-variants" role="group" aria-label="{% render 'bz-product-texts', id: 'variant.group' %}">
+          {%- for variant in product.variants -%}
+            <label>
+              <input type="radio" name="id" form="{{ main_form_id }}" value="{{ variant.id }}"{% if variant.id == current.id %} checked{% endif %} data-bz-variant="{{ variant.price }}" data-available="{{ variant.available }}" data-variant-title="{{ variant.title | escape }}" data-image-id="{{ variant.featured_image.id }}"{% if variant.inventory_management != blank and variant.inventory_quantity == 1 and variant.available %} data-last-piece="true"{% endif %}>
+              <span>{{ variant.title | escape }}</span>
+            </label>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
       {%- form 'product', product, id: main_form_id, class: 'bb-buy', data-name: display_name, data-unit: current.price -%}
         {%- if product.variants.size == 1 -%}
           <input type="hidden" name="id" value="{{ current.id }}" data-bz-variant="{{ current.price }}" data-available="{{ current.available }}">
@@ -154,16 +164,6 @@
         {%- endif -%}
       {%- endif -%}
       <p class="bz-buy__disclaimer">I significati appartengono alla tradizione e non sostituiscono il parere di un medico.</p>
-      {%- if product.variants.size > 1 -%}
-        <div class="bz-variants" role="group" aria-label="{% render 'bz-product-texts', id: 'variant.group' %}">
-          {%- for variant in product.variants -%}
-            <label>
-              <input type="radio" name="id" form="{{ main_form_id }}" value="{{ variant.id }}"{% if variant.id == current.id %} checked{% endif %} data-bz-variant="{{ variant.price }}" data-available="{{ variant.available }}" data-variant-title="{{ variant.title | escape }}" data-image-id="{{ variant.featured_image.id }}"{% if variant.inventory_management != blank and variant.inventory_quantity == 1 and variant.available %} data-last-piece="true"{% endif %}>
-              <span>{{ variant.title | escape }}</span>
-            </label>
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
       {{ ritual }}
       {%- if famiglia_libro != blank -%}
         {%- capture titolo_libro -%}{%- render 'bz-libro-famiglia', product: product, dato: 'titolo' -%}{%- endcapture -%}
