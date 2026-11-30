@@ -10,7 +10,9 @@
     const form = root.querySelector('form.bb-buy');
     if (!form) return;
 
-    const texts = JSON.parse(root.querySelector('[data-bz-purchase-texts]').textContent);
+    const purchaseTexts = root.querySelector('[data-bz-purchase-texts]');
+    if (!purchaseTexts) return;
+    const texts = JSON.parse(purchaseTexts.textContent);
     function text(id, values = {}) {
       return texts[id].replace(/\{(\w+)\}/g, (placeholder, key) => values[key] ?? placeholder);
     }
@@ -18,7 +20,7 @@
     const input = form.querySelector('[data-main-qty]');
     const row = form.querySelector('#bbRow');
     const ship = form.querySelector('[data-ship]');
-    const shipText = ship.querySelector('[data-ship-text]');
+    const shipText = ship?.querySelector('[data-ship-text]');
     const status = form.querySelector('#bbStatus');
     const bottom = root.querySelector('#bbBottom');
     const bottomAction = bottom?.querySelector('.bb-bottom__action');
@@ -31,7 +33,7 @@
     const bottomDiscount = bottom?.querySelector('[data-bottom-discount]');
     const buttons = [...root.querySelectorAll('[data-atc]')];
     const mainButton = form.querySelector('[data-atc]');
-    const mainLabel = mainButton.querySelector('[data-atc-label]');
+    const mainLabel = mainButton?.querySelector('[data-atc-label]');
     const demoOffer = root.dataset.demoOffer === '1' &&
       new URLSearchParams(window.location.search).get('bz_demo_sconto') === '1';
     const errors = root.querySelectorAll('[data-bz-buy-status]');
@@ -42,7 +44,7 @@
     const lastPiece = root.querySelector('[data-bz-last-piece]');
     const price = root.querySelector('[data-bz-price]');
     const productName = form.dataset.name;
-    const threshold = Number(ship.dataset.threshold);
+    const threshold = Number(ship?.dataset.threshold);
     const header = document.querySelector('.bz-chrome');
     let cartTotal = Number(root.dataset.bzCartTotal);
     let state = '';
@@ -58,7 +60,7 @@
     }
 
     function announce(message) {
-      status.textContent = message;
+      if (status) status.textContent = message;
     }
 
     function showError(message) {
@@ -189,11 +191,11 @@
         const cents = Number(pair.dataset.cents);
         const pairQuantity = pair.querySelector('[data-pair-qty]');
         const pairPieces = pair.querySelector('[data-pair-pieces]');
-        if (pairQuantity.textContent !== String(count)) pairQuantity.textContent = count;
+        if (pairQuantity && pairQuantity.textContent !== String(count)) pairQuantity.textContent = count;
         const pieceLabel = text(count === 1 ? 'qty.piece_one' : 'qty.piece_many', { n: count });
-        if (pairPieces.textContent !== pieceLabel) pairPieces.textContent = pieceLabel;
-        pair.querySelector('[data-pstep="-1"]').setAttribute('aria-disabled', String(count === 0));
-        pair.querySelector('[data-pstep="1"]').setAttribute('aria-disabled', String(count === 99));
+        if (pairPieces && pairPieces.textContent !== pieceLabel) pairPieces.textContent = pieceLabel;
+        pair.querySelector('[data-pstep="-1"]')?.setAttribute('aria-disabled', String(count === 0));
+        pair.querySelector('[data-pstep="1"]')?.setAttribute('aria-disabled', String(count === 99));
         if (!available) return;
 
         setFull += Math.max(1, count) * cents;
@@ -214,7 +216,7 @@
         const limitReached = step.dataset.step === '-1' ? quantity === 1 : quantity === 99;
         step.setAttribute('aria-disabled', String(limitReached));
       });
-      price.textContent = money(unit);
+      if (price) price.textContent = money(unit);
 
       const paired = pieces - quantity;
       const showTotal = paired > 0 || quantity >= 2;
@@ -227,22 +229,26 @@
       else if (showTotal) ariaId = pieces === 1 ? 'atc.aria.with_total_one' : 'atc.aria.with_total_many';
       const ariaLabel = text(ariaId, productValues);
       const stateLabel = !available ? text('atc.sold_out') : state === 'done' ? text('atc.added') : '';
-      if (state !== 'loading') mainLabel.textContent = stateLabel || label;
+      if (mainLabel && state !== 'loading') mainLabel.textContent = stateLabel || label;
       if (bottom) {
         if (state !== 'loading') {
-          bottomAction.hidden = Boolean(stateLabel);
-          bottomActionLabel.textContent = label;
-          bottomState.hidden = !stateLabel;
-          bottomState.textContent = stateLabel;
+          if (bottomAction) bottomAction.hidden = Boolean(stateLabel);
+          if (bottomActionLabel) bottomActionLabel.textContent = label;
+          if (bottomState) {
+            bottomState.hidden = !stateLabel;
+            bottomState.textContent = stateLabel;
+          }
         }
         const summaryValues = { prodotto: productName, n: quantity, extra: paired };
         const mobileSummary = paired > 0 ? 'bar.summary.ritual' : 'bar.summary.product';
-        bottomSummaryMobile.textContent = text(mobileSummary, summaryValues);
-        bottomSummaryDesktop.textContent = text('bar.summary.desktop_qty', summaryValues);
-        bottomFull.hidden = !discounted;
-        bottomFull.textContent = discounted ? money(full) : '';
-        bottomDiscount.hidden = !discounted;
-        if (bottomTotal.textContent !== totalLabel) bottomTotal.textContent = totalLabel;
+        if (bottomSummaryMobile) bottomSummaryMobile.textContent = text(mobileSummary, summaryValues);
+        if (bottomSummaryDesktop) bottomSummaryDesktop.textContent = text('bar.summary.desktop_qty', summaryValues);
+        if (bottomFull) {
+          bottomFull.hidden = !discounted;
+          bottomFull.textContent = discounted ? money(full) : '';
+        }
+        if (bottomDiscount) bottomDiscount.hidden = !discounted;
+        if (bottomTotal && bottomTotal.textContent !== totalLabel) bottomTotal.textContent = totalLabel;
       }
       buttons.forEach(button => {
         // The confirmation state stays focusable for the drawer's return focus.
@@ -262,34 +268,49 @@
       if (offer) offer.hidden = !offerEnabled || ritual.hidden;
       if (offer && !offer.hidden) {
         const setDiscounted = discountedTotal(setFull);
-        offer.querySelector('[data-set-title]').textContent = text('set.title.' + setSize);
-        offer.querySelector('[data-set-full]').textContent = money(setFull);
-        offer.querySelector('[data-set-disc]').textContent = money(setDiscounted);
+        const setTitle = offer.querySelector('[data-set-title]');
+        const setFullPrice = offer.querySelector('[data-set-full]');
+        const setDiscountedPrice = offer.querySelector('[data-set-disc]');
+        if (setTitle) setTitle.textContent = text('set.title.' + setSize);
+        if (setFullPrice) setFullPrice.textContent = money(setFull);
+        if (setDiscountedPrice) setDiscountedPrice.textContent = money(setDiscounted);
         const saved = offer.querySelector('[data-set-save]');
-        saved.hidden = !discounted;
-        saved.textContent = discounted ? text('set.save', { importo: money(setFull - setDiscounted) }) : '';
+        if (saved) {
+          saved.hidden = !discounted;
+          saved.textContent = discounted ? text('set.save', { importo: money(setFull - setDiscounted) }) : '';
+        }
         const hintId = discounted ? 'set.hint.all.' + setSize :
           paired > 0 && missing.length === 1 ? 'set.hint.missing' : 'set.hint.none.' + setSize;
-        offer.querySelector('[data-set-hint]').textContent = text(hintId, { ...productValues, nome: missing[0] });
+        const hint = offer.querySelector('[data-set-hint]');
+        if (hint) hint.textContent = text(hintId, { ...productValues, nome: missing[0] });
         const chooseAll = offer.querySelector('[data-set-all]');
-        chooseAll.querySelector('[data-set-choose]').textContent = text('set.choose.' + setSize);
-        chooseAll.hidden = discounted;
-        offer.querySelector('[data-set-ok]').hidden = !discounted;
+        if (chooseAll) {
+          const chooseLabel = chooseAll.querySelector('[data-set-choose]');
+          if (chooseLabel) chooseLabel.textContent = text('set.choose.' + setSize);
+          chooseAll.hidden = discounted;
+        }
+        const confirmation = offer.querySelector('[data-set-ok]');
+        if (confirmation) confirmation.hidden = !discounted;
       }
 
       const projected = cartTotal + total;
       const left = threshold - projected;
-      ship.classList.toggle('is-free', left <= 0);
-      if (left > 0) {
-        const [before, after] = texts['ship.missing'].split('{importo}');
-        const amount = document.createElement('b');
-        amount.textContent = money(left);
-        shipText.replaceChildren(before, amount, after);
-      } else {
-        shipText.textContent = text('ship.free');
+      ship?.classList.toggle('is-free', left <= 0);
+      if (shipText) {
+        if (left > 0) {
+          const [before, after] = texts['ship.missing'].split('{importo}');
+          const amount = document.createElement('b');
+          amount.textContent = money(left);
+          shipText.replaceChildren(before, amount, after);
+        } else {
+          shipText.textContent = text('ship.free');
+        }
       }
-      ship.querySelector('[data-ship-bar]').style.transform =
-        'scaleX(' + Math.min(1, Math.max(0.02, projected / threshold)).toFixed(3) + ')';
+      const shipBar = ship?.querySelector('[data-ship-bar]');
+      if (shipBar) {
+        shipBar.style.transform =
+          'scaleX(' + Math.min(1, Math.max(0.02, projected / threshold)).toFixed(3) + ')';
+      }
       return { available, items, complete, discounted, setSize, ariaLabel };
     }
 
@@ -327,9 +348,11 @@
         const { discounted, setSize } = render();
         if (!discounted) return;
         const confirmation = ritual.querySelector('[data-set-ok]');
-        confirmation.classList.remove('bb-in');
-        void confirmation.offsetWidth;
-        confirmation.classList.add('bb-in');
+        if (confirmation) {
+          confirmation.classList.remove('bb-in');
+          void confirmation.offsetWidth;
+          confirmation.classList.add('bb-in');
+        }
         announce(text('status.set_all.' + setSize));
       }
     });

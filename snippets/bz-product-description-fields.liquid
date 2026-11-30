@@ -199,7 +199,7 @@
   {%- endfor -%}
 {%- endcapture -%}
 
-{%- if description != blank or tradition_rows != blank or detail_rows != blank or notes != blank or care_faq != blank -%}
+{%- if description != blank or tradition_rows != blank or detail_rows != blank or notes != blank or care_faq != blank or product.metafields.custom.sicurezza_bz != blank -%}
   <div class="bzs bz-description bz-description--fields">
     {%- if description != blank -%}
       <details class="bzs-item" open>
@@ -209,6 +209,7 @@
           <span class="bzs-pv" aria-hidden="true">{{ preview_description | escape_once }}</span>
         </summary>
         <div class="bzs-prose">{{ description | metafield_tag }}</div>
+        {%- render 'bz-product-care-faq', product: product, part: 'cose' %}
       </details>
     {%- endif -%}
 
@@ -248,6 +249,15 @@
             <div class="bzs-note">{{ notes_html }}</div>
           {%- endif -%}
         </div>
+      </details>
+    {%- endif -%}
+    {%- if product.metafields.custom.sicurezza_bz != blank -%}
+      <details class="bzs-item" open>
+        <summary class="bzs-head">
+          <h2 class="bzs-hd">Sicurezza e avvertenze</h2>
+          {{ chevron }}
+        </summary>
+        <div class="bzs-prose">{{ product.metafields.custom.sicurezza_bz | escape | newline_to_br }}</div>
       </details>
     {%- endif -%}
     {{ care_faq }}

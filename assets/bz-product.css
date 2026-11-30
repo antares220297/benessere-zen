@@ -562,7 +562,8 @@ html .bzs .bzs-item {
 
 html .bzs .bzs-hd {
   margin: 0;
-  font: 400 23px/1.15 var(--bz-font-serif) !important;
+  font: 600 23px/1.15 var(--bz-font-serif) !important;
+  font-synthesis: none;
   letter-spacing: 0;
   color: var(--bz-text);
   text-wrap: wrap;
@@ -745,4 +746,39 @@ html .bzs .bzs-note ol {
 
 .bb-rit .bb-qty .bb-qty__b[data-pstep="1"][aria-disabled="true"] {
   color: var(--bz-text-3) !important;
+}
+
+html .bzs .bzs-item:has(> .bzs-sub) > .bzs-prose { padding-bottom: 0; }
+html .bzs .bzs-sub {
+  margin: 0;
+  padding: 0 44px 0 0;
+  border-top: none;
+}
+html .bzs .bzs-sub:last-child { padding-bottom: 12px; }
+html .bz-scope .bzs .bzs-sub h3 {
+  margin: 22px 0 6px !important;
+  font-family: var(--bz-font-serif) !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-size: 18px !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+  color: var(--bz-gold) !important;
+  text-decoration: none !important;
+  cursor: default;
+  text-wrap: wrap;
+  overflow-wrap: break-word;
+}
+html .bzs .bzs-sub p {
+  margin: 0;
+  font: 400 16px / 1.5 var(--bz-font-sans);
+  color: var(--bz-text-2);
+  text-wrap: wrap;
+  overflow-wrap: break-word;
+}
+@media (min-width: 1440px) {
+  html .bz-scope .bzs .bzs-sub h3 {
+    margin-top: 26px !important;
+    font-size: 20px !important;
+  }
 }
