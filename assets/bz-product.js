@@ -367,7 +367,12 @@
       if (!radio.matches('input[type="radio"][data-bz-variant]')) return;
       const imageId = radio.dataset.imageId || root.dataset.featuredImageId;
       thumbs.find(thumb => thumb.dataset.imageId === imageId)?.click();
-      if (galleryVariant) galleryVariant.textContent = radio.dataset.variantTitle;
+      if (galleryVariant) {
+        galleryVariant.textContent = radio.dataset.variantTitle;
+        const variantTitle = (radio.dataset.variantTitle || '').trim().toLowerCase();
+        const productName = (form.dataset.name || '').trim().toLowerCase();
+        galleryVariant.hidden = !variantTitle || variantTitle === 'default title' || productName.includes(variantTitle);
+      }
       if (lastPiece) lastPiece.hidden = radio.dataset.lastPiece !== 'true';
       showError('');
       render();
