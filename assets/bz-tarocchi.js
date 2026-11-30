@@ -42,7 +42,7 @@
      Carta centrale dritta e più alta, laterali ±6° e ±12° (rotMobile 6 per posizione) con caduta 0,07 × altezza × posizione² (0,07 e 0,28);
      carte quasi affiancate (passo 0,78 della carta nel 5+5, 0,85 nel 3+3; nomi coperti ≥ 85%), fila sotto uguale (wideMobile 1), file distanziate 1,1 × altezza. Il 3+3 segue la stessa logica.
      Desktop invariato. */
-  const P={rowGap:1.02,wide:1,spMobile:.78,sp3Mobile:.85,edge:16,edgeMobile:8,rotMobile:6,curveMobile:.07,wideMobile:1,stagMobile:0,
+  const P={rot:6,curve:.07,sp:.79,spMax:.95,sp3:.95,fw:.92,cap:156,rowGap:1.02,wide:1,spMobile:.78,sp3Mobile:.85,edge:16,edgeMobile:8,rotMobile:6,curveMobile:.07,wideMobile:1,stagMobile:0,
     /* 19/11 23:10: mobile misurato carta per carta su ricerca/iphone-michael-2302/riferimento.png (Gioia 146×242 px immagine, pannello 732 px):
        carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
     ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965};
@@ -52,6 +52,13 @@
   const rotNow=()=>MOB()?P.rotMobile:P.rot, curveNow=()=>MOB()?P.curveMobile:P.curve, wideNow=()=>MOB()?P.wideMobile:P.wide, stagNow=()=>MOB()?P.stagMobile:0;
   /* 20/11 00:12 (Michael): mantieni il margine laterale del ventaglio mobile. */
   const sideMob=W=>Math.max(7,Math.min(11,7+(W-318)/70*4));
+  function fit10(W,spk){
+    const sp=spk||P.sp, avail=P.fw*W;
+    for(let cw=P.cap;cw>=50;cw-=.5){ const ch=cw*RAT(); let a=0;
+      for(let i=0;i<10;i++){ const row=i<5?0:1,rel=i%5-2,x=rel*sp*cw*(row?P.wide:1),r=rad(rel*P.rot);
+        a=Math.max(a,Math.abs(x)+cw/2*Math.cos(r)+ch/2*Math.abs(Math.sin(r))); }
+      if(2*a<=avail) return cw; }
+    return 50; }
   function fitMobile(width) {
     const [offset, , rotation] = P.arcMobile[2];
     const angle = rad(rotation);
@@ -195,7 +202,7 @@
         let rot=a, sc=act>=0?(isA?g.scale:.97):1;
         if(isA){ const grow=(sc-1)*g.ch/2;
           // Center the selected desktop card vertically within the shorter panel.
-          if(g.desktop) y=g.rowGap/2;
+          if(g.s1) y=g.rowGap/2;
           else y+=row===0?grow-g.lift:-grow-g.lift;
           rot=a*.12;
           const r=rad(rot), ex=sc*(g.cw/2*Math.cos(r)+g.ch/2*Math.abs(Math.sin(r))); x=Math.max(-(g.hw-ex),Math.min(g.hw-ex,x)); }
@@ -307,17 +314,17 @@
         const W = stage.clientWidth;
         const desktop = !MOB();
         const s1 = S1() ? s1Geometry(W) : null;
+        let spk = P.sp;
         const cw = s1 ? s1.cw : desktop
-          ? Math.round(innerWidth < 1024
-            ? 180 + (innerWidth - 768) * 20 / 255
-            : Math.min(240, 220 + (innerWidth - 1024) / 20))
+          ? (function(){ let cw=fit10(W,spk); if(cw>=P.cap) while(spk+.01<=P.spMax&&fit10(W,spk+.01)>=P.cap) spk+=.01; return cw; })()
           : fitMobile(W);
         const ch = cw * RAT();
         const fine = FINE.matches;
+        const openDesktop = desktop && !s1;
         const g = {
-          cw, ch, sp: cw * P.spMobile, sp3: cw * P.sp3Mobile, desktop, rot:desktop ? 3 : rotNow(), wide:wideNow(), stag:stagNow(),
+          cw, ch, sp: openDesktop ? cw * spk : cw * P.spMobile, sp3: openDesktop ? cw * Math.max(P.sp3,spk) : cw * P.sp3Mobile, desktop, rot:openDesktop ? rotNow() : (desktop ? 3 : rotNow()), wide:wideNow(), stag:stagNow(),
           rowGap:ch * (MOB() ? P.rowGapRef : P.rowGap), arc:MOB() ? P.arcMobile : null,
-          curve:ch * (desktop ? .01 : curveNow()), ck:.34,
+          curve:ch * (openDesktop ? curveNow() : (desktop ? .01 : curveNow())), ck:.34,
           pushX:MOB() ? 0 : cw * .05, lift:ch * (fine ? .05 : .07),
           scale:desktop || fine ? 1.1 : (MOB() ? 1.3 : 1.15), hw:W / 2 - (MOB() ? P.edgeMobile : P.edge)
         };
@@ -353,14 +360,13 @@
           return;
         }
 
-        desktopGeometry(g);
         const metrics = titles.map(titleMetrics);
         const clipX=(pts,y0,y1)=>{ const cut=(P,f,k)=>{ const o=[]; for(let q=0;q<P.length;q++){ const A=P[q],B=P[(q+1)%P.length],ia=f(A),ib=f(B);
             if(ia) o.push(A); if(ia!==ib){ const t=(k-A[1])/(B[1]-A[1]); o.push([A[0]+t*(B[0]-A[0]),k]); } } return o; };
           let P=cut(pts,v=>v[1]>=y0,y0); if(P.length) P=cut(P,v=>v[1]<=y1,y1); return P.length?[Math.min(...P.map(v=>v[0])),Math.max(...P.map(v=>v[0]))]:null; };
         function visibleBands() {
           const poses = els.map((_, i) => pose(i, { open: true, act: -1 }, g));
-          const order = els.map((_, i) => stackOrder(i, desktop));
+          const order = els.map((_, i) => stackOrder(i, false));
           return titles.map((title, i) => {
             const front = title.parentElement.parentElement;
             const inset = .036 * cw;
@@ -389,27 +395,7 @@
           });
         }
 
-        const clearance = bands => Math.min(...bands.map(([left, right], i) =>
-          Math.floor(right - left) - metrics[i].width));
-        let bands = visibleBands();
-        if (clearance(bands) < 0 && innerWidth < 1440) {
-          // Prova prima il passo più ampio consentito dal pannello, poi riduci la rotazione.
-          let best = clearance(bands);
-          let geometry = { ...g };
-          for (const rotation of [1, .75, .5, .25, 0]) {
-            g.rot = 3 * rotation;
-            desktopGeometry(g, false);
-            const candidate = visibleBands();
-            const space = clearance(candidate);
-            if (space > best) {
-              best = space;
-              geometry = { ...g };
-              bands = candidate;
-            }
-            if (space >= 0) break;
-          }
-          Object.assign(g, geometry);
-        }
+        const bands = visibleBands();
 
         els.forEach((el, i) => {
           const [left, right] = bands[i];
@@ -427,14 +413,14 @@
         els.forEach((el,i)=>{ const p=pose(i,o,G);
           el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
           const was=el.classList.contains('is-active');
-          const zb=stackOrder(i,G.desktop&&open);
+          const zb=stackOrder(i,S1()&&open);
           el.style.zIndex=p.isA?50:(was?49:zb); el.classList.toggle('is-active',p.isA);
           // apertura e chiusura a cascata dal centro della fila; scelta: la carta esce e poi gira (flip con 140ms di ritardo);
           // lasciata: prima si rigira, poi rientra (spostamento con 260ms di ritardo)
           let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*45+rowOf(i)[0]*60), fd=0;
           if(!RM.matches){ if(p.isA&&!was){ d=0; fd=140; } else if(was&&!p.isA){ d=260; fd=0; } }
           el.style.setProperty('--d',d+'ms'); el.style.setProperty('--fd',fd+'ms');
-          if(!p.isA&&was) later(()=>{ if(!el.classList.contains('is-active')) el.style.zIndex=stackOrder(i,G.desktop&&(st.open||RM.matches)); },900);
+          if(!p.isA&&was) later(()=>{ if(!el.classList.contains('is-active')) el.style.zIndex=stackOrder(i,S1()&&(st.open||RM.matches)); },900);
           if(i===st.sel) links[i].setAttribute('aria-current','true'); else links[i].removeAttribute('aria-current'); });
         root.classList.toggle('has-sel',st.sel>=0&&open);
         openBtn.tabIndex = st.sel>=0&&open ? 0 : -1;

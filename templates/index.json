@@ -28,10 +28,23 @@
             "collection": "pietre-burattate",
             "image_alt": "Pietre burattate in una vaschetta, viste da vicino"
           }
+        },
+        "tile-regali": {
+          "type": "tile",
+          "settings": {
+            "title": "[TITOLO]",
+            "accent": "",
+            "text": "[SOTTOTITOLO]",
+            "button_label": "[CTA]",
+            "link": "/collections/oggettistica-e-idee-regalo?filter.v.price.lte=24.99",
+            "collection": "oggettistica-e-idee-regalo",
+            "image_asset": "bz-hero-regali.jpg"
+          }
         }
       },
       "block_order": [
-        "tile-pietre"
+        "tile-pietre",
+        "tile-regali"
       ]
     },
     "bz_spheres": {

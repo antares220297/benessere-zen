@@ -309,10 +309,6 @@
 .bz-tarocchi .deck.has-sel .deck__open{opacity:1;transform:none;pointer-events:auto}
 .bz-tarocchi .deck__open:focus-visible{outline:2px solid #f3e2b6;outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.bz-tarocchi .deck__actions{display:none}}
-@media (min-width:1280px){
-  .bz-tarocchi .deck{--deck-max-height:520px}
-  .bz-tarocchi .deck__body{padding-block:var(--bz-sp-12)}
-}
 @media (768px <= width < 1280px) {
   .bz-tarocchi .deck {
     grid-template-columns: minmax(0, 1fr);
