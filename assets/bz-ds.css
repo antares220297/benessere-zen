@@ -769,6 +769,7 @@ html .bz-page-home .home-hero>.bz-trust svg{
 
 @media (min-width:1280px){
   html .bz-page-home .hero-slide--featured .hero-copy{max-width:600px}
+  html .bz-page-home .home-hero>.photo-card:nth-child(3) img{object-position:50% 68%}
 }
 
 /* Section product groups switch by the number of products actually rendered. */
