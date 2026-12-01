@@ -32,12 +32,13 @@
         "tile-regali": {
           "type": "tile",
           "settings": {
-            "title": "[TITOLO]",
-            "accent": "",
-            "text": "[SOTTOTITOLO]",
-            "button_label": "[CTA]",
-            "link": "/collections/oggettistica-e-idee-regalo?filter.v.price.lte=24.99",
+            "title": "Note",
+            "accent": "ayurvediche",
+            "text": "Ambra, patchouli e vaniglia in roll-on da 10 ml.",
+            "button_label": "Scegli il tuo",
+            "link": "/collections/profumi-in-olio",
             "collection": "oggettistica-e-idee-regalo",
+            "image": "shopify://shop_images/IMG-7643.jpg",
             "image_asset": "bz-hero-regali.jpg"
           }
         }
