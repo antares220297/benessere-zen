@@ -5,26 +5,9 @@
       <h1 id="cura-title">Cura di <em>sé</em></h1>
       <p>{{ section.settings.intro | escape }}</p>
       <div class="cura-actions">
-        <a class="btn gold" href="{{ section.settings.ayurveda_link }}">Cos’è l’Ayurveda</a>
-        <a class="btn outline" href="#iniziare">Scegli da dove iniziare</a>
+        <a class="btn gold" href="#iniziare">Scegli da dove iniziare</a>
       </div>
     </div>
-  </section>
-  <section class="cura-consiglio" aria-labelledby="consiglio-title">
-    <article class="cura-quote">
-      <div class="cura-quote-text">
-        <h2 id="consiglio-title">Il consiglio in <em>negozio</em></h2>
-        <blockquote>«Partiamo da quello che usi già.»</blockquote>
-        <div class="cura-quote-copy"><p>{{ section.settings.advice | escape }}</p></div>
-        <p class="cura-sign">Simona</p>
-      </div>
-      <div class="cura-quote-photo"><img src="{{ 'bz-negozio-cura-consiglio-in-negozio.jpg' | asset_url }}" alt="Oli e cosmetici esposti sugli scaffali della bottega" width="1200" height="900" loading="lazy"></div>
-    </article>
-    <aside class="cura-hours">
-      <p>{{ settings.bz_address }}</p>
-      {% render 'bz-open-badge', variant: 'full', linked: true %}
-      <p>{% render 'bz-hours', part: 'summary' %}</p>
-    </aside>
   </section>
   <section class="categories" id="iniziare">
     <h2>Scegli da dove iniziare</h2>
@@ -74,6 +57,20 @@
     {%- endfor -%}
     <a class="bz-row-link" href="/collections/cosmetica">{% render 'bz-nav-label', label: 'Vedi tutto' %}</a>
   </section>
+  <section class="picked cura-ayurveda" id="ayurveda" aria-labelledby="ayurveda-title">
+    <div class="bz-sh">
+      <h2 id="ayurveda-title" class="bz-ds-reveal" data-bz-motion="head">{{ section.settings.ayu_title | escape }} <em>{{ section.settings.ayu_accent | escape }}</em></h2>
+    </div>
+    <div class="products bz-product-group">
+      {%- for product in section.settings.ayu_products limit: 4 -%}
+        {% render 'bz-product-card', card: product %}
+      {%- endfor -%}
+    </div>
+    <div class="cura-ayurveda-more">
+      <a class="bz-row-link" href="/collections/ayurveda">{% render 'bz-nav-label', label: section.settings.ayu_cta %}</a>
+      <a class="text-link" href="{{ section.settings.ayurveda_link }}">{{ section.settings.ayu_link | escape }}</a>
+    </div>
+  </section>
   <section class="cura-routine" id="routine" aria-labelledby="routine-title">
     <div class="cura-routine-bg cura-day" aria-hidden="true"></div>
     <div class="cura-routine-bg cura-night" aria-hidden="true"></div>
@@ -120,9 +117,13 @@
 {
   "name": "Cura di sé",
   "settings": [
-    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Viso, corpo e piccoli gesti da scegliere per ogni giorno." },
-    { "type": "textarea", "id": "advice", "label": "Consiglio", "default": "Oggi in negozio Simona consiglia su dosha e chakra, partendo da quello che usi già. Per oltre trent’anni ha fatto massaggi e Reiki: non è quello che si fa oggi in bottega." },
+    { "type": "textarea", "id": "intro", "label": "Intro", "default": "Viso, corpo e capelli: piccoli gesti da scegliere ogni giorno." },
     { "type": "url", "id": "ayurveda_link", "label": "Link Ayurveda" },
+    { "type": "text", "id": "ayu_title", "label": "Titolo fascia Ayurveda", "default": "Dalla tradizione" },
+    { "type": "text", "id": "ayu_accent", "label": "Corsivo fascia Ayurveda", "default": "ayurvedica" },
+    { "type": "text", "id": "ayu_cta", "label": "Pulsante fascia Ayurveda", "default": "Vedi tutta l'Ayurveda" },
+    { "type": "text", "id": "ayu_link", "label": "Link testo fascia Ayurveda", "default": "Cos'è l'Ayurveda" },
+    { "type": "product_list", "id": "ayu_products", "label": "Prodotti fascia Ayurveda", "limit": 4 },
     { "type": "product_list", "id": "viso_products", "label": "Più scelti, viso", "limit": 4 },
     { "type": "product_list", "id": "corpo_products", "label": "Più scelti, corpo", "limit": 4 },
     { "type": "product_list", "id": "capelli_products", "label": "Più scelti, capelli", "limit": 4 },
