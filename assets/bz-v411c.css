@@ -184,17 +184,8 @@
 .plp .plp-intro{max-width:38.46em;text-align:left;text-wrap:pretty}
 .plp .plp-intro p{margin:0;font-size:15px}
 .plp .plp-intro-copy p + p{margin-top:16px}
-html .bz-scope .plp .plp-intro-copy h2{
-  margin:20px 0 10px;
-  font-family:var(--bz-font-serif, var(--serif))!important;
-  font-size:var(--bz-fs-h4)!important;
-  font-weight:400!important;
-  line-height:var(--bz-lh-h4)!important;
-  letter-spacing:var(--bz-ls-h4, 0);
-  color:var(--ivory);
-  text-wrap:balance;
-}
-html .bz-scope .plp .plp-intro-copy h2:first-child{margin-top:0}
+html .bz-scope.plp .plp-intro-copy h2{margin:24px 0 16px}
+html .bz-scope.plp .plp-intro-copy h2:first-child{margin-top:0}
 .plp .plp-intro-copy a{color:var(--goldl);text-decoration:underline;text-underline-offset:3px}
 .plp .plp-intro-copy a:hover{color:var(--ivory)}
 .plp .plp-count{margin-top:6px!important;font-size:13px!important;color:var(--goldl)!important;letter-spacing:.04em}
