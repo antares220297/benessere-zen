@@ -184,8 +184,11 @@
 .plp .plp-intro{max-width:38.46em;text-align:left;text-wrap:pretty}
 .plp .plp-intro p{margin:0;font-size:15px}
 .plp .plp-intro-copy p + p{margin-top:16px}
-html .bz-scope.plp .plp-intro-copy h2{margin:24px 0 16px}
-html .bz-scope.plp .plp-intro-copy h2:first-child{margin-top:0}
+html .bz-scope.plp .plp-intro h2{margin:24px 0 16px;font-size:24px!important;line-height:1.2!important}
+html .bz-scope.plp .plp-intro h2:first-child{margin-top:0}
+@media(min-width:1024px){
+  html .bz-scope.plp .plp-intro h2{font-size:28px!important}
+}
 .plp .plp-intro-copy a{color:var(--goldl);text-decoration:underline;text-underline-offset:3px}
 .plp .plp-intro-copy a:hover{color:var(--ivory)}
 .plp .plp-count{margin-top:6px!important;font-size:13px!important;color:var(--goldl)!important;letter-spacing:.04em}
