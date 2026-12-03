@@ -95,11 +95,11 @@
     </h1>
     <div class="plp-intro">
       {%- if collection.description != blank -%}
-        {%- assign collection_intro = collection.description | strip_html -%}
+        {%- assign collection_intro = collection.description -%}
         {%- if collection.handle == 'gioielli-con-pietre' -%}
           {%- assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».' -%}
         {%- endif -%}
-        <p>{{ collection_intro }}</p>
+        <div class="plp-intro-copy">{{ collection_intro }}</div>
       {%- elsif intro != blank -%}
         <p>{{ intro | escape }}</p>
       {%- endif -%}
