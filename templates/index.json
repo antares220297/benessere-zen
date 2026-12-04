@@ -96,7 +96,8 @@
           "type": "sphere",
           "settings": {
             "label": "Incensi",
-            "collection": "incensi-e-brucia-incensi"
+            "collection": "incensi-e-brucia-incensi",
+            "image": "shopify://shop_images/FullSizeRender_96290843-b2c5-4e10-a693-057b92d4b174.jpg"
           }
         },
         "s6": {

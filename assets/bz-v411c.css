@@ -192,6 +192,37 @@ html .bz-scope.plp .plp-intro h2:first-child{margin-top:0}
 .plp .plp-intro-copy a{color:var(--goldl);text-decoration:underline;text-underline-offset:3px}
 .plp .plp-intro-copy a:hover{color:var(--ivory)}
 .plp .plp-count{margin-top:6px!important;font-size:13px!important;color:var(--goldl)!important;letter-spacing:.04em}
+.plp .plp-guide{
+  margin-top:var(--bz-sp-40);
+  padding-top:var(--bz-sp-32);
+  padding-bottom:var(--bz-sp-56);
+  border-top:1px solid var(--bz-line);
+}
+.plp .plp-guide-copy{max-width:64ch;text-align:left;text-wrap:pretty}
+@media(min-width:1024px){
+  .plp .plp-guide{
+    margin-top:var(--bz-sp-48);
+    padding-top:var(--bz-sp-40);
+    padding-bottom:var(--bz-sp-64);
+  }
+}
+.plp .plp-guide-copy p{margin:0;font-size:16px;line-height:1.55;color:var(--bz-text-2)}
+.plp .plp-guide-copy p + p{margin-top:var(--bz-sp-16)}
+html .bz-scope.plp .plp-guide h2{
+  margin:24px 0 16px;
+  font-size:24px!important;
+  line-height:1.2!important;
+  color:var(--bz-text);
+}
+html .bz-scope.plp .plp-guide h2:first-child{margin-top:0}
+@media(min-width:1024px){
+  html .bz-scope.plp .plp-guide h2{font-size:28px!important}
+}
+@media(min-width:768px){
+  .plp .plp-guide-copy p{font-size:15px;line-height:1.6}
+}
+.plp .plp-guide-copy a{color:var(--goldl);text-decoration:underline;text-underline-offset:3px}
+.plp .plp-guide-copy a:hover{color:var(--ivory)}
 
 /* Barra strumenti PLP */
 html .bz-scope.plp section.plp-controls{display:flex;flex-direction:row;align-items:center;padding:0 0 12px;border-bottom:1px solid var(--line)}

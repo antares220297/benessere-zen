@@ -99,7 +99,14 @@
         {%- if collection.handle == 'gioielli-con-pietre' -%}
           {%- assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».' -%}
         {%- endif -%}
-        <div class="plp-intro-copy">{{ collection_intro }}</div>
+        {%- assign collection_intro = collection_intro | strip -%}
+        {%- assign intro_first = collection_intro -%}
+        {%- assign intro_rest = '' -%}
+        {%- if collection_intro contains '</p>' -%}
+          {%- assign intro_first = collection_intro | split: '</p>' | first | append: '</p>' -%}
+          {%- assign intro_rest = collection_intro | remove_first: intro_first | strip -%}
+        {%- endif -%}
+        <div class="plp-intro-copy">{{ intro_first }}</div>
       {%- elsif intro != blank -%}
         <p>{{ intro | escape }}</p>
       {%- endif -%}
@@ -220,6 +227,11 @@
 {%- if grouped -%}
   </div>
   <script src="{{ 'bz-collection-groups.js' | asset_url }}" defer></script>
+{%- endif -%}
+{%- if intro_rest != blank -%}
+  <section class="plp-guide" aria-label="Guida della collezione">
+    <div class="plp-guide-copy">{{ intro_rest }}</div>
+  </section>
 {%- endif -%}
 <script>
   (function () {

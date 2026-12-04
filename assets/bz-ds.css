@@ -1892,6 +1892,9 @@ html .bz-scope .spheres img{
   z-index:1;
   transition:transform var(--bz-dur-hover) var(--bz-ease-standard);
 }
+html .bz-page-home .category-row a[href*="/collections/incensi-e-brucia-incensi"] img{
+  object-position:42% 50%;
+}
 html .bz-page-home .category-row a:after,
 html .bz-scope .spheres>a:after{
   content:"";
