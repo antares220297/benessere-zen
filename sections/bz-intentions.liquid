@@ -49,7 +49,7 @@
               {%- if intent_count == 1 -%}1 pezzo{%- else -%}{{ intent_count }} pezzi{%- endif -%}
               {%- if intent_min != blank -%} · da {% render 'bz-money', cents: intent_min %}{%- endif -%}
             </small>
-            <span class="bz-intent__cta">{{ intent_cta | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            <span class="bz-intent__cta">{{ intent_cta | escape }} {% render 'bz-icon', name: 'arrow_forward' %}</span>
           </span>
         </a>
       {%- endif -%}

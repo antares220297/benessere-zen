@@ -1,0 +1,131 @@
+{%- if part == 'cose' -%}
+  {%- capture family -%}{%- render 'bz-product-care-family', product: product -%}{%- endcapture -%}
+  {%- liquid
+    assign custom = product.metafields.custom
+    assign care_question = 'Come averne cura?'
+    assign photo_question = 'Sarà come in foto?'
+    assign tradition_question = 'Come si usa, nella tradizione?'
+    assign sentence_endings = '.|!|?|…|:' | split: '|'
+  -%}
+
+  {%- capture answer_one -%}
+    {%- case family -%}
+      {%- when '1' -%}
+        {%- liquid
+          assign question_one = care_question
+          assign stones = custom.pietre.value
+          assign stone = stones | first | default: custom.pietra.value
+          assign stone_care = stone.cura.value | default: stone.cura
+        -%}
+        {%- capture care -%}
+          {%- render 'bz-product-stone-care', pietre: stones, pietra_cura: stone_care, inline: true -%}
+        {%- endcapture -%}
+        {%- if care != blank -%}
+          {{- care -}}
+        {%- else -%}
+          Basta un panno morbido e asciutto. Alcune pietre temono l'acqua o perdono colore al sole: nel dubbio, niente ammollo e niente luce diretta. Nella tradizione, per ricaricarla, la si lascia su un {% render 'bz-product-care-reference', phrase: 'piatto di selenite', handle: 'piatto-di-ricarica-in-selenite-10-cm-albero-della-vita', product: product, ritual: ritual %} o alla luce della luna.
+        {%- endif -%}
+      {%- when '2' -%}
+        {%- assign question_one = care_question -%}
+        Toglilo quando ti lavi. Se puoi, toglilo anche per la piscina e il mare, e metti profumo e crema prima di indossarlo.
+        {%- if custom.pietre.value != blank or custom.pietra.value != blank %} Le pietre cambiano un po' da un pezzo all'altro.{% endif -%}
+      {%- when '6' -%}
+        {%- assign question_one = care_question -%}
+        Evita gli urti e tienilo lontano da acqua, detergenti e prodotti chimici.
+      {%- when '7a' -%}
+        {%- assign question_one = care_question -%}
+        Non lavarla: con l'acqua la selenite si rovina. Spolverala con un panno asciutto e tienila lontana dal sole.
+      {%- when '8b' -%}
+        {%- assign question_one = 'Come si lava?' -%}
+        A mano. Non va in lavastoviglie né nel microonde.
+    {%- endcase -%}
+  {%- endcapture -%}
+
+  {%- capture answer_two -%}
+    {%- case family -%}
+      {%- when '1' -%}
+        {%- assign question_two = photo_question -%}
+        La foto mostra il tipo di pietra. Forma, venature e colore cambiano da un pezzo all'altro, quindi il tuo non sarà identico. Le misure sono indicative, come nei Dettagli.
+      {%- when '4' -%}
+        {%- unless product.handle == 'carta-aromatica-d-eritrea-con-scatola-serigrafata-in-metallo' -%}
+          {%- assign question_two = 'A cosa serve nella tradizione?' -%}
+          {%- case product.type -%}
+            {%- when 'Candele' -%}
+              Nella tradizione si accende una candela per accompagnare una preghiera o un desiderio.
+            {%- when 'Incensi e smudge' -%}
+              Nella tradizione il fumo profumato accompagna la preghiera e la meditazione, e si usa per purificare la casa.
+          {%- endcase -%}
+        {%- endunless -%}
+      {%- when '5', '5a' -%}
+        {%- liquid
+          assign pao = ''
+          for spec in custom.dettagli_bz.value
+            unless spec contains ':'
+              continue
+            endunless
+            assign raw_label = spec | split: ':' | first
+            assign label = raw_label | strip | downcase
+            if label == 'pao'
+              assign prefix = raw_label | append: ':'
+              assign pao = spec | remove_first: prefix | strip
+              if pao != blank
+                break
+              endif
+            endif
+          endfor
+        -%}
+        {%- if pao != blank -%}
+          {%- assign question_two = "Quanto dura dopo l'apertura?" -%}
+          {{- pao | escape -}}
+          {%- assign last_character = pao | slice: -1, 1 -%}
+          {%- unless sentence_endings contains last_character %}.{% endunless -%}
+        {%- endif -%}
+      {%- when '6' -%}
+        {%- assign question_two = tradition_question -%}
+        Nella tradizione della radiestesia si tiene la catenina tra due dita, con il braccio fermo, e si guarda come oscilla il pendolo.
+      {%- when '7a' -%}
+        {%- assign question_two = tradition_question -%}
+        Nella tradizione ci si appoggiano sopra pietre e bracciali e li si lascia lì qualche ora, anche per tutta la notte.
+      {%- when '7b' -%}
+        {%- assign question_two = photo_question -%}
+        Il sale cambia da una lampada all'altra, quindi forma, colore e venature possono essere un po' diversi dalla foto.
+      {%- when '7e' -%}
+        {%- assign description = custom.descrizione_bz | metafield_text -%}
+        {%- assign detail_text = custom.dettagli_bz.value | join: ' ' -%}
+        {%- if custom.note_bz != blank -%}
+          {%- assign notes_html = custom.note_bz | metafield_tag -%}
+        {%- endif -%}
+        {%- assign craft_text = notes_html | strip_html | append: ' ' | append: description | append: ' ' | append: detail_text | downcase -%}
+        {%- if craft_text contains 'fatto a mano' or craft_text contains 'fatta a mano' or craft_text contains 'fatti a mano' or craft_text contains 'fatte a mano' or craft_text contains 'artigianal' or craft_text contains 'handmade' -%}
+          {%- assign question_two = photo_question -%}
+          È fatto a mano, quindi può avere piccole differenze rispetto alla foto.
+        {%- endif -%}
+    {%- endcase -%}
+  {%- endcapture -%}
+
+  {%- if answer_one != blank -%}
+    <div class="bzs-sub">
+      <h3>{{ question_one | escape }}</h3>
+      <p>{{ answer_one | strip }}</p>
+    </div>
+  {%- endif -%}
+  {%- if answer_two != blank -%}
+    <div class="bzs-sub">
+      <h3>{{ question_two | escape }}</h3>
+      <p>{{ answer_two | strip }}</p>
+    </div>
+  {%- endif -%}
+{%- else -%}
+<details class="bzs-item bb-care">
+  <summary class="bzs-head">
+    <h2 class="bzs-hd">Spedizione e reso</h2>
+    {% render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' %}
+  </summary>
+  <div class="bzs-prose bb-faq">
+    <h3>Quanto costa la spedizione?</h3>
+    <p>Spediamo solo in Italia, con la spedizione Express. Costa 5,90 € ed è gratuita per ordini da 50 €. Gli ordini vengono preparati entro 24 ore e partono in 1-3 giorni lavorativi.</p>
+    <h3>Posso fare il reso?</h3>
+    <p>Hai 14 giorni dalla ricezione per chiedere il reso. Il prodotto deve essere com'era quando l'hai ricevuto: non usato né indossato, con i cartellini e la confezione originale. Se il reso è accettato, ti mandiamo l'etichetta per spedirlo e le istruzioni. Il rimborso arriva entro 10 giorni lavorativi sul metodo di pagamento che hai usato. <a href="{{ shop.refund_policy.url | default: '/policies/refund-policy' | escape }}">Informativa sui rimborsi</a></p>
+  </div>
+</details>
+{%- endif -%}

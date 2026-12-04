@@ -3,9 +3,9 @@
     <div>
       <a class="brand" href="{{ routes.root_url }}">
         {%- if section.settings.logo != blank -%}
-          {{ section.settings.logo | image_url: width: 160 | image_tag: alt: shop.name, loading: 'lazy', widths: '80, 120, 160', width: 43, height: 43 }}
+          {{ section.settings.logo | image_url: width: 160 | image_tag: alt: '', loading: 'lazy', widths: '80, 120, 160', width: 43, height: 43 }}
         {%- else -%}
-          <img src="{{ 'shop-logo.png' | asset_url }}" alt="{{ shop.name | escape }}" width="43" height="43" loading="lazy">
+          <img src="{{ 'shop-logo.png' | asset_url }}" alt="" width="43" height="43" loading="lazy">
         {%- endif -%}
         <span>{{ section.settings.word_first | escape }} <em>{{ section.settings.word_second | escape }}</em></span>
       </a>
@@ -14,25 +14,27 @@
       <p>{% render 'bz-hours', part: 'footer' %}</p>
     </div>
     {%- for block in section.blocks -%}
-        <details open {{ block.shopify_attributes }}>
+        <details open{% if block.id == 'col-help' and block.settings.link_1 == '/pages/spedizioni' %} class="bz-footer-help"{% endif %} {{ block.shopify_attributes }}>
           <summary>{{ block.settings.heading | escape }}</summary>
           {%- if block.type == 'payments' -%}
             {%- assign pays = block.settings.methods | split: ',' -%}
             {%- for pay in pays -%}
-              <a href="{{ section.settings.terms_link | default: shop.terms_of_service.url }}">{{ pay | strip | escape }}</a>
+              <span class="footer-payment">{{ pay | strip | escape }}</span>
             {%- endfor -%}
           {%- elsif block.settings.menu != blank and block.settings.menu.links.size > 0 -%}
             {%- for link in block.settings.menu.links -%}
-              <a href="{{ link.url }}">{{ link.title | escape }}</a>
+              {%- if link.type == 'blog_link' or link.type == 'article_link' or link.url contains '/blogs/' -%}{%- continue -%}{%- endif -%}
+              {% render 'bz-menu-link', url: link.url, label: link.title %}
             {%- endfor -%}
           {%- else -%}
-            {%- for i in (1..4) -%}
+            {%- for i in (1..10) -%}
               {%- assign label_key = 'label_' | append: i -%}
               {%- assign link_key = 'link_' | append: i -%}
               {%- assign label = block.settings[label_key] -%}
               {%- assign href = block.settings[link_key] -%}
               {%- if label != blank and href != blank -%}
-                <a href="{{ href }}">{{ label | escape }}</a>
+                {%- if href contains '/blogs/' -%}{%- continue -%}{%- endif -%}
+                {% render 'bz-menu-link', url: href, label: label, keep_label: true %}
               {%- endif -%}
             {%- endfor -%}
           {%- endif -%}
@@ -42,9 +44,13 @@
   <div class="footer-bottom">
     <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}{% if section.settings.vat != blank %} · {{ section.settings.vat | escape }}{% endif %}</span>
     <span>
-      {%- if section.settings.privacy_link != blank -%}<a href="{{ section.settings.privacy_link }}">Privacy</a>{%- else -%}Privacy{%- endif -%}
-      · Cookie ·
-      {%- if section.settings.terms_link != blank -%}<a href="{{ section.settings.terms_link }}">Termini di vendita</a>{%- else -%}Termini di vendita{%- endif -%}
+      {%- assign privacy_url = section.settings.privacy_link | default: shop.privacy_policy.url -%}
+      {%- assign terms_url = section.settings.terms_link | default: shop.terms_of_service.url -%}
+      {%- if privacy_url != blank -%}<a href="{{ privacy_url | escape }}">Privacy</a>{%- else -%}Privacy{%- endif -%}
+      {{- ' · ' -}}
+      <button class="footer-cookie" type="button" onclick="window.privacyBanner &amp;&amp; window.privacyBanner.showPreferences()">Cookie</button>
+      {{- ' · ' -}}
+      {%- if terms_url != blank -%}<a href="{{ terms_url | escape }}">Termini di vendita</a>{%- else -%}Termini di vendita{%- endif -%}
       <br>
       <a href="/pages/chi-siamo?view=crediti-immagini">Crediti immagini</a>
     </span>
@@ -77,7 +83,19 @@
         { "type": "text", "id": "label_3", "label": "Voce 3" },
         { "type": "url", "id": "link_3", "label": "Link 3" },
         { "type": "text", "id": "label_4", "label": "Voce 4" },
-        { "type": "url", "id": "link_4", "label": "Link 4" }
+        { "type": "url", "id": "link_4", "label": "Link 4" },
+        { "type": "text", "id": "label_5", "label": "Voce 5" },
+        { "type": "url", "id": "link_5", "label": "Link 5" },
+        { "type": "text", "id": "label_6", "label": "Voce 6" },
+        { "type": "url", "id": "link_6", "label": "Link 6" },
+        { "type": "text", "id": "label_7", "label": "Voce 7" },
+        { "type": "url", "id": "link_7", "label": "Link 7" },
+        { "type": "text", "id": "label_8", "label": "Voce 8" },
+        { "type": "url", "id": "link_8", "label": "Link 8" },
+        { "type": "text", "id": "label_9", "label": "Voce 9" },
+        { "type": "url", "id": "link_9", "label": "Link 9" },
+        { "type": "text", "id": "label_10", "label": "Voce 10" },
+        { "type": "url", "id": "link_10", "label": "Link 10" }
       ]
     },
     {

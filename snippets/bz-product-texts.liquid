@@ -1,0 +1,106 @@
+{%- comment -%}
+  Copy from testi-zona-acquisto-v1.json. The last four entries preserve existing interface copy.
+  Render one escaped string by id or expose the whole dictionary as JSON to bz-product.js.
+{%- endcomment -%}
+{%- capture purchase_texts -%}
+atc.default=Aggiungi al carrello|
+atc.short=Aggiungi|
+atc.with_total=Aggiungi · {totale}|
+atc.added=Aggiunto|
+atc.sold_out=Esaurito|
+atc.aria.default=Aggiungi al carrello: {prodotto}|
+atc.aria.sold_out=Esaurito: {prodotto}|
+atc.aria.with_total_one=Aggiungi 1 pezzo al carrello, totale {totale}|
+atc.aria.with_total_many=Aggiungi {n} pezzi al carrello, totale {totale}|
+atc.aria.with_total_discount=Aggiungi {n} pezzi al carrello, totale {totale}, sconto del 10% incluso|
+status.loading=Sto aggiungendo al carrello|
+status.added=Aggiunto al carrello|
+status.set_all.3=Tutti e tre scelti: sconto del 10% applicato|
+status.set_all.2=Tutti e due scelti: sconto del 10% applicato|
+status.discount.3=Sconto del 10% applicato a tutti e tre|
+status.discount.2=Sconto del 10% applicato a tutti e due|
+qty.group_main=Quantità|
+qty.minus_main=Diminuisci quantità|
+qty.plus_main=Aumenta quantità|
+qty.group_pair=Quantità: {nome}|
+qty.minus_pair=Togli un pezzo di {nome}|
+qty.plus_pair=Aggiungi un pezzo di {nome}|
+qty.piece_one=1 pezzo|
+qty.piece_many={n} pezzi|
+ship.missing=Ti mancano {importo} per la spedizione gratuita|
+ship.free=Spedizione gratuita per questo ordine|
+ritual.title=Completa il rituale|
+ritual.title_html=Completa <em>il rituale</em>|
+ritual.aria=Completa il rituale|
+set.title.3=Tutti e tre insieme|
+set.title.2=Tutti e due insieme|
+badge.discount=−10%|
+badge.discount.aria=Sconto del 10%|
+set.save=Risparmi {importo}|
+set.hint.none.3=Con {prodotto} e i due abbinati, almeno un pezzo ciascuno|
+set.hint.none.2=Con {prodotto} e l'abbinato, almeno un pezzo ciascuno|
+set.hint.missing=Manca solo {nome} per lo sconto|
+set.hint.all.3=Su tutti i {n} pezzi dei tre prodotti|
+set.hint.all.2=Su tutti i {n} pezzi dei due prodotti|
+set.choose.3=Scegli tutti e tre|
+set.choose.2=Scegli tutti e due|
+set.ok=Sconto del 10% applicato|
+bar.region=Riepilogo acquisto|
+bar.summary.product={prodotto} · {n} pz|
+bar.summary.ritual={n} pz · +{extra} dal rituale|
+bar.summary.desktop_qty={n} pz|
+badge.last=Ultimo pezzo|
+badge.last.aria=Ultimo pezzo disponibile|
+error.stock=Alcuni pezzi non sono disponibili nella quantità scelta. Controlla le quantità e riprova.|
+error.add=Non è stato possibile aggiungere al carrello. Riprova.|
+price.tax=IVA inclusa|
+variant.group=Variante
+{%- endcapture -%}
+{%- assign entries = purchase_texts | split: '|' -%}
+{%- if id != blank -%}
+  {%- liquid
+    assign prefix = id | append: '='
+    for entry in entries
+      assign clean = entry | strip
+      assign key = clean | split: '=' | first
+      if key != id
+        continue
+      endif
+      assign value = clean | remove_first: prefix
+      case id
+        when 'ritual.title_html'
+          echo value | escape | replace: '&lt;em&gt;', '<em>' | replace: '&lt;/em&gt;', '</em>'
+        when 'ship.missing'
+          assign parts = value | split: '{importo}'
+          echo parts.first | escape
+          echo '<b>'
+          render 'bz-money', cents: cents
+          echo '</b>'
+          echo parts.last | escape
+        else
+          if n != nil
+            assign value = value | replace: '{n}', n
+          endif
+          if prodotto != nil
+            assign value = value | replace: '{prodotto}', prodotto
+          elsif nome != nil
+            assign value = value | replace: '{nome}', nome
+          endif
+          echo value | escape
+      endcase
+      break
+    endfor
+  -%}
+{%- else -%}
+  <script type="application/json" data-bz-purchase-texts>
+    {
+      {%- for entry in entries %}
+        {%- assign clean = entry | strip -%}
+        {%- assign key = clean | split: '=' | first -%}
+        {%- assign prefix = key | append: '=' -%}
+        {%- assign value = clean | remove_first: prefix -%}
+        {{ key | json }}: {{ value | json | replace: '<', '\u003c' }}{% unless forloop.last %},{% endunless %}
+      {%- endfor %}
+    }
+  </script>
+{%- endif -%}

@@ -3,7 +3,18 @@
     "page": {
       "type": "bz-cura",
       "settings": {
+        "intro": "Viso, corpo e capelli: piccoli gesti da scegliere ogni giorno.",
         "ayurveda_link": "/pages/cose-layurveda",
+        "ayu_title": "Dalla tradizione",
+        "ayu_accent": "ayurvedica",
+        "ayu_cta": "Vedi tutta l'Ayurveda",
+        "ayu_link": "Cos'è l'Ayurveda",
+        "ayu_products": [
+          "olio-ayurvedico-corpo-viso-sandalo-himalayas-dreams",
+          "sapone-curcuma-holy-lama",
+          "ayurvenat-balsamo-massaggio-18-erbe-bio",
+          "hari-tea-buddha-box-tutte-le-varieta-organico"
+        ],
         "viso_products": [
           "siero-viso-rimpolpante-ebrand-cosmetics-30-ml-copia",
           "crema-viso-purificante-ebrand-cosmetics-50-ml-copia",
