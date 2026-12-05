@@ -71,7 +71,8 @@
           "type": "sphere",
           "settings": {
             "label": "Capelli",
-            "collection": "prodotti-per-capelli"
+            "collection": "prodotti-per-capelli",
+            "image_asset": "bz-sfera-capelli.jpg"
           }
         },
         "s3": {

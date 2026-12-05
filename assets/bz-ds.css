@@ -1966,12 +1966,16 @@ html .bz-page-cura-di-se .cura-routine:not(.is-night){
 }
 html .bz-page-cura-di-se .cura-routine:not(.is-night) h2{color:var(--bz-ink)!important}
 
+html .bz-page-cura-di-se .cura-routine .cura-switch{
+  gap:0;
+}
 html .bz-page-cura-di-se .cura-routine .cura-switch > button {
   flex:1 1 0;
   min-width:0;
   min-height:44px;
   background:transparent;
   color:inherit;
+  border:0;
 }
 
 html .bz-page-cart .cart-page .item-description h2,

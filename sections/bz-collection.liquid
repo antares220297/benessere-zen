@@ -19,6 +19,9 @@
   case collection.handle
     when 'all'
       assign title = 'Tutti i prodotti'
+      if sort_by == 'created-descending'
+        assign title = 'Nuovi arrivi'
+      endif
       assign parent_label = blank
     when 'cosmetica'
       assign title = 'Cosmesi viso'
