@@ -112,14 +112,6 @@
             "product": "tonico-viso-idratante-aloe-goji-fico-india-250ml"
           }
         },
-        "st2": {
-          "type": "step",
-          "settings": {
-            "mode": "0",
-            "step": "2",
-            "product": "latte-solare-spray-aloha-spf-50-ebrand-cosmetics-150-ml"
-          }
-        },
         "st3": {
           "type": "step",
           "settings": {
@@ -154,7 +146,6 @@
         "s5",
         "st0",
         "st1",
-        "st2",
         "st3",
         "st4",
         "st5"

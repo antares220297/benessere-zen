@@ -428,8 +428,8 @@
             "image_asset": "bz-rituale-serenita.jpg",
             "bundle_product": "set-rituale-serenita",
             "product_1": "ametista",
-            "product_2": "braccialetto-ametista-avventurina-cristallo-di-rocca-om",
-            "product_3": "ciondolo-ametista-cuore"
+            "product_2": "braccialetto-in-labradorite-ohm",
+            "product_3": "ciondolo-in-pietra-di-luna-bianca-grezza"
           }
         },
         "set-1": {
@@ -440,8 +440,8 @@
             "image_asset": "bz-rituale-coraggio.jpg",
             "bundle_product": "set-rituale-coraggio",
             "product_1": "pietre-burattate-corniola",
-            "product_2": "occhio-di-tigre",
-            "product_3": "mala-braccialetto-elastico-con-pietra-occhio-di-tigre-coraggio-iniziativa"
+            "product_2": "mala-braccialetto-elastico-con-pietra-occhio-di-tigre-coraggio-iniziativa",
+            "product_3": "ciondolo-in-pietra-diaspro-rosso"
           }
         },
         "set-2": {
@@ -452,7 +452,7 @@
             "image_asset": "bz-rituale-protezione.jpg",
             "bundle_product": "set-rituale-protezione",
             "product_1": "tormalina-nera-grezza",
-            "product_2": "bracciale-tormalina-nera-elastico",
+            "product_2": "braccialetto-con-hematite",
             "product_3": "ciondolo-larme-obsideinne-noire"
           }
         },
@@ -464,8 +464,8 @@
             "image_asset": "bz-rituale-affetti.jpg",
             "bundle_product": "set-rituale-affetti",
             "product_1": "quarzo-rosa",
-            "product_2": "braccialetto-gold-quarzo-rosa-e-rodonite",
-            "product_3": "ciondolo-in-quarzo-rosa-con-gancio"
+            "product_2": "braccialetto-con-kunzite",
+            "product_3": "ciondolo-cuore-rodonite"
           }
         },
         "set-4": {
@@ -476,8 +476,8 @@
             "image_asset": "bz-rituale-concentrazione.jpg",
             "bundle_product": "set-rituale-concentrazione",
             "product_1": "lapislazzuli",
-            "product_2": "braccialetto-lapis-lazuli",
-            "product_3": "ciondolo-a-cuore-in-lapislazzuli"
+            "product_2": "mala-braccialetto-elastico-con-sodalite-verita-pensieri-chiari",
+            "product_3": "ciondolo-pietra-calcedonio"
           }
         },
         "set-5": {
@@ -488,7 +488,7 @@
             "image_asset": "bz-rituale-sera.jpg",
             "bundle_product": "set-rituale-sera",
             "product_1": "pietre-burattate-ametista-1",
-            "product_2": "bracciale-ametista-naturale",
+            "product_2": "braccialetto-pierre-de-lune-blanche",
             "product_3": "candela-profumata-in-cera-di-soia-chakra-ajna-lavanda"
           }
         }
@@ -743,10 +743,14 @@
             "products": [
               "olio-profumato-ayurveda-ambra",
               "olio-profumato-ayurveda-vaniglia",
-              "olio-profumato-naturale-sandalwood-10-ml"
+              "olio-profumato-naturale-sandalwood-10-ml",
+              "olio-profumato-naturale-oudh-10-ml",
+              "olio-profumato-naturale-opium-10-ml",
+              "roll-on-mix-oli-essenziali-hop-hare-la-luna"
             ],
             "veil": "#3a281c",
-            "caption": "Si lascia sui polsi, e resta sulla pelle per tutta la sera.",
+            "caption": "Si mette sui polsi, e resta sulla pelle per tutto il giorno.",
+            "cta": "Vedi tutti gli oli",
             "alt": "Un contagocce lascia cadere una goccia d'olio sul palmo di una mano",
             "scene": "officina-scena-olio.webp"
           }
@@ -759,10 +763,12 @@
             "products": [
               "mix-sali-himalayani-500g-relax",
               "mix-sali-himalayani-500g-detox",
-              "sali-da-bagno-eucalipto-zenzero-e-pepe-nero-350-gr"
+              "sali-da-bagno-eucalipto-zenzero-e-pepe-nero-350-gr",
+              "mix-sali-himalayani-500g-rivitalizzante"
             ],
             "veil": "#1e272c",
-            "caption": "I sali si sciolgono nell'acqua calda, quando si chiude la porta.",
+            "caption": "I sali si sciolgono nell'acqua calda.",
+            "cta": "Vedi tutti i sali da bagno",
             "alt": "Una mano versa i sali da una ciotola nell'acqua di una vasca di pietra",
             "scene": "officina-scena-bagno.webp"
           }
@@ -773,12 +779,16 @@
             "label": "Candela",
             "collection": "candele-e-brucia-candele",
             "products": [
+              "candela-ayurvedica-vata-tuberosa-gelsomino-200g",
+              "pitta-aqua-oud-candela-ayurveda",
+              "candela-ayurvedica-kapha-salvia-menta-200g",
+              "candela-ayurvedica-tridosha-lavanda-citronella-200g",
               "candela-di-soia-profumata-song-of-india-sleep-in-vetro",
-              "candela-organic-goodness-rosa-geranio",
-              "candela-profumata-in-cera-di-soia-chakra-sahasrara-oud-e-ambra"
+              "candela-di-soia-profumata-song-of-india-relax-in-vetro"
             ],
             "veil": "#3d2a16",
             "caption": "Si accende e la stanza cambia odore.",
+            "cta": "Vedi tutte le candele",
             "alt": "Candela accesa in un bicchiere scuro accanto a due pietre viola",
             "scene": "officina-scena-candela.webp"
           }
@@ -791,10 +801,14 @@
             "products": [
               "sapone-curcuma-holy-lama",
               "sapone-yogi-di-holy-lama-alla-rosa",
-              "sapone-yogi-di-holy-lama-alla-lavanda"
+              "sapone-yogi-di-holy-lama-alla-lavanda",
+              "holy-lama-sapone-yogi-neem-tulsi",
+              "holy-lama-noce-di-cocco-sapone-kewra",
+              "holy-lama-sapone-vetiver-rainforest"
             ],
             "veil": "#332415",
             "caption": "Il gesto di ogni mattina, con oli e spezie.",
+            "cta": "Vedi tutti i saponi",
             "alt": "Una saponetta bagnata su un portasapone in un lavabo di pietra",
             "scene": "officina-scena-sapone.webp"
           }
@@ -807,10 +821,14 @@
             "products": [
               "te-yogi-speziato",
               "te-verde-marrakech-e-petali-50gr",
-              "te-nero-pakistano-supremo-50gr"
+              "te-nero-pakistano-supremo-50gr",
+              "te-total-relax-50gr",
+              "te-rooibos-relax-50gr",
+              "shoti-maa-magic-box-12-tisane"
             ],
             "veil": "#2e3121",
             "caption": "Una tazza calda, quando si ha un momento solo per sé.",
+            "cta": "Vedi tè, tisane e tazze",
             "alt": "Tazza fumante accanto a bastoncini di cannella",
             "scene": "officina-scena-tisana.webp"
           }

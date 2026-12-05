@@ -103,7 +103,7 @@
           break
         endif
       endfor
-    elsif family_priority and row_count > 0
+    elsif family_priority and row_count > 0 and product.type != 'Mala'
       case family
         when 'incensi', 'brucia-incensi', 'palo-santo', 'salvia-e-smudge', 'carta-eritrea'
           for row in rows
@@ -132,7 +132,7 @@
         endif
       endfor
 
-      if key == 0
+      if key == 0 and product.type != 'Mala'
         assign title = product.title | downcase | append: ' '
         for position in keyword_priority
           assign index = position | minus: 1

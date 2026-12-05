@@ -2254,3 +2254,7 @@ html .bz-scope .picked [role="tabpanel"][hidden] {
   display: none;
 }
 /* ch → em: larghezze indipendenti dal font di ripiego (giro G2) */
+
+/* Mattina e sera: la Mattina ha 2 passi, il terzo (solo Sera) sta nascosto e il filo si chiude sul secondo. */
+html .bz-page-cura-di-se .cura-routine:not(.is-night) .cura-stations li:nth-child(2):after{display:none}
+html .bz-page-cura-di-se .cura-stations li[hidden]{display:none}

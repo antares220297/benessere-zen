@@ -60,6 +60,9 @@
     if paginate.current_page == 1 or collection.products_count > 250
       assign classify_page = true
     endif
+    if collection.products_count > 250 and departments == false
+      assign classify_page = false
+    endif
   -%}
   {%- if classify_page and collection.products.size > 1 -%}
     {%- assign products = collection.products -%}
@@ -206,11 +209,19 @@
         {% render 'bz-product-card', card: product, style: 'plp' %}
       {%- endfor -%}
     </div>
+    {%- if collection.all_products_count == 0 -%}
+      <div class="empty empty--none">
+        <h2>Nessun pezzo <em>per ora</em></h2>
+        <p>Questa raccolta si sta riempiendo.</p>
+        <a class="btn outline" href="{{ routes.collections_url }}">Vedi tutte le raccolte</a>
+      </div>
+    {%- else -%}
     <div class="empty" {% if collection.products.size > 0 %}hidden{% endif %}>
       <h2>Nessun pezzo con questi <em>filtri</em></h2>
       <p>Prova a togliere una pietra o ad allargare il prezzo.</p>
       <a class="btn outline" href="{{ collection.url }}">Azzera i filtri</a>
     </div>
+    {%- endif -%}
     {%- assign shown = paginate.current_offset | plus: collection.products.size -%}
     {%- assign ratio = 0 -%}
     {%- if paginate.items > 0 -%}{%- assign ratio = shown | times: 1.0 | divided_by: paginate.items | at_most: 1 -%}{%- endif -%}

@@ -10,6 +10,8 @@
     const scene = section.querySelector('.bz-officina-scene');
     const heading = section.querySelector('.bz-officina-cap h3 a');
     const caption = section.querySelector('.bz-officina-cap p');
+    const cta = section.querySelector('[data-officina-cta]');
+    const ctaLabel = cta?.querySelector('span');
     const products = section.querySelector('.bz-officina-prods');
     const templates = section.querySelectorAll('template[data-officina-products]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -65,6 +67,10 @@
           heading.removeAttribute('href');
         }
         caption.textContent = tab.dataset.caption;
+        if (cta && tab.dataset.collectionUrl) {
+          cta.href = tab.dataset.collectionUrl;
+          if (ctaLabel) ctaLabel.textContent = tab.dataset.cta;
+        }
         products.replaceChildren(templates[active].content.cloneNode(true));
         products.scrollLeft = 0;
         changeScene(tab);

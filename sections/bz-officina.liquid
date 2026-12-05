@@ -26,11 +26,11 @@
           {%- endfor -%}
 
           {%- comment -%}Fill gaps with available products first, then include sold-out products if needed.{%- endcomment -%}
-          {%- if count < 3 -%}
+          {%- if count < 6 -%}
             {%- assign stock_order = 'available,sold-out' | split: ',' -%}
             {%- for stock in stock_order -%}
               {%- for product in collection.products -%}
-                {%- if count == 3 -%}{%- break -%}{%- endif -%}
+                {%- if count == 6 -%}{%- break -%}{%- endif -%}
                 {%- if stock == 'available' and product.available == false -%}{%- continue -%}{%- endif -%}
                 {%- assign handle_key = product.handle | prepend: '|' | append: '|' -%}
                 {%- unless shown contains handle_key -%}
@@ -39,7 +39,7 @@
                   {%- assign count = count | plus: 1 -%}
                 {%- endunless -%}
               {%- endfor -%}
-              {%- if count == 3 -%}{%- break -%}{%- endif -%}
+              {%- if count == 6 -%}{%- break -%}{%- endif -%}
             {%- endfor -%}
           {%- endif -%}
         {%- endif -%}
@@ -68,6 +68,7 @@
             data-alt="{{ block.settings.alt | escape }}"
             data-veil="{{ block.settings.veil }}"
             data-caption="{{ block.settings.caption | escape }}"
+            data-cta="{{ block.settings.cta | escape }}"
             data-collection-url="{{ block.settings.collection.url | escape }}"
             {{ block.shopify_attributes }}
           >{{ block.settings.label | escape }}</button>
@@ -83,8 +84,8 @@
         </figure>
         <div class="bz-officina-prods">{{ initial_cards }}</div>
       </div>
-      <a class="bz-row-link" href="/collections/ayurveda">
-        Tutta l'Ayurveda
+      <a class="bz-row-link" data-officina-cta href="{{ first.settings.collection.url | escape }}">
+        <span>{{ first.settings.cta | escape }}</span>
         {% render 'bz-icon', name: 'arrow_forward', icon_class: 'bz-ico bz-ico--sm' %}
       </a>
     </div>
@@ -104,9 +105,10 @@
     { "type": "chapter", "name": "Capitolo", "settings": [
       {"type": "text", "id": "label", "label": "Titolo", "default": "Olio"},
       {"type": "collection", "id": "collection", "label": "Collezione"},
-      {"type": "product_list", "id": "products", "label": "Prodotti preferiti", "limit": 3},
+      {"type": "product_list", "id": "products", "label": "Prodotti (fino a 6)", "limit": 6},
       {"type": "color", "id": "veil", "label": "Velatura", "default": "#3a281c"},
-      {"type": "text", "id": "caption", "label": "Didascalia", "default": "Si lascia sui polsi, e resta sulla pelle per tutta la sera."},
+      {"type": "text", "id": "cta", "label": "Testo del link alla collezione", "default": "Vedi tutti gli oli"},
+      {"type": "text", "id": "caption", "label": "Didascalia", "default": "Si mette sui polsi, e resta sulla pelle per tutto il giorno."},
       {"type": "text", "id": "alt", "label": "Testo alternativo della scena", "default": "Un contagocce lascia cadere una goccia d'olio sul palmo di una mano"},
       {"type": "text", "id": "scene", "label": "Nome del file della scena", "default": "officina-scena-olio.webp"}
     ] }
@@ -114,11 +116,11 @@
   "max_blocks": 5,
   "presets": [
     { "name": "Officina del corpo", "blocks": [
-      {"type": "chapter", "settings": {"label": "Olio", "collection": "profumi-in-olio", "veil": "#3a281c", "caption": "Si lascia sui polsi, e resta sulla pelle per tutta la sera.", "alt": "Un contagocce lascia cadere una goccia d'olio sul palmo di una mano", "scene": "officina-scena-olio.webp"}},
-      {"type": "chapter", "settings": {"label": "Bagno", "collection": "sali-da-bagno", "veil": "#1e272c", "caption": "I sali si sciolgono nell'acqua calda, quando si chiude la porta.", "alt": "Una mano versa i sali da una ciotola nell'acqua di una vasca di pietra", "scene": "officina-scena-bagno.webp"}},
-      {"type": "chapter", "settings": {"label": "Candela", "collection": "candele-e-brucia-candele", "veil": "#3d2a16", "caption": "Si accende e la stanza cambia odore.", "alt": "Candela accesa in un bicchiere scuro accanto a due pietre viola", "scene": "officina-scena-candela.webp"}},
-      {"type": "chapter", "settings": {"label": "Sapone", "collection": "saponi-naturali-ayurvedici", "veil": "#332415", "caption": "Il gesto di ogni mattina, con oli e spezie.", "alt": "Una saponetta bagnata su un portasapone in un lavabo di pietra", "scene": "officina-scena-sapone.webp"}},
-      {"type": "chapter", "settings": {"label": "Tisana", "collection": "te-e-tisane-ayurvediche", "veil": "#2e3121", "caption": "Una tazza calda, quando si ha un momento solo per sé.", "alt": "Tazza fumante accanto a bastoncini di cannella", "scene": "officina-scena-tisana.webp"}}
+      {"type": "chapter", "settings": {"label": "Olio", "collection": "profumi-in-olio", "veil": "#3a281c", "caption": "Si mette sui polsi, e resta sulla pelle per tutto il giorno.", "alt": "Un contagocce lascia cadere una goccia d'olio sul palmo di una mano", "scene": "officina-scena-olio.webp", "cta": "Vedi tutti gli oli"}},
+      {"type": "chapter", "settings": {"label": "Bagno", "collection": "sali-da-bagno", "veil": "#1e272c", "caption": "I sali si sciolgono nell'acqua calda.", "alt": "Una mano versa i sali da una ciotola nell'acqua di una vasca di pietra", "scene": "officina-scena-bagno.webp", "cta": "Vedi tutti i sali da bagno"}},
+      {"type": "chapter", "settings": {"label": "Candela", "collection": "candele-e-brucia-candele", "veil": "#3d2a16", "caption": "Si accende e la stanza cambia odore.", "alt": "Candela accesa in un bicchiere scuro accanto a due pietre viola", "scene": "officina-scena-candela.webp", "cta": "Vedi tutte le candele"}},
+      {"type": "chapter", "settings": {"label": "Sapone", "collection": "saponi-naturali-ayurvedici", "veil": "#332415", "caption": "Il gesto di ogni mattina, con oli e spezie.", "alt": "Una saponetta bagnata su un portasapone in un lavabo di pietra", "scene": "officina-scena-sapone.webp", "cta": "Vedi tutti i saponi"}},
+      {"type": "chapter", "settings": {"label": "Tisana", "collection": "te-e-tisane-ayurvediche", "veil": "#2e3121", "caption": "Una tazza calda, quando si ha un momento solo per sé.", "alt": "Tazza fumante accanto a bastoncini di cannella", "scene": "officina-scena-tisana.webp", "cta": "Vedi tè, tisane e tazze"}}
     ] }
   ]
 }

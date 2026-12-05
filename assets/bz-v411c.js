@@ -912,6 +912,7 @@
       routine.classList.toggle('is-night', mode === 1);
       qa('[data-mode]', routine).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.mode) === mode)));
       qa('[data-step]', routine).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === step)));
+      qa('[data-only-mode]', routine).forEach(item => { item.hidden = Number(item.dataset.onlyMode) !== mode; });
       products.forEach(product => { product.hidden = product.dataset.routineProduct !== mode + '-' + step; });
     };
     qa('[data-mode]', routine).forEach(button => button.addEventListener('click', () => { mode = Number(button.dataset.mode); step = 0; paint(); }));
