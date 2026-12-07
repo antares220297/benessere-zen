@@ -316,7 +316,7 @@ body:has(.bz-hero) {
   padding: 30px 24px 28px;
   overflow-x: auto;
   overflow-y: hidden;
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
   overscroll-behavior-x: contain;
   position: relative;
   z-index: 0;
@@ -450,6 +450,9 @@ body:has(.bz-hero) {
 
 .bz-picked__tools > .bz-pills {
   overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -607,7 +610,7 @@ body:has(.bz-hero) {
   gap: 18px;
   overflow-x: auto;
   overflow-y: hidden;
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;

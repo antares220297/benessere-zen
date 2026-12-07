@@ -86,7 +86,7 @@
   <div class="splide-image flex{% if section.settings.thumbnail_position == "horizontal" %} flex-col-reverse{% elsif section.settings.desktop_layout == "right" %} md:flex-row-reverse{% endif %}">
     <div
       id="x-product-thumbnail-{{ section.id }}"
-      class="select-none duration-150 overflow-auto hide-scrollbar scroll-smooth{% if is_rtl %} rtl{% endif %}{% unless show_thumbnail_mobile %} hidden{% endunless %}{% if show_thumbnail_desktop and product.media.size > 1 and media_layout == 'thumbnail_slider' %} md:block{% else %} md:hidden{% endif %}{% if section.settings.thumbnail_position == "vertical" %} relative w-[15%] min-w-[45px] md:min-w-[65px] max-w-[90px] lg:min-w-[85px] {{ margin_thumbnail }}{% else %} mt-2{% endif %}"
+      class="select-none duration-150 {% if section.settings.thumbnail_position == 'horizontal' %}bz-scroll-x{% else %}overflow-auto{% endif %} hide-scrollbar scroll-smooth{% if is_rtl %} rtl{% endif %}{% unless show_thumbnail_mobile %} hidden{% endunless %}{% if show_thumbnail_desktop and product.media.size > 1 and media_layout == 'thumbnail_slider' %} md:block{% else %} md:hidden{% endif %}{% if section.settings.thumbnail_position == "vertical" %} relative w-[15%] min-w-[45px] md:min-w-[65px] max-w-[90px] lg:min-w-[85px] {{ margin_thumbnail }}{% else %} mt-2{% endif %}"
       x-ref="thumbnail"
       :class="thumbnailGrabbingClass"
       x-on:mousedown="thumbnailHandleMouseDown($event)"
@@ -1110,11 +1110,11 @@
                   {% if zoom_effect == 'gallery' %}
                     <div
                       id="x-zoom-thumbnail-{{ section.id }}"
-                      class="select-none flex justify-center duration-150 overflow-auto pt-1 pb-3 md:pt-2 md:pb-8 hide-scrollbar scroll-smooth{% if is_rtl %} rtl{% endif %}{% if product.media.size > 1 %} block{% else %} md:hidden{% endif %}"
+                      class="select-none flex justify-center duration-150 bz-scroll-x pt-1 pb-3 md:pt-2 md:pb-8 hide-scrollbar scroll-smooth{% if is_rtl %} rtl{% endif %}{% if product.media.size > 1 %} block{% else %} md:hidden{% endif %}"
                       x-ref="thumbnail"
                       :class="thumbnailGrabbingClass"
-                      x-on:mousedown="thumbnailHandleMouseDown($event)"
-                      x-on:mousemove="thumbnailHandleMouseMove($event)"
+                      x-on:mousedown="thumbnailHandleMouseDown($event, 'horizontal')"
+                      x-on:mousemove="thumbnailHandleMouseMove($event, 'horizontal')"
                       x-on:mouseleave="thumbnailHandleMouseLeave()"
                       x-on:mouseup="thumbnailHandleMouseUp()"
                     >

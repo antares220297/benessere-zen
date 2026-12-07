@@ -105,7 +105,7 @@
       {%- endif -%}
     </div>
     <div class="product-recommendations" >  
-      <div id="product-comparison-table" class="product-comparison-table mt-5 overflow-auto scrollbar-horizontal block text-left" 
+      <div id="product-comparison-table" class="product-comparison-table mt-5 bz-scroll-x scrollbar-horizontal block text-left"
         {% if section.settings.auto_product_recommendation %}
           x-intersect.once.margin.200px='$store.xProductComparisonPopup.loadTablet($el,"{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit=5")'
         {% else %}

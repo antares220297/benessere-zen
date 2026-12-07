@@ -201,7 +201,7 @@ html.bz-sheet-open { overflow: hidden; }
     overflow-x: auto;
     overflow-y: hidden;
     flex-wrap: nowrap;
-    touch-action: pan-x;
+    touch-action: pan-x pan-y;
     overscroll-behavior-x: contain;
     padding: 0 0 4px;
   }

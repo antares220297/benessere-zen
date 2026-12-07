@@ -82,6 +82,9 @@ html .bz-scope .bz-officina-cap p {
   display: flex;
   gap: 12px;
   overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   margin-top: var(--bz-sp-20, 20px);
@@ -89,8 +92,10 @@ html .bz-scope .bz-officina-cap p {
 
 @media (width < 1024px) {
   .bz-officina-prods {
+    /* Leave room for the card reveal and hover glow without moving the rail. */
+    margin-block: calc(var(--bz-sp-20, 20px) - 10px) -14px;
     margin-inline: -4px calc(-1 * var(--bz-margin));
-    padding: 4px var(--bz-margin) 4px 4px;
+    padding: 14px var(--bz-margin) 18px 4px;
     scroll-padding-inline: 4px var(--bz-margin);
   }
 
@@ -147,6 +152,7 @@ html .bz-scope .bz-officina-cap p {
     gap: var(--bz-grid-gap, 12px);
     margin: 0;
     overflow: visible;
+    touch-action: auto;
   }
 
   html .bz-scope .bz-officina .bz-row-link {

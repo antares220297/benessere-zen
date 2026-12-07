@@ -878,6 +878,12 @@ html .bz-scope .compare .bz-product-tile--vertical .bz-product-tile__title{
   html .bz-scope .compare .compare-grid{
     display:flex;
     overflow-x:auto;
+    overflow-y:hidden;
+    touch-action:pan-x pan-y;
+    overscroll-behavior-x:contain;
+    /* Keep the hover glow and the 18px card reveal inside the rail. */
+    padding-block:14px 18px;
+    margin-block:-14px -18px;
     margin-inline:calc(-1 * var(--bz-margin));
     padding-inline:var(--bz-margin);
     scroll-padding-inline:var(--bz-margin);
@@ -951,9 +957,13 @@ html .bz-scope .compare .bz-product-tile--vertical .bz-product-tile__title{
     grid-auto-flow:column;
     grid-auto-columns:calc((100% - 2 * var(--bz-grid-gap)) / 2.2);
     overflow-x:auto;
+    overflow-y:hidden;
+    touch-action:pan-x pan-y;
+    overscroll-behavior-x:contain;
     scroll-snap-type:inline mandatory;
     scrollbar-width:none;
-    padding-block-end:var(--bz-sp-4);
+    padding-block:14px calc(var(--bz-sp-4) + 18px);
+    margin-block:-14px -18px;
   }
   @supports (grid-template-rows:subgrid){
     html .bz-scope .bz-product-group:has(>.product:nth-child(5)){
@@ -2034,7 +2044,17 @@ html .bz-scope.bz-page-cart .cart-page h1 {
     grid-auto-flow:column;
     grid-auto-columns:calc((100% - 4 * var(--bz-grid-gap)) / 5);
     overflow-x:auto;
+    overflow-y:hidden;
+    touch-action:pan-x pan-y;
+    overscroll-behavior-x:contain;
     scroll-snap-type:x mandatory;
+    padding-block:14px 18px;
+    margin-block:-14px -18px;
+  }
+  @supports (grid-template-rows:subgrid){
+    html .bz-scope .picked :is(.pgrid, .bz-product-group:has(>.product))[data-picked-panel]:has(> :nth-child(6)) {
+      margin-block-end:calc(-1 * var(--bz-grid-gap) - 18px);
+    }
   }
   html .bz-scope .picked [data-picked-panel]:has(> :nth-child(6)) > .product {
     scroll-snap-align:start;
