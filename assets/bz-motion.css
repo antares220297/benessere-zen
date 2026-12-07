@@ -87,23 +87,12 @@ html .bz-page-il-negozio .tour-card:is(:hover, :focus-visible) { transform: rota
 
   html.bz-motion [data-bz-motion]:focus-within { transition: none; }
 
-  html.bz-motion [data-bz-motion]:not([data-bz-motion="pop"], [data-bz-motion="deal"], .bz-motion-in, :target, :focus-within) { opacity: 0; }
+  html.bz-motion [data-bz-motion]:not([data-bz-motion="pop"], .bz-motion-in, :target, :focus-within) { opacity: 0; }
   html.bz-motion .bz-scope .bz-ds-reveal[data-bz-motion]:not(.bz-motion-in, :target, :focus-within) { opacity: 0; }
   html.bz-motion [data-bz-motion="head"]:not(.bz-motion-in, :target, :focus-within) { translate: 0 24px; }
   html.bz-motion [data-bz-motion="card"]:not(.bz-motion-in, :target, :focus-within) { translate: 0 28px; }
   html.bz-motion [data-bz-motion="section"]:not(.bz-motion-in, :target, :focus-within) { translate: 0 24px; }
   html.bz-motion :is([data-bz-motion="image"], [data-bz-motion="zoom"]):not(.bz-motion-in, :target, :focus-within) { scale: 1.06; }
-
-  [data-bz-motion="deal"] > .tc__hit {
-    --bz-deal-delay: calc(200ms + var(--bz-motion-offset, 0ms));
-    --bz-deal-ease: cubic-bezier(.34,1.45,.64,1);
-    transition: opacity 400ms var(--bz-deal-ease) var(--bz-deal-delay),
-      translate 750ms var(--bz-deal-ease) var(--bz-deal-delay),
-      rotate 750ms var(--bz-deal-ease) var(--bz-deal-delay);
-  }
-
-  [data-bz-motion="deal"]:not(.bz-motion-in, :focus-within) > .tc__hit { opacity: 0; translate: 0 40px; rotate: 6deg; }
-  .deck__fan:focus-within [data-bz-motion="deal"] > .tc__hit { transition: none; }
 
   html.bz-motion .category-row [data-bz-motion="pop"] > img {
     transition: opacity 300ms var(--bz-ease-reveal) var(--bz-motion-offset, 0ms),

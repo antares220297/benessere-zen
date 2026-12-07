@@ -3,8 +3,6 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const decks = '.bz-tarocchi .deck';
   const categories = '.category-row';
-  const fans = '.deck__fan';
-  const deckCards = fans + ' > .tc';
   const ritualRows = '#ritual .bz-pick__row';
   const heads = '.bz-sh>h2,.bz-related__head,.store-bleed-copy>h2,.bz-news__heading,' +
     '.categories>h2,.split-copy>:is(h1,h2),.cura-hero-copy,.cura-quote-text,' +
@@ -18,7 +16,7 @@
   const images = '.hero-photo,.split-photo img,.store-bleed-inner>img,.ritual-shot,' +
     '.bz-officina-scene,.cura-hero>img,.cura-quote-photo img,.ay-photo img,' +
     '.ayt-fig img,.shop-hero>img,.bz-stage img,:is(' + cards + ') img';
-  const candidates = [decks, categories, deckCards, heads, cards, images].join(',');
+  const candidates = [decks, categories, heads, cards, images].join(',');
   const prepared = new WeakSet();
   const groups = new WeakMap();
   const cardTriggers = new WeakMap();
@@ -28,12 +26,6 @@
       if (!entry.isIntersecting) continue;
       const group = groups.get(entry.target);
       group.revealed = true;
-      if (entry.target.matches(fans)) {
-        group.items
-          .map(item => ({ item, left: item.getBoundingClientRect().left }))
-          .sort((a, b) => a.left - b.left)
-          .forEach(({ item }, index) => item.style.setProperty('--bz-motion-offset', index * 70 + 'ms'));
-      }
       group.items.forEach(item => item.classList.add('bz-motion-in'));
       group.items.length = 0;
       observer.unobserve(entry.target);
@@ -78,9 +70,6 @@
     const deck = element.closest(decks);
     if (deck) {
       if (element === deck) stage(deck, 'section', deck);
-      else if (element.matches(deckCards)) {
-        stage(element, 'deal', element.parentElement);
-      }
       return;
     }
     if (element.matches(categories)) {
