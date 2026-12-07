@@ -698,9 +698,9 @@
   const homeSetVariants = new WeakMap();
 
   function ritualSelection(panel) {
-    const inputs = qa('input[data-variant]:not(:disabled)', panel);
+    const inputs = qa('.bz-pick__input:not(:disabled)', panel);
     const checked = inputs.filter(input => input.checked);
-    const full = checked.reduce((total, input) => total + Number(input.dataset.price), 0);
+    const full = checked.reduce((total, input) => total + Number(input.closest('.bz-pick__row').dataset.price), 0);
     if (homeSetVariants.has(panel)) {
       const discount = checked.length === 3;
       const bundleVariant = discount ? homeSetVariants.get(panel) : null;
@@ -708,42 +708,29 @@
     }
     const bundleVariant = checked.length > 0 && checked.length === inputs.length ? Number(panel.dataset.bundleVariant) : null;
     const sum = bundleVariant ? Number(panel.dataset.bundlePrice) : full;
-    return { checked, bundleVariant, sum, full, discount: false };
+    return { checked, bundleVariant, sum, full, discount: checked.length === 3 && sum < full };
   }
 
-  function paintRitual(panel) {
-    const { checked, bundleVariant, sum, full, discount } = ritualSelection(panel);
-    const count = checked.length;
-    const button = q('[data-bz-add-set]', panel);
-    const price = q('.ritual-sum', panel);
-    q('.ritual-count', panel).textContent = count + (count === 1 ? ' pezzo scelto' : ' pezzi scelti');
-    price.textContent = euro(sum);
-    button.textContent = discount ? 'Aggiungi il set · −10%' : 'Aggiungi al carrello';
-    if (discount) {
-      const original = document.createElement('s');
-      original.className = 'ritual-set-original';
-      original.textContent = euro(full);
-      price.prepend(original);
-    }
-    if (!homeSetVariants.has(panel)) {
-      qa('.ritual-compare, .ritual-saving', panel).forEach(node => { node.hidden = !bundleVariant; });
-    }
-    button.disabled = count === 0 || panel.hasAttribute('aria-busy');
-  }
-
-  function initHomeSets(root) {
-    qa('[data-bz-home-sets]', root).forEach(config => {
-      const variants = JSON.parse(config.textContent);
-      qa('[data-ritual-set]', config.nextElementSibling).forEach(panel => {
-        homeSetVariants.set(panel, variants[panel.id]);
-        qa('.ritual-compare, .ritual-saving', panel).forEach(node => node.remove());
-        paintRitual(panel);
+  function initRituals(root) {
+    if (!window.bzPick) return;
+    qa('[data-bz-ritual]', root).forEach(ritual => {
+      const config = ritual.previousElementSibling;
+      const variants = config?.matches('[data-bz-home-sets]') ? JSON.parse(config.textContent) : null;
+      qa('[data-ritual-set]', ritual).forEach(panel => {
+        if (variants) homeSetVariants.set(panel, variants[panel.id]);
+        window.bzPick.init(q('[data-bz-pick]', panel), {
+          selection: () => ritualSelection(panel),
+          format: euro,
+          interact: () => ritual.setAttribute('data-ritual-interacted', ''),
+          requestError: 'Non è stato possibile aggiornare il carrello.'
+        });
       });
     });
   }
 
-  initHomeSets(document);
-  document.addEventListener('shopify:section:load', event => initHomeSets(event.target));
+  if (window.bzPick) initRituals(document);
+  else document.addEventListener('bz:pick-ready', () => initRituals(document), { once: true });
+  document.addEventListener('shopify:section:load', event => initRituals(event.target));
 
   async function loadUpsell(marker) {
     const product = marker.closest('[data-bz-product]');
@@ -770,45 +757,15 @@
 
   initUpsells(document);
   document.addEventListener('shopify:section:load', event => initUpsells(event.target));
-  document.addEventListener('change', event => {
-    if (!event.target.matches('.ritual-row input[data-variant]')) return;
-    const panel = event.target.closest('[data-ritual-set]');
-    panel.closest('[data-bz-ritual]').setAttribute('data-ritual-interacted', '');
-    paintRitual(panel);
-  });
-
-  document.addEventListener('click', async event => {
-    const target = event.target.closest('[data-set], [data-bz-add-set]');
+  document.addEventListener('click', event => {
+    const target = event.target.closest('[data-set]');
     const ritual = target?.closest('[data-bz-ritual]');
     if (!ritual) return;
-    if (target.hasAttribute('data-set')) {
-      qa('[data-ritual-set]', ritual).forEach(panel => { panel.hidden = panel.id !== target.dataset.set; });
-      qa('[data-set]', ritual).forEach(pill => pill.setAttribute('aria-pressed', String(pill === target)));
-      qa('[data-ritual-background]', ritual).forEach(layer => {
-        layer.classList.toggle('on', layer.dataset.ritualBackground === target.dataset.set);
-      });
-      return;
-    }
-
-    const panel = q('[data-ritual-set]:not([hidden])', ritual);
-    ritual.setAttribute('data-ritual-interacted', '');
-
-    const { checked, bundleVariant } = ritualSelection(panel);
-    if (!checked.length || panel.hasAttribute('aria-busy')) return;
-    const items = bundleVariant ? [{ id: bundleVariant, quantity: 1 }] :
-      checked.map(input => ({ id: Number(input.dataset.variant), quantity: 1 }));
-    panel.setAttribute('aria-busy', 'true');
-    target.disabled = true;
-    const status = q('[data-ritual-status]', panel);
-    status.textContent = '';
-    try {
-      if (!await addItems(items)) status.textContent = 'Non è stato possibile aggiungere i pezzi al carrello.';
-    } catch {
-      status.textContent = 'Non è stato possibile aggiornare il carrello.';
-    } finally {
-      panel.removeAttribute('aria-busy');
-      paintRitual(panel);
-    }
+    qa('[data-ritual-set]', ritual).forEach(panel => { panel.hidden = panel.id !== target.dataset.set; });
+    qa('[data-set]', ritual).forEach(pill => pill.setAttribute('aria-pressed', String(pill === target)));
+    qa('[data-ritual-background]', ritual).forEach(layer => {
+      layer.classList.toggle('on', layer.dataset.ritualBackground === target.dataset.set);
+    });
   });
 
   const stoneGrid = q('#gem-grid');

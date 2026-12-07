@@ -1,3 +1,5 @@
+{{ 'bz-pick.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'bz-pick.js' | asset_url }}" defer></script>
 {% comment %}
   Il −10% è solo visivo finché non esistono i bundle del corredo.
   Shopify riceve i singoli pezzi a prezzo pieno con la proprietà _corredo.
@@ -11,7 +13,6 @@
 <div class="c3-head"><h2 id="c2-t-{{ section.id }}">Il tuo cielo <em>di nascita</em></h2>
 <div class="c2-pills" role="group" aria-label="Per chi è il corredo"><button type="button" data-per="me" aria-pressed="true">{% render 'bz-icon', name: 'user', icon_class: 'ci' %}Per me</button><button type="button" data-per="regalo" aria-pressed="false"><svg aria-hidden="true" focusable="false" class="ci" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M216,72H180.92c.39-.33.79-.65,1.17-1A29.53,29.53,0,0,0,192,49.57,32.62,32.62,0,0,0,158.44,16,29.53,29.53,0,0,0,137,25.91a54.94,54.94,0,0,0-9,14.48,54.94,54.94,0,0,0-9-14.48A29.53,29.53,0,0,0,97.56,16,32.62,32.62,0,0,0,64,49.57,29.53,29.53,0,0,0,73.91,71c.38.33.78.65,1.17,1H40A16,16,0,0,0,24,88v32a16,16,0,0,0,16,16v64a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V136a16,16,0,0,0,16-16V88A16,16,0,0,0,216,72ZM149,36.51a13.69,13.69,0,0,1,10-4.5h.49A16.62,16.62,0,0,1,176,49.08a13.69,13.69,0,0,1-4.5,10c-9.49,8.4-25.24,11.36-35,12.4C137.7,60.89,141,45.5,149,36.51Zm-64.09.36A16.63,16.63,0,0,1,96.59,32h.49a13.69,13.69,0,0,1,10,4.5c8.39,9.48,11.35,25.2,12.39,34.92-9.72-1-25.44-4-34.92-12.39a13.69,13.69,0,0,1-4.5-10A16.6,16.6,0,0,1,84.87,36.87ZM40,88h80v32H40Zm16,48h64v64H56Zm144,64H136V136h64Zm16-80H136V88h80v32Z"/></svg>È un regalo</button></div></div>
 <div class="vv">
-<p class="c5-inv" aria-hidden="true"><svg aria-hidden="true" focusable="false" class="ci" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M56,76a60,60,0,0,1,120,0,8,8,0,0,1-16,0,44,44,0,0,0-88,0,8,8,0,1,1-16,0Zm140,44a27.9,27.9,0,0,0-13.36,3.39A28,28,0,0,0,144,106.7V76a28,28,0,0,0-56,0v80l-3.82-6.13a28,28,0,0,0-48.41,28.17l29.32,50A8,8,0,1,0,78.89,220L49.6,170a12,12,0,1,1,20.78-12l.14.23,18.68,30A8,8,0,0,0,104,184V76a12,12,0,0,1,24,0v68a8,8,0,1,0,16,0V132a12,12,0,0,1,24,0v20a8,8,0,0,0,16,0v-4a12,12,0,0,1,24,0v36c0,21.61-7.1,36.3-7.16,36.42a8,8,0,0,0,3.58,10.73A7.9,7.9,0,0,0,208,232a8,8,0,0,0,7.16-4.42c.37-.73,8.85-18,8.85-43.58V148A28,28,0,0,0,196,120Z"/></svg><span>Tocca il tuo mese, poi il giorno</span></p>
 <div class="vv-plate"></div>
 <div class="vv-rot vv-m vv-gm" role="radiogroup" aria-label="Mese di nascita" style="transform:rotate(-30deg)"><div class="vv-tick"></div><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="1" style="--a:0deg"><span>gennaio</span></button><button type="button" class="vv-mo" role="radio" aria-checked="true" tabindex="0" data-m="2" style="--a:30deg"><span>febbraio</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="3" style="--a:60deg"><span>marzo</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="4" style="--a:90deg"><span>aprile</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="5" style="--a:120deg"><span>maggio</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="6" style="--a:150deg"><span>giugno</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="7" style="--a:180deg"><span>luglio</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="8" style="--a:210deg"><span>agosto</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="9" style="--a:240deg"><span>settembre</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="10" style="--a:270deg"><span>ottobre</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="11" style="--a:300deg"><span>novembre</span></button><button type="button" class="vv-mo" role="radio" aria-checked="false" tabindex="-1" data-m="12" style="--a:330deg"><span>dicembre</span></button></div>
 <div class="vv-gd" role="radiogroup" aria-label="Giorno di nascita">
@@ -23,6 +24,11 @@
 <div class="vv-sweep" aria-hidden="true"></div>
 <div class="vv-win" aria-hidden="true"></div>
 <i class="vv-gl" style="--x:14%;--y:22%;--s:1;--t:0s"></i><i class="vv-gl" style="--x:86%;--y:30%;--s:0.7;--t:1.6s"></i><i class="vv-gl" style="--x:8%;--y:64%;--s:0.6;--t:3.1s"></i><i class="vv-gl" style="--x:91%;--y:72%;--s:0.9;--t:2.2s"></i><i class="vv-gl" style="--x:30%;--y:93%;--s:0.6;--t:4s"></i><i class="vv-gl" style="--x:72%;--y:8%;--s:0.8;--t:0.8s"></i>
+<svg class="vv-hits" viewBox="0 0 1000 1000" aria-hidden="true">
+  <path class="vv-hit vv-hit-m" data-ring="m" fill-rule="evenodd" d="M500,500 m-500,0 a500,500 0 1,1 1000,0 a500,500 0 1,1 -1000,0 M500,500 m-400,0 a400,400 0 1,0 800,0 a400,400 0 1,0 -800,0"/>
+  <path class="vv-hit vv-hit-a" data-ring="a" fill-rule="evenodd" d="M500,500 m-400,0 a400,400 0 1,1 800,0 a400,400 0 1,1 -800,0 M500,500 m-312.5,0 a312.5,312.5 0 1,0 625.0,0 a312.5,312.5 0 1,0 -625.0,0"/>
+  <path class="vv-hit vv-hit-b" data-ring="b" fill-rule="evenodd" d="M500,500 m-312.5,0 a312.5,312.5 0 1,1 625.0,0 a312.5,312.5 0 1,1 -625.0,0 M500,500 m-225,0 a225,225 0 1,0 450,0 a225,225 0 1,0 -450,0"/>
+</svg>
 </div>
 <div class="c2-alm"><h3><span data-k="data">14 febbraio</span>, <em data-k="segno">Acquario</em><span class="vv-glyph" data-s="Acquario" aria-hidden="true">♒︎</span></h3>
 <dl class="c2-facts"><div><dt>Pietra del mese</dt><dd data-k="pietra">Ametista</dd></div><div><dt>Pietre del segno</dt><dd data-k="pietre">Ametista e granato</dd></div><div><dt>Elemento</dt><dd><span class="g" data-k="elg">🜁︎</span><span data-k="el">Aria</span></dd></div></dl>
@@ -31,31 +37,27 @@
 </div>
 <div class="c3-cart">
 <h3 data-k="tit">Il tuo <em>corredo</em></h3><span class="c3-per" data-k="per">per il 14 febbraio</span><span class="c3-rule" aria-hidden="true"></span>
-<div class="c2-rows" role="group" aria-label="Pezzi del corredo">
+<div class="bz-pick" data-bz-pick>
+<div class="bz-pick__rows" role="group" aria-label="Pezzi del corredo">
   {% for i in (1..3) %}
-    <div class="c2-row c3-med">
-      <span class="c3-ringw">
-        <label class="c3-ring" for="cielo-pick-{{ section.id }}-{{ i }}"><img alt="" width="480" height="480" loading="lazy" decoding="async" hidden></label>
-        <span class="c3-choice" hidden>
-          <input id="cielo-pick-{{ section.id }}-{{ i }}" class="bz-vh c3-pick" type="checkbox" disabled>
-          <label class="c3-check" for="cielo-pick-{{ section.id }}-{{ i }}">{% render 'bz-icon', name: 'check' %}</label>
-        </span>
-        <button type="button" class="c3-add" hidden>+</button>
+    <label class="bz-pick__row is-out" data-price="0" data-variant="">
+      <input class="bz-vh bz-pick__input" type="checkbox" disabled>
+      <span class="bz-pick__box" aria-hidden="true">{% render 'bz-icon', name: 'check' %}</span>
+      <span class="bz-pick__thumb"><img alt="" width="480" height="480" loading="lazy" decoding="async" hidden></span>
+      <span class="bz-pick__text">
+        <span class="bz-pick__role"></span>
+        <span class="bz-pick__name"></span>
       </span>
-      <span class="c2-sub"></span>
-      <span class="c2-name"><a hidden></a><span></span></span>
-      <span class="c2-price">Esaurito</span>
-    </div>
+      <span class="bz-pick__price">Esaurito</span>
+    </label>
   {% endfor %}
 </div>
 <div class="c3-fold c3-gift" inert aria-hidden="true"><div><div class="c3-in"><span class="c3-line" aria-hidden="true"></span>
 <label class="c2-check"><input type="checkbox"><span class="c2-box">{% render 'bz-icon', name: 'check' %}</span>Aggiungi un biglietto con il tuo messaggio</label>
 <div class="c3-fold c3-msgw" inert><div><div class="c3-in"><textarea class="c2-msg" rows="3" placeholder="Scrivi qui il messaggio per il biglietto" aria-label="Messaggio del biglietto" maxlength="250"></textarea></div></div></div>
 </div></div></div>
-<div class="c2-total"><span class="c3-deal" hidden>&#8722;10% se li prendi tutti e tre</span><button type="button" class="c3-deal is-hint c3-hint" hidden>Aggiungi il terzo: &#8722;10% su tutto</button><div class="c3-sumline"><small class="c2-count"></small><s class="c3-was" hidden></s><span class="c2-sum"></span></div>
-<button type="button" class="c2-cta" disabled><svg aria-hidden="true" focusable="false" class="ci" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M104,216a16,16,0,1,1-16-16A16,16,0,0,1,104,216Zm88-16a16,16,0,1,0,16,16A16,16,0,0,0,192,200ZM239.71,74.14l-25.64,92.28A24.06,24.06,0,0,1,191,184H92.16A24.06,24.06,0,0,1,69,166.42L33.92,40H16a8,8,0,0,1,0-16H40a8,8,0,0,1,7.71,5.86L57.19,64H232a8,8,0,0,1,7.71,10.14ZM221.47,80H61.64l22.81,82.14A8,8,0,0,0,92.16,168H191a8,8,0,0,0,7.71-5.86Z"/></svg><span class="c3-lbl">Aggiungi il corredo al carrello</span></button><p class="bz-vh c3-status" aria-live="polite"></p>
-<p class="c3-cart-error" role="alert" hidden></p>
-<a class="c2-again" href="#cielo"><svg aria-hidden="true" focusable="false" class="ci" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z"/></svg>Cambia data</a></div>
+{% render 'bz-pick-foot', count: 0, error_class: 'c3-cart-error' %}
+</div>
 </div>
 </div>
 {% capture cielo_catalog %}

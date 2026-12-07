@@ -1126,187 +1126,6 @@ html .bz-scope .ritual-section .ritual-list{
   background:var(--bz-ritual-surface);
   box-shadow:inset 0 0 0 1px var(--bz-line-divider);
 }
-html .bz-scope .ritual-section .ritual-rows{display:grid}
-html .bz-scope .ritual-section .ritual-row{
-  position:relative;
-  display:grid;
-  grid-template-columns:var(--bz-sp-72) minmax(0,1fr) auto;
-  align-items:center;
-  column-gap:var(--bz-sp-12);
-  min-height:100px;
-  padding:var(--bz-sp-12) 0;
-  border:0;
-  box-shadow:0 1px 0 var(--bz-line-divider);
-  cursor:pointer;
-}
-html .bz-scope .ritual-section .ritual-row:last-child{box-shadow:none}
-html .bz-scope .ritual-section .ritual-row.is-unavailable{cursor:default}
-html .bz-scope .ritual-section .ritual-row-media{
-  position:relative;
-  width:100%;
-  aspect-ratio:1;
-}
-html .bz-scope .ritual-section .ritual-thumb{
-  position:absolute;
-  inset:0;
-  display:block;
-  overflow:hidden;
-  border-radius:var(--bz-r-img);
-  background:var(--bz-surface-2);
-}
-html .bz-scope .ritual-section .ritual-thumb img{
-  width:100%;
-  height:100%;
-  border-radius:inherit;
-  object-fit:cover;
-}
-html .bz-scope .ritual-section .set-check{
-  position:absolute;
-  top:8px;
-  left:8px;
-  z-index:1;
-  display:grid;
-  place-items:center;
-  width:26px;
-  height:26px;
-  border:2px solid color-mix(in srgb, var(--bz-text) 96%, transparent);
-  border-radius:50%;
-  background:color-mix(in srgb, var(--bz-bg) 50%, transparent);
-  -webkit-backdrop-filter:blur(2px);
-  backdrop-filter:blur(2px);
-  color:var(--bz-bg);
-  box-shadow:0 1px 4px rgba(0,0,0,.35);
-  isolation:isolate;
-}
-html .bz-scope .ritual-section .set-check::before{
-  content:"";
-  position:absolute;
-  inset:-2px;
-  border-radius:50%;
-  z-index:-1;
-  background:var(--bz-text);
-  box-shadow:0 1px 3px rgba(0,0,0,.4),0 3px 10px rgba(0,0,0,.28);
-  opacity:0;
-  transform:scale(.6);
-  transition:opacity 180ms ease,transform 180ms ease;
-}
-html .bz-scope .ritual-section .set-check svg{
-  width:18px;
-  height:18px;
-  opacity:0;
-  transform:scale(.7);
-  transition:opacity 180ms ease,transform 180ms ease;
-}
-html .bz-scope .ritual-section input:checked+.set-check{
-  border:2px solid transparent;
-  background:transparent;
-  box-shadow:none;
-}
-html .bz-scope .ritual-section input:checked+.set-check::before,
-html .bz-scope .ritual-section input:checked+.set-check svg{
-  opacity:1;
-  transform:scale(1);
-}
-html .bz-scope .ritual-section input:focus-visible+.set-check{
-  outline:var(--bz-focus-width) solid var(--bz-text);
-  outline-offset:var(--bz-focus-offset);
-}
-html .bz-scope .ritual-section .ritual-row-media::after{
-  content:"";
-  position:absolute;
-  inset:-3px;
-  border-radius:calc(var(--bz-r-img) + 3px);
-  border:1px solid color-mix(in srgb, var(--bz-text) 60%, transparent);
-  pointer-events:none;
-  opacity:0;
-  transition:opacity 180ms ease;
-}
-html .bz-scope .ritual-section .ritual-row:has(input:checked) .ritual-row-media::after{
-  opacity:1;
-}
-html .bz-scope .ritual-row:has(input:not(:checked)) .ritual-thumb{opacity:.62}
-@media (prefers-reduced-motion:reduce){
-  html .bz-scope .ritual-section .set-check::before,
-  html .bz-scope .ritual-section .set-check svg,
-  html .bz-scope .ritual-section .ritual-row-media::after{
-    transition:none;
-  }
-}
-html .bz-scope .ritual-section .ritual-item{
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  gap:var(--bz-sp-4);
-  min-width:0;
-}
-html .bz-scope .ritual-section .ritual-product{
-  color:var(--bz-text);
-  font:500 15px/20px var(--bz-font-sans);
-}
-html .bz-scope .ritual-section .row-price{
-  margin:0;
-  font-size:18px!important;
-  line-height:22px!important;
-  text-align:end;
-}
-@media (width < 1024px){
-  html .bz-scope .ritual-section .ritual-rows{grid-auto-rows:1fr}
-}
-@media (max-width:389.98px){
-  html .bz-scope .ritual-section .ritual-row{
-    grid-template-columns:var(--bz-sp-72) minmax(0,1fr);
-    grid-template-areas:"media copy" "media price";
-    grid-template-rows:auto auto;
-    align-content:center;
-    row-gap:6px;
-  }
-  html .bz-scope .ritual-section .ritual-row-media{grid-area:media;align-self:center}
-  html .bz-scope .ritual-section .ritual-item{grid-area:copy;align-self:end}
-  html .bz-scope .ritual-section .row-price{grid-area:price;align-self:start;text-align:start}
-}
-html .bz-scope .ritual-section .ritual-total{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:var(--bz-sp-12);
-  margin:0;
-  padding-top:var(--bz-sp-16);
-}
-html .bz-scope .ritual-section .ritual-total .btn{
-  width:100%;
-  min-height:var(--bz-sp-48);
-}
-html .bz-scope .ritual-section .ritual-count{
-  font-size:var(--bz-fs-xs);
-  color:var(--bz-text-3);
-}
-html .bz-scope .ritual-section .ritual-total .price{
-  font-size:28px!important;
-  line-height:32px!important;
-}
-html .bz-scope .ritual-section .ritual-compare{
-  display:block;
-  color:var(--bz-text-3);
-  font-size:var(--bz-fs-sm);
-}
-html .bz-scope .ritual-section .ritual-saving{
-  display:inline-flex;
-  padding:var(--bz-sp-4) 10px;
-  border:1px solid var(--bz-line-2);
-  border-radius:var(--bz-r-pill);
-  color:var(--bz-gold);
-  font-size:var(--bz-fs-xs);
-}
-html .bz-scope .ritual-section .ritual-status{
-  flex:1 0 100%;
-  margin:0;
-  order:3;
-}
-html .bz-scope .ritual-section .ritual-status{font-size:13px}
-html .bz-scope .ritual-section .ritual-status:empty{position:absolute}
-html .bz-scope .ritual-section--home :is(.ritual-count,.ritual-compare){
-  color:var(--bz-text-2);
-}
 html .bz-scope .ritual-section .ritual-visual{
   grid-area:visual;
   order:0;
@@ -1393,12 +1212,6 @@ html .bz-scope .ritual-section--home .ritual-caption{
 }
 @media (min-width:1024px){
   html .bz-scope .ritual-section.ritual-section--home{padding:var(--bz-sp-24)}
-  html .bz-scope .ritual-section--home .ritual-product{
-    display:-webkit-box;
-    -webkit-box-orient:vertical;
-    -webkit-line-clamp:2;
-    overflow:hidden;
-  }
   html .bz-scope .ritual-section .bz-pills>button{
     height:var(--bz-sp-40);
     padding:0 18px;
@@ -1440,54 +1253,6 @@ html .bz-scope .ritual-section--home .ritual-caption{
     background:transparent;
     box-shadow:none;
   }
-  html .bz-scope .ritual-section .ritual-rows{
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    align-items:stretch;
-    gap:var(--bz-sp-20);
-  }
-  html .bz-scope .ritual-section .ritual-row{
-    display:flex;
-    flex-direction:column;
-    align-items:stretch;
-    gap:6px;
-    height:auto;
-    min-height:0;
-    padding:var(--bz-sp-16);
-    background:var(--bz-surface);
-    border-radius:var(--bz-sp-16);
-    box-shadow:none;
-  }
-  html .bz-scope .ritual-section .ritual-item{display:contents}
-  html .bz-scope .ritual-section .ritual-product{
-    font-size:var(--bz-fs-body);
-    line-height:22px;
-  }
-  html .bz-scope .ritual-section .row-price{
-    font-size:var(--bz-fs-price)!important;
-    line-height:24px!important;
-    text-align:start;
-  }
-  html .bz-scope .ritual-section .ritual-total{
-    gap:var(--bz-sp-16) var(--bz-sp-24);
-    padding:var(--bz-sp-8) var(--bz-sp-4) 0;
-  }
-  html .bz-scope .ritual-section .ritual-total>div:first-child{
-    display:flex;
-    align-items:baseline;
-    gap:14px;
-  }
-  html .bz-scope .ritual-section .ritual-count{font-size:var(--bz-fs-sm)}
-  html .bz-scope .ritual-section .ritual-total .btn{
-    width:auto;
-    min-width:220px;
-    height:var(--bz-sp-48);
-    margin-inline-start:auto;
-    font-size:15px!important;
-  }
-}
-@media (min-width:1280px){
-  html .bz-scope .ritual-section .ritual-row{padding:var(--bz-sp-20)}
-  html .bz-scope .ritual-section .ritual-product{font-size:18px;line-height:24px}
 }
 
 /* Compact panels for the home sets and the product recommendations. */
@@ -1549,70 +1314,17 @@ html .bz-scope .ritual-section--home .ritual-list {background:rgb(255 255 255 / 
 html .bz-scope .ritual-section--product .ritual-list {
   background:color-mix(in srgb,var(--bz-ritual-surface),white 7%);
 }
-html .bz-scope .ritual-section--home .ritual-rows {
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(var(--bz-sp-8),1.5vw,var(--bz-sp-20));
-}
-html .bz-scope .ritual-section--home .ritual-row {
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  gap:var(--bz-sp-4);
-  min-width:0;
-  min-height:0;
-  padding:0;
-  background:transparent;
-  box-shadow:none;
-  overflow-wrap:anywhere;
-}
-html .bz-scope .ritual-section--home .ritual-row-media {max-width:160px}
-html .bz-scope .ritual-section--home :is(.ritual-row-media,.ritual-item,.row-price) {
-  align-self:auto;
-}
-html .bz-scope .ritual-section--home .ritual-product {
-  display:block;
-  font-size:var(--bz-fs-sm);
-  line-height:1.35;
-}
-html .bz-scope .ritual-section--home .row-price {
-  margin-top:auto;
-  text-align:start;
-  font-size:var(--bz-fs-body) !important;
-}
 html .bz-scope .ritual-section--product .ritual-grid:not(.ritual-grid--solo) {
   grid-template-areas:"panel";
 }
 html .bz-scope .ritual-section--product .ritual-visual {display:none}
 html .bz-scope .ritual-section--product .row-price {align-self:center}
-@media (max-width:767px) {
-  html .bz-scope .ritual-section--home .ritual-product {
-    display:-webkit-box;
-    -webkit-box-orient:vertical;
-    -webkit-line-clamp:3;
-    overflow:hidden;
-  }
-}
 @media (min-width:1024px) {
   html .bz-scope .ritual-section--home .ritual-grid:not(.ritual-grid--solo) {
     grid-template-columns:minmax(0, 42fr) minmax(0, 58fr);
     grid-template-areas:"visual panel";
     align-items:stretch;
   }
-  html .bz-scope .ritual-section--home .ritual-grid:not(.ritual-grid--solo) .ritual-list {
-    display:flex;
-    flex-direction:column;
-  }
-  html .bz-scope .ritual-section--home .ritual-grid:not(.ritual-grid--solo) .ritual-total {
-    margin-top:auto;
-  }
-  html .bz-scope .ritual-section--home .ritual-rows {gap:var(--bz-grid-gap)}
-  html .bz-scope .ritual-section--home .ritual-grid:not(.ritual-grid--solo) .ritual-rows {
-    flex:1;
-    align-content:center;
-  }
-  html .bz-scope .ritual-section--home .ritual-row-media {max-width:none}
-  html .bz-scope .ritual-section--home .ritual-product {font-size:16px}
-  html .bz-scope .ritual-section--home .row-price {font-size:18px !important}
   html .bz-scope .ritual-section--product .ritual-grid:not(.ritual-grid--solo) {
     grid-template-columns:minmax(0,1fr) minmax(0,260px);
     grid-template-areas:"panel visual";

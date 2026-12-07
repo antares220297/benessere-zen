@@ -1,0 +1,21 @@
+{%- assign noun = 'pezzi' -%}
+{%- assign full = full | default: 0 -%}
+{%- if count == 1 -%}{%- assign noun = 'pezzo' -%}{%- endif -%}
+<div class="bz-pick__foot">
+  <div class="bz-pick__sum">
+    <span class="bz-pick__count">{{ count }} {{ noun }}</span>
+    <span class="bz-pick__deal" data-on="{% if discount %}1{% else %}0{% endif %}" aria-hidden="{% if discount %}false{% else %}true{% endif %}">
+      <s class="bz-pick__was">{% render 'bz-money', cents: full %}</s>
+      <span class="bz-pick__off">−10%</span>
+    </span>
+  </div>
+  <button class="btn gold bz-pick__cta" type="button"{% if count == 0 %} disabled{% endif %}>
+    <span class="bz-pick__ico" aria-hidden="true">
+      {% render 'bz-icon', name: 'bag-simple', icon_class: 'i-bag' %}
+      {% render 'bz-icon', name: 'check', icon_class: 'i-ok' %}
+    </span>
+    <span class="bz-pick__cta-t">{%- if count > 0 -%}Aggiungi {{ count }} {{ noun }} · {% render 'bz-money', cents: total %}{%- else -%}Aggiungi al carrello{%- endif -%}</span>
+  </button>
+</div>
+<p class="bz-vh bz-pick__status" role="status"></p>
+<p class="bz-pick__error{% if error_class %} {{ error_class }}{% endif %}" role="alert" hidden></p>

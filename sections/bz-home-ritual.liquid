@@ -1,3 +1,5 @@
+{{ 'bz-pick.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'bz-pick.js' | asset_url }}" defer></script>
 {% if section.settings.bundle_discount %}
   <script type="application/json" data-bz-home-sets>
     {
@@ -5,7 +7,7 @@
         {% assign bundle = block.settings.bundle_product %}
         {% assign bundle_variant = bundle.variants.first %}
         "{{ section.id }}-ritual-{{ forloop.index }}":
-          {% if bundle.available and bundle_variant != blank %}{{ bundle_variant.id | json }}{% else %}null{% endif %}{% unless forloop.last %},{% endunless %}
+          {% if bundle.available and bundle_variant.available %}{{ bundle_variant.id | json }}{% else %}null{% endif %}{% unless forloop.last %},{% endunless %}
       {% endfor %}
     }
   </script>

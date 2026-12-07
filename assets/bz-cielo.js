@@ -18,40 +18,74 @@
     const vv = $('.vv');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const rot = { m: $('.vv-m'), a: $('.vv-a'), b: $('.vv-b') };
-    const angles = { m: -30, a: -292.5, b: 0 };
-    const flipTimers = {};
+    const keys = Object.keys(rot);
+    const angles = { m: 0, a: 0, b: 0 };
+    const buttons = Object.fromEntries(keys.map(key => [key, [...rot[key].querySelectorAll('button')]]));
+    const labelAngles = new Map(Object.values(buttons).flat().map(button =>
+      [button, parseFloat(button.style.getPropertyValue('--a'))]));
+    const running = new Map();
     const figures = [...root.querySelectorAll('.c5-fig')];
     const lines = $('.c6-ln');
-    const rows = [...root.querySelectorAll('.c2-row')].map(node => ({
+    const alm = $('.c2-alm');
+    const cart = $('.c3-cart');
+    const pickRoot = $('.bz-pick');
+    const pickRows = $('.bz-pick__rows');
+    const rows = [...pickRows.querySelectorAll('.bz-pick__row')].map(node => ({
       node,
-      input: node.querySelector('.c3-pick'),
-      choice: node.querySelector('.c3-choice'),
-      add: node.querySelector('.c3-add'),
-      image: node.querySelector('.c3-ring img'),
-      role: node.querySelector('.c2-sub'),
-      link: node.querySelector('.c2-name a'),
-      name: node.querySelector('.c2-name span'),
-      price: node.querySelector('.c2-price')
+      input: node.querySelector('.bz-pick__input'),
+      image: node.querySelector('.bz-pick__thumb img'),
+      role: node.querySelector('.bz-pick__role'),
+      name: node.querySelector('.bz-pick__name'),
+      price: node.querySelector('.bz-pick__price')
     }));
-    const cta = $('.c2-cta');
-    const hint = $('.c3-hint');
-    const status = $('.c3-status');
-    const error = $('.c3-cart-error');
     const dedication = $('.c2-check input');
     const message = $('.c2-msg');
     const money = new Intl.NumberFormat('it-IT', { style: 'currency', currency: catalog.currency || 'EUR' });
     const price = cents => money.format(cents / 100);
     const field = name => $("[data-k='" + name + "']");
     const capitalize = value => value.charAt(0).toUpperCase() + value.slice(1);
-    let month = 2;
-    let day = 14;
+    const today = new Date();
+    let calendarDate = today.toDateString();
+    let month = today.getMonth() + 1;
+    let day = today.getDate();
     let gift = false;
-    let busy = false;
-    let shown = 'Acquario';
+    let shown = signForDate().n;
     let wanted = shown;
     let lineTimer;
     let glyphTimer;
     let liveTimer;
+    let frame;
+    let observer;
+    let entered = false;
+    let interacted = false;
+    let breathTimer;
+    let pending;
+    let drag;
+    let dateFades = [];
+    const canAnimate = typeof vv.animate === 'function';
+
+    const DRAG = {
+      slop: 8,
+      sample: 80,
+      tau: 160,
+      maxCoast: 180,
+      coastMin: 8,
+      coastMs: 220,
+      snapMs: 320,
+      snapEase: 'cubic-bezier(.16,1,.3,1)',
+      coastEase: 'cubic-bezier(.2,0,0,1)'
+    };
+    const rings = {
+      m: { step: 30, first: 1, count: 12 },
+      a: { step: 22.5, first: 1, count: 16 },
+      b: { step: 24, first: 17, count: 15 }
+    };
+    const dayKey = value => value <= 16 ? 'a' : 'b';
+    const targetOf = (key, value) => -(value - rings[key].first) * rings[key].step;
+    const wrap = (number, period) => ((number % period) + period) % period;
+    const unwrap = (from, to) => 180 - wrap(from - to + 180, 360);
+    const rotate = angle => 'rotate(' + angle + 'deg)';
+    const pointerAngle = (x, y, cx, cy) => Math.atan2(x - cx, cy - y) * 180 / Math.PI;
 
     function signForDate() {
       if (month === 12 && day >= signs[0].d) return signs[0];
@@ -62,19 +96,66 @@
       return result;
     }
 
-    function turn(key, target) {
-      const delta = ((target - angles[key]) % 360 + 540) % 360 - 180;
-      angles[key] += delta;
-      rot[key].style.setProperty('--r', angles[key] + 'deg');
-      rot[key].style.transform = 'rotate(' + angles[key] + 'deg)';
-      clearTimeout(flipTimers[key]);
-      flipTimers[key] = setTimeout(() => {
-        rot[key].querySelectorAll('button').forEach(button => {
-          const angle = (parseFloat(button.style.getPropertyValue('--a')) + angles[key]) % 360;
-          const normalized = (angle + 360) % 360;
-          button.classList.toggle('vv-flip', normalized > 95 && normalized < 265);
-        });
-      }, motion.matches ? 0 : 520);
+    function flipLabels(key, angle) {
+      buttons[key].forEach(button => {
+        const position = wrap(labelAngles.get(button) + angle, 360);
+        button.classList.toggle('vv-flip', position > 95 && position < 265);
+      });
+    }
+
+    function setAngle(key, angle) {
+      angles[key] = angle;
+      rot[key].style.transform = rotate(angle);
+      flipLabels(key, angle);
+    }
+
+    function liveAngle(key) {
+      const matrix = getComputedStyle(rot[key]).transform;
+      if (matrix === 'none') return 0;
+      const [a, b] = matrix.slice(matrix.indexOf('(') + 1, -1).split(',').map(Number);
+      return Math.atan2(b, a) * 180 / Math.PI;
+    }
+
+    function tick() {
+      frame = undefined;
+      running.forEach(({ preview }, key) => {
+        const angle = liveAngle(key);
+        flipLabels(key, angle);
+        if (preview) previewDate(key, angle);
+      });
+      if (running.size) frame = requestAnimationFrame(tick);
+    }
+
+    function animateRing(key, path, duration, easing, preview = false) {
+      const last = path[path.length - 1].angle;
+      if (!duration || motion.matches || !canAnimate) {
+        setAngle(key, last);
+        return Promise.resolve(true);
+      }
+      const animation = rot[key].animate(path.map(({ angle, offset }) => ({
+        transform: rotate(angle), ...(offset == null ? {} : { offset })
+      })), { duration, easing, fill: 'forwards' });
+      running.set(key, { animation, preview });
+      frame ??= requestAnimationFrame(tick);
+      return animation.finished.then(() => {
+        if (running.get(key)?.animation !== animation) return false;
+        running.delete(key);
+        setAngle(key, last);
+        animation.cancel();
+        return true;
+      }, () => false);
+    }
+
+    function freezeRings() {
+      running.forEach(({ animation }, key) => {
+        const angle = liveAngle(key);
+        animation.cancel();
+        setAngle(key, angle);
+      });
+      running.clear();
+      cancelAnimationFrame(frame);
+      frame = undefined;
+      pending = undefined;
     }
 
     function drawLines(name) {
@@ -127,77 +208,58 @@
     }
 
     function fillRow(row, product, role, fallback) {
-      row.product = product || {};
-      row.input.disabled = !row.product.available;
-      row.input.checked = Boolean(row.product.available && row.selected !== false);
-      row.choice.hidden = row.input.disabled;
-      row.add.hidden = row.input.disabled;
-      const name = row.product.name || fallback;
+      const available = Boolean(product?.available);
+      row.input.disabled = !available;
+      row.input.checked = available && row.selected !== false;
+      row.node.classList.toggle('is-out', !available);
+      row.node.dataset.variant = available ? product.id : '';
+      row.node.dataset.price = available ? product.price : 0;
+      const name = product?.name || fallback;
       row.role.textContent = role;
       row.input.setAttribute('aria-label', 'Includi nel corredo: ' + name);
-      row.add.setAttribute('aria-label', 'Aggiungi al carrello: ' + name);
-      row.image.hidden = !row.product.img;
-      if (row.product.img) row.image.src = row.product.img;
+      row.image.hidden = !product?.img;
+      if (product?.img) row.image.src = product.img;
       else row.image.removeAttribute('src');
-      row.link.hidden = !row.product.url;
-      row.name.hidden = !row.link.hidden;
-      if (row.product.url) row.link.href = row.product.url;
-      else row.link.removeAttribute('href');
-      row.link.textContent = row.name.textContent = name;
-      row.price.textContent = row.product.available ? price(row.product.price) : 'Esaurito';
+      row.name.textContent = name;
+      row.price.textContent = available ? price(product.price) : 'Esaurito';
     }
 
-    function paintTotal(announce = false) {
-      const selected = rows.filter(row => row.input.checked);
-      const count = selected.length;
-      const all = count === rows.length;
-      const full = selected.reduce((sum, row) => sum + row.product.price, 0);
-      const total = all ? Math.round(full * 0.9) : full;
-      const label = count === 1 ? '1 pezzo' : count + ' pezzi';
-      $('.c2-count').textContent = label;
-      $('.c2-sum').textContent = price(total);
-      $('.c3-was').textContent = price(full);
-      $('.c3-was').hidden = !all;
-      $('span.c3-deal').hidden = !all;
-      hint.hidden = all || rows.some(row => row.input.disabled);
-      hint.disabled = !count || busy;
-      hint.textContent = ['Scegli almeno un pezzo', 'Aggiungi gli altri due: −10% su tutto',
-        'Aggiungi il terzo: −10% su tutto'][count] || '';
-      cta.disabled = !count || busy;
-      $('.c3-lbl').textContent = all ? 'Aggiungi il corredo al carrello' :
-        count ? 'Aggiungi ' + label + ' al carrello' : 'Aggiungi al carrello';
-      rows.forEach(row => {
-        row.node.classList.toggle('is-off', !row.input.checked);
-        row.add.disabled = busy;
-      });
-      if (announce) status.textContent = label + ' nel corredo, totale ' + price(total) +
-        (all ? ', con lo sconto del 10%' : '') + '.';
+    function setSelected(button, checked) {
+      if ((button.getAttribute('aria-checked') === 'true') === checked) return;
+      button.setAttribute('aria-checked', String(checked));
+      button.tabIndex = checked ? 0 : -1;
+      if (!checked) button.classList.remove('is-revealed');
     }
 
-    function sweep() {
-      if (motion.matches) return;
-      const beam = $('.vv-sweep');
-      beam.classList.remove('go');
-      void beam.offsetWidth;
-      beam.classList.add('go');
+    function selectDay(nextDay) {
+      for (const key of ['a', 'b']) {
+        for (const button of buttons[key]) setSelected(button, Number(button.dataset.d) === nextDay);
+        rot[key].classList.toggle('is-idle', dayKey(nextDay) !== key);
+      }
+    }
+
+    function selectLabels() {
+      buttons.m.forEach(button => setSelected(button, Number(button.dataset.m) === month));
+      selectDay(day);
+      for (const button of [...buttons.a, ...buttons.b]) {
+        if (Number(button.dataset.d) > maxDays[month - 1]) button.setAttribute('aria-disabled', 'true');
+        else button.removeAttribute('aria-disabled');
+      }
+    }
+
+    function valueAt(key, angle) {
+      const { step, first, count } = rings[key];
+      return first + wrap(Math.round(-angle / step), count);
+    }
+
+    function previewDate(key, angle) {
+      const value = valueAt(key, angle);
+      if (key === 'm') buttons.m.forEach(button => setSelected(button, Number(button.dataset.m) === value));
+      else if (value <= maxDays[month - 1]) selectDay(value);
     }
 
     function paintDate(animate) {
-      day = Math.min(day, maxDays[month - 1]);
-      for (const button of vv.querySelectorAll('.vv-mo, .vv-dy')) {
-        const number = Number(button.dataset.m || button.dataset.d);
-        const checked = number === (button.dataset.m ? month : day);
-        button.setAttribute('aria-checked', String(checked));
-        button.tabIndex = checked ? 0 : -1;
-        if (button.dataset.d && number > maxDays[month - 1]) button.setAttribute('aria-disabled', 'true');
-        else button.removeAttribute('aria-disabled');
-      }
-      turn('m', -(month - 1) * 30);
-      if (day <= 16) turn('a', -(day - 1) * 22.5);
-      else turn('b', -(day - 17) * 24);
-      rot.a.classList.toggle('is-idle', day > 16);
-      rot.b.classList.toggle('is-idle', day <= 16);
-
+      selectLabels();
       const sign = signForDate();
       const current = catalog.months[month] || {};
       const element = elements[sign.el];
@@ -214,7 +276,6 @@
       } else updateGlyph();
       glyph.dataset.s = sign.n;
       showFigure(sign.n);
-      if (animate) sweep();
       field('data').textContent = date;
       field('segno').textContent = sign.n;
       field('pietra').textContent = current.s || '—';
@@ -227,86 +288,276 @@
       fillRow(rows[0], current.st, 'Pietra del mese', current.s || 'Pietra');
       fillRow(rows[1], catalog.elements[sign.el], element.per, capitalize(sign.el));
       fillRow(rows[2], current.j, 'Il gioiello', 'Gioiello');
-      paintTotal();
+      window.bzPick.paint(pickRoot, false, animate);
+      clearDateFades();
+      if (animate && !motion.matches && canAnimate) {
+        dateFades = [alm, pickRows].map(node =>
+          node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }));
+      }
       const live = $('.bz-live');
       live.textContent = date + ', ' + sign.n + '.';
       clearTimeout(liveTimer);
       liveTimer = setTimeout(() => {
-        live.textContent = 'Corredo: ' + rows.map(row => row.link.textContent).join(', ') + '.';
+        live.textContent = 'Corredo: ' + rows.map(row => row.name.textContent).join(', ') + '.';
       }, 600);
     }
 
-    async function addPieces(selected, ensemble = false) {
-      if (busy || !selected.length) return;
-      const properties = {};
-      if (ensemble) properties._corredo = months[month - 1] + ' · ' + signForDate().n;
-      if (gift && dedication.checked && message.value.trim()) properties.Dedica = message.value.trim();
-      const items = selected.map(row => ({
-        id: row.product.id, quantity: 1,
-        ...(Object.keys(properties).length ? { properties } : {})
-      }));
-      busy = true;
-      error.hidden = true;
-      status.textContent = '';
-      $('.c3-cart').setAttribute('aria-busy', 'true');
-      paintTotal();
-      try {
-        if (!await window.bzAddRitualItems(items)) throw new Error('Cart add failed');
-        status.textContent = selected.length === 1 ? 'Pezzo aggiunto al carrello.' : 'Pezzi aggiunti al carrello.';
-      } catch {
-        error.textContent = 'Non è stato possibile aggiungere i pezzi al carrello.';
-        error.hidden = false;
-      } finally {
-        busy = false;
-        $('.c3-cart').removeAttribute('aria-busy');
-        paintTotal();
+    function reveal() {
+      const pre = vv.classList.contains('is-pre');
+      const reduced = root.classList.contains('rm-wait');
+      observer?.disconnect();
+      root.classList.remove('is-pre', 'rm-wait');
+      vv.classList.remove('is-pre');
+      cart.inert = false;
+      if (reduced) root.classList.add('rm-in');
+      if (pre) {
+        vv.classList.add('is-land');
+        vv.querySelectorAll('[aria-checked="true"]').forEach(button => button.classList.add('is-revealed'));
       }
     }
 
-    function selectDate(group, selector, get, set, limit) {
+    function clearDateFades() {
+      dateFades.forEach(animation => animation.cancel());
+      dateFades = [];
+    }
+
+    function takeControl() {
+      interacted = entered = true;
+      clearTimeout(breathTimer);
+      freezeRings();
+      clearDateFades();
+      reveal();
+    }
+
+    function showDate() {
+      setAngle('m', targetOf('m', month));
+      const key = dayKey(day);
+      setAngle(key, targetOf(key, day));
+      paintDate(false);
+    }
+
+    function breathe() {
+      if (interacted || motion.matches || !root.isConnected) return;
+      const key = dayKey(day);
+      for (const [ring, direction] of [['m', 1], [key, -1]]) {
+        const angle = angles[ring];
+        animateRing(ring, [
+          { angle }, { angle: angle + direction * 3, offset: .3 },
+          { angle: angle - direction * 3, offset: .72 }, { angle }
+        ], 1100, 'ease-in-out');
+      }
+    }
+
+    async function enter() {
+      if (entered || !root.isConnected) return;
+      entered = true;
+      if (motion.matches || !vv.classList.contains('is-pre')) {
+        showDate();
+        reveal();
+        return;
+      }
+      const key = dayKey(day);
+      const finished = await Promise.all([['m', month], [key, day]].map(([ring, value]) =>
+        animateRing(ring, [{ angle: angles[ring] }, { angle: targetOf(ring, value) }], 2400, DRAG.snapEase)));
+      if (finished.every(Boolean) && !interacted) {
+        reveal();
+        breathTimer = setTimeout(breathe, 700);
+      }
+    }
+
+    function prepareEntrance() {
+      if (!canAnimate || typeof IntersectionObserver !== 'function') return;
+      cart.inert = true;
+      if (motion.matches) {
+        root.classList.add('rm-wait');
+      } else {
+        root.classList.add('is-pre');
+        vv.classList.add('is-pre');
+        // At the start, each active ring is one full turn plus its date offset from its target.
+        for (const key of ['m', dayKey(day)]) {
+          setAngle(key, 360);
+        }
+      }
+      observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.intersectionRatio >= 0.4)) return;
+        observer.disconnect();
+        if (root.classList.contains('rm-wait')) enter();
+        else Promise.resolve(document.fonts?.ready).then(() => setTimeout(enter, 150));
+      }, { threshold: 0.4 });
+      observer.observe(vv);
+    }
+
+    async function commitDate(nextMonth, nextDay, key) {
+      nextDay = Math.min(nextDay, maxDays[nextMonth - 1]);
+      const selection = { month: nextMonth, day: nextDay };
+      pending = selection;
+      const dayRing = dayKey(nextDay);
+      const moves = [['m', nextMonth], [dayRing, nextDay]];
+      const snaps = moves.map(([ring, value]) => {
+        const angle = angles[ring];
+        const delta = unwrap(angle, targetOf(ring, value));
+        return { ring, angle, delta, duration: Math.abs(delta) < .01 ? 0 : DRAG.snapMs };
+      });
+      const changesDate = nextMonth !== month || nextDay !== day;
+      let fades = [];
+      if (changesDate && canAnimate && !motion.matches) {
+        const duration = Math.max(...snaps.map(snap => snap.duration));
+        dateFades = [alm, pickRows].map(node => node.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 90, delay: Math.max(0, duration - 90), easing: 'ease-out', fill: 'forwards'
+        }));
+        fades = dateFades.map(animation => animation.finished.then(() => true, () => false));
+      }
+      const turns = snaps.map(({ ring, angle, delta, duration }) => animateRing(ring,
+        [{ angle }, { angle: angle + delta }], duration, DRAG.snapEase, ring === key));
+      const finished = await Promise.all([...turns, ...fades]);
+      if (pending !== selection || !finished.every(Boolean)) return false;
+      pending = undefined;
+      month = nextMonth;
+      day = nextDay;
+      // Use the canonical angles after the shortest-path snap, including after several turns.
+      moves.forEach(([ring, value]) => setAngle(ring, targetOf(ring, value)));
+      if (changesDate) paintDate(true);
+      else selectLabels();
+      return true;
+    }
+
+    function snapValue(key, value, current) {
+      if (key === 'm') return commitDate(value, current.day, key);
+      return commitDate(current.month, value, key);
+    }
+
+    function handleControls(group, selector, isMonth) {
+      const read = button => Number(button.dataset.m || button.dataset.d);
+      const select = (value, focus = false) => {
+        const current = pending || { month, day };
+        takeControl();
+        const key = isMonth ? 'm' : dayKey(value);
+        snapValue(key, value, current);
+        if (focus) {
+          const target = group.querySelector(selector + '[data-' + (isMonth ? 'm' : 'd') + '="' + value + '"]');
+          target.focus({ preventScroll: true });
+        }
+      };
       group.addEventListener('click', event => {
         const button = event.target.closest(selector);
-        if (!button || button.getAttribute('aria-disabled') === 'true') return;
-        set(Number(button.dataset.m || button.dataset.d));
-        paintDate(true);
-        button.focus({ preventScroll: true });
+        if (drag || event.detail > 0 || !button || button.getAttribute('aria-disabled') === 'true') return;
+        select(read(button), true);
       });
       group.addEventListener('keydown', event => {
-        let value = get();
+        if (drag) return;
+        const current = pending || { month, day };
+        const target = event.target.closest(selector);
+        if (!target) return;
+        const limit = isMonth ? 12 : maxDays[current.month - 1];
+        let value = read(target);
         switch (event.key) {
           case 'ArrowRight': case 'ArrowDown': value++; break;
           case 'ArrowLeft': case 'ArrowUp': value--; break;
           case 'Home': value = 1; break;
-          case 'End': value = limit(); break;
+          case 'End': value = limit; break;
+          case 'Enter': case ' ': break;
           default: return;
         }
         event.preventDefault();
-        if (value < 1) value = limit();
-        if (value > limit()) value = 1;
-        set(value);
-        paintDate(true);
-        group.querySelector(selector + '[aria-checked=true]').focus();
+        select(wrap(value - 1, limit) + 1, true);
       });
     }
 
-    rows.forEach(row => {
-      row.input.addEventListener('change', () => {
-        row.selected = row.input.checked;
-        paintTotal(true);
-      });
-      row.add.addEventListener('click', () => addPieces([row]));
+    function onDown(event) {
+      if (drag || event.button !== 0) return;
+      const hit = event.currentTarget;
+      const key = hit.dataset.ring;
+      takeControl();
+      const bounds = vv.getBoundingClientRect();
+      const cx = bounds.left + bounds.width / 2;
+      const cy = bounds.top + bounds.height / 2;
+      drag = {
+        key, cx, cy,
+        pointer: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        last: pointerAngle(event.clientX, event.clientY, cx, cy),
+        moved: false,
+        samples: [{ time: event.timeStamp, angle: angles[key] }]
+      };
+      hit.setPointerCapture(event.pointerId);
+      hit.classList.add('is-hold');
+      event.preventDefault();
+    }
+
+    function onMove(event) {
+      if (!drag || drag.pointer !== event.pointerId) return;
+      if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) <= DRAG.slop) return;
+      const { key, cx, cy } = drag;
+      const angle = pointerAngle(event.clientX, event.clientY, cx, cy);
+      setAngle(key, angles[key] + unwrap(drag.last, angle));
+      previewDate(key, angles[key]);
+      drag.moved = true;
+      drag.last = angle;
+      drag.samples.push({ time: event.timeStamp, angle: angles[key] });
+      drag.samples = drag.samples.filter(sample => event.timeStamp - sample.time <= DRAG.sample);
+      if (event.cancelable) event.preventDefault();
+    }
+
+    async function onUp(event) {
+      if (!drag || drag.pointer !== event.pointerId) return;
+      const cancelled = event.type !== 'pointerup';
+      if (!cancelled) onMove(event);
+      const { key, moved, samples } = drag;
+      const hit = event.currentTarget;
+      drag = null;
+      hit.classList.remove('is-hold');
+      if (hit.hasPointerCapture(event.pointerId)) hit.releasePointerCapture(event.pointerId);
+
+      if (!moved && !cancelled) {
+        const button = document.elementsFromPoint(event.clientX, event.clientY)
+          .find(node => buttons[key].includes(node));
+        if (button) {
+          if (button.getAttribute('aria-disabled') !== 'true') {
+            button.focus({ preventScroll: true });
+            snapValue(key, Number(button.dataset.m || button.dataset.d), { month, day });
+          }
+          return;
+        }
+      }
+
+      if (cancelled && !moved) {
+        commitDate(month, day, key);
+        return;
+      }
+      const first = samples[0];
+      const last = samples[samples.length - 1];
+      const elapsed = last && first ? last.time - first.time : 0;
+      if (moved && !cancelled && canAnimate && !motion.matches && elapsed > 0) {
+        const offset = (last.angle - first.angle) * DRAG.tau / elapsed;
+        const coast = Math.max(-DRAG.maxCoast, Math.min(offset, DRAG.maxCoast));
+        if (Math.abs(coast) >= DRAG.coastMin) {
+          const angle = angles[key];
+          const finished = await animateRing(key, [{ angle }, { angle: angle + coast }],
+            DRAG.coastMs, DRAG.coastEase, true);
+          if (!finished) return;
+        }
+      }
+      snapValue(key, valueAt(key, angles[key]), { month, day });
+    }
+
+    rows.forEach(row => row.input.addEventListener('change', () => { row.selected = row.input.checked; }));
+    pickRoot._extra = checked => {
+      const properties = {};
+      if (checked.length === rows.length) properties._corredo = months[month - 1] + ' · ' + signForDate().n;
+      if (gift && dedication.checked && message.value.trim()) properties.Dedica = message.value.trim();
+      return properties;
+    };
+    window.bzPick.init(pickRoot, { format: price });
+    handleControls(rot.m, '.vv-mo', true);
+    handleControls($('.vv-gd'), '.vv-dy', false);
+    root.querySelectorAll('.vv-hit').forEach(hit => {
+      hit.addEventListener('pointerdown', onDown);
+      hit.addEventListener('pointermove', onMove);
+      hit.addEventListener('pointerup', onUp);
+      hit.addEventListener('pointercancel', onUp);
+      hit.addEventListener('lostpointercapture', onUp);
     });
-    cta.addEventListener('click', () => {
-      const selected = rows.filter(row => row.input.checked);
-      addPieces(selected, selected.length === rows.length);
-    });
-    hint.addEventListener('click', () => {
-      rows.forEach(row => { if (!row.input.disabled) row.input.checked = row.selected = true; });
-      paintTotal(true);
-      cta.focus();
-    });
-    selectDate(rot.m, '.vv-mo', () => month, value => { month = value; }, () => 12);
-    selectDate($('.vv-gd'), '.vv-dy', () => day, value => { day = value; }, () => maxDays[month - 1]);
 
     const giftPanel = $('.c3-gift');
     const messagePanel = $('.c3-msgw');
@@ -319,68 +570,35 @@
       giftPanel.setAttribute('aria-hidden', String(!gift));
       root.classList.toggle('is-gift', gift);
       field('tit').innerHTML = gift ? 'Il corredo <em>da regalare</em>' : 'Il tuo <em>corredo</em>';
-      $('.c5-inv span').textContent = gift ? 'Tocca il suo mese, poi il giorno' : 'Tocca il tuo mese, poi il giorno';
     }));
     dedication.addEventListener('change', () => {
       messagePanel.classList.toggle('is-open', dedication.checked);
       messagePanel.inert = !dedication.checked;
     });
-    $('.c2-again').addEventListener('click', event => {
-      event.preventDefault();
-      vv.scrollIntoView({ behavior: motion.matches ? 'instant' : 'smooth', block: 'center' });
-      $('.vv-mo[aria-checked=true]').focus({ preventScroll: true });
-    });
-
-    function whenVisible(callback) {
-      if (motion.matches || !('IntersectionObserver' in window)) {
-        callback();
-        return;
-      }
-      const observer = new IntersectionObserver(entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return;
-        observer.disconnect();
-        callback();
-      }, { threshold: 0.35 });
-      observer.observe(vv);
-    }
-
-    const invitation = $('.c5-inv');
-    const windowFrame = $('.vv-win');
-    let seen = false;
-    try { seen = sessionStorage.getItem('bzCieloTocco') === '1'; } catch {}
-    invitation.hidden = seen;
-    if (!seen) {
-      whenVisible(() => setTimeout(() => {
-        if (seen) return;
-        invitation.classList.add('is-on');
-        if (!motion.matches) windowFrame.classList.add('is-pulse');
-      }, motion.matches ? 0 : 450));
-      const dismiss = () => {
-        seen = true;
-        vv.removeEventListener('pointerdown', dismiss, true);
-        vv.removeEventListener('keydown', dismiss, true);
-        invitation.classList.remove('is-on');
-        invitation.classList.add('is-gone');
-        windowFrame.classList.remove('is-pulse');
-        setTimeout(() => { invitation.hidden = true; }, motion.matches ? 0 : 450);
-        preloadNeighbors(shown);
-        try { sessionStorage.setItem('bzCieloTocco', '1'); } catch {}
-      };
-      vv.addEventListener('pointerdown', dismiss, true);
-      vv.addEventListener('keydown', dismiss, true);
-    }
-
-    if (!motion.matches && 'IntersectionObserver' in window) {
-      vv.classList.add('is-intro');
-      $('.c3-cart').classList.add('is-wait');
-      whenVisible(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-        vv.classList.remove('is-intro');
-        setTimeout(sweep, 500);
-        setTimeout(() => $('.c3-cart').classList.remove('is-wait'), 850);
-      })));
-    }
+    if (figures[0].dataset.n !== shown) figures[0].src = catalog.figures[shown];
     drawLines(shown);
-    paintDate(false);
+    preloadNeighbors(shown);
+    // Keep the inactive day ring in its original position.
+    setAngle('a', -292.5);
+    setAngle('b', 0);
+    showDate();
+    prepareEntrance();
+
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted || !root.isConnected) return;
+      const now = new Date();
+      const dateChanged = now.toDateString() !== calendarDate;
+      const staged = vv.classList.contains('is-pre') || root.classList.contains('rm-wait');
+      clearTimeout(breathTimer);
+      if (!dateChanged && !staged) return;
+      takeControl();
+      if (dateChanged) {
+        calendarDate = now.toDateString();
+        month = now.getMonth() + 1;
+        day = now.getDate();
+      }
+      showDate();
+    });
   }
 
   const months = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
