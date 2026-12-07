@@ -27,7 +27,7 @@
  radial-gradient(circle closest-side,transparent calc(62.4% - 1px),rgba(232,208,154,.75) 62.4%,transparent calc(62.4% + 1.2px)),
  radial-gradient(circle closest-side,transparent calc(45% - 1px),rgba(232,208,154,.85) 45%,transparent calc(45% + 1.4px)),
  radial-gradient(circle closest-side,transparent calc(95.6% - 1px),rgba(201,169,110,.6) 95.6%,transparent calc(95.6% + 1px))}
-#cielo .vv-rot{inset:0;will-change:transform;pointer-events:none}
+#cielo .vv-rot{inset:0;will-change:rotate;pointer-events:none}
 #cielo .vv-tick{position:absolute;inset:0;border-radius:50%}
 #cielo .vv-m .vv-tick{background:repeating-conic-gradient(from -15deg,rgba(232,208,154,.75) 0 .45deg,transparent .45deg 30deg),repeating-conic-gradient(from 0deg,rgba(201,169,110,.35) 0 .3deg,transparent .3deg 6deg);-webkit-mask:radial-gradient(circle closest-side,transparent 81%,#000 81.2%,#000 95.4%,transparent 95.6%);mask:radial-gradient(circle closest-side,transparent 81%,#000 81.2%,#000 95.4%,transparent 95.6%)}
 #cielo .vv-a .vv-tick{background:repeating-conic-gradient(from -11.25deg,rgba(201,169,110,.5) 0 .4deg,transparent .4deg 22.5deg);-webkit-mask:radial-gradient(circle closest-side,transparent 62.4%,#000 62.6%,#000 79.2%,transparent 79.4%);mask:radial-gradient(circle closest-side,transparent 62.4%,#000 62.6%,#000 79.2%,transparent 79.4%)}
@@ -54,15 +54,15 @@
 #cielo .vv-core img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.05)}
 #cielo .vv-core::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(10,12,22,0) 50%,rgba(10,12,22,.45) 100%)}
 #cielo .vv-eye{inset:calc(var(--D)*.425);display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#242a44,#0d0f1c 75%);box-shadow:0 0 0 1.5px #c9a96e,0 0 0 4px rgba(10,12,22,.8),0 0 0 5px rgba(232,208,154,.55),0 0 22px rgba(0,0,0,.7)}
-#cielo .vv-glyph{font:calc(var(--D)*.085)/1 "BZ Segni",serif;color:var(--goldl);text-shadow:0 0 14px rgba(232,208,154,.65);transition:opacity .35s,transform .6s cubic-bezier(.2,.85,.22,1)}
-#cielo .vv-glyph.is-out{opacity:0;transform:scale(.7) rotate(-20deg)}
+#cielo .vv-glyph{font:calc(var(--D)*.085)/1 "BZ Segni",serif;color:var(--goldl);text-shadow:0 0 14px rgba(232,208,154,.65)}
 #cielo .vv-sweep{inset:calc(var(--D)*.275);background:conic-gradient(from 0deg,transparent 0 290deg,rgba(255,236,190,0) 300deg,rgba(255,236,190,.34) 340deg,transparent 360deg);opacity:0;mix-blend-mode:screen}
 #cielo .vv-sweep.go{animation:vv-sweep 1.4s cubic-bezier(.3,.6,.2,1)}
 @keyframes vv-sweep{0%{opacity:0;transform:rotate(-40deg)}25%{opacity:1}100%{opacity:0;transform:rotate(320deg)}}
 #cielo .vv-gl{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;margin:-7px;border-radius:0;background:radial-gradient(circle,rgba(255,244,214,.95) 0 1.2px,transparent 2.4px),linear-gradient(90deg,transparent 45%,rgba(255,236,190,.7) 50%,transparent 55%),linear-gradient(0deg,transparent 45%,rgba(255,236,190,.7) 50%,transparent 55%);opacity:.15;transform:scale(var(--s));animation:vv-tw 5.5s ease-in-out var(--t) infinite}
 @keyframes vv-tw{0%,100%{opacity:.12;transform:scale(calc(var(--s)*.6)) rotate(0)}50%{opacity:.95;transform:scale(var(--s)) rotate(45deg)}}
 /* ---------- almanacco centrato ---------- */
-#cielo .c2-alm{margin:26px auto 0;max-width:520px;text-align:center}
+#cielo .c2-alm{margin:26px auto 0;max-width:520px;min-height:200px;text-align:center}
+@media (max-width:374px){#cielo .c2-alm{min-height:220px}}
 #cielo .c2-alm h3{margin:0!important;font-family:Baskervville,"Baskervville Fallback",Georgia,serif!important;font-size:31px!important;line-height:1.1!important;font-weight:400!important;color:#fff}
 #cielo .c2-alm h3 em{font-style:italic;color:var(--gold)}
 #cielo .c2-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 0;padding:0}
@@ -75,8 +75,7 @@
 /* ---------- il cartiglio di carta antica ---------- */
 #cielo .c3-cart{position:relative;margin:28px auto 0;max-width:560px;padding:26px 18px 20px;border-radius:4px;color:var(--ink);text-align:center;
  background:linear-gradient(180deg,rgba(255,248,230,.25),rgba(120,80,40,.10)),#e9dcc0;
- box-shadow:inset 0 0 0 6px rgba(233,220,192,.0),inset 0 0 0 7px rgba(110,72,36,.42),inset 0 0 0 10px rgba(233,220,192,0),inset 0 0 0 10.6px rgba(110,72,36,.25),inset 0 0 40px rgba(110,72,36,.28),0 24px 50px rgba(0,0,0,.5);
- transition:opacity .8s ease,transform .9s cubic-bezier(.2,.85,.22,1)}
+ box-shadow:inset 0 0 0 6px rgba(233,220,192,.0),inset 0 0 0 7px rgba(110,72,36,.42),inset 0 0 0 10px rgba(233,220,192,0),inset 0 0 0 10.6px rgba(110,72,36,.25),inset 0 0 40px rgba(110,72,36,.28),0 24px 50px rgba(0,0,0,.5)}
 #cielo .c3-cart h3{margin:0!important;font-family:Baskervville,"Baskervville Fallback",Georgia,serif!important;font-size:24px!important;line-height:1!important;font-weight:400!important;color:var(--ox)}
 #cielo .c3-per{display:block;margin-top:4px;font:italic 15px/1.3 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--ink2)}
 #cielo .c3-rule{display:block;width:120px;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,rgba(110,28,28,.6),transparent)}
@@ -142,7 +141,7 @@
  #cielo h2{font-size:clamp(34px,4.6vh,42px)!important}
  #cielo .c2-pills button{font-size:14px;padding:0 18px}
  #cielo .vv{grid-area:vv;margin:0;align-self:start}
- #cielo .c2-alm{grid-area:alm;align-self:center;margin:12px auto}
+ #cielo .c2-alm{grid-area:alm;align-self:center;margin:12px auto;min-height:150px}
  #cielo .c2-alm h3{font-size:clamp(30px,3.6vh,32px)!important}
  #cielo .c2-facts{display:flex;justify-content:center;margin-top:10px}
  #cielo .c2-facts div{padding:2px clamp(10px,1.2vw,18px)}
@@ -231,18 +230,34 @@ html #cielo .c3-cart h3{
 #cielo .vv-hit.is-hold{cursor:grabbing}
 
 /* Ingresso della volvella e aggiornamento della data. */
-#cielo .vv-core{transition:opacity .6s ease,transform .8s cubic-bezier(.2,.85,.22,1)}
-#cielo .vv.is-pre .vv-core{opacity:0;transform:scale(.92)}
+#cielo .vv-core{transition:opacity .6s ease,scale .8s cubic-bezier(.2,.85,.22,1)}
 #cielo .vv-win{transition:opacity .5s ease}
-#cielo .vv.is-pre .vv-win{opacity:0}
-#cielo .vv.is-pre .vv-mo[aria-checked=true] span{color:var(--goldl);text-shadow:0 1px 0 rgba(0,0,0,.6)}
-#cielo .vv.is-pre .vv-dy[aria-checked=true] span{background:none;color:#fbf5e8;text-shadow:0 1px 2px rgba(0,0,0,.85)}
-@keyframes vv-fade{from{opacity:0}to{opacity:1}}
-#cielo .vv :is(.vv-mo,.vv-dy).is-revealed span{animation:vv-fade .45s ease-out}
-#cielo :is(.c2-alm,.c3-cart){transition:opacity .6s ease,transform .7s cubic-bezier(.2,.75,.2,1)}
-#cielo.is-pre :is(.c2-alm,.c3-cart){opacity:0;transform:translateY(10px)}
 #cielo .c3-cart h3 em{font-weight:inherit}
-#cielo.rm-wait :is(.vv,.c2-alm,.c3-cart){opacity:0}
-@media (prefers-reduced-motion:reduce){
-  #cielo.rm-in :is(.vv,.c2-alm,.c3-cart){animation:vv-fade .5s ease both!important}
+
+@media (prefers-reduced-motion:no-preference){
+  #cielo .vv.is-pre .vv-core{opacity:0;scale:.92}
+  #cielo .vv.is-pre .vv-win{opacity:0}
+  #cielo .vv.is-pre .vv-mo[aria-checked=true] span{color:var(--goldl);text-shadow:0 1px 0 rgba(0,0,0,.6)}
+  #cielo .vv.is-pre .vv-dy[aria-checked=true] span{background:none;color:#fbf5e8;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+  #cielo .vv :is(.vv-mo,.vv-dy).is-revealed span{animation:vv-fade .45s ease-out}
+
+  #cielo.is-content-pre :is(.c2-alm,.c3-cart){opacity:0;translate:0 24px}
+  #cielo.is-content-entering :is(.c2-alm,.c3-cart){
+    animation:vv-content-in 800ms cubic-bezier(.22,1,.36,1) 300ms backwards;
+  }
+  #cielo.is-date-out :is(.c2-alm,.bz-pick__rows){
+    animation:vv-date-out 160ms ease-out var(--vv-date-delay,0ms) forwards;
+  }
+  #cielo.is-date-in :is(.c2-alm,.bz-pick__rows){animation:vv-date-in 240ms ease-out both}
+}
+
+@keyframes vv-fade{from{opacity:0}to{opacity:1}}
+@keyframes vv-content-in{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+@keyframes vv-date-out{from{opacity:1}to{opacity:0}}
+@keyframes vv-date-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes vv-turn{from{rotate:var(--vv-from)}to{rotate:var(--vv-to)}}
+@keyframes vv-breathe{
+  0%,100%{rotate:var(--vv-from)}
+  30%{rotate:var(--vv-rise)}
+  72%{rotate:var(--vv-fall)}
 }

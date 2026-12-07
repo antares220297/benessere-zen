@@ -52,7 +52,6 @@
     let shown = signForDate().n;
     let wanted = shown;
     let lineTimer;
-    let glyphTimer;
     let liveTimer;
     let frame;
     let observer;
@@ -62,7 +61,7 @@
     let pending;
     let drag;
     let dateFades = [];
-    const canAnimate = typeof vv.animate === 'function';
+    const canAnimate = typeof vv.getAnimations === 'function';
 
     const DRAG = {
       slop: 8,
@@ -84,7 +83,6 @@
     const targetOf = (key, value) => -(value - rings[key].first) * rings[key].step;
     const wrap = (number, period) => ((number % period) + period) % period;
     const unwrap = (from, to) => 180 - wrap(from - to + 180, 360);
-    const rotate = angle => 'rotate(' + angle + 'deg)';
     const pointerAngle = (x, y, cx, cy) => Math.atan2(x - cx, cy - y) * 180 / Math.PI;
 
     function signForDate() {
@@ -105,15 +103,12 @@
 
     function setAngle(key, angle) {
       angles[key] = angle;
-      rot[key].style.transform = rotate(angle);
+      rot[key].style.rotate = angle + 'deg';
       flipLabels(key, angle);
     }
 
     function liveAngle(key) {
-      const matrix = getComputedStyle(rot[key]).transform;
-      if (matrix === 'none') return 0;
-      const [a, b] = matrix.slice(matrix.indexOf('(') + 1, -1).split(',').map(Number);
-      return Math.atan2(b, a) * 180 / Math.PI;
+      return unwrap(0, parseFloat(getComputedStyle(rot[key]).rotate) || 0);
     }
 
     function tick() {
@@ -132,15 +127,29 @@
         setAngle(key, last);
         return Promise.resolve(true);
       }
-      const animation = rot[key].animate(path.map(({ angle, offset }) => ({
-        transform: rotate(angle), ...(offset == null ? {} : { offset })
-      })), { duration, easing, fill: 'forwards' });
+      const node = rot[key];
+      const breath = path.length === 4;
+      const name = breath ? 'vv-breathe' : 'vv-turn';
+      node.style.setProperty('--vv-from', path[0].angle + 'deg');
+      node.style.setProperty('--vv-to', last + 'deg');
+      if (breath) {
+        node.style.setProperty('--vv-rise', path[1].angle + 'deg');
+        node.style.setProperty('--vv-fall', path[2].angle + 'deg');
+      }
+      node.style.animation = `${name} ${duration}ms ${easing} forwards`;
+      const animation = node.getAnimations().find(item => item.animationName === name);
+      if (!animation) {
+        node.style.removeProperty('animation');
+        setAngle(key, last);
+        return Promise.resolve(true);
+      }
       running.set(key, { animation, preview });
       frame ??= requestAnimationFrame(tick);
       return animation.finished.then(() => {
         if (running.get(key)?.animation !== animation) return false;
         running.delete(key);
         setAngle(key, last);
+        node.style.removeProperty('animation');
         animation.cancel();
         return true;
       }, () => false);
@@ -149,6 +158,7 @@
     function freezeRings() {
       running.forEach(({ animation }, key) => {
         const angle = liveAngle(key);
+        rot[key].style.removeProperty('animation');
         animation.cancel();
         setAngle(key, angle);
       });
@@ -264,17 +274,7 @@
       const current = catalog.months[month] || {};
       const element = elements[sign.el];
       const date = day + ' ' + months[month - 1];
-      const glyph = $('.vv-glyph');
-      const updateGlyph = () => {
-        glyph.textContent = sign.g + '\ufe0e';
-        glyph.classList.remove('is-out');
-      };
-      clearTimeout(glyphTimer);
-      if (animate && !motion.matches && glyph.dataset.s !== sign.n) {
-        glyph.classList.add('is-out');
-        glyphTimer = setTimeout(updateGlyph, 300);
-      } else updateGlyph();
-      glyph.dataset.s = sign.n;
+      $('.vv-glyph').textContent = sign.g + '\ufe0e';
       showFigure(sign.n);
       field('data').textContent = date;
       field('segno').textContent = sign.n;
@@ -290,10 +290,7 @@
       fillRow(rows[2], current.j, 'Il gioiello', 'Gioiello');
       window.bzPick.paint(pickRoot, false, animate);
       clearDateFades();
-      if (animate && !motion.matches && canAnimate) {
-        dateFades = [alm, pickRows].map(node =>
-          node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' }));
-      }
+      if (animate && !motion.matches && canAnimate) root.classList.add('is-date-in');
       const live = $('.bz-live');
       live.textContent = date + ', ' + sign.n + '.';
       clearTimeout(liveTimer);
@@ -304,12 +301,9 @@
 
     function reveal() {
       const pre = vv.classList.contains('is-pre');
-      const reduced = root.classList.contains('rm-wait');
       observer?.disconnect();
-      root.classList.remove('is-pre', 'rm-wait');
       vv.classList.remove('is-pre');
       cart.inert = false;
-      if (reduced) root.classList.add('rm-in');
       if (pre) {
         vv.classList.add('is-land');
         vv.querySelectorAll('[aria-checked="true"]').forEach(button => button.classList.add('is-revealed'));
@@ -317,6 +311,7 @@
     }
 
     function clearDateFades() {
+      root.classList.remove('is-date-out', 'is-date-in');
       dateFades.forEach(animation => animation.cancel());
       dateFades = [];
     }
@@ -326,6 +321,7 @@
       clearTimeout(breathTimer);
       freezeRings();
       clearDateFades();
+      root.classList.remove('is-content-pre', 'is-content-entering');
       reveal();
     }
 
@@ -342,8 +338,8 @@
       for (const [ring, direction] of [['m', 1], [key, -1]]) {
         const angle = angles[ring];
         animateRing(ring, [
-          { angle }, { angle: angle + direction * 3, offset: .3 },
-          { angle: angle - direction * 3, offset: .72 }, { angle }
+          { angle }, { angle: angle + direction * 3 },
+          { angle: angle - direction * 3 }, { angle }
         ], 1100, 'ease-in-out');
       }
     }
@@ -352,37 +348,33 @@
       if (entered || !root.isConnected) return;
       entered = true;
       if (motion.matches || !vv.classList.contains('is-pre')) {
+        root.classList.remove('is-content-pre');
         showDate();
         reveal();
         return;
       }
       const key = dayKey(day);
+      root.classList.replace('is-content-pre', 'is-content-entering');
+      setTimeout(() => { cart.inert = false; }, 300);
       const finished = await Promise.all([['m', month], [key, day]].map(([ring, value]) =>
-        animateRing(ring, [{ angle: angles[ring] }, { angle: targetOf(ring, value) }], 2400, DRAG.snapEase)));
+        animateRing(ring, [{ angle: angles[ring] }, { angle: targetOf(ring, value) }], 1800, DRAG.snapEase)));
       if (finished.every(Boolean) && !interacted) {
         reveal();
-        breathTimer = setTimeout(breathe, 700);
+        breathTimer = setTimeout(breathe, 500);
       }
     }
 
     function prepareEntrance() {
-      if (!canAnimate || typeof IntersectionObserver !== 'function') return;
+      if (motion.matches || !canAnimate || typeof IntersectionObserver !== 'function') return;
       cart.inert = true;
-      if (motion.matches) {
-        root.classList.add('rm-wait');
-      } else {
-        root.classList.add('is-pre');
-        vv.classList.add('is-pre');
-        // At the start, each active ring is one full turn plus its date offset from its target.
-        for (const key of ['m', dayKey(day)]) {
-          setAngle(key, 360);
-        }
-      }
+      root.classList.add('is-content-pre');
+      vv.classList.add('is-pre');
+      // Both active rings start one full turn plus their date offset from the target.
+      for (const key of ['m', dayKey(day)]) setAngle(key, 360);
       observer = new IntersectionObserver(entries => {
         if (!entries.some(entry => entry.intersectionRatio >= 0.4)) return;
         observer.disconnect();
-        if (root.classList.contains('rm-wait')) enter();
-        else Promise.resolve(document.fonts?.ready).then(() => setTimeout(enter, 150));
+        enter();
       }, { threshold: 0.4 });
       observer.observe(vv);
     }
@@ -402,9 +394,10 @@
       let fades = [];
       if (changesDate && canAnimate && !motion.matches) {
         const duration = Math.max(...snaps.map(snap => snap.duration));
-        dateFades = [alm, pickRows].map(node => node.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: 90, delay: Math.max(0, duration - 90), easing: 'ease-out', fill: 'forwards'
-        }));
+        root.style.setProperty('--vv-date-delay', Math.max(0, duration - 160) + 'ms');
+        root.classList.add('is-date-out');
+        dateFades = [alm, pickRows].flatMap(node => node.getAnimations())
+          .filter(animation => animation.animationName === 'vv-date-out');
         fades = dateFades.map(animation => animation.finished.then(() => true, () => false));
       }
       const turns = snaps.map(({ ring, angle, delta, duration }) => animateRing(ring,
@@ -578,17 +571,25 @@
     if (figures[0].dataset.n !== shown) figures[0].src = catalog.figures[shown];
     drawLines(shown);
     preloadNeighbors(shown);
+    // Liquid sets the fallback positions with transform before the script runs.
+    keys.forEach(key => rot[key].style.removeProperty('transform'));
     // Keep the inactive day ring in its original position.
     setAngle('a', -292.5);
     setAngle('b', 0);
     showDate();
     prepareEntrance();
 
+    motion.addEventListener('change', () => {
+      if (!motion.matches) return;
+      takeControl();
+      showDate();
+    });
+
     window.addEventListener('pageshow', event => {
       if (!event.persisted || !root.isConnected) return;
       const now = new Date();
       const dateChanged = now.toDateString() !== calendarDate;
-      const staged = vv.classList.contains('is-pre') || root.classList.contains('rm-wait');
+      const staged = vv.classList.contains('is-pre');
       clearTimeout(breathTimer);
       if (!dateChanged && !staged) return;
       takeControl();

@@ -1,7 +1,9 @@
 (() => {
   const main = document.querySelector('#MainContent');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const special = '#cielo,.bz-tarocchi .deck';
+  const decks = '.bz-tarocchi .deck';
+  const categories = '.category-row';
+  const deckCards = '.deck__fan > .tc';
   const heads = '.bz-sh>h2,.bz-related__head,.store-bleed-copy>h2,.bz-news__heading,' +
     '.categories>h2,.split-copy>:is(h1,h2),.cura-hero-copy,.cura-quote-text,' +
     '.ay-copy>:is(h1,h2),.ayt-head-row,#tre-energie>h2,#ay-prod-title,#ay-faq-title,' +
@@ -14,48 +16,109 @@
   const images = '.hero-photo,.split-photo img,.store-bleed-inner>img,.ritual-shot,' +
     '.bz-officina-scene,.cura-hero>img,.cura-quote-photo img,.ay-photo img,' +
     '.ayt-fig img,.shop-hero>img,.bz-stage img,:is(' + cards + ') img';
-  const candidates = [special, heads, cards, images].join(',');
+  const candidates = [decks, categories, deckCards, heads, cards, images].join(',');
+  const prepared = new WeakSet();
   const groups = new WeakMap();
+  const cardTriggers = new WeakMap();
 
-  // Reveal at the root edge regardless of the target's height.
   const observer = main && 'IntersectionObserver' in window && new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      groups.get(entry.target).forEach(item => item.classList.add('bz-motion-in'));
+      const group = groups.get(entry.target);
+      group.revealed = true;
+      if (entry.target.matches(decks)) {
+        group.items.filter(item => item.matches(deckCards))
+          .map(item => ({ item, left: item.getBoundingClientRect().left }))
+          .sort((a, b) => a.left - b.left)
+          .forEach(({ item }, index) => item.style.setProperty('--bz-motion-offset', index * 70 + 'ms'));
+      }
+      group.items.forEach(item => item.classList.add('bz-motion-in'));
+      group.items.length = 0;
       observer.unobserve(entry.target);
     }
-  }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px -12% 0px' });
 
-  function prepare(element) {
-    if (element.closest('#libro,section.lb') || groups.has(element) || !element.getClientRects().length) return;
-    const section = element.matches(special);
-    if (!section && element.closest(special)) return;
+  function onScreen(element) {
+    return element.getBoundingClientRect().top < innerHeight || element.matches(':target');
+  }
 
-    let type = 'head';
-    const group = [element];
-    groups.set(element, group);
-    if (element.getBoundingClientRect().top < innerHeight || element.matches(':target')) {
+  function scrollRow(element) {
+    for (let parent = element.parentElement; parent && parent !== main; parent = parent.parentElement) {
+      if (/^(auto|scroll)$/.test(getComputedStyle(parent).overflowX)) return parent;
+    }
+  }
+
+  function stage(element, type, trigger, delay = 0) {
+    if (prepared.has(element)) return;
+    prepared.add(element);
+    if ((!groups.has(trigger) && onScreen(trigger)) ||
+        (type === 'head' && onScreen(element))) {
       element.classList.add('bz-motion-in');
       return;
     }
-    if (section) {
-      type = 'section';
-    } else if (element.matches(cards)) {
-      type = 'card';
-      const siblings = [...element.parentElement.children].filter(el => el.matches(cards));
-      element.style.setProperty('--bz-motion-step', Math.min(8, siblings.indexOf(element)));
-    } else if (element.matches(images)) {
-      type = 'image';
-      if (/^(hidden|clip)$/.test(getComputedStyle(element.parentElement).overflowX)) type = 'zoom';
-    } else if (element.matches('h1,h2')) {
-      const kicker = element.previousElementSibling;
-      const lead = element.nextElementSibling;
-      if (kicker?.matches('.bz-kick,[class*=kicker],[class*=eyebrow]')) group.push(kicker);
-      if (lead?.matches('p:not([role]), .cura-quote-copy')) group.push(lead);
+    let group = groups.get(trigger);
+    if (!group) {
+      group = { revealed: false, items: [] };
+      groups.set(trigger, group);
+      observer.observe(trigger);
     }
+    if (group.revealed) {
+      element.classList.add('bz-motion-in');
+      return;
+    }
+    element.dataset.bzMotion = type;
+    if (delay) element.style.setProperty('--bz-motion-offset', delay + 'ms');
+    group.items.push(element);
+  }
 
-    for (const item of group) item.dataset.bzMotion = type;
-    observer.observe(element);
+  function prepare(element) {
+    if (prepared.has(element) || element.closest('#cielo,#libro,section.lb') || !element.getClientRects().length) return;
+    const deck = element.closest(decks);
+    if (deck) {
+      if (element === deck) stage(deck, 'section', deck);
+      else if (element.matches(deckCards) && deck.dataset.bzMotion === 'section') {
+        stage(element, 'deal', deck);
+      }
+      return;
+    }
+    if (element.matches(categories)) {
+      prepared.add(element);
+      [...element.querySelectorAll(':scope > a')].forEach((link, index) => {
+        stage(link, 'pop', element, index * 60);
+      });
+      return;
+    }
+    if (element.matches(cards)) {
+      const row = scrollRow(element);
+      const section = element.closest('section,.shopify-section');
+      const heading = section?.querySelector(heads);
+      const trigger = row || (heading?.dataset.bzMotion === 'head' ? heading : element);
+      const siblings = [...element.parentElement.children].filter(el => el.matches(cards));
+      const step = Math.min(5, siblings.indexOf(element));
+      cardTriggers.set(element, trigger);
+      stage(element, 'card', trigger, heading ? 280 : 0);
+      if (element.dataset.bzMotion === 'card') element.style.setProperty('--bz-motion-step', step);
+      return;
+    }
+    if (element.matches(images)) {
+      const card = element.closest(cards);
+      if (card && !prepared.has(card)) prepare(card);
+      const trigger = card ? cardTriggers.get(card) || card : element;
+      const type = /^(hidden|clip)$/.test(getComputedStyle(element.parentElement).overflowX) ? 'zoom' : 'image';
+      stage(element, type, trigger);
+      return;
+    }
+    if (element.matches('h1,h2')) {
+      const kicker = element.previousElementSibling;
+      const lead = element.parentElement.querySelector(':scope > .bz-sh-sub') ||
+        (element.nextElementSibling?.matches('p:not([role]),.cura-quote-copy') ? element.nextElementSibling :
+          element.parentElement.querySelector(':scope > p:not([role])'));
+      stage(element, 'head', element, 80);
+      if (kicker?.matches('.bz-kick,[class*=kicker],[class*=eyebrow]')) stage(kicker, 'head', element);
+      if (lead) stage(lead, 'head', element, 160);
+    } else {
+      stage(element, 'head', element);
+    }
   }
 
   function scan(root) {
