@@ -38,10 +38,13 @@
   endcase
   assign departments = false
   assign generic = false
+  assign filter_jewelry_products = false
   case collection.handle
     when 'oggettistica-e-idee-regalo'
       assign departments = true
-    when 'cosmetica', 'cosmesi-corpo', 'ayurveda', 'cura-della-persona', 'prodotti-per-capelli', 'essenze-e-brucia-essenze', 'te-tisane'
+    when 'collane-e-braccialetti'
+      assign filter_jewelry_products = true
+    when 'cosmetica', 'cosmesi-corpo', 'ayurveda', 'cura-della-persona', 'prodotti-per-capelli', 'essenze-e-brucia-essenze', 'te-tisane', 'te-e-tisane-ayurvediche', 'profumi-in-olio', 'sali-da-bagno', 'candele-e-brucia-candele', 'pietre-burattate'
       assign generic = false
     else
       assign generic = true
@@ -67,19 +70,35 @@
       assign classify_page = false
     endif
   -%}
-  {%- if classify_page and collection.products.size > 1 -%}
+  {%- if filter_jewelry_products or classify_page and collection.products.size > 1 -%}
     {%- assign products = collection.products -%}
     {%- if stock_first -%}
       {%- assign available_products = products | where: 'available', true -%}
       {%- assign sold_out_products = products | where: 'available', false -%}
       {%- assign products = available_products | concat: sold_out_products -%}
     {%- endif -%}
+    {%- if filter_jewelry_products -%}
+      {%- liquid
+        assign visible_products = '' | split: ','
+        for product in products
+          assign product_title = product.title | downcase
+          if product_title contains 'piastra' or product_title contains 'piatto' or product_title contains 'piatti' or product_title contains 'ciotola' or product_title contains 'selenite'
+            continue
+          endif
+          assign product_entry = products | slice: forloop.index0, 1
+          assign visible_products = visible_products | concat: product_entry
+        endfor
+        assign products = visible_products
+        assign visible_total = visible_products.size
+        assign per_page = group_page_size
+      -%}
+    {%- endif -%}
     {%- capture group_output -%}
       {% render 'bz-collection-groups', collection: collection, products: products, departments: departments, generic: generic %}
     {%- endcapture -%}
     {%- assign group_output = group_output | split: '<!--BZ:GROUPS-->' -%}
     {%- assign group_count = group_output.first | plus: 0 -%}
-    {%- if group_count >= 2 -%}
+    {%- if group_count > 0 -%}
       {%- assign grouped = true -%}
       {%- assign per_page = group_page_size -%}
       {%- assign visible_total = group_output[1] -%}
@@ -101,11 +120,20 @@
     </h1>
     <div class="plp-intro">
       {%- if collection.description != blank -%}
-        {%- assign collection_intro = collection.description -%}
-        {%- if collection.handle == 'gioielli-con-pietre' -%}
-          {%- assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».' -%}
-        {%- endif -%}
-        {%- assign collection_intro = collection_intro | strip -%}
+        {%- liquid
+          assign collection_intro = collection.description
+          case collection.handle
+            when 'gioielli-con-pietre'
+              assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».'
+            when 'mala-tibetani'
+              assign collection_intro = collection_intro | replace: ', tutti da 108 grani', ''
+            when 'collane-e-braccialetti'
+              assign collection_intro = collection_intro | replace: 'Collane, bracciali e amuleti, anche con pietre,', 'Collane, bracciali, amuleti e porta oggetti,'
+            when 'pietre-burattate'
+              assign collection_intro = collection_intro | replace: 'colore e forma possono variare un poco', 'colore e forma possono variare perché ogni pezzo è unico'
+          endcase
+          assign collection_intro = collection_intro | strip
+        -%}
         {%- assign intro_first = collection_intro -%}
         {%- assign intro_rest = '' -%}
         {%- if collection_intro contains '</p>' -%}
@@ -161,7 +189,7 @@
         <fieldset class="fgroup">
           <legend>Tipologia</legend>
           <div class="filter-options" data-group-chips>
-            <button class="filter-group-option" type="button" data-bz-chip="all" data-count="{{ visible_total }}" aria-pressed="true">Tutti <small>{{ collection.products.size }}</small></button>
+            <button class="filter-group-option" type="button" data-bz-chip="all" data-count="{{ visible_total }}" aria-pressed="true">Tutti <small>{% if filter_jewelry_products %}{{ visible_total }}{% else %}{{ collection.products.size }}{% endif %}</small></button>
             {{ group_output[2] }}
           </div>
         </fieldset>
@@ -201,12 +229,20 @@
         <nav class="plp-pagination" aria-label="Pagine della collezione">{{ paginate | default_pagination }}</nav>
       {%- endif -%}
     {%- else -%}
-    {%- assign products = collection.products -%}
-    {%- if stock_first -%}
-      {%- assign available_products = products | where: 'available', true -%}
-      {%- assign sold_out_products = products | where: 'available', false -%}
-      {%- assign products = available_products | concat: sold_out_products -%}
-    {%- endif -%}
+    {%- liquid
+      assign products = collection.products
+      assign shown = paginate.current_offset | plus: products.size
+      assign total = paginate.items
+      if filter_jewelry_products
+        assign products = visible_products
+        assign shown = visible_total
+        assign total = visible_total
+      elsif stock_first
+        assign available_products = products | where: 'available', true
+        assign sold_out_products = products | where: 'available', false
+        assign products = available_products | concat: sold_out_products
+      endif
+    -%}
     <div class="pgrid bz-catalog-grid" data-grid{% if stock_first %} data-stock-first{% endif %}>
       {%- for product in products -%}
         {% render 'bz-product-card', card: product, style: 'plp' %}
@@ -219,17 +255,16 @@
         <a class="btn outline" href="{{ routes.collections_url }}">Vedi tutte le raccolte</a>
       </div>
     {%- else -%}
-    <div class="empty" {% if collection.products.size > 0 %}hidden{% endif %}>
+    <div class="empty" {% if products.size > 0 %}hidden{% endif %}>
       <h2>Nessun pezzo con questi <em>filtri</em></h2>
       <p>Prova a togliere una pietra o ad allargare il prezzo.</p>
       <a class="btn outline" href="{{ collection.url }}">Azzera i filtri</a>
     </div>
     {%- endif -%}
-    {%- assign shown = paginate.current_offset | plus: collection.products.size -%}
     {%- assign ratio = 0 -%}
-    {%- if paginate.items > 0 -%}{%- assign ratio = shown | times: 1.0 | divided_by: paginate.items | at_most: 1 -%}{%- endif -%}
+    {%- if total > 0 -%}{%- assign ratio = shown | times: 1.0 | divided_by: total | at_most: 1 -%}{%- endif -%}
     <div class="more">
-      <p class="more-line"><span data-shown>{{ shown }}</span> di <span data-of>{{ paginate.items }}</span></p>
+      <p class="more-line"><span data-shown>{{ shown }}</span> di <span data-of>{{ total }}</span></p>
       <div class="more-track" aria-hidden="true"><span data-bar style="transform:scaleX({{ ratio }})"></span></div>
       {%- if paginate.next -%}
         <a class="btn outline"{% if collection.products_count <= 250 %} data-load{% endif %} href="{{ paginate.next.url }}">Carica altri</a>

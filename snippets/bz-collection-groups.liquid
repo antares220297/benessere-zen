@@ -23,11 +23,21 @@
     when 'essenze-e-brucia-essenze'
       assign map = 'Profumi in olio|profumi-in-olio|profum,olio;Roll-on viso e corpo|roll-on-viso-e-corpo|roll-on,roll on;Roll-on ai fiori di Bach|roll-on-ai-fiori-di-bach,roll-on-bach|bach;Diffusori per ambienti|diffusori-per-ambienti,diffusori|diffusor,brucia essenz,brucia-essenz,bruciaessenz'
       assign keyword_priority = '3,4,2,1'
-    when 'te-tisane'
-      assign map = 'Tè e tisane||tè,tisan,infuso,rooibos;Tazze|tazze|tazza,tazze'
+    when 'profumi-in-olio', 'sali-da-bagno'
+      assign map = ''
+    when 'candele-e-brucia-candele'
+      assign map = 'Portacandele|portacandele|portacandel,porta candel,candeliere,bruciacandel,brucia candel;Candele||candela,candele'
+      assign keyword_priority = '1,2'
+    when 'te-tisane', 'te-e-tisane-ayurvediche'
+      assign map = 'Tè e tisane||tè,tisan,infuso,rooibos,yogi;Tazze|tazze|tazza,tazze'
       assign keyword_priority = '2,1'
+    when 'pietre-burattate'
+      assign map = 'Pietre grezze|pietre-grezze|grezza,grezze;Pietre burattate||burattat'
+    when 'collane-e-braccialetti'
+      assign map = 'Bracciali||braccial;Collane||collana,collane;Amuleti||amulet;Porta oggetti|scatole-porta-gioielli|porta oggett,porta gioiell,portagioiell,scatola,scatole'
+      assign keyword_priority = '4,1,2,3'
     when 'oggettistica-e-idee-regalo'
-      assign map = 'Statuette|statuette|statuett,statua;Lampade di sale|lampade-di-sale|lampada di sale,lampada al sale;Scatole portagioielli|scatole-porta-gioielli|scatola,portagioielli,porta gioielli;Cuscini per il benessere|cuscini-per-il-benessere|cuscin;Diffusori per ambienti|diffusori-per-ambienti,diffusori|diffusor,brucia essenz;Candele e bruciacandele|candele-e-brucia-candele|candela,candele;Incensi e smudge|incensi-e-brucia-incensi|incens,smudge,palo santo;Gioielli con pietre|gioielli-con-pietre|collana,bracciale,orecchin,ciondol;Pietre|pietre-burattate,pietre-grezze|burattat,pietra grezza,pietre grezze;Cosmesi viso|cosmetica|siero viso,crema viso,contorno occhi;Cosmesi corpo|cosmesi-corpo|crema corpo,scrub corpo,olio corpo;Tè e tisane|te-tisane|tè,tisan,infuso'
+      assign map = 'Statuette|statuette|statuett,statua;Lampade di sale|lampade-di-sale|lampada di sale,lampada al sale;Scatole porta oggetti|scatole-porta-gioielli|scatola,portagioielli,porta gioielli,porta oggetti;Cuscini per il benessere|cuscini-per-il-benessere|cuscin;Diffusori per ambienti|diffusori-per-ambienti,diffusori|diffusor,brucia essenz;Candele e bruciacandele|candele-e-brucia-candele|candela,candele;Incensi e smudge|incensi-e-brucia-incensi|incens,smudge,palo santo;Gioielli con pietre|gioielli-con-pietre|collana,bracciale,orecchin,ciondol;Pietre|pietre-burattate,pietre-grezze|burattat,pietra grezza,pietre grezze;Cosmesi viso|cosmetica|siero viso,crema viso,contorno occhi;Cosmesi corpo|cosmesi-corpo|crema corpo,scrub corpo,olio corpo;Tè e tisane|te-tisane|tè,tisan,infuso'
     else
       assign family_priority = true
       assign map = 'Contorno occhi||contorno occhi;Detergenti||detergent,struc;Tonici||tonic;Sieri||siero,sieri;Maschere||mascher;Scrub||scrub,esfoliant;Balsami||balsam;Saponi||sapon;Creme||crema,creme;Oli||olio,oli ;Candele||candela,candele;Incensi e smudge||incens,smudge,palo santo;Tazze||tazza,tazze;Tè e tisane||tè,tisan,infuso'
@@ -178,7 +188,7 @@
   endif
   assign other_key = last_key | plus: 1
 -%}
-{%- if populated_groups >= 2 -%}
+{%- if populated_groups >= 2 or collection.handle == 'collane-e-braccialetti' and populated_groups == 1 and assignments.first != '0' -%}
 {%- capture chips -%}{%- endcapture -%}
 {%- capture groups -%}
   {%- for position in (1..other_key) -%}

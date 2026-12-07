@@ -88,7 +88,7 @@
         "s4": {
           "type": "sphere",
           "settings": {
-            "label": "Palo santo",
+            "label": "Palo santo e smudge",
             "collection": "smudge-e-paolo-santo"
           }
         },
@@ -96,7 +96,7 @@
           "type": "sphere",
           "settings": {
             "label": "Incensi",
-            "collection": "incensi-e-brucia-incensi",
+            "collection": "incensi-e-brucia-incensi-1",
             "image": "shopify://shop_images/FullSizeRender_96290843-b2c5-4e10-a693-057b92d4b174.jpg"
           }
         },
@@ -110,7 +110,7 @@
         "s7": {
           "type": "sphere",
           "settings": {
-            "label": "Portagioielli",
+            "label": "Porta oggetti",
             "collection": "scatole-porta-gioielli"
           }
         }
@@ -483,7 +483,7 @@
         "set-5": {
           "type": "set",
           "settings": {
-            "label": "Sera",
+            "label": "Serenità",
             "caption": "Ametista e una candela alla lavanda.",
             "image_asset": "bz-rituale-sera.jpg",
             "bundle_product": "set-rituale-sera",
@@ -731,14 +731,14 @@
     "bz_officina": {
       "type": "bz-officina",
       "settings": {
-        "heading": "L'officina del",
+        "heading": "Rituali del",
         "heading_accent": "corpo"
       },
       "blocks": {
         "olio": {
           "type": "chapter",
           "settings": {
-            "label": "Olio",
+            "label": "Oli",
             "collection": "profumi-in-olio",
             "products": [
               "olio-profumato-ayurveda-ambra",
@@ -749,7 +749,7 @@
               "roll-on-mix-oli-essenziali-hop-hare-la-luna"
             ],
             "veil": "#3a281c",
-            "caption": "Si mette sui polsi, e resta sulla pelle per tutto il giorno.",
+            "caption": "Si mette sui polsi, sul collo e dietro le orecchie, e resta sulla pelle per tutto il giorno.",
             "cta": "Vedi tutti gli oli",
             "alt": "Un contagocce lascia cadere una goccia d'olio sul palmo di una mano",
             "scene": "officina-scena-olio.webp"
@@ -758,7 +758,7 @@
         "bagno": {
           "type": "chapter",
           "settings": {
-            "label": "Bagno",
+            "label": "Sali da bagno",
             "collection": "sali-da-bagno",
             "products": [
               "mix-sali-himalayani-500g-relax",
@@ -767,7 +767,7 @@
               "mix-sali-himalayani-500g-rivitalizzante"
             ],
             "veil": "#1e272c",
-            "caption": "I sali si sciolgono nell'acqua calda.",
+            "caption": "Si sciolgono nell'acqua calda per un rituale di benessere",
             "cta": "Vedi tutti i sali da bagno",
             "alt": "Una mano versa i sali da una ciotola nell'acqua di una vasca di pietra",
             "scene": "officina-scena-bagno.webp"
@@ -776,7 +776,7 @@
         "candela": {
           "type": "chapter",
           "settings": {
-            "label": "Candela",
+            "label": "Candele",
             "collection": "candele-e-brucia-candele",
             "products": [
               "candela-ayurvedica-vata-tuberosa-gelsomino-200g",
@@ -787,7 +787,7 @@
               "candela-di-soia-profumata-song-of-india-relax-in-vetro"
             ],
             "veil": "#3d2a16",
-            "caption": "Si accende e la stanza cambia odore.",
+            "caption": "Si accende e la stanza cambia profumo.",
             "cta": "Vedi tutte le candele",
             "alt": "Candela accesa in un bicchiere scuro accanto a due pietre viola",
             "scene": "officina-scena-candela.webp"
@@ -796,7 +796,7 @@
         "sapone": {
           "type": "chapter",
           "settings": {
-            "label": "Sapone",
+            "label": "Saponi",
             "collection": "saponi-naturali-ayurvedici",
             "products": [
               "sapone-curcuma-holy-lama",
@@ -816,7 +816,7 @@
         "tisana": {
           "type": "chapter",
           "settings": {
-            "label": "Tisana",
+            "label": "Tisane",
             "collection": "te-e-tisane-ayurvediche",
             "products": [
               "te-yogi-speziato",
@@ -827,7 +827,7 @@
               "shoti-maa-magic-box-12-tisane"
             ],
             "veil": "#2e3121",
-            "caption": "Una tazza calda, quando si ha un momento solo per sé.",
+            "caption": "Fai spazio ad una tisana calda e lascia fuori il resto",
             "cta": "Vedi tè, tisane e tazze",
             "alt": "Tazza fumante accanto a bastoncini di cannella",
             "scene": "officina-scena-tisana.webp"
@@ -909,7 +909,7 @@
           "settings": {
             "tab": "1",
             "question": "In cosa posso regalare un gioiello?",
-            "answer": "<p>Nelle nostre <a href=\"/collections/scatole-porta-gioielli\">scatole porta gioielli</a>: in velluto a 18,50&nbsp;€, in legno e pietra a 29,90&nbsp;€.</p>"
+            "answer": "<p>Nelle nostre <a href=\"/collections/scatole-porta-gioielli\">scatole porta oggetti</a>: in velluto a 18,50&nbsp;€, in legno e pietra a 29,90&nbsp;€.</p>"
           }
         },
         "faq-8": {
@@ -974,7 +974,6 @@
     "bz_hero",
     "bz_spheres",
     "bz_tarocchi",
-    "bz_picked",
     "bz_ritual",
     "bz_cielo",
     "bz_officina",
