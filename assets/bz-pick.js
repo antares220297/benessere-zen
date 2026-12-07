@@ -95,6 +95,11 @@
         quantity: 1,
         ...(properties && Object.keys(properties).length ? { properties } : {})
       }));
+      if (!bundleVariant && count === 3) {
+        const ids = items.map(item => item.id).sort((a, b) => a - b);
+        const ritualProperties = { ...properties, _bz_rituale: 'r-' + ids.join('-'), _bz_rituale_n: '3' };
+        items.forEach(item => { item.properties = ritualProperties; });
+      }
 
       clearTimeout(feedbackTimer);
       cta.classList.remove('is-done');
