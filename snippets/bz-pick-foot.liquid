@@ -11,8 +11,8 @@
   </div>
   <button class="btn gold bz-pick__cta" type="button"{% if count == 0 %} disabled{% endif %}>
     <span class="bz-pick__ico" aria-hidden="true">
-      {% render 'bz-icon', name: 'bag-simple', icon_class: 'i-bag' %}
-      {% render 'bz-icon', name: 'check', icon_class: 'i-ok' %}
+      <svg viewBox="0 0 256 256" class="i-bag" aria-hidden="true" focusable="false" fill="currentColor"><path d="M216,64H176a48,48,0,0,0-96,0H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64ZM128,32a32,32,0,0,1,32,32H96A32,32,0,0,1,128,32Zm88,168H40V80H216Z"/></svg>
+      <svg viewBox="0 0 256 256" class="i-ok" aria-hidden="true" focusable="false" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg>
     </span>
     <span class="bz-pick__cta-t">{%- if count > 0 -%}Aggiungi {{ count }} {{ noun }} · {% render 'bz-money', cents: total %}{%- else -%}Aggiungi al carrello{%- endif -%}</span>
   </button>
