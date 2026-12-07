@@ -1,14 +1,14 @@
 (() => {
   const main = document.querySelector('#MainContent');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const special = '#cielo,[data-bz-tarocchi]';
+  const special = '#cielo,.bz-tarocchi .deck';
   const heads = '.bz-sh>h2,.bz-related__head,.store-bleed-copy>h2,.bz-news__heading,' +
     '.categories>h2,.split-copy>:is(h1,h2),.cura-hero-copy,.cura-quote-text,' +
     '.ay-copy>:is(h1,h2),.ayt-head-row,#tre-energie>h2,#ay-prod-title,#ay-faq-title,' +
     '.shop-hero-copy,.shop-visit-col>h2,.shop-gallery-head>h2,' +
     '.bz-page-chi-siamo section>h2,.visit-copy>h2,.contact-hero,#form-title,.hours-top,' +
     '.plp-head-row,.plp-head>h1,.bz-buy h1';
-  const cards = '.bz-product-tile,.compare-grid>*,.ritual-row,.category-row>a,.spheres>a,' +
+  const cards = '.bz-product-tile,.compare-grid>*,.ritual-row,.bz-pick__row,.spheres>a,' +
     '.intention,.photo-card,.cura-quote,.cura-hours,.cura-routine-product,.ay-cat,' +
     '.shop-visit-col,.tour-card,.cards>.info-card,.contact-tile,.hours-card,.bz-dbento>article';
   const images = '.hero-photo,.split-photo img,.store-bleed-inner>img,.ritual-shot,' +
@@ -17,13 +17,14 @@
   const candidates = [special, heads, cards, images].join(',');
   const groups = new WeakMap();
 
+  // Reveal at the root edge regardless of the target's height.
   const observer = main && 'IntersectionObserver' in window && new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       groups.get(entry.target).forEach(item => item.classList.add('bz-motion-in'));
       observer.unobserve(entry.target);
     }
-  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+  }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
 
   function prepare(element) {
     if (element.closest('#libro,section.lb') || groups.has(element) || !element.getClientRects().length) return;
