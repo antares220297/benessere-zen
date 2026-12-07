@@ -66,7 +66,8 @@
           "type": "sphere",
           "settings": {
             "label": "Bracciali",
-            "collection": "collane-e-braccialetti",
+            "caption": "Si infila al polso e sta addosso tutto il giorno.",
+            "collection": "bracciali",
             "image_collection": "gioielli-con-pietre"
           }
         },
@@ -74,8 +75,9 @@
           "type": "sphere",
           "settings": {
             "label": "Ciondoli",
-            "collection": "gioielli-con-pietre",
-            "image_collection": "collane-e-braccialetti"
+            "caption": "Si mette su una catenina e sta al collo.",
+            "collection": "ciondoli",
+            "image_collection": "ciondoli"
           }
         },
         "s3": {

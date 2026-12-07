@@ -11,6 +11,9 @@
         {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '106px', width: 106, height: 106 }}
       {%- endif -%}
       <span>{{ block.settings.label | escape }}</span>
+      {%- if block.settings.caption != blank -%}
+        <span class="category-caption">{{ block.settings.caption | escape }}</span>
+      {%- endif -%}
     </a>
   {%- endfor -%}
 </div>
@@ -22,6 +25,7 @@
   "blocks": [
     { "type": "sphere", "name": "Sfera", "settings": [
       { "type": "text", "id": "label", "label": "Nome", "default": "Mala" },
+      { "type": "text", "id": "caption", "label": "Didascalia (facoltativa)" },
       { "type": "collection", "id": "collection", "label": "Collezione" },
       { "type": "collection", "id": "image_collection", "label": "Collezione per la foto (facoltativa)" },
       { "type": "image_picker", "id": "image", "label": "Foto (facoltativa)" }

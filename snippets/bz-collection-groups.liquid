@@ -26,18 +26,19 @@
     when 'profumi-in-olio', 'sali-da-bagno'
       assign map = ''
     when 'candele-e-brucia-candele'
-      assign map = 'Portacandele|portacandele|portacandel,porta candel,candeliere,bruciacandel,brucia candel;Candele||candela,candele'
+      assign map = 'Portacandele|portacandele|portacandel,porta candel,candeliere,bruciacandel,brucia candel,portalumin,porta lumin,porta-lumin;Candele||candela,candele'
       assign keyword_priority = '1,2'
     when 'te-tisane', 'te-e-tisane-ayurvediche'
       assign map = 'Tè e tisane||tè,tisan,infuso,rooibos,yogi;Tazze|tazze|tazza,tazze'
       assign keyword_priority = '2,1'
     when 'pietre-burattate'
-      assign map = 'Pietre grezze|pietre-grezze|grezza,grezze;Pietre burattate||burattat'
+      assign map = 'Pietre grezze|pietre-grezze|grezza,grezze;Pietre burattate||burattat;Pietre in forma||lingam'
+      assign shaped_stones_key = 3
     when 'collane-e-braccialetti'
       assign map = 'Bracciali||braccial;Collane||collana,collane;Amuleti||amulet;Porta oggetti|scatole-porta-gioielli|porta oggett,porta gioiell,portagioiell,scatola,scatole'
       assign keyword_priority = '4,1,2,3'
     when 'oggettistica-e-idee-regalo'
-      assign map = 'Statuette|statuette|statuett,statua;Lampade di sale|lampade-di-sale|lampada di sale,lampada al sale;Scatole porta oggetti|scatole-porta-gioielli|scatola,portagioielli,porta gioielli,porta oggetti;Cuscini per il benessere|cuscini-per-il-benessere|cuscin;Diffusori per ambienti|diffusori-per-ambienti,diffusori|diffusor,brucia essenz;Candele e bruciacandele|candele-e-brucia-candele|candela,candele;Incensi e smudge|incensi-e-brucia-incensi|incens,smudge,palo santo;Gioielli con pietre|gioielli-con-pietre|collana,bracciale,orecchin,ciondol;Pietre|pietre-burattate,pietre-grezze|burattat,pietra grezza,pietre grezze;Cosmesi viso|cosmetica|siero viso,crema viso,contorno occhi;Cosmesi corpo|cosmesi-corpo|crema corpo,scrub corpo,olio corpo;Tè e tisane|te-tisane|tè,tisan,infuso'
+      assign map = 'Statuette|statuette|statuett,statua;Lampade di sale|lampade-di-sale|lampada di sale,lampada al sale;Scatole porta oggetti|scatole-porta-gioielli|porta oggett,porta gioiell,portagioiell,scatola;Cuscini per il benessere|cuscini-per-il-benessere|cuscin;Diffusori per ambienti|diffusori-per-ambienti,diffusori|diffusor,brucia essenz;Candele e bruciacandele|candele-e-brucia-candele|candela,candele;Incensi e smudge|incensi-e-brucia-incensi|incens,smudge,palo santo;Gioielli con pietre|gioielli-con-pietre|collana,bracciale,orecchin,ciondol;Pietre|pietre-burattate,pietre-grezze|burattat,pietra grezza,pietre grezze;Cosmesi viso|cosmetica|siero viso,crema viso,contorno occhi;Cosmesi corpo|cosmesi-corpo|crema corpo,scrub corpo,olio corpo;Tè e tisane|te-tisane|tè,tisan,infuso'
     else
       assign family_priority = true
       assign map = 'Contorno occhi||contorno occhi;Detergenti||detergent,struc;Tonici||tonic;Sieri||siero,sieri;Maschere||mascher;Scrub||scrub,esfoliant;Balsami||balsam;Saponi||sapon;Creme||crema,creme;Oli||olio,oli ;Candele||candela,candele;Incensi e smudge||incens,smudge,palo santo;Tazze||tazza,tazze;Tè e tisane||tè,tisan,infuso'
@@ -113,6 +114,8 @@
           break
         endif
       endfor
+    elsif shaped_stones_key and product.type == 'Pietre in forma'
+      assign key = shaped_stones_key
     elsif family_priority and row_count > 0 and product.type != 'Mala'
       case family
         when 'incensi', 'brucia-incensi', 'palo-santo', 'salvia-e-smudge', 'carta-eritrea'
