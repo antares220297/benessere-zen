@@ -45,7 +45,7 @@
   const P={rot:6,curve:.07,sp:.79,spMax:.95,sp3:.95,fw:.92,cap:156,rowGap:1.02,wide:1,spMobile:.78,sp3Mobile:.85,edge:16,edgeMobile:8,rotMobile:6,curveMobile:.07,wideMobile:1,stagMobile:0,
     /* 19/11 23:10: mobile misurato carta per carta su ricerca/iphone-michael-2302/riferimento.png (Gioia 146×242 px immagine, pannello 732 px):
        carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
-    ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965};
+    ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965, cwBoostFrom: 414, cwBoost: 1.10, cwBoostCap: 81.6, sideWideMobile: 16};
   const MOB=()=>innerWidth<768;
   const S1=()=>!MOB() && innerWidth<1280;
   const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
@@ -65,7 +65,12 @@
     const extent = offset + .5 * Math.cos(angle) + RAT() / 2 * Math.sin(angle);
     const referenceWidth = Math.max(P.cwMinRef, (width - 2 * P.sideRef) / (2 * extent));
     const targetWidth = (width - 2 * sideMob(width)) / (2 * extent);
-    return Math.floor(Math.max(targetWidth, referenceWidth * P.cwShrink) * 10) / 10;
+    let cw = Math.max(targetWidth, referenceWidth * P.cwShrink);
+    const vw = document.documentElement.clientWidth;
+    if (vw >= P.cwBoostFrom && vw < 768) {
+      cw = Math.max(cw, Math.min(cw * P.cwBoost, P.cwBoostCap));
+    }
+    return Math.floor(cw * 10) / 10;
   }
   function init(section) {
     if (instances.has(section)) return;
@@ -293,7 +298,10 @@
         const angles = P.arcMobile.map(([, , angle], index) => angle * .75 - reductions[index] * angleT);
         const r = rad(angles[maxRel >= 2 ? 2 : 1]);
         const edge = g.cw / 2 * Math.cos(r) + g.ch / 2 * Math.sin(r);
-        const maxOffset = width / 2 - sideMob(width) - edge;
+        const side = viewportWidth >= P.cwBoostFrom
+          ? Math.max(sideMob(width), P.sideWideMobile)
+          : sideMob(width);
+        const maxOffset = width / 2 - side - edge;
         const step = Math.min(g.cw * .98, Math.max(0, maxOffset / Math.max(1, Math.min(2, maxRel))));
         g.arc = P.arcMobile.map(([, drop], index) => [
           step * index / g.cw, drop, angles[index]
