@@ -129,8 +129,6 @@
               assign collection_intro = collection_intro | replace: ', tutti da 108 grani', ''
             when 'collane-e-braccialetti'
               assign collection_intro = collection_intro | replace: 'Collane, bracciali e amuleti, anche con pietre,', 'Collane, bracciali, amuleti e porta oggetti,'
-            when 'pietre-burattate'
-              assign collection_intro = collection_intro | replace: 'colore e forma possono variare un poco', 'colore e forma possono variare perché ogni pezzo è unico'
           endcase
           assign collection_intro = collection_intro | strip
         -%}

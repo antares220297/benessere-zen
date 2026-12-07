@@ -28,7 +28,6 @@
       {%- when '2' -%}
         {%- assign question_one = care_question -%}
         Toglilo quando ti lavi. Se puoi, toglilo anche per la piscina e il mare, e metti profumo e crema prima di indossarlo.
-        {%- if custom.pietre.value != blank or custom.pietra.value != blank %} Le pietre cambiano un po' da un pezzo all'altro.{% endif -%}
       {%- when '6' -%}
         {%- assign question_one = care_question -%}
         Evita gli urti e tienilo lontano da acqua, detergenti e prodotti chimici.
@@ -45,7 +44,7 @@
     {%- case family -%}
       {%- when '1' -%}
         {%- assign question_two = photo_question -%}
-        La foto mostra il tipo di pietra. Forma, venature e colore cambiano da un pezzo all'altro, quindi il tuo non sarà identico. Le misure sono indicative, come nei Dettagli.
+        Le misure sono indicative, come nei Dettagli.
       {%- when '4' -%}
         {%- unless product.handle == 'carta-aromatica-d-eritrea-con-scatola-serigrafata-in-metallo' -%}
           {%- assign question_two = 'A cosa serve nella tradizione?' -%}
