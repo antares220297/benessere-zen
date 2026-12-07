@@ -11,9 +11,6 @@
         {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '106px', width: 106, height: 106 }}
       {%- endif -%}
       <span>{{ block.settings.label | escape }}</span>
-      {%- if block.settings.caption != blank -%}
-        <span class="category-caption">{{ block.settings.caption | escape }}</span>
-      {%- endif -%}
     </a>
   {%- endfor -%}
 </div>

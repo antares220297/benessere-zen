@@ -1886,11 +1886,6 @@ html .bz-scope .bz-faq .faq-answer{
 /* Sfere categoria: il sollevamento e l'alone erano agganciati a .spheres, la home usa .category-row. */
 html .bz-page-home .category-row a,
 html .bz-scope .spheres>a{position:relative}
-html .bz-page-home .category-row .category-caption{
-  max-width:9rem;
-  text-align:center;
-  color:var(--mute);
-}
 html .bz-page-home .category-row img,
 html .bz-scope .spheres img{
   position:relative;
