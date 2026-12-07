@@ -358,62 +358,6 @@
         "desideri-purificazione"
       ]
     },
-    "bz_picked": {
-      "type": "bz-picked",
-      "settings": {
-        "heading": "I più",
-        "heading_accent": "scelti",
-        "link_label": "Vedi tutto",
-        "link": "/collections/all",
-        "limit": 5
-      },
-      "blocks": {
-        "tab-scelti": {
-          "type": "list",
-          "settings": {
-            "label": "Più scelti",
-            "products": [
-              "lumini-luna-crescente-set-da-5",
-              "acquamarina",
-              "pietre-burattate-amazzonite",
-              "amazzonite",
-              "pietre-burattate-ametista-1"
-            ]
-          }
-        },
-        "tab-novita": {
-          "type": "list",
-          "settings": {
-            "label": "Novità",
-            "products": [
-              "epidoto-4-varianti",
-              "pietra-di-luna-arcobaleno-4-varianti-1",
-              "giada",
-              "kunzite",
-              "opale-blu"
-            ]
-          }
-        },
-        "tab-ultimi": {
-          "type": "list",
-          "settings": {
-            "label": "Ultimi pezzi",
-            "products": [
-              "ciondolo-quarzo-rosa-cuore",
-              "ciondolo-ala-angelo-cristallo-di-rocca",
-              "ciondolo-ala-angelo-quarzo-rosa",
-              "braccialetto-con-apatite",
-              "braccialetto-con-amazzonite"
-            ]
-          }
-        }
-      },
-      "block_order": [
-        "tab-scelti",
-        "tab-novita",
-        "tab-ultimi"
-      ]
-    },
     "bz_ritual": {
       "type": "bz-home-ritual",
       "settings": {
