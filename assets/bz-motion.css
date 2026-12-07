@@ -95,7 +95,7 @@ html .bz-page-il-negozio .tour-card:is(:hover, :focus-visible) { transform: rota
   html.bz-motion :is([data-bz-motion="image"], [data-bz-motion="zoom"]):not(.bz-motion-in, :target, :focus-within) { scale: 1.06; }
 
   [data-bz-motion="deal"] > .tc__hit {
-    --bz-deal-delay: calc(var(--bz-dur-reveal) + 200ms + var(--bz-motion-offset, 0ms));
+    --bz-deal-delay: calc(200ms + var(--bz-motion-offset, 0ms));
     --bz-deal-ease: cubic-bezier(.34,1.45,.64,1);
     transition: opacity 400ms var(--bz-deal-ease) var(--bz-deal-delay),
       translate 750ms var(--bz-deal-ease) var(--bz-deal-delay),
@@ -120,7 +120,7 @@ html .bz-page-il-negozio .tour-card:is(:hover, :focus-visible) { transform: rota
 
   @media (min-width: 1024px) {
     html.bz-motion [data-bz-motion="head"]:not(.bz-motion-in, :target, :focus-within) { translate: 0 32px; }
-    html.bz-motion [data-bz-motion="card"]:not(.bz-motion-in, :target, :focus-within) { translate: 0 36px; }
+    html.bz-motion [data-bz-motion="card"]:not(#ritual .bz-pick__row, .bz-motion-in, :target, :focus-within) { translate: 0 36px; }
   }
 
   html.bz-motion .bz-cart-pulse {

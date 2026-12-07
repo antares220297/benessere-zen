@@ -52,6 +52,7 @@
     let shown = signForDate().n;
     let wanted = shown;
     let lineTimer;
+    let glyphTimer;
     let liveTimer;
     let frame;
     let observer;
@@ -274,7 +275,19 @@
       const current = catalog.months[month] || {};
       const element = elements[sign.el];
       const date = day + ' ' + months[month - 1];
-      $('.vv-glyph').textContent = sign.g + '\ufe0e';
+      const glyph = $('.vv-glyph');
+      const updateGlyph = () => {
+        glyph.textContent = sign.g + '\ufe0e';
+        glyph.dataset.s = sign.n;
+        glyph.classList.remove('is-out');
+      };
+      clearTimeout(glyphTimer);
+      if (animate && !motion.matches && glyph.dataset.s !== sign.n) {
+        glyph.classList.add('is-out');
+        glyphTimer = setTimeout(updateGlyph, 300);
+      } else {
+        updateGlyph();
+      }
       showFigure(sign.n);
       field('data').textContent = date;
       field('segno').textContent = sign.n;

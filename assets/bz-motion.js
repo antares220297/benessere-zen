@@ -3,7 +3,9 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const decks = '.bz-tarocchi .deck';
   const categories = '.category-row';
-  const deckCards = '.deck__fan > .tc';
+  const fans = '.deck__fan';
+  const deckCards = fans + ' > .tc';
+  const ritualRows = '#ritual .bz-pick__row';
   const heads = '.bz-sh>h2,.bz-related__head,.store-bleed-copy>h2,.bz-news__heading,' +
     '.categories>h2,.split-copy>:is(h1,h2),.cura-hero-copy,.cura-quote-text,' +
     '.ay-copy>:is(h1,h2),.ayt-head-row,#tre-energie>h2,#ay-prod-title,#ay-faq-title,' +
@@ -26,8 +28,8 @@
       if (!entry.isIntersecting) continue;
       const group = groups.get(entry.target);
       group.revealed = true;
-      if (entry.target.matches(decks)) {
-        group.items.filter(item => item.matches(deckCards))
+      if (entry.target.matches(fans)) {
+        group.items
           .map(item => ({ item, left: item.getBoundingClientRect().left }))
           .sort((a, b) => a.left - b.left)
           .forEach(({ item }, index) => item.style.setProperty('--bz-motion-offset', index * 70 + 'ms'));
@@ -76,8 +78,8 @@
     const deck = element.closest(decks);
     if (deck) {
       if (element === deck) stage(deck, 'section', deck);
-      else if (element.matches(deckCards) && deck.dataset.bzMotion === 'section') {
-        stage(element, 'deal', deck);
+      else if (element.matches(deckCards)) {
+        stage(element, 'deal', element.parentElement);
       }
       return;
     }
@@ -89,11 +91,12 @@
       return;
     }
     if (element.matches(cards)) {
-      const row = scrollRow(element);
+      const ritual = element.matches(ritualRows);
+      const row = ritual ? null : scrollRow(element);
       const section = element.closest('section,.shopify-section');
-      const heading = section?.querySelector(heads);
+      const heading = ritual ? null : section?.querySelector(heads);
       const trigger = row || (heading?.dataset.bzMotion === 'head' ? heading : element);
-      const siblings = [...element.parentElement.children].filter(el => el.matches(cards));
+      const siblings = [...element.parentElement.children].filter(el => el.matches(ritual ? ritualRows : cards));
       const step = Math.min(5, siblings.indexOf(element));
       cardTriggers.set(element, trigger);
       stage(element, 'card', trigger, heading ? 280 : 0);
