@@ -45,7 +45,7 @@
   const P={rot:6,curve:.07,sp:.79,spMax:.95,sp3:.95,fw:.92,cap:156,rowGap:1.02,wide:1,spMobile:.78,sp3Mobile:.85,edge:16,edgeMobile:8,rotMobile:6,curveMobile:.07,wideMobile:1,stagMobile:0,
     /* 19/11 23:10: mobile misurato carta per carta su ricerca/iphone-michael-2302/riferimento.png (Gioia 146×242 px immagine, pannello 732 px):
        carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
-    ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965, cwBoostFrom: 414, cwBoost: 1.10, cwBoostCap: 81.6, sideWideMobile: 16};
+    ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965, cwBoostFrom: 414, cwBoost: 1.05, cwBoostCap: 78, sideWideMobile: 12};
   const MOB=()=>innerWidth<768;
   const S1=()=>!MOB() && innerWidth<1280;
   const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
