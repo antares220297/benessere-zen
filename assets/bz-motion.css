@@ -183,4 +183,4 @@ html .bz-page-il-negozio .tour-card:is(:hover, :focus-visible) { transform: rota
   html .bz-scope :is(.bz-product-tile__media, .compare-photo) img { transform: none !important; }
 }
 
-html .bz-page-home .category-row{overflow-y:hidden;overscroll-behavior-y:none}
+html .bz-page-home .category-row{overflow-y:hidden}
