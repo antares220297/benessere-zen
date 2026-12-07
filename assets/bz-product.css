@@ -748,10 +748,6 @@ html .bzs .bzs-note ol {
   color: var(--bz-text-2);
 }
 
-.bb-rit .bb-qty .bb-qty__b[data-pstep="1"][aria-disabled="true"] {
-  color: var(--bz-text-3) !important;
-}
-
 html .bzs .bzs-item:has(> .bzs-sub) > .bzs-prose { padding-bottom: 0; }
 html .bzs .bzs-sub {
   margin: 0;

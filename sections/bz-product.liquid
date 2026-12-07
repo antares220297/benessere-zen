@@ -28,6 +28,7 @@
 {{ 'bz-home.css' | asset_url | stylesheet_tag }}
 {{ 'bz-product.css' | asset_url | stylesheet_tag }}
 {{ 'bz-buy.css' | asset_url | stylesheet_tag }}
+{{ 'bz-pick.css' | asset_url | stylesheet_tag }}
 {{ 'bz-cart.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
@@ -256,9 +257,7 @@
         </span>
       </div>
       <div class="bb-bottom__prices">
-        <s class="bb-was" data-bottom-full hidden></s>
         <span class="bb-price" data-bottom-total aria-live="polite">{% render 'bz-money', cents: current.price %}</span>
-        <span class="bb-badge" data-bottom-discount role="img" aria-label="{% render 'bz-product-texts', id: 'badge.discount.aria' %}" hidden>{% render 'bz-product-texts', id: 'badge.discount' %}</span>
       </div>
       {% render 'bb-atc', available: current.available, name: display_name, form_id: main_form_id %}
     </div>
@@ -305,6 +304,7 @@
   }
 </script>
 <script src="{{ 'bz-chrome.js' | asset_url }}" data-bz-cart-api-only defer></script>
+<script src="{{ 'bz-pick.js' | asset_url }}" defer></script>
 <script src="{{ 'bz-product.js' | asset_url }}" defer></script>
 
 {%- endif -%}

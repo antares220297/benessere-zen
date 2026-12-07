@@ -130,68 +130,82 @@
       assign rec_url = routes.product_recommendations_url | append: '?section_id=' | append: section_id | append: '&product_id=' | append: product.id | append: '&limit=10&intent=complementary'
     endif
 
-    assign total = current.price
     assign pair_slots = ''
     if first.first_available_variant.available
       assign pair_slots = 'first'
-      assign total = total | plus: first.first_available_variant.price
     endif
     if second.first_available_variant.available
       if pair_slots != blank
         assign pair_slots = pair_slots | append: ','
       endif
       assign pair_slots = pair_slots | append: 'second'
-      assign total = total | plus: second.first_available_variant.price
     endif
     assign available_pairs = pair_slots | split: ','
   -%}
   {%- if available_pairs.size > 0 -%}
     {%- liquid
       assign set_size = available_pairs.size | plus: 1
-      assign title_id = 'set.title.' | append: set_size
-      assign hint_id = 'set.hint.none.' | append: set_size
-      assign choose_id = 'set.choose.' | append: set_size
-      assign reduced = total | times: 0.9 | round
+      assign slots = 'current,first,second' | split: ','
+      assign count = 0
+      assign full = 0
     -%}
-    <section class="bb-rit" aria-label="{% render 'bz-product-texts', id: 'ritual.aria' %}" data-set-size="{{ set_size }}" data-offer="{% if show_offer %}on{% else %}off{% endif %}"{% unless current.available %} hidden{% endunless %}>
+    <section class="bb-rit" aria-label="{% render 'bz-product-texts', id: 'ritual.aria' %}" data-bz-product-ritual data-set-size="{{ set_size }}" data-offer="{% if show_offer %}on{% else %}off{% endif %}"{% unless current.available %} hidden{% endunless %}>
       <h2 class="bb-rit__t" aria-label="{% render 'bz-product-texts', id: 'ritual.title' %}">{% render 'bz-product-texts', id: 'ritual.title_html' %}</h2>
-      <ul class="bb-rit__list" role="list">
-        {%- for slot in available_pairs -%}
-          {%- liquid
-            assign item = first
-            if slot == 'second'
-              assign item = second
-            endif
-            assign variant = item.first_available_variant
-            capture name
-              render 'bz-product-name', product: item
-            endcapture
-            assign subtitle = item.metafields.custom.variante_vetrina.value | strip
-          -%}
-          <li class="bb-rit__row" data-pair data-bz-pair-handle="{{ item.handle | escape }}" data-cents="{{ variant.price }}" data-variant="{{ variant.id }}" data-name="{{ name | escape }}" data-available="{{ variant.available }}" data-q="0">
-            {{ item.featured_image | image_url: width: 128, height: 128, crop: 'center' | image_tag: class: 'bb-rit__img', width: 64, height: 64, alt: '', loading: 'lazy' }}
-            <div class="bb-rit__tx">
-              <span class="bb-rit__nm">{{ name | escape }}</span>
-              {%- if subtitle != blank -%}<span class="bb-rit__sb">{{ subtitle | escape }}</span>{%- endif -%}
-            </div>
-            <div class="bb-rit__act">
-              <span class="bb-price">{% render 'bz-money', cents: variant.price %}</span>
-              {% render 'bb-stepper', kind: 'pair', name: name, available: variant.available %}
-            </div>
-          </li>
-        {%- endfor -%}
-      </ul>
-      {%- if show_offer or include_demo_footer -%}
-        <div class="bb-set" data-set{% unless show_offer %} hidden{% endunless %}>
-          <div class="bb-set__tx">
-            <p class="bb-set__k"><span data-set-title>{% render 'bz-product-texts', id: title_id %}</span> <span class="bb-badge" role="img" aria-label="{% render 'bz-product-texts', id: 'badge.discount.aria' %}">{% render 'bz-product-texts', id: 'badge.discount' %}</span></p>
-            <p class="bb-set__p"><s class="bb-was" data-set-full>{% render 'bz-money', cents: total %}</s> <span class="bb-price" data-set-disc>{% render 'bz-money', cents: reduced %}</span> <span class="bb-save" data-set-save hidden></span></p>
-            <p class="bb-set__hint" data-set-hint>{% render 'bz-product-texts', id: hint_id, prodotto: main_name %}</p>
-          </div>
-          <button type="button" class="bb-btn bb-btn--secondary" data-set-all>{% render 'bb-icon', name: 'add' %}<span data-set-choose>{% render 'bz-product-texts', id: choose_id %}</span></button>
-          <p class="bb-set__ok" data-set-ok hidden>{% render 'bb-icon', name: 'check' %}<span>{% render 'bz-product-texts', id: 'set.ok' %}</span></p>
+      <div class="bz-pick" data-bz-pick>
+        <div class="bz-pick__rows" role="group" aria-label="Pezzi del set">
+          {%- for slot in slots -%}
+            {%- liquid
+              case slot
+                when 'current'
+                  assign item = product
+                when 'first'
+                  assign item = first
+                when 'second'
+                  assign item = second
+              endcase
+              if item == nil
+                continue
+              endif
+              assign row_image = item.featured_image
+              if slot == 'current'
+                assign variant = current
+                assign row_image = current.featured_image | default: row_image
+              else
+                assign variant = item.first_available_variant
+              endif
+              if variant.available
+                assign count = count | plus: 1
+                assign full = full | plus: variant.price
+              endif
+              capture name
+                render 'bz-product-name', product: item
+              endcapture
+              assign subtitle = item.metafields.custom.variante_vetrina.value | strip
+            -%}
+            <label class="bz-pick__row{% if slot == 'current' %} is-current{% endif %}{% unless variant.available %} is-out{% endunless %}" data-variant="{{ variant.id }}" data-price="{{ variant.price | default: 0 }}"{% if slot == 'current' %} data-current{% else %} data-bz-pair-handle="{{ item.handle | escape }}"{% endif %}>
+              <input class="bz-vh bz-pick__input" type="checkbox"{% if variant.available %} checked{% else %} disabled{% endif %} aria-label="Includi nel set: {{ name | escape }}">
+              <span class="bz-pick__box" aria-hidden="true"><svg viewBox="0 0 256 256" class="" aria-hidden="true" focusable="false" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg></span>
+              <span class="bz-pick__thumb">
+                {%- if row_image -%}
+                  {{ row_image | image_url: width: 192 | image_tag: alt: '', loading: 'lazy', decoding: 'async', widths: '56, 64, 96, 128, 192', sizes: '(min-width: 1024px) 96px, (min-width: 390px) 64px, 56px' }}
+                {%- endif -%}
+              </span>
+              <span class="bz-pick__text">
+                {%- if slot == 'current' -%}<span class="bz-pick__role">Questo prodotto</span>{%- endif -%}
+                <span class="bz-pick__name">{{ name | escape }}</span>
+                {%- if subtitle != blank -%}<span class="bz-pick__sub">{{ subtitle | escape }}</span>{%- endif -%}
+              </span>
+              <span class="bz-pick__price">{% if variant.available %}{% render 'bz-money', cents: variant.price %}{% else %}Esaurito{% endif %}</span>
+            </label>
+          {%- endfor -%}
         </div>
-      {%- endif -%}
+        {%- assign discount = show_offer -%}
+        {%- assign display_total = full -%}
+        {%- if discount -%}
+          {%- assign display_total = full | times: 0.9 | round -%}
+        {%- endif -%}
+        {% render 'bz-pick-foot', count: count, full: full, total: display_total, discount: discount %}
+      </div>
     </section>
   {%- elsif rec_url != blank -%}
     <div hidden data-bz-upsell-url="{{ rec_url | escape }}"></div>
