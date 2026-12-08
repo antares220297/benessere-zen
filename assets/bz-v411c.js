@@ -1032,7 +1032,16 @@
     mobileStones.addEventListener?.('change', syncStones);
   }
 
-  qa('[data-faq]').forEach(faq => {
+  function fadeSwap(el) {
+    if (!el || reduced.matches || !el.animate) return;
+    el.getAnimations().forEach(a => a.cancel());
+    el.animate([
+      { opacity: 0, transform: 'translateY(8px)' },
+      { opacity: 1, transform: 'none' }
+    ], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
+  }
+
+  new Set([...qa('[data-faq]'), ...qa('.bz-faq')]).forEach(faq => {
     const panels = qa('[data-faq-panel]', faq);
     const faqAnims = new WeakMap();
 
@@ -1067,8 +1076,8 @@
           parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth)) + 'px';
       }
       const anim = details.animate({ height: [startHeight, endHeight] }, {
-        duration: 260,
-        easing: 'cubic-bezier(.22,1,.36,1)'
+        duration: 280,
+        easing: 'cubic-bezier(.16,1,.3,1)'
       });
       faqAnims.set(details, anim);
       anim.onfinish = () => finishDetails(details, shouldOpen);
@@ -1100,21 +1109,19 @@
       if (changed) nextPanel.dataset.faqSwapped = 'true';
       qa('[data-faq-tab]', faq).forEach(other => other.setAttribute('aria-pressed', String(other === tab)));
       panels.forEach(panel => { panel.hidden = panel !== nextPanel; });
-      if (changed && !reduced.matches && nextPanel.animate) {
-        nextPanel.getAnimations().forEach(a => a.cancel());
-        nextPanel.animate([
-          { opacity: 0, transform: 'translateY(6px)' },
-          { opacity: 1, transform: 'none' }
-        ], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
-      }
+      if (changed) fadeSwap(nextPanel);
     }));
   });
 
   qa('[data-compare]').forEach(root => {
     const groups = qa('[data-compare-group]', root);
     qa('[data-compare-stone]', root).forEach(button => button.addEventListener('click', () => {
+      const nextGroup = groups.find(group => group.dataset.compareGroup === button.dataset.compareStone);
+      const changed = nextGroup && nextGroup.hidden;
+      if (changed) nextGroup.dataset.bzSwapped = 'true';
       qa('[data-compare-stone]', root).forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      groups.forEach(group => { group.hidden = group.dataset.compareGroup !== button.dataset.compareStone; });
+      groups.forEach(group => { group.hidden = group !== nextGroup; });
+      if (changed) fadeSwap(nextGroup);
       const status = q('#compare-status', root);
       if (status) status.textContent = button.textContent.trim();
     }));
@@ -1138,8 +1145,12 @@
     }
     const selected = () => buttons.find(button => button.getAttribute('aria-pressed') === 'true');
     buttons.forEach(button => button.addEventListener('click', () => {
+      const nextPanel = panels.find(panel => panel.dataset.monthPanel === button.dataset.month);
+      const changed = nextPanel && nextPanel.hidden;
+      if (changed) nextPanel.dataset.bzSwapped = 'true';
       buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      panels.forEach(panel => { panel.hidden = panel.dataset.monthPanel !== button.dataset.month; });
+      panels.forEach(panel => { panel.hidden = panel !== nextPanel; });
+      if (changed) fadeSwap(nextPanel);
       centerMonth(button, true);
     }));
     const resizeMonths = new ResizeObserver(() => centerMonth(selected()));
@@ -1152,16 +1163,23 @@
   if (routine) {
     const products = qa('[data-routine-product]', routine);
     let mode = 0, step = 0;
-    const paint = () => {
+    const paint = (animate = false) => {
       routine.classList.toggle('is-night', mode === 1);
       qa('[data-mode]', routine).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.mode) === mode)));
       qa('[data-step]', routine).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === step)));
       qa('[data-only-mode]', routine).forEach(item => { item.hidden = Number(item.dataset.onlyMode) !== mode; });
-      products.forEach(product => { product.hidden = product.dataset.routineProduct !== mode + '-' + step; });
+      const activeKey = mode + '-' + step;
+      products.forEach(product => {
+        const show = product.dataset.routineProduct === activeKey;
+        const wasHidden = product.hidden;
+        if (show && animate) product.dataset.bzSwapped = 'true';
+        product.hidden = !show;
+        if (show && animate && wasHidden) fadeSwap(product);
+      });
     };
-    qa('[data-mode]', routine).forEach(button => button.addEventListener('click', () => { mode = Number(button.dataset.mode); step = 0; paint(); }));
-    qa('[data-step]', routine).forEach(button => button.addEventListener('click', () => { step = Number(button.dataset.step); paint(); }));
-    paint();
+    qa('[data-mode]', routine).forEach(button => button.addEventListener('click', () => { mode = Number(button.dataset.mode); step = 0; paint(true); }));
+    qa('[data-step]', routine).forEach(button => button.addEventListener('click', () => { step = Number(button.dataset.step); paint(true); }));
+    paint(false);
   }
 
   const stage = q('.venn-stage');
@@ -1170,6 +1188,7 @@
     const products = q('#circle-products');
     const names = ['Vata', 'Pitta', 'Kapha'];
     const centers = [[.5, .33], [.33, .62], [.67, .62]];
+    let doshaInitialized = false;
     const selectCircle = index => {
       circles.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const panel = q('#circle-panel');
@@ -1177,10 +1196,15 @@
       if (panel && source) {
         const content = source.content.cloneNode(true);
         const selection = q('.dosha-selection', content);
-        if (products && selection) products.replaceChildren(selection);
+        if (products && selection) {
+          products.dataset.bzSwapped = 'true';
+          products.replaceChildren(selection);
+          if (doshaInitialized) fadeSwap(selection);
+        }
         panel.replaceChildren(content);
-        if (!reduced.matches) panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'cubic-bezier(.2,.7,.1,1)' });
+        if (doshaInitialized) fadeSwap(panel);
       }
+      doshaInitialized = true;
     };
     stage.addEventListener('click', event => {
       const rect = stage.getBoundingClientRect();
@@ -1336,11 +1360,16 @@
   footerMedia.addEventListener?.('change', adjustFooter);
   function selectPickedTab(tab) {
     const root = tab.closest('.picked');
+    const targetId = tab.getAttribute('aria-controls');
+    const nextPanel = qa('[data-picked-panel]', root).find(panel => panel.id === targetId);
+    const changed = nextPanel && nextPanel.hidden;
+    if (changed) nextPanel.dataset.bzSwapped = 'true';
     qa('[data-picked]', root).forEach(other => {
       other.setAttribute('aria-selected', String(other === tab));
       other.tabIndex = other === tab ? 0 : -1;
     });
-    qa('[data-picked-panel]', root).forEach(panel => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); });
+    qa('[data-picked-panel]', root).forEach(panel => { panel.hidden = panel !== nextPanel; });
+    if (changed) fadeSwap(nextPanel);
   }
 
   document.addEventListener('click', event => {

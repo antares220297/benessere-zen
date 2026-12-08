@@ -3,23 +3,38 @@
   const footerArea = document.querySelector('.bz-footer-area');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const defaultMargin = '0px 0px -48px 0px';
+  const rowMargin = '0px 0px -36px 0px';
   const footerMargin = '0px 0px -24px 0px';
+  const skipScope =
+    '#cielo,#libro,section.lb,.home-hero,.cura-hero,.ay-hero,.shop-hero,.split.hero,' +
+    '.contact-hero,.bz-pdp,.plp-head,.bz-search__form,.bz-faq-page__heading,.ayt-track,' +
+    '.bz-officina-prods[data-officina-swapped],[data-ritual-set][data-ritual-swapped],' +
+    '[data-faq-panel][data-faq-swapped],[data-bz-swapped]';
   const decks = '.bz-tarocchi .deck';
-  const categories = '.category-row';
-  const blockHeaders = '.bz-sh,.store-bleed-copy';
-  const visualBlocks = '#ritual [data-ritual-set]:not([hidden]) .ritual-visual,.bz-officina .bz-officina-stage,.store-bleed-inner>img';
-  const waveContainers = '#ritual [data-ritual-set]:not([hidden]) .ritual-list,.bz-officina .bz-officina-prods,.faq-card [data-faq-panel]:not([hidden])';
-  const heads = '.bz-related__head,.categories>h2,.split-copy>:is(h1,h2),.cura-hero-copy,.cura-quote-text,' +
-    '.ay-copy>:is(h1,h2),.ayt-head-row,#tre-energie>h2,#ay-prod-title,#ay-faq-title,' +
-    '.shop-hero-copy,.shop-visit-col>h2,.shop-gallery-head>h2,' +
-    '.bz-page-chi-siamo section>h2,.visit-copy>h2,.contact-hero,#form-title,.hours-top,' +
-    '.plp-head-row,.plp-head>h1,.bz-buy h1';
-  const cards = '.bz-product-tile,.compare-grid>*,.ritual-row,.spheres>a,' +
-    '.intention,.cura-quote,.cura-hours,.cura-routine-product,.ay-cat,' +
-    '.shop-visit-col,.tour-card,.cards>.info-card,.contact-tile,.hours-card,.bz-dbento>article';
-  const images = '.split-photo img,.cura-hero>img,.cura-quote-photo img,.ay-photo img,' +
-    '.ayt-fig img,.shop-hero>img,.bz-stage img';
-  const candidates = [decks, categories, blockHeaders, visualBlocks, waveContainers, heads, cards, images].join(',');
+  const categories = '.category-row,.spheres';
+  const blockHeaders =
+    '.bz-sh,.store-bleed-copy,.bz-related__head,.split.story .split-copy,.ay-cose .ay-copy,' +
+    '.ayt-head-row,.dosha-section>h2,.dosha-intro,#prodotti>h2,.ay-prod-intro,.ay-faq>h2,' +
+    '.shop-gallery-head,.bz-page-chi-siamo section>h2,.categories>h2,.visit.info-card,' +
+    '.contact-form,.hours-card,.plp-group-head,.plp-guide,.bz-page__body,' +
+    '.month-panel:not([hidden]) .month-identity,.cura-quote-text';
+  const visualBlocks =
+    '#ritual [data-ritual-set]:not([hidden]) .ritual-visual,' +
+    '.ritual-section [data-ritual-set]:not([hidden]) .ritual-visual,' +
+    '.bz-officina .bz-officina-stage,.store-bleed-inner>img,' +
+    '.split.story .split-photo,.ay-cose .ay-photo,.dosha-idea,' +
+    '.cura-routine-layout,.cura-quote-photo';
+  const waveContainers =
+    '#ritual [data-ritual-set]:not([hidden]) .ritual-list,' +
+    '.ritual-section [data-ritual-set]:not([hidden]) .ritual-list,' +
+    '.bz-officina .bz-officina-prods,' +
+    '.faq-card [data-faq-panel]:not([hidden]),.bz-faq-page .bz-faq,.ay-faq.bz-faq,' +
+    '.shop-visit,.shop-gallery-grid,.cards,.contact-tiles,.intentions,.bz-dbento,' +
+    '.compare-group:not([hidden]) .compare-grid,' +
+    '.bz-catalog-grid,.bz-main-collections,.bz-related .pgrid,.bz-search__suggestions,' +
+    '.ay-cat-grid,.ay-cats,.picked [data-picked-panel]:not([hidden]) .products,' +
+    '#ayurveda .products,.month-panel:not([hidden]) .products';
+  const candidates = [decks, categories, blockHeaders, visualBlocks, waveContainers].join(',');
   const prepared = new WeakSet();
   const groups = new WeakMap();
 
@@ -54,15 +69,17 @@
     return element.getBoundingClientRect().top < limit || element.matches(':target');
   }
 
-  function scrollRow(element) {
-    for (let parent = element.parentElement; parent && parent !== main; parent = parent.parentElement) {
-      if (/^(auto|scroll)$/.test(getComputedStyle(parent).overflowX)) return parent;
-    }
+  function clearNestedMotion(element) {
+    element.querySelectorAll('[data-bz-motion]').forEach(child => {
+      child.removeAttribute('data-bz-motion');
+      child.classList.remove('bz-motion-in');
+    });
   }
 
   function stage(element, type, trigger, delay = 0, rootMargin = defaultMargin, threshold = 0.08) {
     if (prepared.has(element)) return;
     prepared.add(element);
+    clearNestedMotion(element);
     if ((!groups.has(trigger) && onScreen(trigger, rootMargin)) ||
         (type === 'head' && onScreen(element, rootMargin))) {
       element.classList.add('bz-motion-in');
@@ -89,9 +106,45 @@
     });
   }
 
+  function isHorizontalStrip(container) {
+    if (/^(auto|scroll)$/.test(getComputedStyle(container).overflowX)) return true;
+    const first = container.firstElementChild;
+    const last = container.lastElementChild;
+    if (first && last && first !== last) {
+      const fr = first.getBoundingClientRect();
+      const lr = last.getBoundingClientRect();
+      if (Math.abs(fr.top - lr.top) < 20 && lr.right > innerWidth + 8) return true;
+    }
+    return false;
+  }
+
+  function stageRows(container, items, type, stepDelay, desktopCols = 4) {
+    if (!items.length) return;
+    if (isHorizontalStrip(container)) {
+      stageWave(container, items, type, stepDelay, 4);
+      return;
+    }
+    const cols = innerWidth >= 1024 ? desktopCols : (innerWidth >= 640 ? Math.min(3, desktopCols) : 2);
+    if (items.length <= cols + 2) {
+      stageWave(container, items, type, stepDelay, cols);
+      return;
+    }
+    for (let i = 0; i < items.length; i += cols) {
+      const row = items.slice(i, i + cols);
+      const trigger = row[0];
+      row.forEach((item, colIdx) => {
+        stage(item, type, trigger, colIdx * stepDelay, rowMargin, 0.05);
+      });
+    }
+  }
+
+  function directChildren(container, selector) {
+    return [...container.children].filter(el => !el.hidden && el.matches(selector));
+  }
+
   function prepare(element) {
     if (prepared.has(element) ||
-        element.closest('#cielo,#libro,section.lb,.home-hero,.bz-officina-prods[data-officina-swapped],[data-ritual-set][data-ritual-swapped],[data-faq-panel][data-faq-swapped]') ||
+        element.closest(skipScope) ||
         !element.getClientRects().length) return;
     const inFooter = Boolean(footerArea && footerArea.contains(element));
     const margin = inFooter ? footerMargin : defaultMargin;
@@ -107,68 +160,71 @@
       return;
     }
 
-    // Category spheres: ONE container observer, smooth wave without bounce
+    // Category spheres (home + secondary pages): ONE container observer, smooth wave without bounce
     if (element.matches(categories)) {
       prepared.add(element);
-      const links = [...element.querySelectorAll(':scope > a')];
+      const links = directChildren(element, 'a');
       stageWave(element, links, 'pop', 65, 6);
       return;
     }
 
-    // Cohesive section headers & Store copy column (1 single glide, zero micro-splitting)
+    // Cohesive editorial blocks & section headers (1 single glide, zero micro-splitting)
     if (element.matches(blockHeaders)) {
-      const delay = element.matches('.store-bleed-copy') && innerWidth >= 1024 ? 120 : 0;
-      const trigger = element.matches('.store-bleed-copy') && innerWidth >= 1024
-        ? (element.closest('.store-bleed-inner') || element)
-        : element;
+      if (element.parentElement?.closest(blockHeaders)) return;
+      let delay = 0;
+      let trigger = element;
+      if (element.matches('.store-bleed-copy') && innerWidth >= 1024) {
+        delay = 120;
+        trigger = element.closest('.store-bleed-inner') || element;
+      } else if (element.matches('.dosha-intro') && element.previousElementSibling?.matches('h2')) {
+        delay = 70;
+        trigger = element.previousElementSibling;
+      } else if (element.matches('.ay-prod-intro') && element.previousElementSibling?.matches('h2')) {
+        delay = 70;
+        trigger = element.previousElementSibling;
+      }
       stage(element, 'head', trigger, delay, margin, 0.1);
       return;
     }
 
     // Cohesive visual frames (photo + caption together as 1 calm glide)
     if (element.matches(visualBlocks)) {
+      if (element.parentElement?.closest(visualBlocks)) return;
       stage(element, 'image', element, 0, margin, 0.08);
       return;
     }
 
-    // Container-driven waves (DMTG useStaggerAnimation style)
+    // Container-driven & row-chunked waves across home and all secondary pages
     if (element.matches(waveContainers)) {
       prepared.add(element);
       if (element.matches('.ritual-list')) {
         const rows = [...element.querySelectorAll('.bz-pick__row')];
         stageWave(element, rows, 'card', 85, 3);
       } else if (element.matches('.bz-officina-prods')) {
-        const tiles = [...element.children].filter(el => el.matches('.bz-product-tile'));
-        stageWave(element, tiles, 'card', 80, 4);
-      } else if (element.matches('[data-faq-panel]')) {
-        const items = [...element.children].filter(el => el.matches('details'));
-        stageWave(element, items, 'soft', 70, 4);
+        stageWave(element, directChildren(element, '.bz-product-tile'), 'card', 80, 4);
+      } else if (element.matches('[data-faq-panel],.bz-faq')) {
+        stageWave(element, directChildren(element, 'details'), 'soft', 70, 4);
+      } else if (element.matches('.shop-visit')) {
+        stageWave(element, directChildren(element, '.shop-visit-col'), 'card', 90, 2);
+      } else if (element.matches('.shop-gallery-grid')) {
+        stageRows(element, directChildren(element, '.tour-card'), 'card', 75, 3);
+      } else if (element.matches('.cards')) {
+        stageWave(element, directChildren(element, '.info-card'), 'card', 90, 4);
+      } else if (element.matches('.contact-tiles')) {
+        stageWave(element, directChildren(element, '.contact-tile'), 'card', 80, 4);
+      } else if (element.matches('.intentions')) {
+        stageRows(element, directChildren(element, '.intention'), 'card', 80, 3);
+      } else if (element.matches('.bz-dbento')) {
+        stageWave(element, directChildren(element, 'article'), 'card', 80, 4);
+      } else if (element.matches('.compare-grid')) {
+        stageWave(element, directChildren(element, '*'), 'card', 85, 3);
+      } else if (element.matches('.ay-cats')) {
+        stageRows(element, directChildren(element, '.ay-cat'), 'card', 80, 3);
+      } else {
+        // Product & collection grids: smooth row-by-row wave (2 cols mobile, 4 cols desktop)
+        const tiles = directChildren(element, '.bz-product-tile,article,a');
+        stageRows(element, tiles, 'card', 75, 4);
       }
-      return;
-    }
-
-    // Cards on secondary pages (skip home waves already handled by their container)
-    if (element.matches(cards)) {
-      if (element.closest('.bz-officina-prods,.ritual-list')) return;
-      const row = scrollRow(element);
-      const container = row || element.parentElement || element;
-      const siblings = [...container.children].filter(el => el.matches(cards));
-      const idx = Math.max(0, siblings.indexOf(element));
-      stage(element, 'card', container, Math.min(4, idx) * 80, margin, 0.05);
-      return;
-    }
-
-    // Standalone editorial images on secondary pages
-    if (element.matches(images)) {
-      if (element.closest(cards)) return;
-      stage(element, 'image', element, 0, margin, 0.08);
-      return;
-    }
-
-    // Secondary page headings
-    if (element.matches(heads)) {
-      if (element.closest(blockHeaders)) return;
-      stage(element, 'head', element, 0, margin, 0.1);
     }
   }
 
@@ -178,7 +234,9 @@
   }
 
   document.documentElement.classList.add('bz-motion');
-  if (observer && !reduced.matches) {
+  if (reduced.matches) {
+    document.querySelectorAll('[data-bz-motion]').forEach(el => el.removeAttribute('data-bz-motion'));
+  } else if (observer) {
     scan(main);
     if (footerArea) {
       footerArea.querySelectorAll('.bz-news__card').forEach(card => stage(card, 'section', card, 0, footerMargin, 0.08));
