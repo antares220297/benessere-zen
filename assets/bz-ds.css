@@ -1321,6 +1321,17 @@ html .bz-scope .ritual-section--product .ritual-grid:not(.ritual-grid--solo) {
 }
 html .bz-scope .ritual-section--product .ritual-visual {display:none}
 html .bz-scope .ritual-section--product .row-price {align-self:center}
+@media (max-width:479.98px) {
+  html .bz-scope .ritual-section:is(.ritual-section--home,.ritual-section--product) {
+    padding-inline:var(--bz-sp-12);
+  }
+  html .bz-scope :is(.ritual-section--home,.ritual-section--product) .ritual-list {
+    padding:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+  }
+}
 @media (min-width:1024px) {
   html .bz-scope .ritual-section--home .ritual-grid:not(.ritual-grid--solo) {
     grid-template-columns:minmax(0, 42fr) minmax(0, 58fr);
