@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141312">
+<title>Il nome in barra · Benessere Zen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=EB+Garamond:ital,wght@0,500;1,500&family=Figtree:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,500&family=Instrument+Serif:ital@0;1&family=Zen+Old+Mincho:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #141312;
+    --bg2: #1b1917;
+    --ivory: #eee7db;
+    --ivory2: #cdc4b4;
+    --mute: #958d7f;
+    --gold: #c9a96e;
+    --goldl: #e3cb95;
+    --line: rgba(201, 169, 110, .28);
+    --dock: 168px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0c0b0a; color: var(--ivory); }
+  body {
+    font-family: Figtree, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .app {
+    width: min(100%, 480px);
+    min-height: 100dvh;
+    margin: 0 auto;
+    background: var(--bg);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .ann {
+    background: linear-gradient(90deg, #14110e, #1d1813 50%, #14110e);
+    color: #e6dccb;
+    text-align: center;
+    font-size: 11.5px;
+    letter-spacing: .04em;
+    line-height: 1.4;
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba(201, 169, 110, .25);
+  }
+  .ann b { font-weight: 500; color: #d9b97c; }
+  header.bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 68px;
+    padding: 8px 12px 8px 14px;
+    background: var(--bg);
+  }
+  header.bar.is-tall { min-height: 84px; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+  .seal {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+  }
+  .seal-lg { width: 48px; height: 48px; }
+  .wm { color: var(--ivory); line-height: 1; white-space: nowrap; }
+  .wm em { color: var(--gold); font-style: italic; font-weight: inherit; }
+  .wm.now {
+    font-family: "Zen Old Mincho", serif;
+    font-weight: 900;
+    font-size: 21px;
+    letter-spacing: .01em;
+  }
+  .wm.now em { font-style: normal; }
+  .wm.fraunces, .wm.grande, .wm.solo, .wm.sign {
+    font-family: Fraunces, serif;
+    font-weight: 500;
+    font-optical-sizing: auto;
+  }
+  .wm.fraunces { font-size: 22px; }
+  .wm.instrument {
+    font-family: "Instrument Serif", serif;
+    font-weight: 400;
+    font-size: 24px;
+    letter-spacing: .01em;
+  }
+  .wm.eb {
+    font-family: "EB Garamond", serif;
+    font-weight: 500;
+    font-size: 26px;
+  }
+  .wm.grande {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .wm.grande small {
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--ivory2);
+    font-weight: 500;
+    font-style: normal;
+  }
+  .wm.grande em { font-size: 28px; }
+  .wm.solo { font-size: 32px; }
+  .wm.sign {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .wm.sign small {
+    font-size: 10px;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--ivory);
+    padding-left: .24em;
+  }
+  .wm.sign em { font-size: 24px; margin-top: 1px; }
+  .wm.sign .rule {
+    display: block;
+    width: 32px;
+    height: 1px;
+    margin-top: 4px;
+    background: var(--gold);
+  }
+  .wm.casa {
+    font-family: Baskervville, Georgia, serif;
+    font-weight: 400;
+    font-size: 22px;
+  }
+  .wm.casa em { font-style: italic; }
+  .wm.quieta {
+    font-family: Figtree, sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .045em;
+  }
+  .wm.quieta em { font-style: normal; color: var(--gold); }
+  .wm.voci {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .wm.voci b {
+    font-family: Figtree, sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .02em;
+    font-style: normal;
+  }
+  .wm.voci em {
+    font-family: Baskervville, Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 24px;
+  }
+  .plate { margin: 0 0 18px; }
+  .plate[hidden] { display: none; }
+  .plate .wm.casa { font-size: 44px; }
+  .plate .wm.quieta { font-size: 28px; }
+  .plate .wm.voci b { font-size: 26px; }
+  .plate .wm.voci em { font-size: 48px; }
+  .tools { display: flex; align-items: center; flex: none; }
+  .tools span, .burger {
+    width: 40px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    color: var(--ivory);
+  }
+  .tools svg, .burger svg { width: 20px; height: 20px; }
+  .hero {
+    flex: 1;
+    padding: 28px 22px calc(var(--dock) + 28px);
+    background:
+      radial-gradient(120% 80% at 80% 0%, rgba(201, 169, 110, .14), transparent 55%),
+      linear-gradient(180deg, #1a1614 0%, #141312 70%);
+  }
+  .kicker {
+    margin: 0;
+    color: var(--gold);
+    font: 600 12px/1.4 Figtree, sans-serif;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .hero h2 {
+    margin: 12px 0 0;
+    max-width: 16ch;
+    font: 400 clamp(32px, 9vw, 40px)/1.08 Baskervville, Georgia, serif;
+    color: var(--ivory);
+  }
+  .hero h2 em { font-style: italic; color: var(--gold); font-weight: 400; }
+  .lead {
+    margin: 14px 0 0;
+    max-width: 34ch;
+    color: var(--ivory2);
+    font: 400 15px/1.5 Figtree, sans-serif;
+  }
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: min(100%, 480px);
+    min-height: var(--dock);
+    padding: 12px 8px calc(12px + env(safe-area-inset-bottom));
+    background: #161513;
+    border-top: 1px solid var(--line);
+    z-index: 5;
+  }
+  .dock-nav {
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+  }
+  .dock-nav button {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+  }
+  .dock-nav button:active { background: #29261f; }
+  .count {
+    text-align: center;
+    color: var(--mute);
+    font-size: 12px;
+    letter-spacing: .06em;
+  }
+  .dock h1 {
+    margin: 2px 18px 0;
+    text-align: center;
+    font: 400 22px/1.15 Baskervville, Georgia, serif;
+  }
+  .dock p {
+    margin: 6px 22px 0;
+    text-align: center;
+    color: var(--ivory2);
+    font-size: 13.5px;
+    line-height: 1.4;
+    min-height: 2.8em;
+  }
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    margin-top: 8px;
+  }
+  .dots button {
+    width: 22px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+  }
+  .dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4a453c;
+    display: block;
+  }
+  .dots button[aria-current="true"] i { background: var(--gold); width: 16px; border-radius: 4px; }
+  .all-link {
+    display: block;
+    margin: 2px auto 0;
+    min-height: 36px;
+    padding: 0 12px;
+    color: var(--goldl);
+    font-size: 13px;
+  }
+  .list { display: none; padding-bottom: calc(var(--dock) + 12px); }
+  .app.is-list .stage { display: none; }
+  .app.is-list .list { display: block; }
+  .app.is-list .hero, .app.is-list .dock p, .app.is-list .dots, .app.is-list .all-link { display: none; }
+  .app.is-list { --dock: 92px; }
+  .card {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border-bottom: 1px solid rgba(238, 231, 219, .08);
+  }
+  .card header.bar { pointer-events: none; }
+  .card .cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px 14px;
+    color: var(--ivory2);
+    font-size: 13px;
+  }
+  .card .cap b { color: var(--ivory); font-weight: 500; }
+  .card.is-on { background: #1c1a17; }
+  .sr {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); border: 0;
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="stage">
+    <div class="ann">Spedizione gratuita da <b>50&nbsp;€</b></div>
+    <header class="bar" id="bar">
+      <a class="brand" id="brand" href="#nome" aria-label="Benessere Zen"></a>
+      <div class="tools" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="6.5"/><path d="M16 16.5L20 20.5" stroke-linecap="round"/></svg></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.5 8.5h11l-.8 10.2a1.5 1.5 0 0 1-1.5 1.3H8.8a1.5 1.5 0 0 1-1.5-1.3L6.5 8.5z"/><path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" stroke-linecap="round"/></svg></span>
+        <span class="burger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 8h14M5 12h14M5 16h14"/></svg></span>
+      </div>
+    </header>
+    <div class="hero">
+      <p class="kicker">Pietre, mala e incensi</p>
+      <div class="plate" id="plate" hidden></div>
+      <h2>Un rituale per il tuo <em>benessere</em> quotidiano</h2>
+      <p class="lead">Il nome qui sopra è l’unica cosa che cambia. Il resto della pagina resta fermo, così si vede se il marchio tiene.</p>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="dock">
+    <div class="dock-nav">
+      <button type="button" id="prev" aria-label="Proposta precedente">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 6L8.5 12l6 6"/></svg>
+      </button>
+      <div class="count" id="count"></div>
+      <button type="button" id="next" aria-label="Proposta successiva">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9.5 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <div class="dots" id="dots"></div>
+    <button type="button" class="all-link" id="all">Vedi tutte insieme</button>
+  </div>
+  <p class="sr" id="live" aria-live="polite"></p>
+</div>
+<script>
+const options = [
+  {
+    id: "ora",
+    title: "Com’è ora",
+    text: "Zen Old Mincho, peso nero. «Benessere» e «Zen» hanno lo stesso segno: cambia solo il colore.",
+    kind: "now"
+  },
+  {
+    id: "firma",
+    title: "La firma",
+    text: "Fraunces. «Benessere» resta in tondo, «Zen» va in corsivo oro. Stessa barra, con un gesto.",
+    kind: "firma"
+  },
+  {
+    id: "tratto",
+    title: "Il tratto",
+    text: "Instrument Serif. Stessa composizione della firma, con un corsivo più secco e disegnato.",
+    kind: "tratto"
+  },
+  {
+    id: "mano",
+    title: "Scritto a mano",
+    text: "EB Garamond. Il corsivo di «Zen» è il più calligrafico: sembra firmato sotto il nome.",
+    kind: "mano"
+  },
+  {
+    id: "grande",
+    title: "Zen più grande",
+    text: "«Benessere» piccolo e spaziato, «Zen» grande in corsivo. La seconda parola diventa il marchio.",
+    kind: "grande"
+  },
+  {
+    id: "solo",
+    title: "Solo Zen",
+    text: "Nel cerchio c’è già «Benessere». In barra resta solo «Zen», in corsivo oro.",
+    kind: "solo"
+  },
+  {
+    id: "sigillo",
+    title: "Solo il sigillo",
+    text: "Il nome esce dalla barra. Il cerchio tiene il marchio e la riga resta silenziosa.",
+    kind: "sigillo"
+  },
+  {
+    id: "insegna",
+    title: "L’insegna",
+    text: "Due righe: BENESSERE in maiuscolo largo, sotto «Zen» in corsivo, chiuso da un filetto oro.",
+    kind: "insegna"
+  },
+  {
+    id: "voce",
+    title: "La voce del sito",
+    text: "Baskervville, lo stesso dei titoli. «Zen» è il corsivo oro che la pagina usa già.",
+    kind: "casa"
+  },
+  {
+    id: "barra",
+    title: "Il testo della barra",
+    text: "Figtree, lo stesso del menu. Il nome non imita un altro carattere. L’oro resta solo su «Zen».",
+    kind: "quieta"
+  },
+  {
+    id: "due",
+    title: "Le due voci",
+    text: "«Benessere» in Figtree, «Zen» nel corsivo dei titoli. Sono i due caratteri che il sito ha già.",
+    kind: "voci"
+  }
+];
+
+const plates = {
+  casa: '<span class="wm casa">Benessere <em>Zen</em></span>',
+  quieta: '<span class="wm quieta">Benessere <em>Zen</em></span>',
+  voci: '<span class="wm voci"><b>Benessere</b> <em>Zen</em></span>'
+};
+
+const seal = '<img class="seal" src="logo.png" alt="">';
+const marks = {
+  now: seal + '<span class="wm now">Benessere <em>Zen</em></span>',
+  firma: seal + '<span class="wm fraunces">Benessere <em>Zen</em></span>',
+  tratto: seal + '<span class="wm instrument">Benessere <em>Zen</em></span>',
+  mano: seal + '<span class="wm eb">Benessere <em>Zen</em></span>',
+  grande: seal + '<span class="wm grande"><small>Benessere</small><em>Zen</em></span>',
+  solo: seal + '<span class="wm solo"><em>Zen</em></span>',
+  sigillo: '<img class="seal seal-lg" src="logo.png" alt="">',
+  insegna: seal + '<span class="wm sign"><small>Benessere</small><em>Zen</em><span class="rule"></span></span>',
+  casa: seal + plates.casa,
+  quieta: seal + plates.quieta,
+  voci: seal + plates.voci
+};
+
+const app = document.getElementById("app");
+const brand = document.getElementById("brand");
+const bar = document.getElementById("bar");
+const title = document.getElementById("title");
+const text = document.getElementById("text");
+const count = document.getElementById("count");
+const dots = document.getElementById("dots");
+const list = document.getElementById("list");
+const allBtn = document.getElementById("all");
+const live = document.getElementById("live");
+let index = 0;
+let listMode = false;
+
+function readStart() {
+  const hash = location.hash.replace("#", "");
+  const found = options.findIndex((item) => item.id === hash);
+  if (found >= 0) index = found;
+}
+
+function paintBrand(node, kind) {
+  node.innerHTML = marks[kind];
+}
+
+function show(next) {
+  index = (next + options.length) % options.length;
+  const item = options[index];
+  paintBrand(brand, item.kind);
+  bar.classList.toggle("is-tall", item.kind === "insegna");
+  const plate = document.getElementById("plate");
+  plate.hidden = !plates[item.kind];
+  plate.innerHTML = plates[item.kind] || "";
+  title.textContent = item.title;
+  text.textContent = item.text;
+  count.textContent = (index + 1) + " di " + options.length;
+  live.textContent = item.title + ". " + item.text;
+  [...dots.children].forEach((dot, i) => {
+    dot.setAttribute("aria-current", i === index ? "true" : "false");
+  });
+  [...list.children].forEach((card, i) => card.classList.toggle("is-on", i === index));
+  if (location.hash !== "#" + item.id) history.replaceState(null, "", "#" + item.id);
+}
+
+options.forEach((item, i) => {
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.setAttribute("aria-label", item.title);
+  dot.innerHTML = "<i></i>";
+  dot.addEventListener("click", () => show(i));
+  dots.appendChild(dot);
+
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "card";
+  card.innerHTML = '<header class="bar"><div class="brand"></div></header><div class="cap"><b></b><span></span></div>';
+  paintBrand(card.querySelector(".brand"), item.kind);
+  if (item.kind === "insegna") card.querySelector(".bar").classList.add("is-tall");
+  card.querySelector("b").textContent = item.title;
+  card.querySelector("span").textContent = (i + 1) + " di " + options.length;
+  card.addEventListener("click", () => {
+    listMode = false;
+    app.classList.remove("is-list");
+    allBtn.textContent = "Vedi tutte insieme";
+    show(i);
+  });
+  list.appendChild(card);
+});
+
+document.getElementById("prev").addEventListener("click", () => show(index - 1));
+document.getElementById("next").addEventListener("click", () => show(index + 1));
+allBtn.addEventListener("click", () => {
+  listMode = !listMode;
+  app.classList.toggle("is-list", listMode);
+  allBtn.textContent = listMode ? "Torna alla pagina" : "Vedi tutte insieme";
+  if (listMode) {
+    title.textContent = "Tutte insieme";
+    count.textContent = options.length + " proposte";
+    list.children[index].scrollIntoView({ block: "center" });
+  } else {
+    show(index);
+  }
+});
+
+let startX = 0;
+let startY = 0;
+app.addEventListener("touchstart", (event) => {
+  startX = event.changedTouches[0].clientX;
+  startY = event.changedTouches[0].clientY;
+}, { passive: true });
+app.addEventListener("touchend", (event) => {
+  if (listMode) return;
+  const dx = event.changedTouches[0].clientX - startX;
+  const dy = event.changedTouches[0].clientY - startY;
+  if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy)) return;
+  show(index + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "ArrowRight") show(index + 1);
+  if (event.key === "ArrowLeft") show(index - 1);
+});
+
+document.getElementById("brand").addEventListener("click", (event) => event.preventDefault());
+readStart();
+show(index);
+</script>
+</body>
+</html>
