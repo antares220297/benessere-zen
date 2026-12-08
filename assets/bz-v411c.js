@@ -1097,6 +1097,7 @@
     qa('[data-faq-tab]', faq).forEach(tab => tab.addEventListener('click', () => {
       const nextPanel = panels.find(panel => panel.dataset.faqPanel === tab.dataset.faqTab);
       const changed = nextPanel && nextPanel.hidden;
+      if (changed) nextPanel.dataset.faqSwapped = 'true';
       qa('[data-faq-tab]', faq).forEach(other => other.setAttribute('aria-pressed', String(other === tab)));
       panels.forEach(panel => { panel.hidden = panel !== nextPanel; });
       if (changed && !reduced.matches && nextPanel.animate) {
