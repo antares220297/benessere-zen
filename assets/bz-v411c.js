@@ -178,7 +178,7 @@
   paintHours();
   setInterval(paintHours, 60000);
 
-  qa('.bz-pills').forEach(row => {
+  qa('.bz-pills, .category-row').forEach(row => {
     const update = () => {
       const overflow = row.scrollWidth > row.clientWidth + 2;
       row.classList.toggle('is-overflowing', overflow);
@@ -703,28 +703,60 @@
     const slides = qa('.hero-slide', hero);
     const navigation = q('.hero-navigation', hero);
     const buttons = qa('[data-hero-target]', navigation);
-    const desktop = matchMedia('(min-width: 1024px)');
+    const heroDesktop = matchMedia('(min-width: 1024px)');
+    const AUTOPLAY_MS = 6000;
     let index = 0;
     let timer;
-    let advances = 0;
-    let stopped = heroSection.contains(document.activeElement) ||
-      (matchMedia('(any-hover: hover)').matches && heroSection.matches(':hover'));
+    let startedAt = 0;
+    let remaining = AUTOPLAY_MS;
+    let manualStop = false;
+    let hovered = matchMedia('(any-hover: hover)').matches && heroSection.matches(':hover');
+    let focused = heroSection.contains(document.activeElement);
+    let inView = true;
     let swipeStart;
 
-    function stopAutoplay() {
-      stopped = true;
-      clearTimeout(timer);
+    const canAutoplay = () => !manualStop && heroDesktop.matches && !reduced.matches;
+    const isPaused = () => hovered || focused || document.hidden || !inView;
+
+    function syncNavState() {
+      const active = canAutoplay();
+      navigation.classList.toggle('is-autoplay', active);
+      navigation.classList.toggle('is-paused', active && isPaused());
     }
 
-    function schedule() {
+    function pauseTimer() {
+      if (!timer) return;
       clearTimeout(timer);
-      if (stopped || !desktop.matches || document.hidden || reduced.matches) return;
+      timer = undefined;
+      remaining = Math.max(400, remaining - (performance.now() - startedAt));
+    }
+
+    function stopAutoplay() {
+      manualStop = true;
+      clearTimeout(timer);
+      timer = undefined;
+      syncNavState();
+    }
+
+    function schedule(reset = false) {
+      if (reset) remaining = AUTOPLAY_MS;
+      clearTimeout(timer);
+      timer = undefined;
+      syncNavState();
+      if (!canAutoplay() || isPaused()) return;
+      startedAt = performance.now();
       timer = setTimeout(() => {
+        timer = undefined;
         showSlide((index + 1) % slides.length);
-        advances += 1;
-        if (advances === slides.length) stopAutoplay();
-        else schedule();
-      }, 6000);
+        schedule(true);
+      }, remaining);
+    }
+
+    function warmHeroSlides() {
+      qa('img[loading="lazy"]', hero).forEach(image => {
+        image.loading = 'eager';
+        image.decode?.().catch(() => {});
+      });
     }
 
     function showSlide(next) {
@@ -749,12 +781,30 @@
       stopAutoplay();
       showSlide(Number(button.dataset.heroTarget));
     });
-    heroSection.addEventListener('pointerdown', stopAutoplay);
     heroSection.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'touch') stopAutoplay();
+      if (event.pointerType === 'touch') return;
+      warmHeroSlides();
+      hovered = true;
+      pauseTimer();
+      syncNavState();
     });
-    heroSection.addEventListener('focusin', stopAutoplay);
+    heroSection.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = false;
+      schedule(false);
+    });
+    heroSection.addEventListener('focusin', () => {
+      focused = true;
+      pauseTimer();
+      syncNavState();
+    });
+    heroSection.addEventListener('focusout', event => {
+      if (heroSection.contains(event.relatedTarget)) return;
+      focused = false;
+      schedule(false);
+    });
     hero.addEventListener('touchstart', event => {
+      warmHeroSlides();
       swipeStart = event.touches.length === 1 ? event.touches[0] : null;
     }, { passive: true });
     hero.addEventListener('touchcancel', () => { swipeStart = null; });
@@ -771,10 +821,23 @@
       stopAutoplay();
       showSlide((index + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
     });
-    document.addEventListener('visibilitychange', schedule);
-    reduced.addEventListener('change', schedule);
-    desktop.addEventListener('change', schedule);
-    schedule();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (!inView) { pauseTimer(); syncNavState(); }
+        else schedule(false);
+      }, { threshold: 0.15 }).observe(heroSection);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { pauseTimer(); syncNavState(); }
+      else schedule(false);
+    });
+    reduced.addEventListener('change', () => schedule(true));
+    heroDesktop.addEventListener('change', () => schedule(true));
+    if (heroDesktop.matches) {
+      (window.requestIdleCallback || (fn => setTimeout(fn, 1500)))(warmHeroSlides);
+    }
+    schedule(true);
   }
 
   function warmHiddenImages(section) {
