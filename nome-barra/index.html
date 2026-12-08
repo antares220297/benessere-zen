@@ -136,10 +136,43 @@
     margin-top: 4px;
     background: var(--gold);
   }
-  .mark { display: block; height: 22px; width: auto; max-width: 100%; }
-  .plate { margin: 0 0 20px; }
+  .wm.casa {
+    font-family: Baskervville, Georgia, serif;
+    font-weight: 400;
+    font-size: 22px;
+  }
+  .wm.casa em { font-style: italic; }
+  .wm.quieta {
+    font-family: Figtree, sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    letter-spacing: .045em;
+  }
+  .wm.quieta em { font-style: normal; color: var(--gold); }
+  .wm.voci {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .wm.voci b {
+    font-family: Figtree, sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    letter-spacing: .02em;
+    font-style: normal;
+  }
+  .wm.voci em {
+    font-family: Baskervville, Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 24px;
+  }
+  .plate { margin: 0 0 18px; }
   .plate[hidden] { display: none; }
-  .plate .mark { height: 54px; }
+  .plate .wm.casa { font-size: 44px; }
+  .plate .wm.quieta { font-size: 28px; }
+  .plate .wm.voci b { font-size: 26px; }
+  .plate .wm.voci em { font-size: 48px; }
   .tools { display: flex; align-items: center; flex: none; }
   .tools span, .burger {
     width: 40px;
@@ -368,72 +401,30 @@ const options = [
     kind: "insegna"
   },
   {
-    id: "linea",
-    title: "La linea",
-    text: "Disegnato per questo nome. Un romano calmo, un filetto oro sopra le lettere e il bindu, il punto, sulla zeta.",
-    kind: "linea"
+    id: "voce",
+    title: "La voce del sito",
+    text: "Baskervville, lo stesso dei titoli. «Zen» è il corsivo oro che la pagina usa già.",
+    kind: "casa"
   },
   {
-    id: "punto",
-    title: "Il punto",
-    text: "Le stesse lettere. L’unico segno è il bindu oro, sospeso sopra la zeta.",
-    kind: "punto"
+    id: "barra",
+    title: "Il testo della barra",
+    text: "Figtree, lo stesso del menu. Il nome non imita un altro carattere. L’oro resta solo su «Zen».",
+    kind: "quieta"
   },
   {
-    id: "pietra",
-    title: "La pietra",
-    text: "Le stesse lettere, incise: terminali tagliati e la diagonale della zeta spezzata, come un solco nella pietra.",
-    kind: "pietra"
+    id: "due",
+    title: "Le due voci",
+    text: "«Benessere» in Figtree, «Zen» nel corsivo dei titoli. Sono i due caratteri che il sito ha già.",
+    kind: "voci"
   }
 ];
 
-const drawn = {
-  soft: {
-    B: { w: 16.8, d: "M1.4 6.2V27.6M1.4 7.2H8.2C13.6 7.2 13.6 16 8 16H1.4M1.4 16H9.4C15.6 16 15.6 26.8 9.2 26.8H1.4" },
-    e: { w: 13, d: "M2.2 18.8H11.4M10.2 18.2C10.2 12.8 2.2 12.8 2.2 19.2C2.2 26.8 10.4 27.2 10.2 21.2" },
-    n: { w: 13.4, d: "M1.7 27.6V13M1.7 15.6C1.7 12.6 11.6 12.6 11.6 16.8V27.6" },
-    s: { w: 11.4, d: "M10 15C10 12.4 2.2 12.8 2.2 16.6C2.2 19.6 10 19 10 22.4C10 26.4 2.2 26 2.2 23" },
-    r: { w: 9.4, d: "M1.7 27.6V13M1.7 15.4C1.7 12.8 8.6 13 8.2 17" },
-    Z: { w: 15, d: "M1.6 7.2H13.6M13.6 7.2L1.8 26.6M1.8 26.6H13.8" }
-  },
-  stone: {
-    B: { w: 16.8, d: "M1.6 6.6V27.2M1.6 7.4H8C13.2 8.2 12.8 15.6 7.8 15.8H1.6M1.6 16.2H9.2C15.4 16.8 15 26.4 9 26.4H1.6" },
-    e: { w: 13, d: "M2.4 19H11.2M10 18.4C9.6 13.2 2.4 13.4 2.4 19.2C2.2 26.4 10.2 26.6 10 21.4" },
-    n: { w: 13.6, d: "M1.8 27.2V13.4M1.8 16C2.2 13.2 11.4 13.6 11.8 17.2V26.4" },
-    s: { w: 11.6, d: "M9.6 15.2H5.2C2.4 15.2 2.6 19.2 6.2 19.6C10 20 10.2 25.2 6 25.4H2.4" },
-    r: { w: 9.6, d: "M1.9 27.2V13.6M2 16.2C2.4 13.6 8.4 14.2 8 17.4" },
-    Z: { w: 15.2, d: "M1.8 7.4H13.4M12.8 8.2L7.6 16.4M6.2 18.8L2.2 26.2M1.8 26.4H13.6" }
-  }
+const plates = {
+  casa: '<span class="wm casa">Benessere <em>Zen</em></span>',
+  quieta: '<span class="wm quieta">Benessere <em>Zen</em></span>',
+  voci: '<span class="wm voci"><b>Benessere</b> <em>Zen</em></span>'
 };
-
-function drawnMark(kind) {
-  const g = kind === "pietra" ? drawn.stone : drawn.soft;
-  const letters = ["B","e","n","e","s","s","e","r","e"," ","Z","e","n"];
-  const gap = 1.35;
-  let x = 1.2;
-  const placed = [];
-  for (const ch of letters) {
-    if (ch === " ") { x += 7.2; continue; }
-    placed.push({ ch, x });
-    x += g[ch].w + gap;
-  }
-  const width = x + 1;
-  const zen = placed.find((item) => item.ch === "Z");
-  const bx = zen.x + g.Z.w / 2;
-  let extra = "";
-  if (kind === "linea") {
-    extra = '<path d="M0.4 4.6 H' + (bx - 2.4) + ' M' + (bx + 2.4) + ' 4.6 H' + (width - 0.6) + '" stroke="#c9a96e" stroke-width="0.65"/>' +
-      '<circle cx="' + bx + '" cy="4.6" r="1.65" fill="#c9a96e"/>';
-  }
-  if (kind === "punto") {
-    extra = '<circle cx="' + bx + '" cy="3.2" r="1.75" fill="#c9a96e"/>';
-  }
-  const paths = placed.map((item) => '<path d="' + g[item.ch].d + '" transform="translate(' + item.x + ' 0)"/>').join("");
-  const stroke = kind === "pietra" ? 2.15 : 1.9;
-  const cap = kind === "pietra" ? "square" : "round";
-  const join = kind === "pietra" ? "miter" : "round";
-  return '<svg class="mark" viewBox="0 0 ' + width + ' 32" fill="none" stroke="#eee7db" stroke-width="' + stroke + '" stroke-linecap="' + cap + '" stroke-linejoin="' + join + '" aria-hidden="true">' + paths + extra + '</svg>';
-}
 
 const seal = '<img class="seal" src="logo.png" alt="">';
 const marks = {
@@ -445,9 +436,9 @@ const marks = {
   solo: seal + '<span class="wm solo"><em>Zen</em></span>',
   sigillo: '<img class="seal seal-lg" src="logo.png" alt="">',
   insegna: seal + '<span class="wm sign"><small>Benessere</small><em>Zen</em><span class="rule"></span></span>',
-  linea: seal + drawnMark("linea"),
-  punto: seal + drawnMark("punto"),
-  pietra: seal + drawnMark("pietra")
+  casa: seal + plates.casa,
+  quieta: seal + plates.quieta,
+  voci: seal + plates.voci
 };
 
 const app = document.getElementById("app");
@@ -479,9 +470,8 @@ function show(next) {
   paintBrand(brand, item.kind);
   bar.classList.toggle("is-tall", item.kind === "insegna");
   const plate = document.getElementById("plate");
-  const drawnKind = item.kind === "linea" || item.kind === "punto" || item.kind === "pietra";
-  plate.hidden = !drawnKind;
-  plate.innerHTML = drawnKind ? drawnMark(item.kind) : "";
+  plate.hidden = !plates[item.kind];
+  plate.innerHTML = plates[item.kind] || "";
   title.textContent = item.title;
   text.textContent = item.text;
   count.textContent = (index + 1) + " di " + options.length;
