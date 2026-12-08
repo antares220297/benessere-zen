@@ -45,24 +45,35 @@
   <aside class="drawer" role="dialog" aria-modal="true" aria-label="Il tuo carrello" tabindex="-1">
     <button class="close" type="button" data-cart-close aria-label="Chiudi carrello">×</button>
     <h2>Il tuo <em>carrello</em></h2>
-    <div data-cart-content data-cart-section-id="{{ section.id }}" data-item-count="{{ cart.item_count }}" data-total-price="{{ cart.total_price }}">
+    <div data-cart-content data-cart-section-id="{{ section.id }}" data-item-count="{{ cart.item_count }}" data-total-price="{{ cart.total_price }}" data-abb-seed="{{ cart.items.first.product_id }}">
     {%- if cart.item_count == 0 -%}
       <p>Il carrello è vuoto.</p>
       <a class="btn gold" href="{{ routes.all_products_collection_url }}">Scopri i prodotti</a>
     {%- else -%}
-    <div class="shipping" data-shipping>
-      <p data-shipping-text>
-        {%- assign goal = settings.bz_free_shipping_threshold | default: 50 | at_least: 1 | times: 100 -%}
-        {%- assign missing = goal | minus: cart.total_price -%}
-        {%- if cart.total_price >= goal -%}Spedizione gratuita{%- else -%}Ti mancano <strong>{% render 'bz-money', cents: missing %}</strong> per la spedizione gratuita{%- endif -%}
-      </p>
+    {%- if settings.enable_free_shipping -%}
+    {%- assign threshold = settings.bz_free_shipping_threshold | default: 50 | at_least: 1 -%}
+    {%- assign goal = threshold | times: 100 -%}
+    {%- assign missing = goal | minus: cart.total_price -%}
+    {%- assign ship_p = cart.total_price | times: 1.0 | divided_by: goal | at_most: 1 -%}
+    <div class="shipping" data-shipping data-reached="{% if cart.total_price >= goal %}1{% else %}0{% endif %}">
+      <div class="shipping__head">
+        {%- if cart.total_price >= goal -%}
+          {% render 'bz-icon', name: 'check', icon_class: 'shipping__ic' %}
+        {%- else -%}
+          {% render 'bz-icon', name: 'local_shipping', icon_class: 'shipping__ic' %}
+        {%- endif -%}
+        <p data-shipping-text aria-live="polite">
+          {%- if cart.total_price >= goal -%}<strong>Spedizione gratuita inclusa</strong>{%- else -%}Ti mancano <strong>{% render 'bz-money', cents: missing %}</strong> per la spedizione gratuita{%- endif -%}
+        </p>
+      </div>
       <div class="shipping-line">
-        <div class="track" role="progressbar" aria-label="Avanzamento verso la spedizione gratuita" aria-valuemin="0" aria-valuemax="{{ goal }}" aria-valuenow="{{ cart.total_price | at_most: goal }}">
-          <span style="transform:scaleX({{ cart.total_price | times: 1.0 | divided_by: goal | at_most: 1 }})"></span>
+        <div class="track" role="progressbar" aria-label="Avanzamento verso la spedizione gratuita" aria-valuemin="0" aria-valuemax="{{ goal }}" aria-valuenow="{{ cart.total_price | at_most: goal }}" style="--p: {{ ship_p }}">
+          <span></span>
         </div>
-        <span>{{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€</span>
+        <span>{{ threshold }}&nbsp;€</span>
       </div>
     </div>
+    {%- endif -%}
     <div data-cart-rows>
       {%- for item in cart.items -%}
           {%- capture item_name -%}{% render 'bz-product-name', product: item.product %}{%- endcapture -%}
@@ -83,6 +94,7 @@
         </div>
       {%- endfor -%}
     </div>
+    {%- render 'bz-abbinalo', section_id: section.id -%}
     <div class="cart-total"><span>Totale</span><strong data-cart-total>{% render 'bz-money', cents: cart.total_price %}</strong></div>
     <form class="cart-checkout-form" action="{{ routes.cart_url }}" method="post">
       <button class="btn gold" type="submit" name="checkout">{% render 'bz-nav-label', label: 'Vai al pagamento' %}</button>
@@ -98,7 +110,8 @@
   window.BZ = {
     add: {{ routes.cart_add_url | append: '.js' | json }},
     cart: {{ routes.cart_url | append: '.js' | json }},
-    change: {{ routes.cart_change_url | append: '.js' | json }}
+    change: {{ routes.cart_change_url | append: '.js' | json }},
+    recs: {{ routes.product_recommendations_url | json }}
   };
 </script>
 

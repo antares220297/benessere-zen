@@ -1,0 +1,23 @@
+{%- comment -%}
+  Riga «Abbinalo con» del carrello laterale.
+  @param {product} product
+{%- endcomment -%}
+{%- capture abb_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
+{%- assign abb_name = abb_name | strip -%}
+{%- assign abb_variant = product.selected_or_first_available_variant -%}
+<li class="abb__item">
+  <a class="abb__img" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_image -%}
+      {{ product.featured_image | image_url: width: 192, height: 192, crop: 'center' | image_tag: alt: '', loading: 'lazy', width: 64, height: 64 }}
+    {%- endif -%}
+  </a>
+  <div class="abb__txt">
+    <a class="abb__name" href="{{ product.url }}">{{ abb_name | escape }}</a>
+    <p class="abb__price">{% render 'bz-money', cents: abb_variant.price %}</p>
+  </div>
+  {%- if product.variants.size > 1 -%}
+    <a class="abb__add abb__opts" href="{{ product.url }}" aria-label="Scegli le opzioni: {{ abb_name | escape }}">{% render 'bz-icon', name: 'arrow_forward' %}</a>
+  {%- else -%}
+    <button class="abb__add" type="button" data-bz-abb-add="{{ abb_variant.id }}" data-bz-abb-name="{{ abb_name | escape }}" aria-label="Aggiungi al carrello: {{ abb_name | escape }}">{% render 'bz-icon', name: 'add' %}</button>
+  {%- endif -%}
+</li>

@@ -466,6 +466,124 @@
     if (failed.size || cart.items.some(isInvalid)) throw new Error('Ritual cart cleanup failed');
   }
 
+  // Carrello laterale: barra della spedizione gratuita e «Abbinalo con»
+  const shipGet = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
+  const shipSet = (key, value) => { try { sessionStorage.setItem(key, value); } catch {} };
+
+  // Il riempimento riparte dall'ultimo valore mostrato (bzShipP) e arriva al nuovo, solo con scaleX.
+  function animateShipping() {
+    if (!overlay || overlay.hidden) return;
+    const bar = q('[data-cart-content] [data-shipping]');
+    const track = bar && q('.track', bar);
+    if (!track) return;
+    const next = track.style.getPropertyValue('--p').trim() || '0';
+    const prev = shipGet('bzShipP');
+    const prevDone = shipGet('bzShipDone');
+    const done = bar.dataset.reached === '1' ? '1' : '0';
+    shipSet('bzShipP', next);
+    shipSet('bzShipDone', done);
+    if (reduced.matches) return;
+    if (prev != null && prev !== next) {
+      track.style.setProperty('--p', prev);
+      void track.offsetWidth;
+      track.style.setProperty('--p', next);
+    }
+    if (prevDone != null && prevDone !== done) q('.shipping__ic', bar)?.classList.add('is-swap');
+  }
+
+  let abbSeq = 0;
+  let abbPending = Promise.resolve();
+
+  async function fetchAbbSlot(sectionId, seed, intent) {
+    const url = new URL(routes.recs, location.origin);
+    url.searchParams.set('section_id', sectionId);
+    url.searchParams.set('product_id', seed);
+    url.searchParams.set('limit', '8');
+    url.searchParams.set('intent', intent);
+    if (params.get('preview_theme_id')) url.searchParams.set('preview_theme_id', params.get('preview_theme_id'));
+    const response = await cartFetch(url, { cache: 'no-store' });
+    if (!response.ok) return null;
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    return q('[data-bz-abb-slot]', html);
+  }
+
+  // Le raccomandazioni Shopify si leggono solo rendendo la sezione dall'endpoint dedicato: qui le prendo
+  // (complementary, poi related se ne restano meno di 2) e rimpiazzo il punto di innesto della lista.
+  function loadAbbinalo(force = false) {
+    const content = q('[data-cart-content]');
+    const seed = content?.dataset.abbSeed;
+    if (!content || !seed || !routes.recs) return abbPending;
+    const key = [seed, content.dataset.itemCount, content.dataset.totalPrice].join('|');
+    if (!force && content.dataset.abbLoaded === key) return abbPending;
+    content.dataset.abbLoaded = key;
+    const seq = ++abbSeq;
+    abbPending = (async () => {
+      try {
+        const slot = q('[data-bz-abb-slot]', content);
+        if (!slot || Number(slot.dataset.abbN) >= 3) return;
+        let best = await fetchAbbSlot(content.dataset.cartSectionId, seed, 'complementary');
+        if (!best || Number(best.dataset.abbN) < 2) {
+          const related = await fetchAbbSlot(content.dataset.cartSectionId, seed, 'related');
+          if (related && (!best || Number(related.dataset.abbN) > Number(best.dataset.abbN))) best = related;
+        }
+        const current = q('[data-cart-content] [data-bz-abb-slot]');
+        if (seq !== abbSeq || !best || !current || q('[data-cart-content]').dataset.abbSeed !== seed) return;
+        if (current.innerHTML.trim() === best.innerHTML.trim()) return;
+        current.dataset.abbN = best.dataset.abbN;
+        current.replaceChildren(...best.childNodes);
+      } catch {}
+    })();
+    return abbPending;
+  }
+
+  function abbAnnounce(text) {
+    let live = q('[data-bz-abb-live]');
+    if (!live) {
+      live = document.createElement('span');
+      live.className = 'abb__live';
+      live.setAttribute('aria-live', 'polite');
+      live.setAttribute('data-bz-abb-live', '');
+      drawer?.append(live);
+    }
+    live.textContent = '';
+    setTimeout(() => { live.textContent = text; }, 50);
+  }
+
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-bz-abb-add]');
+    if (!button || button.disabled || button.getAttribute('aria-busy') === 'true') return;
+    event.preventDefault();
+    const row = button.closest('.abb__item');
+    const index = row ? [...row.parentElement.children].indexOf(row) : 0;
+    const name = button.dataset.bzAbbName || '';
+    qa('.abb__err', row?.parentElement).forEach(node => node.remove());
+    button.setAttribute('aria-busy', 'true');
+    button.disabled = true;
+    let ok = false;
+    try {
+      const payload = await window.bzAddProductItems([{ id: Number(button.dataset.bzAbbAdd), quantity: 1 }]);
+      ok = Boolean(payload) && !payload.status && !payload.description;
+    } catch {}
+    if (!ok) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      if (row?.isConnected) {
+        const error = document.createElement('p');
+        error.className = 'abb__err';
+        error.setAttribute('role', 'alert');
+        error.textContent = 'Impossibile aggiungere al carrello. Verifica la disponibilità e riprova.';
+        row.append(error);
+      }
+      return;
+    }
+    await abbPending;
+    abbAnnounce('Aggiunto al carrello: ' + name);
+    if (!overlay || overlay.hidden) return;
+    const buttons = qa('[data-cart-content] .abb__add');
+    const target = buttons[Math.min(index, buttons.length - 1)] || q('[data-cart-content] .abb h3');
+    target?.focus({ preventScroll: true });
+  });
+
   async function refreshCart() {
     const surfaces = qa('[data-cart-section-id]');
     if (!surfaces.length) return;
@@ -513,6 +631,9 @@
     const live = q('[data-cart-content]');
     live.dataset.itemCount = updated.dataset.itemCount;
     live.dataset.totalPrice = updated.dataset.totalPrice;
+    live.dataset.abbSeed = updated.dataset.abbSeed || '';
+    animateShipping();
+    loadAbbinalo(true);
     const itemCount = Number(updated.dataset.itemCount);
     const count = q('[data-cart-count]');
     if (count) {
@@ -592,6 +713,8 @@
     overlay.classList.add('is-open');
     document.body.classList.add('locked');
     drawer?.focus();
+    animateShipping();
+    loadAbbinalo();
   }
   function closeCart() {
     if (!overlay || overlay.hidden) return;
