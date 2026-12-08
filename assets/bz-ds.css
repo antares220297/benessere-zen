@@ -1301,8 +1301,20 @@ html .bz-scope .ritual-section--home .ritual-caption {
   position:static;
   transform:none;
   max-width:none;
-  min-height:68px;
+  min-height:82px;
   background:transparent;
+}
+@media (max-width:1023.98px) {
+  html .bz-scope .ritual-section--home .ritual-shot {
+    min-height:246px;
+  }
+  html .bz-scope .ritual-section--home .ritual-list {
+    min-height:576px;
+    display:grid;
+  }
+  html .bz-scope .ritual-section--home .ritual-list .bz-pick {
+    align-content:space-between;
+  }
 }
 html .bz-scope .ritual-section--home .ritual-caption h3 {font-size:24px !important}
 html .bz-scope .ritual-section--home .ritual-caption em {display:inline}
