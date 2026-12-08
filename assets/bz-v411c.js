@@ -197,6 +197,9 @@
   const desktop = matchMedia('(min-width:1024px)');
   const isMenuOpen = () => Boolean(menuSection?.classList.contains('is-menu-open'));
 
+  const stickyChrome = q('.bz-chrome');
+  let menuOpenScrollY = 0;
+
   function closeGroups(menu, except) {
     if (!menu) return;
     qa('.bz-menu-group[open]', menu).forEach(group => {
@@ -205,12 +208,28 @@
   }
   [desktopMenu, mobile].filter(Boolean).forEach(menu => {
     qa('.bz-menu-group', menu).forEach(group => {
-      group.addEventListener('toggle', () => { if (group.open) closeGroups(menu, group); });
+      group.addEventListener('toggle', () => {
+        if (group.open) {
+          closeGroups(menu, group);
+          if (menu === desktopMenu) menuOpenScrollY = scrollY;
+        }
+      });
     });
   });
   document.addEventListener('click', event => {
     if (!desktopMenu?.contains(event.target)) closeGroups(desktopMenu);
   });
+
+  if (stickyChrome) {
+    const syncChrome = () => {
+      stickyChrome.classList.toggle('is-scrolled', scrollY > 12);
+      if (desktopMenu && q('.bz-menu-group[open]', desktopMenu) && Math.abs(scrollY - menuOpenScrollY) > 80) {
+        closeGroups(desktopMenu);
+      }
+    };
+    syncChrome();
+    addEventListener('scroll', syncChrome, { passive: true });
+  }
 
   function positionMobileMenu() {
     if (!isMenuOpen()) return;
@@ -481,19 +500,97 @@
     if (label) label.setAttribute('aria-label', label.dataset.bzHeaderCart + (itemCount ? ', ' + itemCount + (itemCount === 1 ? ' pezzo' : ' pezzi') : ''));
     document.dispatchEvent(new CustomEvent('bz:cart-updated', { detail: { totalPrice: Number(updated.dataset.totalPrice) } }));
   }
+  let cartCloseTimer;
+  let toastNode;
+  let toastText;
+  let toastTimer;
+  let toastHideTimer;
+
+  function hideCartToast(immediate = false) {
+    if (!toastNode || toastNode.hidden) return;
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toastNode.classList.remove('is-open');
+    if (immediate || reduced.matches) {
+      toastNode.hidden = true;
+      return;
+    }
+    toastHideTimer = setTimeout(() => {
+      if (!toastNode.classList.contains('is-open')) toastNode.hidden = true;
+    }, 240);
+  }
+
+  function scheduleToastDismiss() {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => hideCartToast(), 3600);
+  }
+
+  function showCartToast(message = 'Aggiunto al carrello') {
+    if (!toastNode) {
+      toastNode = document.createElement('div');
+      toastNode.className = 'bz-cart-toast';
+      toastNode.setAttribute('role', 'status');
+      toastNode.setAttribute('aria-live', 'polite');
+      toastNode.hidden = true;
+      toastNode.innerHTML =
+        '<span class="bz-cart-toast__dot" aria-hidden="true"></span>' +
+        '<span class="bz-cart-toast__msg"></span>' +
+        '<button type="button" class="bz-cart-toast__action">Vedi carrello</button>' +
+        '<button type="button" class="bz-cart-toast__close" aria-label="Chiudi notifica">\u00d7</button>';
+      toastText = q('.bz-cart-toast__msg', toastNode);
+      q('.bz-cart-toast__action', toastNode).addEventListener('click', () => {
+        hideCartToast(true);
+        openCart();
+      });
+      q('.bz-cart-toast__close', toastNode).addEventListener('click', () => hideCartToast());
+      toastNode.addEventListener('pointerenter', () => clearTimeout(toastTimer));
+      toastNode.addEventListener('pointerleave', scheduleToastDismiss);
+      toastNode.addEventListener('focusin', () => clearTimeout(toastTimer));
+      toastNode.addEventListener('focusout', scheduleToastDismiss);
+      document.body.append(toastNode);
+    }
+    clearTimeout(toastHideTimer);
+    toastText.textContent = message;
+    toastNode.hidden = false;
+    if (!reduced.matches) void toastNode.offsetWidth;
+    toastNode.classList.add('is-open');
+    scheduleToastDismiss();
+  }
+
   function openCart() {
     if (!overlay) return;
-    if (!overlay.hidden) return;
+    hideCartToast(true);
+    clearTimeout(cartCloseTimer);
+    if (!overlay.hidden && overlay.classList.contains('is-open')) return;
     if (isMenuOpen()) setMobileMenu(false);
     returnFocus = document.activeElement;
     overlay.hidden = false;
+    if (!reduced.matches) void overlay.offsetWidth;
+    overlay.classList.add('is-open');
     document.body.classList.add('locked');
     drawer?.focus();
   }
-  function closeCart() { if (!overlay) return; overlay.hidden = true; document.body.classList.remove('locked'); returnFocus?.focus(); }
+  function closeCart() {
+    if (!overlay || overlay.hidden) return;
+    clearTimeout(cartCloseTimer);
+    overlay.classList.remove('is-open');
+    document.body.classList.remove('locked');
+    returnFocus?.focus();
+    if (reduced.matches) {
+      overlay.hidden = true;
+      return;
+    }
+    const finish = () => {
+      if (overlay.classList.contains('is-open')) return;
+      overlay.hidden = true;
+    };
+    drawer?.addEventListener('transitionend', finish, { once: true });
+    cartCloseTimer = setTimeout(finish, 300);
+  }
   qa('[data-cart-open]').forEach(button => button.addEventListener('click', openCart));
   qa('[data-cart-close]').forEach(button => button.addEventListener('click', closeCart));
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toastNode && !toastNode.hidden) hideCartToast();
     if (!drawer || overlay.hidden) return;
     if (event.key === 'Escape') closeCart();
     if (event.key === 'Tab') trapTab(event, drawer);
@@ -516,9 +613,9 @@
     });
   }
 
-  async function addQueuedItems(items, returnPayload) {
+  async function addQueuedItems(items, returnPayload, openDrawer = true) {
     if (!items.length) {
-      openCart();
+      if (openDrawer) openCart();
       return true;
     }
     const ritual = items.some(item => item.properties?._bz_rituale);
@@ -539,21 +636,21 @@
     if (returnPayload && !response.ok && !payload.status) payload.status = response.status;
     if (!ritual && (response.ok || returnPayload)) await refreshCart().catch(() => {});
     if (!response.ok || payload?.status || payload?.description) return returnPayload ? payload : false;
-    openCart();
+    if (openDrawer) openCart();
     return returnPayload ? payload : true;
   }
 
-  function addItems(items, returnPayload = false) {
+  function addItems(items, returnPayload = false, openDrawer = true) {
     const ritual = items.some(item => item.properties?._bz_rituale);
     const enqueue = ritual ? queueCartLine : queueCart;
-    return enqueue(() => addQueuedItems(items, returnPayload));
+    return enqueue(() => addQueuedItems(items, returnPayload, openDrawer));
   }
 
   window.bzAddRitualItems = addItems;
   window.bzAddProductItems = items => addItems(items, true);
 
   const adding = new WeakSet();
-  async function submitItems(owner, anchor, items) {
+  async function submitItems(owner, anchor, items, { openDrawer = true } = {}) {
     if (adding.has(owner)) return;
     adding.add(owner);
     owner.setAttribute('aria-busy', 'true');
@@ -565,9 +662,12 @@
     status.hidden = true;
     if (!status.isConnected) anchor.after(status);
     try {
-      if (!await addItems(items)) {
+      const ok = await addItems(items, false, openDrawer);
+      if (!ok) {
         status.textContent = 'Impossibile aggiungere al carrello. Verifica la disponibilità e riprova.';
         status.hidden = false;
+      } else if (!openDrawer) {
+        showCartToast('Aggiunto al carrello');
       }
     } catch {
       status.textContent = 'Impossibile confermare l’aggiunta. Controlla il carrello prima di riprovare.';
@@ -594,7 +694,7 @@
     const button = event.target.closest('[data-bz-add]');
     if (!button || button.disabled) return;
     event.preventDefault();
-    submitItems(button, button.closest('.product-bottom') || button, [{ id: Number(button.dataset.bzAdd), quantity: 1 }]);
+    submitItems(button, button.closest('.product-bottom') || button, [{ id: Number(button.dataset.bzAdd), quantity: 1 }], { openDrawer: false });
   });
 
   const hero = q('[data-bz-hero]');

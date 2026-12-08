@@ -1,6 +1,9 @@
 (() => {
   const main = document.querySelector('#MainContent');
+  const footerArea = document.querySelector('.bz-footer-area');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const desktopMotion = matchMedia('(min-width: 1024px)');
+  const defaultMargin = () => desktopMotion.matches ? '0px 0px -10% 0px' : '0px 0px -6% 0px';
   const decks = '.bz-tarocchi .deck';
   const categories = '.category-row';
   const ritualRows = '#ritual .bz-pick__row';
@@ -22,7 +25,7 @@
   const cardTriggers = new WeakMap();
 
   const observers = new Map();
-  function watch(rootMargin = '0px 0px -12% 0px') {
+  function watch(rootMargin = defaultMargin()) {
     let obs = observers.get(rootMargin);
     if (obs) return obs;
     obs = new IntersectionObserver(entries => {
@@ -99,7 +102,7 @@
     if (element.matches(categories)) {
       prepared.add(element);
       [...element.querySelectorAll(':scope > a')].forEach((link, index) => {
-        stage(link, 'pop', element, index * 60, '0px 0px -22% 0px');
+        stage(link, 'pop', element, index * 45, '0px 0px -10% 0px');
       });
       return;
     }
@@ -164,6 +167,10 @@
   document.documentElement.classList.add('bz-motion');
   if (observer && !reduced.matches) {
     scan(main);
+    if (footerArea) {
+      footerArea.querySelectorAll('.bz-news__card').forEach(card => stage(card, 'section', card));
+      scan(footerArea);
+    }
     new MutationObserver(records => {
       for (const { target, addedNodes, type } of records) {
         if (type === 'attributes') scan(target);
