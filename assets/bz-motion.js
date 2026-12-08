@@ -93,7 +93,9 @@
   }
 
   function prepare(element) {
-    if (prepared.has(element) || element.closest('#cielo,#libro,section.lb') || !element.getClientRects().length) return;
+    if (prepared.has(element) ||
+        element.closest('#cielo,#libro,section.lb,.bz-officina-prods[data-officina-swapped],[data-ritual-set][data-ritual-swapped]') ||
+        !element.getClientRects().length) return;
     const deck = element.closest(decks);
     if (deck) {
       if (element === deck) stage(deck, 'section', deck);

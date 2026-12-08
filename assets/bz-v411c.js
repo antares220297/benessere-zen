@@ -951,6 +951,7 @@
     if (!ritual) return;
     const nextPanel = q('[data-ritual-set="' + CSS.escape(target.dataset.set) + '"]', ritual);
     const changed = nextPanel && nextPanel.hidden;
+    if (changed) nextPanel.dataset.ritualSwapped = 'true';
     qa('[data-ritual-set]', ritual).forEach(panel => { panel.hidden = panel.id !== target.dataset.set; });
     qa('[data-set]', ritual).forEach(pill => pill.setAttribute('aria-pressed', String(pill === target)));
     qa('[data-ritual-background]', ritual).forEach(layer => {

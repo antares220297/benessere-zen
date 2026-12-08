@@ -652,8 +652,15 @@
     aria: { g: '🜁', per: 'Per l’aria' },
     acqua: { g: '🜄', per: 'Per l’acqua' }
   };
-  document.querySelectorAll('[data-bz-cielo]').forEach(init);
+  function boot(scope = document) {
+    if (!window.bzPick) {
+      document.addEventListener('bz:pick-ready', () => boot(scope), { once: true });
+      return;
+    }
+    scope.querySelectorAll('[data-bz-cielo]').forEach(init);
+  }
+  boot(document);
   document.addEventListener('shopify:section:load', event => {
-    event.target.querySelectorAll('[data-bz-cielo]').forEach(init);
+    boot(event.target);
   });
 })();

@@ -98,6 +98,7 @@
           cta.href = tab.dataset.collectionUrl;
           if (ctaLabel) ctaLabel.textContent = tab.dataset.cta;
         }
+        products.dataset.officinaSwapped = 'true';
         products.replaceChildren(templates[active].content.cloneNode(true));
         products.scrollLeft = 0;
         if (!reducedMotion.matches) {
