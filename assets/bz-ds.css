@@ -1605,6 +1605,22 @@ html .bz-page-home .faq-card .faq-answer,
 html .bz-scope .bz-faq .faq-answer{
   animation:bz-fade var(--bz-dur-ui) var(--bz-ease-enter);
 }
+html .bz-scope .bz-faq summary:after{
+  display:inline-block;
+  transition:transform 220ms var(--bz-ease-reveal,cubic-bezier(.22,1,.36,1)),color var(--bz-dur-hover) var(--bz-ease-standard);
+}
+html .bz-scope .bz-faq details[open]:not(.is-closing) summary:after{
+  transform:rotate(180deg);
+}
+html .bz-scope .bz-faq details.is-closing summary:after{
+  content:"+";
+  transform:rotate(0deg);
+}
+@media (max-width:1023.98px){
+  html .bz-page-home .faq-card [data-faq-panel]{
+    min-height:360px;
+  }
+}
 @keyframes bz-fade{from{opacity:0}to{opacity:1}}
 
 /* Sfere categoria: il sollevamento e l'alone erano agganciati a .spheres, la home usa .category-row. */

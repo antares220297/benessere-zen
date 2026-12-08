@@ -8,6 +8,7 @@
     const panel = section.querySelector('[role="tabpanel"]');
     const stage = section.querySelector('.bz-officina-stage');
     const scene = section.querySelector('.bz-officina-scene');
+    const capWrap = section.querySelector('.bz-officina-cap');
     const heading = section.querySelector('.bz-officina-cap h3 a');
     const caption = section.querySelector('.bz-officina-cap p');
     const cta = section.querySelector('[data-officina-cta]');
@@ -15,37 +16,63 @@
     const products = section.querySelector('.bz-officina-prods');
     const templates = section.querySelectorAll('template[data-officina-products]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const preloadedScenes = new Map();
     let active = 0;
     let fade;
     let swipe;
 
+    function preloadScene(src) {
+      if (!src || preloadedScenes.has(src)) return preloadedScenes.get(src);
+      const img = new Image();
+      img.src = src;
+      const ready = img.decode ? img.decode().then(() => img, () => img) : Promise.resolve(img);
+      const entry = { img, ready };
+      preloadedScenes.set(src, entry);
+      return entry;
+    }
+
+    function warmScenes() {
+      tabs.forEach((tab) => preloadScene(tab.dataset.scene));
+    }
+
+    if ('IntersectionObserver' in window) {
+      const warmObserver = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        warmScenes();
+        warmObserver.disconnect();
+      }, { rootMargin: '600px' });
+      warmObserver.observe(section);
+    }
+
     function changeScene(tab) {
       const { scene: src, alt } = tab.dataset;
-      const next = new Image();
-      next.src = src;
+      const entry = preloadScene(src);
 
-      function showScene() {
+      function showScene(loaded) {
         if (tabs[active] !== tab) return;
 
         fade?.cancel();
-        if (!reducedMotion.matches && scene.naturalWidth && next.naturalWidth &&
+        if (!reducedMotion.matches && scene.naturalWidth && (loaded?.naturalWidth || entry?.img.naturalWidth) &&
             scene.getAttribute('src') !== src) {
           const outgoing = scene.cloneNode();
           outgoing.classList.add('bz-officina-scene--outgoing');
           outgoing.alt = '';
           outgoing.setAttribute('aria-hidden', 'true');
           scene.after(outgoing);
-          fade = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], 240);
+          fade = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 260,
+            easing: 'cubic-bezier(.22,1,.36,1)'
+          });
           fade.onfinish = fade.oncancel = () => outgoing.remove();
         }
         scene.src = src;
         scene.alt = alt;
       }
 
-      if (reducedMotion.matches) {
-        showScene();
+      if (reducedMotion.matches || entry?.img.complete) {
+        showScene(entry?.img);
       } else {
-        next.decode().then(showScene, showScene);
+        entry.ready.then(showScene, () => showScene(entry?.img));
       }
     }
 
@@ -73,6 +100,27 @@
         }
         products.replaceChildren(templates[active].content.cloneNode(true));
         products.scrollLeft = 0;
+        if (!reducedMotion.matches) {
+          if (capWrap?.animate) {
+            capWrap.getAnimations().forEach((a) => a.cancel());
+            capWrap.animate([
+              { opacity: 0, transform: 'translateY(6px)' },
+              { opacity: 1, transform: 'none' }
+            ], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' });
+          }
+          [...products.children].forEach((tile, i) => {
+            if (!tile.animate) return;
+            tile.animate([
+              { opacity: 0, transform: 'translateY(10px)' },
+              { opacity: 1, transform: 'none' }
+            ], {
+              duration: 240,
+              delay: Math.min(i, 5) * 32,
+              easing: 'cubic-bezier(.22,1,.36,1)',
+              fill: 'backwards'
+            });
+          });
+        }
         changeScene(tab);
       }
       if (focusTab) tab.focus();

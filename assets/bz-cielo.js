@@ -16,6 +16,7 @@
     root.dataset.cieloReady = 'true';
 
     const vv = $('.vv');
+    const sweep = $('.vv-sweep');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const narrow = matchMedia('(max-width: 1023px)');
     const rot = { m: $('.vv-m'), a: $('.vv-a'), b: $('.vv-b') };
@@ -204,6 +205,13 @@
       }
     }
 
+    function triggerSweep() {
+      if (!sweep || motion.matches) return;
+      sweep.classList.remove('go');
+      void sweep.offsetWidth;
+      sweep.classList.add('go');
+    }
+
     function showFigure(name) {
       wanted = name;
       if (name === shown) return;
@@ -216,6 +224,7 @@
         current.classList.remove('is-on');
         shown = name;
         drawLines(name);
+        triggerSweep();
       }).catch(() => {});
       preloadNeighbors(name);
     }
@@ -322,6 +331,7 @@
       if (pre) {
         vv.classList.add('is-land');
         vv.querySelectorAll('[aria-checked="true"]').forEach(button => button.classList.add('is-revealed'));
+        triggerSweep();
       }
     }
 
@@ -333,6 +343,7 @@
 
     function takeControl() {
       interacted = entered = true;
+      root.classList.add('is-interacted');
       clearTimeout(breathTimer);
       freezeRings();
       clearDateFades();
@@ -354,9 +365,9 @@
       for (const [ring, direction] of [['m', 1], [key, -1]]) {
         const angle = angles[ring];
         animateRing(ring, [
-          { angle }, { angle: angle + direction * 3 },
-          { angle: angle - direction * 3 }, { angle }
-        ], 1100, 'ease-in-out');
+          { angle }, { angle: angle + direction * 5.5 },
+          { angle: angle - direction * 5.5 }, { angle }
+        ], 1250, 'ease-in-out');
       }
     }
 

@@ -117,6 +117,30 @@
   }
 
   const badgeStates = new WeakMap();
+  const badgeObservers = new WeakMap();
+  function armBadgePulse(el) {
+    const trigger = () => {
+      const dot = q('.ob-dot', el);
+      if (!dot) return;
+      dot.classList.remove('ob-pulse');
+      void dot.offsetWidth;
+      dot.classList.add('ob-pulse');
+    };
+    if (!('IntersectionObserver' in window)) {
+      trigger();
+      return;
+    }
+    badgeObservers.get(el)?.disconnect();
+    const obs = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      obs.disconnect();
+      badgeObservers.delete(el);
+      trigger();
+    }, { threshold: 0.4 });
+    badgeObservers.set(el, obs);
+    obs.observe(el);
+  }
+
   function paintBadges(now) {
     const s = status(now);
     qa('[data-open-badge]').forEach(el => {
@@ -134,8 +158,7 @@
       el.classList.toggle('closed', !s.open);
       el.classList.toggle('closing', s.closing);
       if (s.open && (!previous || previous.key !== s.key) && !reduced.matches && params.get('static') !== '1') {
-        const dot = q('.ob-dot', el);
-        if (dot) dot.classList.add('ob-pulse');
+        armBadgePulse(el);
       }
       badgeStates.set(el, { key: s.key, html });
     });
@@ -1010,9 +1033,78 @@
 
   qa('[data-faq]').forEach(faq => {
     const panels = qa('[data-faq-panel]', faq);
+    const faqAnims = new WeakMap();
+
+    function finishDetails(details, keepOpen) {
+      faqAnims.delete(details);
+      details.open = keepOpen;
+      details.classList.remove('is-closing');
+      details.style.height = '';
+      details.style.overflow = '';
+      details.style.boxSizing = '';
+    }
+
+    function animateDetails(details, shouldOpen) {
+      const summary = q('summary', details);
+      if (!summary || !details.animate || reduced.matches) {
+        details.open = shouldOpen;
+        return;
+      }
+      faqAnims.get(details)?.cancel();
+      const styles = getComputedStyle(details);
+      const startHeight = details.offsetHeight + 'px';
+      details.style.boxSizing = 'border-box';
+      details.style.overflow = 'hidden';
+      let endHeight;
+      if (shouldOpen) {
+        details.classList.remove('is-closing');
+        details.open = true;
+        endHeight = details.offsetHeight + 'px';
+      } else {
+        details.classList.add('is-closing');
+        endHeight = (summary.offsetHeight + parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom) +
+          parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth)) + 'px';
+      }
+      const anim = details.animate({ height: [startHeight, endHeight] }, {
+        duration: 260,
+        easing: 'cubic-bezier(.22,1,.36,1)'
+      });
+      faqAnims.set(details, anim);
+      anim.onfinish = () => finishDetails(details, shouldOpen);
+      anim.oncancel = () => {
+        if (faqAnims.get(details) === anim) faqAnims.delete(details);
+      };
+    }
+
+    qa('details', faq).forEach(details => {
+      const summary = q('summary', details);
+      if (!summary) return;
+      summary.addEventListener('click', event => {
+        if (reduced.matches || !details.animate) return;
+        event.preventDefault();
+        const isClosing = details.classList.contains('is-closing');
+        const opening = !details.open || isClosing;
+        if (opening && details.name) {
+          qa('details[name="' + CSS.escape(details.name) + '"][open]', faq).forEach(other => {
+            if (other !== details) animateDetails(other, false);
+          });
+        }
+        animateDetails(details, opening);
+      });
+    });
+
     qa('[data-faq-tab]', faq).forEach(tab => tab.addEventListener('click', () => {
+      const nextPanel = panels.find(panel => panel.dataset.faqPanel === tab.dataset.faqTab);
+      const changed = nextPanel && nextPanel.hidden;
       qa('[data-faq-tab]', faq).forEach(other => other.setAttribute('aria-pressed', String(other === tab)));
-      panels.forEach(panel => { panel.hidden = panel.dataset.faqPanel !== tab.dataset.faqTab; });
+      panels.forEach(panel => { panel.hidden = panel !== nextPanel; });
+      if (changed && !reduced.matches && nextPanel.animate) {
+        nextPanel.getAnimations().forEach(a => a.cancel());
+        nextPanel.animate([
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 220, easing: 'cubic-bezier(.22,1,.36,1)' });
+      }
     }));
   });
 
