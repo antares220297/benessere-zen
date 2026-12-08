@@ -28,7 +28,6 @@
 {{ 'bz-home.css' | asset_url | stylesheet_tag }}
 {{ 'bz-product.css' | asset_url | stylesheet_tag }}
 {{ 'bz-buy.css' | asset_url | stylesheet_tag }}
-{{ 'bz-pick.css' | asset_url | stylesheet_tag }}
 {{ 'bz-cart.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
@@ -304,7 +303,6 @@
   }
 </script>
 <script src="{{ 'bz-chrome.js' | asset_url }}" data-bz-cart-api-only defer></script>
-<script src="{{ 'bz-pick.js' | asset_url }}" defer></script>
 <script src="{{ 'bz-product.js' | asset_url }}" defer></script>
 
 {%- endif -%}

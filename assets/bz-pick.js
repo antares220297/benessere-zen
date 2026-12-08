@@ -40,20 +40,33 @@
   }
 
   function state(root) {
-    const checked = [...root.querySelectorAll('.bz-pick__input:checked:not(:disabled)')];
+    const inputs = [...root.querySelectorAll('.bz-pick__input:not(:disabled)')];
+    const checked = inputs.filter(input => input.checked);
     const full = checked.reduce((sum, input) => sum + Number(input.closest('.bz-pick__row').dataset.price), 0);
     const discount = checked.length === 3;
-    return { checked, full, discount, sum: discount ? Math.round(full * 0.9) : full };
+    return { checked, full, discount, canDiscount: inputs.length === 3, sum: discount ? Math.round(full * 0.9) : full };
   }
 
   function paint(root, announce = false, animate = true) {
     const pick = selections.get(root);
-    const { checked, full, discount, sum } = pick.selection();
+    const { checked, full, discount, canDiscount, sum } = pick.selection();
     const count = checked.length;
+    const nudge = Boolean(canDiscount && !discount && count === 2);
     swap(pick.count, label(count), animate);
-    pick.deal.dataset.on = discount ? '1' : '0';
-    pick.deal.setAttribute('aria-hidden', String(!discount));
-    if (discount || !pick.was.textContent) pick.was.textContent = pick.format(full);
+    pick.deal.dataset.on = discount ? '1' : (nudge ? 'nudge' : '0');
+    pick.deal.setAttribute('aria-hidden', String(!discount && !nudge));
+    if (discount) {
+      pick.was.hidden = false;
+      pick.was.textContent = pick.format(full);
+      pick.off.textContent = '−10%';
+    } else if (nudge) {
+      pick.was.hidden = true;
+      pick.off.textContent = '+1 pezzo per il −10%';
+    } else {
+      pick.was.hidden = false;
+      if (!pick.was.textContent) pick.was.textContent = pick.format(full);
+      pick.off.textContent = '−10%';
+    }
     pick.cta.disabled = !count || pick.busy;
     if (!pick.cta.classList.contains('is-done')) {
       swap(pick.ctaText, count ? 'Aggiungi ' + label(count) + ' · ' + pick.format(sum) : 'Aggiungi al carrello', animate);
@@ -70,6 +83,7 @@
       count: root.querySelector('.bz-pick__count'),
       deal: root.querySelector('.bz-pick__deal'),
       was: root.querySelector('.bz-pick__was'),
+      off: root.querySelector('.bz-pick__off'),
       status: root.querySelector('.bz-pick__status'),
       error: root.querySelector('.bz-pick__error'),
       selection: options.selection || (() => state(root)),

@@ -117,6 +117,30 @@
   }
 
   const badgeStates = new WeakMap();
+  const badgeObservers = new WeakMap();
+  function armBadgePulse(el) {
+    const trigger = () => {
+      const dot = q('.ob-dot', el);
+      if (!dot) return;
+      dot.classList.remove('ob-pulse');
+      void dot.offsetWidth;
+      dot.classList.add('ob-pulse');
+    };
+    if (!('IntersectionObserver' in window)) {
+      trigger();
+      return;
+    }
+    badgeObservers.get(el)?.disconnect();
+    const obs = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      obs.disconnect();
+      badgeObservers.delete(el);
+      trigger();
+    }, { threshold: 0.4 });
+    badgeObservers.set(el, obs);
+    obs.observe(el);
+  }
+
   function paintBadges(now) {
     const s = status(now);
     qa('[data-open-badge]').forEach(el => {
@@ -134,8 +158,7 @@
       el.classList.toggle('closed', !s.open);
       el.classList.toggle('closing', s.closing);
       if (s.open && (!previous || previous.key !== s.key) && !reduced.matches && params.get('static') !== '1') {
-        const dot = q('.ob-dot', el);
-        if (dot) dot.classList.add('ob-pulse');
+        armBadgePulse(el);
       }
       badgeStates.set(el, { key: s.key, html });
     });
@@ -178,7 +201,7 @@
   paintHours();
   setInterval(paintHours, 60000);
 
-  qa('.bz-pills').forEach(row => {
+  qa('.bz-pills, .category-row').forEach(row => {
     const update = () => {
       const overflow = row.scrollWidth > row.clientWidth + 2;
       row.classList.toggle('is-overflowing', overflow);
@@ -197,6 +220,9 @@
   const desktop = matchMedia('(min-width:1024px)');
   const isMenuOpen = () => Boolean(menuSection?.classList.contains('is-menu-open'));
 
+  const stickyChrome = q('.bz-chrome');
+  let menuOpenScrollY = 0;
+
   function closeGroups(menu, except) {
     if (!menu) return;
     qa('.bz-menu-group[open]', menu).forEach(group => {
@@ -205,12 +231,28 @@
   }
   [desktopMenu, mobile].filter(Boolean).forEach(menu => {
     qa('.bz-menu-group', menu).forEach(group => {
-      group.addEventListener('toggle', () => { if (group.open) closeGroups(menu, group); });
+      group.addEventListener('toggle', () => {
+        if (group.open) {
+          closeGroups(menu, group);
+          if (menu === desktopMenu) menuOpenScrollY = scrollY;
+        }
+      });
     });
   });
   document.addEventListener('click', event => {
     if (!desktopMenu?.contains(event.target)) closeGroups(desktopMenu);
   });
+
+  if (stickyChrome) {
+    const syncChrome = () => {
+      stickyChrome.classList.toggle('is-scrolled', scrollY > 12);
+      if (desktopMenu && q('.bz-menu-group[open]', desktopMenu) && Math.abs(scrollY - menuOpenScrollY) > 80) {
+        closeGroups(desktopMenu);
+      }
+    };
+    syncChrome();
+    addEventListener('scroll', syncChrome, { passive: true });
+  }
 
   function positionMobileMenu() {
     if (!isMenuOpen()) return;
@@ -481,19 +523,97 @@
     if (label) label.setAttribute('aria-label', label.dataset.bzHeaderCart + (itemCount ? ', ' + itemCount + (itemCount === 1 ? ' pezzo' : ' pezzi') : ''));
     document.dispatchEvent(new CustomEvent('bz:cart-updated', { detail: { totalPrice: Number(updated.dataset.totalPrice) } }));
   }
+  let cartCloseTimer;
+  let toastNode;
+  let toastText;
+  let toastTimer;
+  let toastHideTimer;
+
+  function hideCartToast(immediate = false) {
+    if (!toastNode || toastNode.hidden) return;
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toastNode.classList.remove('is-open');
+    if (immediate || reduced.matches) {
+      toastNode.hidden = true;
+      return;
+    }
+    toastHideTimer = setTimeout(() => {
+      if (!toastNode.classList.contains('is-open')) toastNode.hidden = true;
+    }, 240);
+  }
+
+  function scheduleToastDismiss() {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => hideCartToast(), 3600);
+  }
+
+  function showCartToast(message = 'Aggiunto al carrello') {
+    if (!toastNode) {
+      toastNode = document.createElement('div');
+      toastNode.className = 'bz-cart-toast';
+      toastNode.setAttribute('role', 'status');
+      toastNode.setAttribute('aria-live', 'polite');
+      toastNode.hidden = true;
+      toastNode.innerHTML =
+        '<span class="bz-cart-toast__dot" aria-hidden="true"></span>' +
+        '<span class="bz-cart-toast__msg"></span>' +
+        '<button type="button" class="bz-cart-toast__action">Vedi carrello</button>' +
+        '<button type="button" class="bz-cart-toast__close" aria-label="Chiudi notifica">\u00d7</button>';
+      toastText = q('.bz-cart-toast__msg', toastNode);
+      q('.bz-cart-toast__action', toastNode).addEventListener('click', () => {
+        hideCartToast(true);
+        openCart();
+      });
+      q('.bz-cart-toast__close', toastNode).addEventListener('click', () => hideCartToast());
+      toastNode.addEventListener('pointerenter', () => clearTimeout(toastTimer));
+      toastNode.addEventListener('pointerleave', scheduleToastDismiss);
+      toastNode.addEventListener('focusin', () => clearTimeout(toastTimer));
+      toastNode.addEventListener('focusout', scheduleToastDismiss);
+      document.body.append(toastNode);
+    }
+    clearTimeout(toastHideTimer);
+    toastText.textContent = message;
+    toastNode.hidden = false;
+    if (!reduced.matches) void toastNode.offsetWidth;
+    toastNode.classList.add('is-open');
+    scheduleToastDismiss();
+  }
+
   function openCart() {
     if (!overlay) return;
-    if (!overlay.hidden) return;
+    hideCartToast(true);
+    clearTimeout(cartCloseTimer);
+    if (!overlay.hidden && overlay.classList.contains('is-open')) return;
     if (isMenuOpen()) setMobileMenu(false);
     returnFocus = document.activeElement;
     overlay.hidden = false;
+    if (!reduced.matches) void overlay.offsetWidth;
+    overlay.classList.add('is-open');
     document.body.classList.add('locked');
     drawer?.focus();
   }
-  function closeCart() { if (!overlay) return; overlay.hidden = true; document.body.classList.remove('locked'); returnFocus?.focus(); }
+  function closeCart() {
+    if (!overlay || overlay.hidden) return;
+    clearTimeout(cartCloseTimer);
+    overlay.classList.remove('is-open');
+    document.body.classList.remove('locked');
+    returnFocus?.focus();
+    if (reduced.matches) {
+      overlay.hidden = true;
+      return;
+    }
+    const finish = () => {
+      if (overlay.classList.contains('is-open')) return;
+      overlay.hidden = true;
+    };
+    drawer?.addEventListener('transitionend', finish, { once: true });
+    cartCloseTimer = setTimeout(finish, 300);
+  }
   qa('[data-cart-open]').forEach(button => button.addEventListener('click', openCart));
   qa('[data-cart-close]').forEach(button => button.addEventListener('click', closeCart));
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && toastNode && !toastNode.hidden) hideCartToast();
     if (!drawer || overlay.hidden) return;
     if (event.key === 'Escape') closeCart();
     if (event.key === 'Tab') trapTab(event, drawer);
@@ -516,9 +636,9 @@
     });
   }
 
-  async function addQueuedItems(items, returnPayload) {
+  async function addQueuedItems(items, returnPayload, openDrawer = true) {
     if (!items.length) {
-      openCart();
+      if (openDrawer) openCart();
       return true;
     }
     const ritual = items.some(item => item.properties?._bz_rituale);
@@ -539,21 +659,21 @@
     if (returnPayload && !response.ok && !payload.status) payload.status = response.status;
     if (!ritual && (response.ok || returnPayload)) await refreshCart().catch(() => {});
     if (!response.ok || payload?.status || payload?.description) return returnPayload ? payload : false;
-    openCart();
+    if (openDrawer) openCart();
     return returnPayload ? payload : true;
   }
 
-  function addItems(items, returnPayload = false) {
+  function addItems(items, returnPayload = false, openDrawer = true) {
     const ritual = items.some(item => item.properties?._bz_rituale);
     const enqueue = ritual ? queueCartLine : queueCart;
-    return enqueue(() => addQueuedItems(items, returnPayload));
+    return enqueue(() => addQueuedItems(items, returnPayload, openDrawer));
   }
 
   window.bzAddRitualItems = addItems;
   window.bzAddProductItems = items => addItems(items, true);
 
   const adding = new WeakSet();
-  async function submitItems(owner, anchor, items) {
+  async function submitItems(owner, anchor, items, { openDrawer = true } = {}) {
     if (adding.has(owner)) return;
     adding.add(owner);
     owner.setAttribute('aria-busy', 'true');
@@ -565,9 +685,12 @@
     status.hidden = true;
     if (!status.isConnected) anchor.after(status);
     try {
-      if (!await addItems(items)) {
+      const ok = await addItems(items, false, openDrawer);
+      if (!ok) {
         status.textContent = 'Impossibile aggiungere al carrello. Verifica la disponibilità e riprova.';
         status.hidden = false;
+      } else if (!openDrawer) {
+        showCartToast('Aggiunto al carrello');
       }
     } catch {
       status.textContent = 'Impossibile confermare l’aggiunta. Controlla il carrello prima di riprovare.';
@@ -594,7 +717,7 @@
     const button = event.target.closest('[data-bz-add]');
     if (!button || button.disabled) return;
     event.preventDefault();
-    submitItems(button, button.closest('.product-bottom') || button, [{ id: Number(button.dataset.bzAdd), quantity: 1 }]);
+    submitItems(button, button.closest('.product-bottom') || button, [{ id: Number(button.dataset.bzAdd), quantity: 1 }], { openDrawer: false });
   });
 
   const hero = q('[data-bz-hero]');
@@ -603,28 +726,60 @@
     const slides = qa('.hero-slide', hero);
     const navigation = q('.hero-navigation', hero);
     const buttons = qa('[data-hero-target]', navigation);
-    const desktop = matchMedia('(min-width: 1024px)');
+    const heroDesktop = matchMedia('(min-width: 1024px)');
+    const AUTOPLAY_MS = 6000;
     let index = 0;
     let timer;
-    let advances = 0;
-    let stopped = heroSection.contains(document.activeElement) ||
-      (matchMedia('(any-hover: hover)').matches && heroSection.matches(':hover'));
+    let startedAt = 0;
+    let remaining = AUTOPLAY_MS;
+    let manualStop = false;
+    let hovered = matchMedia('(any-hover: hover)').matches && heroSection.matches(':hover');
+    let focused = heroSection.contains(document.activeElement);
+    let inView = true;
     let swipeStart;
 
-    function stopAutoplay() {
-      stopped = true;
-      clearTimeout(timer);
+    const canAutoplay = () => !manualStop && heroDesktop.matches && !reduced.matches;
+    const isPaused = () => hovered || focused || document.hidden || !inView;
+
+    function syncNavState() {
+      const active = canAutoplay();
+      navigation.classList.toggle('is-autoplay', active);
+      navigation.classList.toggle('is-paused', active && isPaused());
     }
 
-    function schedule() {
+    function pauseTimer() {
+      if (!timer) return;
       clearTimeout(timer);
-      if (stopped || !desktop.matches || document.hidden || reduced.matches) return;
+      timer = undefined;
+      remaining = Math.max(400, remaining - (performance.now() - startedAt));
+    }
+
+    function stopAutoplay() {
+      manualStop = true;
+      clearTimeout(timer);
+      timer = undefined;
+      syncNavState();
+    }
+
+    function schedule(reset = false) {
+      if (reset) remaining = AUTOPLAY_MS;
+      clearTimeout(timer);
+      timer = undefined;
+      syncNavState();
+      if (!canAutoplay() || isPaused()) return;
+      startedAt = performance.now();
       timer = setTimeout(() => {
+        timer = undefined;
         showSlide((index + 1) % slides.length);
-        advances += 1;
-        if (advances === slides.length) stopAutoplay();
-        else schedule();
-      }, 6000);
+        schedule(true);
+      }, remaining);
+    }
+
+    function warmHeroSlides() {
+      qa('img[loading="lazy"]', hero).forEach(image => {
+        image.loading = 'eager';
+        image.decode?.().catch(() => {});
+      });
     }
 
     function showSlide(next) {
@@ -649,12 +804,30 @@
       stopAutoplay();
       showSlide(Number(button.dataset.heroTarget));
     });
-    heroSection.addEventListener('pointerdown', stopAutoplay);
     heroSection.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'touch') stopAutoplay();
+      if (event.pointerType === 'touch') return;
+      warmHeroSlides();
+      hovered = true;
+      pauseTimer();
+      syncNavState();
     });
-    heroSection.addEventListener('focusin', stopAutoplay);
+    heroSection.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = false;
+      schedule(false);
+    });
+    heroSection.addEventListener('focusin', () => {
+      focused = true;
+      pauseTimer();
+      syncNavState();
+    });
+    heroSection.addEventListener('focusout', event => {
+      if (heroSection.contains(event.relatedTarget)) return;
+      focused = false;
+      schedule(false);
+    });
     hero.addEventListener('touchstart', event => {
+      warmHeroSlides();
       swipeStart = event.touches.length === 1 ? event.touches[0] : null;
     }, { passive: true });
     hero.addEventListener('touchcancel', () => { swipeStart = null; });
@@ -671,10 +844,23 @@
       stopAutoplay();
       showSlide((index + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
     });
-    document.addEventListener('visibilitychange', schedule);
-    reduced.addEventListener('change', schedule);
-    desktop.addEventListener('change', schedule);
-    schedule();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (!inView) { pauseTimer(); syncNavState(); }
+        else schedule(false);
+      }, { threshold: 0.15 }).observe(heroSection);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { pauseTimer(); syncNavState(); }
+      else schedule(false);
+    });
+    reduced.addEventListener('change', () => schedule(true));
+    heroDesktop.addEventListener('change', () => schedule(true));
+    if (heroDesktop.matches) {
+      (window.requestIdleCallback || (fn => setTimeout(fn, 1500)))(warmHeroSlides);
+    }
+    schedule(true);
   }
 
   function warmHiddenImages(section) {
@@ -704,11 +890,13 @@
     if (homeSetVariants.has(panel)) {
       const discount = checked.length === 3;
       const bundleVariant = discount ? homeSetVariants.get(panel) : null;
-      return { checked, bundleVariant, sum: discount ? Math.round(full * 0.9) : full, full, discount };
+      return { checked, bundleVariant, sum: discount ? Math.round(full * 0.9) : full, full, discount, canDiscount: inputs.length === 3 };
     }
+    const allFull = inputs.reduce((total, input) => total + Number(input.closest('.bz-pick__row').dataset.price), 0);
+    const hasBundleDiscount = Boolean(panel.dataset.bundleVariant) && inputs.length === 3 && Number(panel.dataset.bundlePrice) < allFull;
     const bundleVariant = checked.length > 0 && checked.length === inputs.length ? Number(panel.dataset.bundleVariant) : null;
     const sum = bundleVariant ? Number(panel.dataset.bundlePrice) : full;
-    return { checked, bundleVariant, sum, full, discount: checked.length === 3 && sum < full };
+    return { checked, bundleVariant, sum, full, discount: checked.length === 3 && sum < full, canDiscount: hasBundleDiscount };
   }
 
   function initRituals(root) {
@@ -761,11 +949,40 @@
     const target = event.target.closest('[data-set]');
     const ritual = target?.closest('[data-bz-ritual]');
     if (!ritual) return;
+    const nextPanel = q('[data-ritual-set="' + CSS.escape(target.dataset.set) + '"]', ritual);
+    const changed = nextPanel && nextPanel.hidden;
+    if (changed) nextPanel.dataset.ritualSwapped = 'true';
     qa('[data-ritual-set]', ritual).forEach(panel => { panel.hidden = panel.id !== target.dataset.set; });
     qa('[data-set]', ritual).forEach(pill => pill.setAttribute('aria-pressed', String(pill === target)));
     qa('[data-ritual-background]', ritual).forEach(layer => {
       layer.classList.toggle('on', layer.dataset.ritualBackground === target.dataset.set);
     });
+    if (changed && !reduced.matches && nextPanel.animate) {
+      const visual = q('.ritual-visual', nextPanel);
+      const caption = q('.ritual-caption', nextPanel);
+      const rows = qa('.bz-pick__row', nextPanel);
+      if (visual) {
+        visual.getAnimations().forEach(a => a.cancel());
+        visual.animate([
+          { opacity: 0, transform: 'scale(1.018)' },
+          { opacity: 1, transform: 'scale(1)' }
+        ], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      }
+      if (caption) {
+        caption.getAnimations().forEach(a => a.cancel());
+        caption.animate([
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 240, delay: 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      }
+      rows.forEach((row, i) => {
+        row.getAnimations().forEach(a => a.cancel());
+        row.animate([
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 230, delay: i * 38, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      });
+    }
   });
 
   const stoneGrid = q('#gem-grid');
@@ -815,19 +1032,96 @@
     mobileStones.addEventListener?.('change', syncStones);
   }
 
-  qa('[data-faq]').forEach(faq => {
+  function fadeSwap(el) {
+    if (!el || reduced.matches || !el.animate) return;
+    el.getAnimations().forEach(a => a.cancel());
+    el.animate([
+      { opacity: 0, transform: 'translateY(8px)' },
+      { opacity: 1, transform: 'none' }
+    ], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
+  }
+
+  new Set([...qa('[data-faq]'), ...qa('.bz-faq')]).forEach(faq => {
     const panels = qa('[data-faq-panel]', faq);
+    const faqAnims = new WeakMap();
+
+    function finishDetails(details, keepOpen) {
+      faqAnims.delete(details);
+      details.open = keepOpen;
+      details.classList.remove('is-closing');
+      details.style.height = '';
+      details.style.overflow = '';
+      details.style.boxSizing = '';
+    }
+
+    function animateDetails(details, shouldOpen) {
+      const summary = q('summary', details);
+      if (!summary || !details.animate || reduced.matches) {
+        details.open = shouldOpen;
+        return;
+      }
+      faqAnims.get(details)?.cancel();
+      const styles = getComputedStyle(details);
+      const startHeight = details.offsetHeight + 'px';
+      details.style.boxSizing = 'border-box';
+      details.style.overflow = 'hidden';
+      let endHeight;
+      if (shouldOpen) {
+        details.classList.remove('is-closing');
+        details.open = true;
+        endHeight = details.offsetHeight + 'px';
+      } else {
+        details.classList.add('is-closing');
+        endHeight = (summary.offsetHeight + parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom) +
+          parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth)) + 'px';
+      }
+      const anim = details.animate({ height: [startHeight, endHeight] }, {
+        duration: 280,
+        easing: 'cubic-bezier(.16,1,.3,1)'
+      });
+      faqAnims.set(details, anim);
+      anim.onfinish = () => finishDetails(details, shouldOpen);
+      anim.oncancel = () => {
+        if (faqAnims.get(details) === anim) faqAnims.delete(details);
+      };
+    }
+
+    qa('details', faq).forEach(details => {
+      const summary = q('summary', details);
+      if (!summary) return;
+      summary.addEventListener('click', event => {
+        if (reduced.matches || !details.animate) return;
+        event.preventDefault();
+        const isClosing = details.classList.contains('is-closing');
+        const opening = !details.open || isClosing;
+        if (opening && details.name) {
+          qa('details[name="' + CSS.escape(details.name) + '"][open]', faq).forEach(other => {
+            if (other !== details) animateDetails(other, false);
+          });
+        }
+        animateDetails(details, opening);
+      });
+    });
+
     qa('[data-faq-tab]', faq).forEach(tab => tab.addEventListener('click', () => {
+      const nextPanel = panels.find(panel => panel.dataset.faqPanel === tab.dataset.faqTab);
+      const changed = nextPanel && nextPanel.hidden;
+      if (changed) nextPanel.dataset.faqSwapped = 'true';
       qa('[data-faq-tab]', faq).forEach(other => other.setAttribute('aria-pressed', String(other === tab)));
-      panels.forEach(panel => { panel.hidden = panel.dataset.faqPanel !== tab.dataset.faqTab; });
+      panels.forEach(panel => { panel.hidden = panel !== nextPanel; });
+      if (changed) fadeSwap(nextPanel);
     }));
   });
 
   qa('[data-compare]').forEach(root => {
     const groups = qa('[data-compare-group]', root);
     qa('[data-compare-stone]', root).forEach(button => button.addEventListener('click', () => {
+      const nextGroup = groups.find(group => group.dataset.compareGroup === button.dataset.compareStone);
+      const changed = nextGroup && nextGroup.hidden;
+      if (changed) nextGroup.dataset.bzSwapped = 'true';
       qa('[data-compare-stone]', root).forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      groups.forEach(group => { group.hidden = group.dataset.compareGroup !== button.dataset.compareStone; });
+      groups.forEach(group => { group.hidden = group !== nextGroup; });
+      if (changed) fadeSwap(nextGroup);
       const status = q('#compare-status', root);
       if (status) status.textContent = button.textContent.trim();
     }));
@@ -851,8 +1145,12 @@
     }
     const selected = () => buttons.find(button => button.getAttribute('aria-pressed') === 'true');
     buttons.forEach(button => button.addEventListener('click', () => {
+      const nextPanel = panels.find(panel => panel.dataset.monthPanel === button.dataset.month);
+      const changed = nextPanel && nextPanel.hidden;
+      if (changed) nextPanel.dataset.bzSwapped = 'true';
       buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      panels.forEach(panel => { panel.hidden = panel.dataset.monthPanel !== button.dataset.month; });
+      panels.forEach(panel => { panel.hidden = panel !== nextPanel; });
+      if (changed) fadeSwap(nextPanel);
       centerMonth(button, true);
     }));
     const resizeMonths = new ResizeObserver(() => centerMonth(selected()));
@@ -865,16 +1163,23 @@
   if (routine) {
     const products = qa('[data-routine-product]', routine);
     let mode = 0, step = 0;
-    const paint = () => {
+    const paint = (animate = false) => {
       routine.classList.toggle('is-night', mode === 1);
       qa('[data-mode]', routine).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.mode) === mode)));
       qa('[data-step]', routine).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === step)));
       qa('[data-only-mode]', routine).forEach(item => { item.hidden = Number(item.dataset.onlyMode) !== mode; });
-      products.forEach(product => { product.hidden = product.dataset.routineProduct !== mode + '-' + step; });
+      const activeKey = mode + '-' + step;
+      products.forEach(product => {
+        const show = product.dataset.routineProduct === activeKey;
+        const wasHidden = product.hidden;
+        if (show && animate) product.dataset.bzSwapped = 'true';
+        product.hidden = !show;
+        if (show && animate && wasHidden) fadeSwap(product);
+      });
     };
-    qa('[data-mode]', routine).forEach(button => button.addEventListener('click', () => { mode = Number(button.dataset.mode); step = 0; paint(); }));
-    qa('[data-step]', routine).forEach(button => button.addEventListener('click', () => { step = Number(button.dataset.step); paint(); }));
-    paint();
+    qa('[data-mode]', routine).forEach(button => button.addEventListener('click', () => { mode = Number(button.dataset.mode); step = 0; paint(true); }));
+    qa('[data-step]', routine).forEach(button => button.addEventListener('click', () => { step = Number(button.dataset.step); paint(true); }));
+    paint(false);
   }
 
   const stage = q('.venn-stage');
@@ -883,6 +1188,7 @@
     const products = q('#circle-products');
     const names = ['Vata', 'Pitta', 'Kapha'];
     const centers = [[.5, .33], [.33, .62], [.67, .62]];
+    let doshaInitialized = false;
     const selectCircle = index => {
       circles.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const panel = q('#circle-panel');
@@ -890,10 +1196,15 @@
       if (panel && source) {
         const content = source.content.cloneNode(true);
         const selection = q('.dosha-selection', content);
-        if (products && selection) products.replaceChildren(selection);
+        if (products && selection) {
+          products.dataset.bzSwapped = 'true';
+          products.replaceChildren(selection);
+          if (doshaInitialized) fadeSwap(selection);
+        }
         panel.replaceChildren(content);
-        if (!reduced.matches) panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'cubic-bezier(.2,.7,.1,1)' });
+        if (doshaInitialized) fadeSwap(panel);
       }
+      doshaInitialized = true;
     };
     stage.addEventListener('click', event => {
       const rect = stage.getBoundingClientRect();
@@ -1049,11 +1360,16 @@
   footerMedia.addEventListener?.('change', adjustFooter);
   function selectPickedTab(tab) {
     const root = tab.closest('.picked');
+    const targetId = tab.getAttribute('aria-controls');
+    const nextPanel = qa('[data-picked-panel]', root).find(panel => panel.id === targetId);
+    const changed = nextPanel && nextPanel.hidden;
+    if (changed) nextPanel.dataset.bzSwapped = 'true';
     qa('[data-picked]', root).forEach(other => {
       other.setAttribute('aria-selected', String(other === tab));
       other.tabIndex = other === tab ? 0 : -1;
     });
-    qa('[data-picked-panel]', root).forEach(panel => { panel.hidden = panel.id !== tab.getAttribute('aria-controls'); });
+    qa('[data-picked-panel]', root).forEach(panel => { panel.hidden = panel !== nextPanel; });
+    if (changed) fadeSwap(nextPanel);
   }
 
   document.addEventListener('click', event => {

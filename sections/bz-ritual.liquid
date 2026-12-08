@@ -1,8 +1,6 @@
 {%- if product == blank -%}
   {%- assign sets = section.blocks | where: 'type', 'set' -%}
   {%- if sets.size > 0 -%}
-    {{ 'bz-pick.css' | asset_url | stylesheet_tag }}
-    <script src="{{ 'bz-pick.js' | asset_url }}" defer></script>
     {% render 'bz-ritual-sets', blocks: sets %}
   {%- endif -%}
 {%- endif -%}

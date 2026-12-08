@@ -149,6 +149,7 @@ html .bz-scope .bz-officina-cap p {
     display: grid;
     grid-area: 2 / 2;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     gap: var(--bz-grid-gap, 12px);
     margin: 0;
     overflow: visible;

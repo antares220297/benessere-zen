@@ -169,7 +169,9 @@
     {{ 'bz-tokens.css' | asset_url | stylesheet_tag }}
     {{ 'bz-v411c.css' | asset_url | stylesheet_tag }}
     {{ 'bz-ds.css' | asset_url | stylesheet_tag }}
+    {{ 'bz-pick.css' | asset_url | stylesheet_tag }}
     {{ 'bz-motion.css' | asset_url | stylesheet_tag }}
+    <script src="{{ 'bz-pick.js' | asset_url }}" defer></script>
   </head>
   <body 
     class="gradient scrollbar-body overflow-x-hidden text-[{{ settings.text_base_size | times: 0.007875 }}rem] md:text-[{{ settings.text_base_size | times: 0.00875 }}rem]{% if settings.lang_direction contains request.locale.iso_code %} rtl{% endif %}" 

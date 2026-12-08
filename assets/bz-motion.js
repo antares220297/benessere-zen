@@ -1,29 +1,47 @@
 (() => {
   const main = document.querySelector('#MainContent');
+  const footerArea = document.querySelector('.bz-footer-area');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const defaultMargin = '0px 0px -48px 0px';
+  const rowMargin = '0px 0px -36px 0px';
+  const footerMargin = '0px 0px -24px 0px';
+  const skipScope =
+    '#cielo,#libro,section.lb,.home-hero,.cura-hero,.ay-hero,.shop-hero,.split.hero,' +
+    '.contact-hero,.bz-pdp,.plp-head,.bz-search__form,.bz-faq-page__heading,.ayt-track,' +
+    '.bz-officina-prods[data-officina-swapped],[data-ritual-set][data-ritual-swapped],' +
+    '[data-faq-panel][data-faq-swapped],[data-bz-swapped]';
   const decks = '.bz-tarocchi .deck';
-  const categories = '.category-row';
-  const ritualRows = '#ritual .bz-pick__row';
-  const heads = '.bz-sh>h2,.bz-related__head,.store-bleed-copy>h2,.bz-news__heading,' +
-    '.categories>h2,.split-copy>:is(h1,h2),.cura-hero-copy,.cura-quote-text,' +
-    '.ay-copy>:is(h1,h2),.ayt-head-row,#tre-energie>h2,#ay-prod-title,#ay-faq-title,' +
-    '.shop-hero-copy,.shop-visit-col>h2,.shop-gallery-head>h2,' +
-    '.bz-page-chi-siamo section>h2,.visit-copy>h2,.contact-hero,#form-title,.hours-top,' +
-    '.plp-head-row,.plp-head>h1,.bz-buy h1';
-  const cards = '.bz-product-tile,.compare-grid>*,.ritual-row,.bz-pick__row,.spheres>a,' +
-    '.intention,.photo-card,.cura-quote,.cura-hours,.cura-routine-product,.ay-cat,' +
-    '.shop-visit-col,.tour-card,.cards>.info-card,.contact-tile,.hours-card,.bz-dbento>article';
-  const images = '.hero-photo,.split-photo img,.store-bleed-inner>img,.ritual-shot,' +
-    '.bz-officina-scene,.cura-hero>img,.cura-quote-photo img,.ay-photo img,' +
-    '.ayt-fig img,.shop-hero>img,.bz-stage img,:is(' + cards + ') img';
-  const candidates = [decks, categories, heads, cards, images].join(',');
+  const categories = '.category-row,.spheres';
+  const blockHeaders =
+    '.bz-sh,.store-bleed-copy,.bz-related__head,.split.story .split-copy,.ay-cose .ay-copy,' +
+    '.ayt-head-row,.dosha-section>h2,.dosha-intro,#prodotti>h2,.ay-prod-intro,.ay-faq>h2,' +
+    '.shop-gallery-head,.bz-page-chi-siamo section>h2,.categories>h2,.visit.info-card,' +
+    '.contact-form,.hours-card,.plp-group-head,.plp-guide,.bz-page__body,' +
+    '.month-panel:not([hidden]) .month-identity,.cura-quote-text';
+  const visualBlocks =
+    '#ritual [data-ritual-set]:not([hidden]) .ritual-visual,' +
+    '.ritual-section [data-ritual-set]:not([hidden]) .ritual-visual,' +
+    '.bz-officina .bz-officina-stage,.store-bleed-inner>img,' +
+    '.split.story .split-photo,.ay-cose .ay-photo,.dosha-idea,' +
+    '.cura-routine-layout,.cura-quote-photo';
+  const waveContainers =
+    '#ritual [data-ritual-set]:not([hidden]) .ritual-list,' +
+    '.ritual-section [data-ritual-set]:not([hidden]) .ritual-list,' +
+    '.bz-officina .bz-officina-prods,' +
+    '.faq-card [data-faq-panel]:not([hidden]),.bz-faq-page .bz-faq,.ay-faq.bz-faq,' +
+    '.shop-visit,.shop-gallery-grid,.cards,.contact-tiles,.intentions,.bz-dbento,' +
+    '.compare-group:not([hidden]) .compare-grid,' +
+    '.bz-catalog-grid,.bz-main-collections,.bz-related .pgrid,.bz-search__suggestions,' +
+    '.ay-cat-grid,.ay-cats,.picked [data-picked-panel]:not([hidden]) .products,' +
+    '#ayurveda .products,.month-panel:not([hidden]) .products';
+  const candidates = [decks, categories, blockHeaders, visualBlocks, waveContainers].join(',');
   const prepared = new WeakSet();
   const groups = new WeakMap();
-  const cardTriggers = new WeakMap();
 
   const observers = new Map();
-  function watch(rootMargin = '0px 0px -12% 0px') {
-    let obs = observers.get(rootMargin);
+  function watch(rootMargin = defaultMargin, threshold = 0.08) {
+    const key = rootMargin + '|' + threshold;
+    let obs = observers.get(key);
     if (obs) return obs;
     obs = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -35,8 +53,8 @@
         group.items.length = 0;
         obs.unobserve(entry.target);
       }
-    }, { threshold: 0, rootMargin });
-    observers.set(rootMargin, obs);
+    }, { threshold, rootMargin });
+    observers.set(key, obs);
     return obs;
   }
   const observer = main && 'IntersectionObserver' in window && watch();
@@ -45,20 +63,23 @@
     let limit = innerHeight;
     if (rootMargin) {
       const bottom = rootMargin.split(/\s+/)[2];
-      if (bottom?.endsWith('%')) limit = innerHeight * (1 + parseFloat(bottom) / 100);
+      if (bottom?.endsWith('px')) limit = innerHeight + parseFloat(bottom);
+      else if (bottom?.endsWith('%')) limit = innerHeight * (1 + parseFloat(bottom) / 100);
     }
     return element.getBoundingClientRect().top < limit || element.matches(':target');
   }
 
-  function scrollRow(element) {
-    for (let parent = element.parentElement; parent && parent !== main; parent = parent.parentElement) {
-      if (/^(auto|scroll)$/.test(getComputedStyle(parent).overflowX)) return parent;
-    }
+  function clearNestedMotion(element) {
+    element.querySelectorAll('[data-bz-motion]').forEach(child => {
+      child.removeAttribute('data-bz-motion');
+      child.classList.remove('bz-motion-in');
+    });
   }
 
-  function stage(element, type, trigger, delay = 0, rootMargin) {
+  function stage(element, type, trigger, delay = 0, rootMargin = defaultMargin, threshold = 0.08) {
     if (prepared.has(element)) return;
     prepared.add(element);
+    clearNestedMotion(element);
     if ((!groups.has(trigger) && onScreen(trigger, rootMargin)) ||
         (type === 'head' && onScreen(element, rootMargin))) {
       element.classList.add('bz-motion-in');
@@ -68,7 +89,7 @@
     if (!group) {
       group = { revealed: false, items: [] };
       groups.set(trigger, group);
-      watch(rootMargin).observe(trigger);
+      watch(rootMargin, threshold).observe(trigger);
     }
     if (group.revealed) {
       element.classList.add('bz-motion-in');
@@ -79,80 +100,131 @@
     group.items.push(element);
   }
 
-  function officinaBand(tile) {
-    const box = tile.closest('.bz-officina-prods');
-    if (!box) return null;
-    const tiles = [...box.children].filter(el => el.matches('.bz-product-tile'));
-    if (!tiles.length) return null;
-    const lower = tiles.filter(el => el.offsetTop > tiles[0].offsetTop + 8);
-    const band = lower.length ? lower : tiles;
-    return band.includes(tile) ? band : null;
+  function stageWave(container, items, type, stepDelay, maxSteps = 4) {
+    items.forEach((item, i) => {
+      stage(item, type, container, Math.min(maxSteps, i) * stepDelay, defaultMargin, 0.05);
+    });
+  }
+
+  function isHorizontalStrip(container) {
+    if (/^(auto|scroll)$/.test(getComputedStyle(container).overflowX)) return true;
+    const first = container.firstElementChild;
+    const last = container.lastElementChild;
+    if (first && last && first !== last) {
+      const fr = first.getBoundingClientRect();
+      const lr = last.getBoundingClientRect();
+      if (Math.abs(fr.top - lr.top) < 20 && lr.right > innerWidth + 8) return true;
+    }
+    return false;
+  }
+
+  function stageRows(container, items, type, stepDelay, desktopCols = 4) {
+    if (!items.length) return;
+    if (isHorizontalStrip(container)) {
+      stageWave(container, items, type, stepDelay, 4);
+      return;
+    }
+    const cols = innerWidth >= 1024 ? desktopCols : (innerWidth >= 640 ? Math.min(3, desktopCols) : 2);
+    if (items.length <= cols + 2) {
+      stageWave(container, items, type, stepDelay, cols);
+      return;
+    }
+    for (let i = 0; i < items.length; i += cols) {
+      const row = items.slice(i, i + cols);
+      const trigger = row[0];
+      row.forEach((item, colIdx) => {
+        stage(item, type, trigger, colIdx * stepDelay, rowMargin, 0.05);
+      });
+    }
+  }
+
+  function directChildren(container, selector) {
+    return [...container.children].filter(el => !el.hidden && el.matches(selector));
   }
 
   function prepare(element) {
-    if (prepared.has(element) || element.closest('#cielo,#libro,section.lb') || !element.getClientRects().length) return;
+    if (prepared.has(element) ||
+        element.closest(skipScope) ||
+        !element.getClientRects().length) return;
+    const inFooter = Boolean(footerArea && footerArea.contains(element));
+    const margin = inFooter ? footerMargin : defaultMargin;
+
+    // Tarocchi: animate each .deck__head as ONE cohesive editorial block
     const deck = element.closest(decks);
     if (deck) {
-      if (element === deck) stage(deck, 'section', deck);
+      if (element === deck) {
+        prepared.add(deck);
+        const head = deck.querySelector('.deck__head');
+        if (head) stage(head, 'head', head, 0, defaultMargin, 0.1);
+      }
       return;
     }
+
+    // Category spheres (home + secondary pages): ONE container observer, smooth wave without bounce
     if (element.matches(categories)) {
       prepared.add(element);
-      [...element.querySelectorAll(':scope > a')].forEach((link, index) => {
-        stage(link, 'pop', element, index * 60, '0px 0px -22% 0px');
-      });
+      const links = directChildren(element, 'a');
+      stageWave(element, links, 'pop', 65, 6);
       return;
     }
-    if (element.matches(cards)) {
-      if (element.matches(ritualRows)) {
-        const siblings = [...element.parentElement.children].filter(el => el.matches(ritualRows));
-        const trigger = siblings[0] || element;
-        cardTriggers.set(element, trigger);
-        stage(element, 'card', trigger);
-        if (element.dataset.bzMotion === 'card') {
-          element.style.setProperty('--bz-motion-step', Math.min(5, siblings.indexOf(element)));
-        }
-        return;
+
+    // Cohesive editorial blocks & section headers (1 single glide, zero micro-splitting)
+    if (element.matches(blockHeaders)) {
+      if (element.parentElement?.closest(blockHeaders)) return;
+      let delay = 0;
+      let trigger = element;
+      if (element.matches('.store-bleed-copy') && innerWidth >= 1024) {
+        delay = 120;
+        trigger = element.closest('.store-bleed-inner') || element;
+      } else if (element.matches('.dosha-intro') && element.previousElementSibling?.matches('h2')) {
+        delay = 70;
+        trigger = element.previousElementSibling;
+      } else if (element.matches('.ay-prod-intro') && element.previousElementSibling?.matches('h2')) {
+        delay = 70;
+        trigger = element.previousElementSibling;
       }
-      const band = officinaBand(element);
-      if (band) {
-        cardTriggers.set(element, band[0]);
-        stage(element, 'card', band[0], 0, '0px 0px -20% 0px');
-        if (element.dataset.bzMotion === 'card') {
-          element.style.setProperty('--bz-motion-step', Math.min(5, band.indexOf(element)));
-        }
-        return;
+      stage(element, 'head', trigger, delay, margin, 0.1);
+      return;
+    }
+
+    // Cohesive visual frames (photo + caption together as 1 calm glide)
+    if (element.matches(visualBlocks)) {
+      if (element.parentElement?.closest(visualBlocks)) return;
+      stage(element, 'image', element, 0, margin, 0.08);
+      return;
+    }
+
+    // Container-driven & row-chunked waves across home and all secondary pages
+    if (element.matches(waveContainers)) {
+      prepared.add(element);
+      if (element.matches('.ritual-list')) {
+        const rows = [...element.querySelectorAll('.bz-pick__row')];
+        stageWave(element, rows, 'card', 85, 3);
+      } else if (element.matches('.bz-officina-prods')) {
+        stageWave(element, directChildren(element, '.bz-product-tile'), 'card', 80, 4);
+      } else if (element.matches('[data-faq-panel],.bz-faq')) {
+        stageWave(element, directChildren(element, 'details'), 'soft', 70, 4);
+      } else if (element.matches('.shop-visit')) {
+        stageWave(element, directChildren(element, '.shop-visit-col'), 'card', 90, 2);
+      } else if (element.matches('.shop-gallery-grid')) {
+        stageRows(element, directChildren(element, '.tour-card'), 'card', 75, 3);
+      } else if (element.matches('.cards')) {
+        stageWave(element, directChildren(element, '.info-card'), 'card', 90, 4);
+      } else if (element.matches('.contact-tiles')) {
+        stageWave(element, directChildren(element, '.contact-tile'), 'card', 80, 4);
+      } else if (element.matches('.intentions')) {
+        stageRows(element, directChildren(element, '.intention'), 'card', 80, 3);
+      } else if (element.matches('.bz-dbento')) {
+        stageWave(element, directChildren(element, 'article'), 'card', 80, 4);
+      } else if (element.matches('.compare-grid')) {
+        stageWave(element, directChildren(element, '*'), 'card', 85, 3);
+      } else if (element.matches('.ay-cats')) {
+        stageRows(element, directChildren(element, '.ay-cat'), 'card', 80, 3);
+      } else {
+        // Product & collection grids: smooth row-by-row wave (2 cols mobile, 4 cols desktop)
+        const tiles = directChildren(element, '.bz-product-tile,article,a');
+        stageRows(element, tiles, 'card', 75, 4);
       }
-      const row = scrollRow(element);
-      const section = element.closest('section,.shopify-section');
-      const heading = section?.querySelector(heads);
-      const trigger = row || (heading?.dataset.bzMotion === 'head' ? heading : element);
-      const siblings = [...element.parentElement.children].filter(el => el.matches(cards));
-      const step = Math.min(5, siblings.indexOf(element));
-      cardTriggers.set(element, trigger);
-      stage(element, 'card', trigger, heading ? 280 : 0);
-      if (element.dataset.bzMotion === 'card') element.style.setProperty('--bz-motion-step', step);
-      return;
-    }
-    if (element.matches(images)) {
-      const card = element.closest(cards);
-      if (card && !prepared.has(card)) prepare(card);
-      const trigger = card ? cardTriggers.get(card) || card : element;
-      const type = /^(hidden|clip)$/.test(getComputedStyle(element.parentElement).overflowX) ? 'zoom' : 'image';
-      stage(element, type, trigger);
-      return;
-    }
-    if (element.matches('h1,h2')) {
-      const kicker = element.previousElementSibling;
-      const lead = element.parentElement.querySelector(':scope > .bz-sh-sub') ||
-        (element.nextElementSibling?.matches('p:not([role]),.cura-quote-copy') ? element.nextElementSibling :
-          element.parentElement.querySelector(':scope > p:not([role])'));
-      const margin = element.matches('.bz-officina > .bz-sh > h2') ? '0px 0px -20% 0px' : undefined;
-      stage(element, 'head', element, 80, margin);
-      if (kicker?.matches('.bz-kick,[class*=kicker],[class*=eyebrow]')) stage(kicker, 'head', element);
-      if (lead) stage(lead, 'head', element, 160);
-    } else {
-      stage(element, 'head', element);
     }
   }
 
@@ -162,8 +234,13 @@
   }
 
   document.documentElement.classList.add('bz-motion');
-  if (observer && !reduced.matches) {
+  if (reduced.matches) {
+    document.querySelectorAll('[data-bz-motion]').forEach(el => el.removeAttribute('data-bz-motion'));
+  } else if (observer) {
     scan(main);
+    if (footerArea) {
+      footerArea.querySelectorAll('.bz-news__card').forEach(card => stage(card, 'section', card, 0, footerMargin, 0.08));
+    }
     new MutationObserver(records => {
       for (const { target, addedNodes, type } of records) {
         if (type === 'attributes') scan(target);
