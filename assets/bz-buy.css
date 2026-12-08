@@ -70,6 +70,7 @@ html .bzs .bb-faq h3:first-child{margin-top:0!important}
 
 /* ===== Completa il rituale ===== */
 .bb-rit{margin:var(--bz-sp-32) 0 0;padding:var(--bz-panel-pad);border-radius:var(--bz-r-panel);background:var(--bz-surface)}
+@media (max-width:479.98px){.bb-rit{padding-inline:var(--bz-sp-12)}}
 html .bz-product .bb-rit__t{margin:0 0 24px!important;font:400 var(--bz-fs-h3)/var(--bz-lh-h3) var(--bz-font-serif)!important;color:var(--bz-text)!important;letter-spacing:0!important}
 .bb-rit__t em{font-style:italic;color:var(--bz-gold)}
 .bz-product [data-bz-last-piece][hidden]{display:none!important}
