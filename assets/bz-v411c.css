@@ -2404,3 +2404,7 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
 .bz-page-ayurveda .dosha-list{display:flex;flex-direction:column;gap:22px;min-width:0}
 .bz-page-ayurveda .dosha-list .dosha-copy+.dosha-copy{padding-top:20px;border-top:1px solid var(--line)}
 .bz-page-ayurveda .dosha-list .dosha-copy h3{margin:var(--bz-sp-4) 0 0}
+/* Titoletti Vata / Pitta / Kapha di «Tre energie»: stesso colore delle scritte sulle sfere (--bz-dosha-*) */
+.bz-page-ayurveda .dosha-list .dosha-copy:nth-of-type(1) h3 em{color:var(--bz-dosha-vata)}
+.bz-page-ayurveda .dosha-list .dosha-copy:nth-of-type(2) h3 em{color:var(--bz-dosha-pitta)}
+.bz-page-ayurveda .dosha-list .dosha-copy:nth-of-type(3) h3 em{color:var(--bz-dosha-kapha)}
