@@ -22,7 +22,21 @@
   {%- assign current = product.selected_or_first_available_variant -%}
   {%- capture display_name -%}{%- render 'bz-product-name', product: product -%}{%- endcapture -%}
   {%- comment -%}The recommendations request can lack editor context. Include the hidden footer so the parent page can reveal it only when its own Liquid flag permits the demo.{%- endcomment -%}
+  {%- liquid
+    assign bz_is_mala = false
+    assign bz_type = product.type | downcase | strip
+    if bz_type == 'mala'
+      assign bz_is_mala = true
+    endif
+    for bz_col in product.collections
+      if bz_col.handle == 'mala-tibetani'
+        assign bz_is_mala = true
+      endif
+    endfor
+  -%}
+  {%- unless bz_is_mala -%}
   {%- render 'bz-product-upsell', product: product, current: current, family: famiglia_libro, section_id: section.id, show_offer: section.settings.mostra_sconto_insieme, include_demo_footer: true, main_name: display_name -%}
+  {%- endunless -%}
 {%- else -%}
 {{ 'bz-tokens.css' | asset_url | stylesheet_tag }}
 {{ 'bz-home.css' | asset_url | stylesheet_tag }}
@@ -164,7 +178,21 @@
         {%- endif -%}
       {%- endif -%}
       <p class="bz-buy__disclaimer">I significati appartengono alla tradizione e non sostituiscono il parere di un medico.</p>
+      {%- liquid
+        assign bz_is_mala = false
+        assign bz_type = product.type | downcase | strip
+        if bz_type == 'mala'
+          assign bz_is_mala = true
+        endif
+        for bz_col in product.collections
+          if bz_col.handle == 'mala-tibetani'
+            assign bz_is_mala = true
+          endif
+        endfor
+      -%}
+      {%- unless bz_is_mala -%}
       {{ ritual }}
+      {%- endunless -%}
       {%- if famiglia_libro != blank -%}
         {%- capture titolo_libro -%}{%- render 'bz-libro-famiglia', product: product, dato: 'titolo' -%}{%- endcapture -%}
         {%- liquid

@@ -368,7 +368,7 @@
           "type": "set",
           "settings": {
             "label": "Intuizione",
-            "caption": "Ametista da tenere vicino o portare addosso.",
+            "caption": "",
             "image_asset": "bz-rituale-serenita.jpg",
             "bundle_product": "set-rituale-serenita",
             "product_1": "ametista",
@@ -380,7 +380,7 @@
           "type": "set",
           "settings": {
             "label": "Coraggio",
-            "caption": "Le venature calde dell’occhio di tigre.",
+            "caption": "",
             "image_asset": "bz-rituale-coraggio.jpg",
             "bundle_product": "set-rituale-coraggio",
             "product_1": "pietre-burattate-corniola",
@@ -392,7 +392,7 @@
           "type": "set",
           "settings": {
             "label": "Protezione",
-            "caption": "Pietre scure, da mettere insieme.",
+            "caption": "",
             "image_asset": "bz-rituale-protezione.jpg",
             "bundle_product": "set-rituale-protezione",
             "product_1": "tormalina-nera-grezza",
@@ -404,7 +404,7 @@
           "type": "set",
           "settings": {
             "label": "Amore",
-            "caption": "Tre rosa, dal quarzo grezzo al cuore di rodonite.",
+            "caption": "",
             "image_asset": "bz-rituale-affetti.jpg",
             "bundle_product": "set-rituale-affetti",
             "product_1": "quarzo-rosa",
@@ -416,7 +416,7 @@
           "type": "set",
           "settings": {
             "label": "Comunicazione",
-            "caption": "Tre blu, dal lapislazzuli scuro al calcedonio chiaro.",
+            "caption": "",
             "image_asset": "bz-rituale-concentrazione.jpg",
             "bundle_product": "set-rituale-concentrazione",
             "product_1": "lapislazzuli",
@@ -428,7 +428,7 @@
           "type": "set",
           "settings": {
             "label": "Serenità",
-            "caption": "Ametista e una candela alla lavanda.",
+            "caption": "",
             "image_asset": "bz-rituale-sera.jpg",
             "bundle_product": "set-rituale-sera",
             "product_1": "pietre-burattate-ametista-1",

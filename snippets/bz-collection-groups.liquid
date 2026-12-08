@@ -32,8 +32,8 @@
       assign map = 'Tè e tisane||tè,tisan,infuso,rooibos,yogi;Tazze|tazze|tazza,tazze'
       assign keyword_priority = '2,1'
     when 'pietre-burattate'
-      assign map = 'Pietre grezze|pietre-grezze|grezza,grezze;Pietre burattate||burattat;Pietre in forma||lingam'
-      assign shaped_stones_key = 3
+      assign map = 'Pietre grezze|pietre-grezze|grezza,grezze;Pietre burattate||burattat;Piatti di ricarica in selenite||'
+      assign stones_by_type = true
     when 'collane-e-braccialetti'
       assign map = 'Bracciali||braccial;Collane||collana,collane;Amuleti||amulet;Porta oggetti|scatole-porta-gioielli|porta oggett,porta gioiell,portagioiell,scatola,scatole'
       assign keyword_priority = '4,1,2,3'
@@ -114,8 +114,15 @@
           break
         endif
       endfor
-    elsif shaped_stones_key and product.type == 'Pietre in forma'
-      assign key = shaped_stones_key
+    elsif stones_by_type
+      case product.type
+        when 'Pietre grezze'
+          assign key = 1
+        when 'Pietre burattate', 'Pietre in forma'
+          assign key = 2
+        when 'Oggettistica'
+          assign key = 3
+      endcase
     elsif family_priority and row_count > 0 and product.type != 'Mala'
       case family
         when 'incensi', 'brucia-incensi', 'palo-santo', 'salvia-e-smudge', 'carta-eritrea'
@@ -127,6 +134,28 @@
             endif
           endfor
       endcase
+    endif
+    if by_family and key == 0 and collection.handle == 'incensi-e-brucia-incensi'
+      assign t = product.title | downcase
+      assign fam_guess = ''
+      if t contains 'incens'
+        assign fam_guess = 'incensi'
+      elsif t contains 'smudge' or t contains 'palo santo' or t contains 'salvia'
+        if t contains 'palo santo'
+          assign fam_guess = 'palo-santo'
+        else
+          assign fam_guess = 'salvia-e-smudge'
+        endif
+      endif
+      if fam_guess != ''
+        for row in rows
+          assign fields = row | split: '|'
+          if fields[1] == fam_guess
+            assign key = forloop.index
+            break
+          endif
+        endfor
+      endif
     endif
     if key == 0 and row_count > 0 and by_family != true
       assign memberships = product.collections | map: 'handle'
