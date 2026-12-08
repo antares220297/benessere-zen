@@ -2383,3 +2383,23 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
   .bz-scope .drawer .abb__add[aria-busy=true]{opacity:.6}
   .bz-scope .drawer .abb__add[aria-busy=true] svg{animation:none}
 }
+
+/* Telefoni molto piccoli (Michael 8/12/2026): solo ≤374 e ≤340, 430 e desktop invariati */
+@media (max-width: 374px) {
+  .bb-row .bb-atc.bb-btn { padding: 0 12px !important; gap: 6px; }
+  .bb-row .bb-atc .bb-btn__ic { display: none; }
+  /* breadcrumb: il separatore resta attaccato alla voce precedente */
+  .bz-scope .crumbs li { display: contents; }
+  .bz-scope .crumbs__separator { margin-inline: 8px; }
+  /* «Abbinalo con»: 3 righe invece di tagliare il nome */
+  .bz-scope .drawer .abb__name { -webkit-line-clamp: 3; }
+}
+@media (max-width: 340px) {
+  .bb-row { gap: 8px; }
+  .bb-row .bb-qty { width: 112px; grid-template-columns: 44px minmax(24px,1fr) 44px; }
+  .bb-row .bb-qty .bb-qty__b { width: 44px; }
+  .bb-row .bb-atc.bb-btn { padding: 0 8px !important; }
+  .bz-scope .drawer .bz-cart-line-quantity output { min-width: 28px; }
+  .bz-header-section .bz-mobile-tools { gap: 8px 10px; }
+  html .bz-scope .bz-product-tile .bz-product-tile__sub { max-height: 48px; }
+}
