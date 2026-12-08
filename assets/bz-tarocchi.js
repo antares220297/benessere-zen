@@ -88,17 +88,36 @@
       }, delay);
       timers.add(id);
     };
+    const headUp = deck => {
+      const h = deck.root.querySelector('.deck__head h2');
+      if (!h) return false;
+      const r = h.getBoundingClientRect();
+      return r.top < innerHeight * .3 && entry_stage_visible(deck);
+    };
+    const entry_stage_visible = deck => {
+      const r = deck.stage.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight;
+    };
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const deck = decks.find(item => item.stage === entry.target);
         deck.root.classList.toggle('is-live', entry.isIntersecting);
         if (entry.intersectionRatio >= .55) deck.setOpen(true);
-        else if (entry.intersectionRatio < .12 &&
+        else if (entry.intersectionRatio < .12 && !headUp(deck) &&
           !(deck.root.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) {
           deck.setOpen(false);
         }
       }
     }, { threshold: [0, .12, .3, .55, .8, 1], rootMargin: '0px 0px -18% 0px' });
+    // Il ventaglio si apre quando il titolo della sezione arriva nella parte alta dello schermo (30% superiore).
+    const headObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const deck = decks.find(item => item.root.contains(entry.target));
+        if (!deck) continue;
+        const above = entry.boundingClientRect.top < (entry.rootBounds ? entry.rootBounds.top : 0);
+        if (entry.isIntersecting || above) deck.setOpen(true);
+      }
+    }, { threshold: 0, rootMargin: '0px 0px -70% 0px' });
 
     function columns() {
       section.classList.toggle('tar-1col', MOB());
@@ -484,6 +503,8 @@
       geom();
       render(true);
       observer.observe(stage);
+      const head = root.querySelector('.deck__head h2');
+      if (head) headObserver.observe(head);
       return { root, stage, st, setOpen, render, geom, get G() { return G; } };
     }
 
@@ -532,6 +553,7 @@
     instances.set(section, () => {
       controller.abort();
       observer.disconnect();
+      headObserver.disconnect();
       clearTimeout(resizeTimer);
       timers.forEach(id => clearTimeout(id));
       instances.delete(section);
