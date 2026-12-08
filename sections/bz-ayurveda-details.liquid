@@ -1,48 +1,28 @@
 <div class="bz-stack ayurveda">
   <section class="dosha-section" id="tre-energie">
     <h2>Tre <em>energie</em></h2>
-    <p class="dosha-intro">Nella tradizione si distinguono tre dosha: vata, pitta e kapha. Non è una diagnosi. Puoi partire da qui per scegliere un olio o un gesto di ogni giorno.</p>
+    <p class="dosha-intro">Nella tradizione si distinguono tre Dosha: Vata, Pitta e Kapha. Non è una diagnosi.</p>
     <article class="dosha-idea" id="dosha-cerchi">
       <div class="dosha-layout">
-        <div class="venn-stage" role="group" aria-label="Scegli un dosha">
-          <button class="dosha-circle vata" type="button" data-dosha="0" aria-label="Vata, aria e spazio" aria-pressed="true" aria-controls="circle-panel circle-products"></button>
-          <button class="dosha-circle pitta" type="button" data-dosha="1" aria-label="Pitta, fuoco e acqua" aria-pressed="false" aria-controls="circle-panel circle-products"></button>
-          <button class="dosha-circle kapha" type="button" data-dosha="2" aria-label="Kapha, terra e acqua" aria-pressed="false" aria-controls="circle-panel circle-products"></button>
+        <div class="venn-stage" role="group" aria-label="I tre Dosha">
+          <button class="dosha-circle vata" type="button" data-dosha="0" aria-label="Vata, aria e spazio" aria-pressed="true"></button>
+          <button class="dosha-circle pitta" type="button" data-dosha="1" aria-label="Pitta, fuoco e acqua" aria-pressed="false"></button>
+          <button class="dosha-circle kapha" type="button" data-dosha="2" aria-label="Kapha, terra e acqua" aria-pressed="false"></button>
           <svg class="venn-orbit" aria-hidden="true" focusable="false"></svg>
         </div>
-        <div class="dosha-panel" id="circle-panel" aria-live="polite" aria-atomic="true"></div>
-      </div>
-      <div id="circle-products"></div>
-    </article>
-    {%- assign doshas = 'Vata|Pitta|Kapha' | split: '|' -%}
-    {%- for name in doshas -%}
-      {%- assign text_key = name | downcase | append: '_text' -%}
-      {%- assign dosha_index = forloop.index0 | append: '' -%}
-      <template id="dosha-content-{{ forloop.index0 }}">
+        <div class="dosha-list">
+      <span class="dosha-eyebrow">Nella tradizione ayurvedica</span>
+      {%- assign doshas = 'Vata|Pitta|Kapha' | split: '|' -%}
+      {%- for name in doshas -%}
+        {%- assign text_key = name | downcase | append: '_text' -%}
         <div class="dosha-copy">
-          <span class="dosha-eyebrow">Nella tradizione ayurvedica</span>
           <h3><em>{{ name }}</em></h3>
           {%- if section.settings[text_key] != blank -%}<p>{{ section.settings[text_key] | escape }}</p>{%- endif -%}
         </div>
-        <div class="dosha-selection" data-dosha-tone="{{ name | downcase }}">
-          <div class="dosha-products pgrid">
-            {%- assign product_count = 0 -%}
-            {%- for block in section.blocks -%}
-              {%- if block.type == 'dosha_product' and block.settings.dosha == dosha_index -%}
-                {%- assign product = block.settings.product -%}
-                {%- if product.title != blank -%}
-                  {% render 'bz-product-card', card: product, style: 'grid' %}
-                  {%- assign product_count = product_count | plus: 1 -%}
-                {%- endif -%}
-              {%- endif -%}
-            {%- endfor -%}
-          </div>
-          {%- if product_count > 4 -%}
-            <a class="bz-row-link" href="#prodotti">{% render 'bz-nav-label', label: 'Vedi tutto' %}</a>
-          {%- endif -%}
+      {%- endfor -%}
         </div>
-      </template>
-    {%- endfor -%}
+      </div>
+    </article>
     <p class="ay-disclaimer">I significati appartengono alla tradizione e non sostituiscono il parere di un medico.</p>
   </section>
 

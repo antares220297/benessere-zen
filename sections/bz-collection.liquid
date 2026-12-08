@@ -58,6 +58,10 @@
   endif
   assign grouped = false
   assign visible_total = collection.products_count
+  assign bz_nuovi_arrivi = false
+  if collection.handle == 'all' and sort_by == 'created-descending'
+    assign bz_nuovi_arrivi = true
+  endif
 -%}
 {%- comment -%}Classify at the group page size first. A flat result keeps the theme's configured page size.{%- endcomment -%}
 {%- paginate collection.products by group_page_size -%}
@@ -142,7 +146,7 @@
       {%- elsif intro != blank -%}
         <p>{{ intro | escape }}</p>
       {%- endif -%}
-      <p class="plp-count"><span data-total{% if grouped %} aria-live="polite" aria-atomic="true"{% endif %}>{{ visible_total }}</span> pezzi</p>
+      {%- unless bz_nuovi_arrivi -%}<p class="plp-count"><span data-total{% if grouped %} aria-live="polite" aria-atomic="true"{% endif %}>{{ visible_total }}</span> pezzi</p>{%- endunless -%}
     </div>
   </div>
 </section>
@@ -262,8 +266,10 @@
     {%- assign ratio = 0 -%}
     {%- if total > 0 -%}{%- assign ratio = shown | times: 1.0 | divided_by: total | at_most: 1 -%}{%- endif -%}
     <div class="more">
+      {%- unless bz_nuovi_arrivi -%}
       <p class="more-line"><span data-shown>{{ shown }}</span> di <span data-of>{{ total }}</span></p>
       <div class="more-track" aria-hidden="true"><span data-bar style="transform:scaleX({{ ratio }})"></span></div>
+      {%- endunless -%}
       {%- if paginate.next -%}
         <a class="btn outline"{% if collection.products_count <= 250 %} data-load{% endif %} href="{{ paginate.next.url }}">Carica altri</a>
       {%- endif -%}

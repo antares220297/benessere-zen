@@ -2400,3 +2400,7 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
   .bz-header-section .bz-mobile-tools { gap: 8px 10px; }
   html .bz-scope .bz-product-tile .bz-product-tile__sub { max-height: 48px; }
 }
+/* QA Simona 8/12 sera: «Tre energie», le tre descrizioni dei Dosha una sotto l'altra, senza prodotti */
+.bz-page-ayurveda .dosha-list{display:flex;flex-direction:column;gap:22px;min-width:0}
+.bz-page-ayurveda .dosha-list .dosha-copy+.dosha-copy{padding-top:20px;border-top:1px solid var(--line)}
+.bz-page-ayurveda .dosha-list .dosha-copy h3{margin:var(--bz-sp-4) 0 0}

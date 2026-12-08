@@ -6,30 +6,19 @@
         "cose_heading": "Il sapere",
         "cose_heading_accent": "della vita",
         "intro": "L'Ayurveda nasce in India e, nella tradizione, si fa risalire a cinquemila anni fa. Usa erbe, oli e rituali, nelle abitudini di ogni giorno. Qui trovi le basi spiegate in breve e gli oli, i saponi e le tisane che arrivano da questa tradizione.",
-        "overview": "<p>Ayurveda viene dal sanscrito. Āyus vuol dire «vita», nel senso di una vita lunga e piena, e veda vuol dire «conoscenza»: per questo si traduce spesso «scienza della vita». Gli stessi testi classici la legano all'Atharvaveda, uno dei quattro Veda, i testi sacri dell'India antica.</p><p>Secondo l'Ayurveda il mondo è fatto di cinque elementi: terra, acqua, fuoco, aria ed etere. Nella persona si combinano in tre dosha, vata, pitta e kapha, e ognuno ha la sua proporzione. La tradizione cerca l'equilibrio tra i tre e lo coltiva prima di tutto con le abitudini: una routine del mattino (dinacharya) fatta di gesti semplici, come pulire la lingua, massaggiarsi con l'olio e fare il bagno, e un'attenzione speciale al cibo e alle stagioni.</p>"
+        "overview": "<p>Ayurveda è una parola sanscrita: āyus vuol dire «vita» e veda vuol dire «conoscenza», per questo si traduce «scienza della vita». Le sue radici sono nei testi sacri dell'India antica.</p><p>Nella tradizione ayurvedica tutto è fatto di cinque elementi: terra, acqua, fuoco, aria ed etere. In ognuno di noi si combinano in tre Dosha, Vata, Pitta e Kapha, in proporzioni che cambiano da persona a persona. La tradizione cerca l'equilibrio tra i tre e lo coltiva prima di tutto con le abitudini: una routine del mattino (dinacharya) fatta di gesti semplici, come pulire la lingua, massaggiarsi con l'olio e fare il bagno, e un'attenzione speciale al cibo e alle stagioni.</p>"
       }
     },
     "timeline": {
       "type": "bz-ayurveda-timeline",
       "blocks": {
-        "stage-1": {
-          "type": "stage",
-          "settings": {
-            "date": "Circa 1200 a.C.",
-            "title": "L'Atharvaveda",
-            "body": "<p>È il Veda più ricco di nozioni sul corpo e sulle piante. Gli inni più antichi risalgono a circa il 1200 a.C.; Britannica colloca i primi concetti dell'Ayurveda nel II millennio a.C. I testi ayurvedici successivi si dichiarano eredi di questo Veda.</p>",
-            "numeral": "I",
-            "painting": "tappa-1-atharvaveda",
-            "image_alt": "Dipinto evocativo in stile miniatura con cornice a fiori rossi: tre saggi dai capelli bianchi siedono attorno a un altare del fuoco sotto un baniano, mentre un ragazzo porta cesti di erbe appena raccolte"
-          }
-        },
         "stage-2": {
           "type": "stage",
           "settings": {
             "date": "Tra il 100 a.C. e il 200 d.C. circa",
             "title": "La Charaka Samhita",
             "body": "<p>È il grande trattato di medicina generale dell'Ayurveda. Il testo che leggiamo oggi è stato rivisto e completato da Dṛḍhabala, tra il IV e il VI secolo.</p>",
-            "numeral": "II",
+            "numeral": "I",
             "painting": "tappa-2-charaka",
             "image_alt": "Dipinto evocativo in stile miniatura con margine dorato: un anziano maestro con il turbante insegna a tre allievi su un tappeto in giardino, accanto a un mortaio, ciotole di erbe e radici"
           }
@@ -40,7 +29,7 @@
             "date": "Dagli ultimi secoli a.C. al 500 d.C. circa",
             "title": "La Sushruta Samhita",
             "body": "<p>È il trattato che si occupa anche di chirurgia. È nato in più strati: la composizione comincia negli ultimi secoli a.C. e la versione arrivata fino a noi esisteva già entro il 300-500 d.C. La data del 600 a.C., che si legge spesso, oggi gli studiosi non la accettano più.</p>",
-            "numeral": "III",
+            "numeral": "II",
             "painting": "tappa-3-sushruta",
             "image_alt": "Dipinto evocativo in stile affresco consumato, con crepe e cadute di intonaco: un guaritore fascia il braccio di un uomo seduto, mentre una donna regge un vassoio con una ciotola e bende di cotone"
           }
@@ -51,14 +40,13 @@
             "date": "Circa 600 d.C.",
             "title": "L'Ashtanga Hridaya di Vagbhata",
             "body": "<p>Riunisce in versi gli insegnamenti di Charaka e Sushruta ed è uno dei testi più commentati della tradizione. Insieme agli altri due forma i «tre grandi» dell'Ayurveda.</p>",
-            "numeral": "IV",
+            "numeral": "III",
             "painting": "tappa-4-vagbhata",
             "image_alt": "Dipinto evocativo a olio in cornice dorata: uno studioso in scialle bianco riflette sotto un padiglione in giardino, con mortaio, spezie, piante di tulsi e un fascio di foglie di palma chiuso"
           }
         }
       },
       "block_order": [
-        "stage-1",
         "stage-2",
         "stage-3",
         "stage-4"
@@ -75,7 +63,7 @@
       "settings": {
         "products_intro": "In negozio abbiamo una scelta di prodotti che vengono dalla tradizione ayurvedica, per la cura di ogni giorno. Sono cosmetici, tè e accessori, non rimedi: li trovi divisi per gesto.",
         "disclaimer": "Le informazioni di questa pagina descrivono la tradizione ayurvedica e, come i prodotti, non sostituiscono il parere del medico.",
-        "vata_text": "Nella tradizione ayurvedica vata unisce aria e spazio: è movimento e leggerezza, un ritmo che fa fatica a fermarsi. Si coltiva con gesti regolari e con oli più caldi.",
+        "vata_text": "Nella tradizione ayurvedica Vata unisce aria e spazio: è movimento e leggerezza, un ritmo che fa fatica a fermarsi. Si coltiva con gesti regolari e con oli più caldi.",
         "pitta_text": "Pitta, nella stessa tradizione, unisce fuoco e acqua: è trasformazione e determinazione, un fuoco che a volte sale troppo. Si tiene in equilibrio con pause e con ciò che è più fresco.",
         "kapha_text": "Kapha unisce terra e acqua. Nella tradizione è stabilità e costanza, un passo che a volte si fa pesante, e si rimette in moto con il corpo e con spezie più vive."
       },
@@ -207,15 +195,15 @@
         "faq-1": {
           "type": "faq",
           "settings": {
-            "question": "Che cos'è un dosha?",
-            "answer": "<p>Un dosha è una delle tre energie con cui l'Ayurveda descrive la persona: vata, pitta e kapha. Ognuno nasce da due dei cinque elementi: vata da aria ed etere, pitta da fuoco e acqua, kapha da acqua e terra. Nella tradizione ciascuno di noi li ha tutti e tre, in proporzioni diverse.</p>"
+            "question": "Che cos'è un Dosha?",
+            "answer": "<p>Un Dosha è una delle tre energie con cui l'Ayurveda descrive la persona: Vata, Pitta e Kapha. Ognuno nasce da due dei cinque elementi: Vata da aria ed etere, Pitta da fuoco e acqua, Kapha da acqua e terra. Nella tradizione ciascuno di noi li ha tutti e tre, in proporzioni diverse.</p>"
           }
         },
         "faq-2": {
           "type": "faq",
           "settings": {
-            "question": "Come capisco qual è il mio dosha?",
-            "answer": "<p>I test che trovi online danno solo un'idea di massima: nella tradizione la valutazione spetta a un medico ayurvedico. Per scegliere un olio o una tisana puoi partire dalle tre schede qui sopra.</p>"
+            "question": "Come capisco qual è il mio Dosha?",
+            "answer": "<p>I test che trovi online danno solo un'idea di massima: nella tradizione la valutazione spetta a un medico ayurvedico.</p>"
           }
         },
         "faq-3": {
