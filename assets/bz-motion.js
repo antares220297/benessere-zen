@@ -2,14 +2,11 @@
   const main = document.querySelector('#MainContent');
   const footerArea = document.querySelector('.bz-footer-area');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const desktopMotion = matchMedia('(min-width: 1024px)');
-  const defaultMargin = () => desktopMotion.matches ? '0px 0px -16% 0px' : '0px 0px -15% 0px';
-  const sectionMargin = '0px 0px -12% 0px';
-  const footerMargin = '0px 0px -6% 0px';
+  const defaultMargin = '0px 0px -10% 0px';
+  const footerMargin = '0px 0px -5% 0px';
   const decks = '.bz-tarocchi .deck';
   const categories = '.category-row';
   const ritualRows = '#ritual .bz-pick__row';
-  const sections = '.ritual-section--home,.faq-card';
   const softs = '#ritual .bz-pills,#ritual .ritual-caption,#ritual .bz-pick__foot,' +
     '.bz-officina .bz-pills,.bz-officina-cap,.bz-officina > .bz-officina-layout > .bz-row-link,' +
     '.faq-card .bz-pills,.faq-card [data-faq-panel]:not([hidden]) > details,' +
@@ -26,13 +23,13 @@
   const images = '.hero-photo,.split-photo img,.store-bleed-inner>img,.ritual-shot,' +
     '.bz-officina-scene,.cura-hero>img,.cura-quote-photo img,.ay-photo img,' +
     '.ayt-fig img,.shop-hero>img,.bz-stage img,:is(' + cards + ') img';
-  const candidates = [decks, sections, categories, heads, softs, cards, images].join(',');
+  const candidates = [decks, categories, heads, softs, cards, images].join(',');
   const prepared = new WeakSet();
   const groups = new WeakMap();
   const cardTriggers = new WeakMap();
 
   const observers = new Map();
-  function watch(rootMargin = defaultMargin()) {
+  function watch(rootMargin = defaultMargin) {
     let obs = observers.get(rootMargin);
     if (obs) return obs;
     obs = new IntersectionObserver(entries => {
@@ -108,62 +105,58 @@
     const deck = element.closest(decks);
     if (deck) {
       if (element === deck) {
-        stage(deck, 'section', deck, 0, sectionMargin);
+        prepared.add(deck);
         const head = deck.querySelector('.deck__head');
         if (head) {
-          const items = [...head.children];
-          items.forEach((child, i) => {
-            stage(child, child.matches('h2') ? 'head' : 'soft', head, i * 95);
+          [...head.children].forEach((child, i) => {
+            const delay = child.matches('h2') ? 0 : child.matches('.deck__intro') ? 50 : child.matches('.deck__more') ? 130 : 90;
+            stage(child, child.matches('h2') ? 'head' : 'soft', head, delay);
           });
         }
       }
       return;
     }
-    if (element.matches(sections)) {
-      stage(element, 'section', element, 0, sectionMargin);
-      return;
-    }
     if (element.matches(categories)) {
       prepared.add(element);
       [...element.querySelectorAll(':scope > a')].forEach((link, index) => {
-        stage(link, 'pop', element, index * 55, '0px 0px -12% 0px');
+        stage(link, 'pop', element, index * 40, defaultMargin);
       });
       return;
     }
     if (element.matches(softs)) {
       if (element.matches('.faq-card details')) {
         const siblings = [...element.parentElement.children].filter(el => el.matches('details'));
-        stage(element, 'soft', element.parentElement, 100 + Math.min(5, siblings.indexOf(element)) * 65);
+        stage(element, 'soft', element.parentElement, 40 + Math.min(3, siblings.indexOf(element)) * 40);
         return;
       }
       if (element.matches('.store-bleed-copy > :not(h2)')) {
         const copy = element.parentElement;
-        const siblings = [...copy.children].filter(el => !el.matches('h2'));
-        stage(element, 'soft', copy, 140 + Math.min(5, siblings.indexOf(element)) * 70);
+        const delay = element.matches('.store-directions') ? 120 : 70;
+        stage(element, 'soft', copy, delay);
         return;
       }
       if (element.matches('.bz-officina-cap')) {
         const stageEl = element.closest('.bz-officina-stage') || element;
-        stage(element, 'soft', stageEl, 180);
+        stage(element, 'soft', stageEl, 80);
         return;
       }
       if (element.matches('#ritual .ritual-caption')) {
         const vis = element.closest('.ritual-visual') || element;
-        stage(element, 'soft', vis, 150);
+        stage(element, 'soft', vis, 70);
         return;
       }
       if (element.matches('#ritual .bz-pick__foot')) {
         const firstRow = element.closest('.bz-pick')?.querySelector('.bz-pick__row') || element;
-        stage(element, 'soft', firstRow, 240);
+        stage(element, 'soft', firstRow, 120);
         return;
       }
       if (element.matches('.bz-pills')) {
         const sec = element.closest('section,.faq-card');
         const heading = sec?.querySelector('h2') || element;
-        stage(element, 'soft', heading, 140);
+        stage(element, 'soft', heading, 60);
         return;
       }
-      stage(element, 'soft', element, 100);
+      stage(element, 'soft', element, 60);
       return;
     }
     if (element.matches(cards)) {
@@ -173,16 +166,16 @@
         cardTriggers.set(element, trigger);
         stage(element, 'card', trigger);
         if (element.dataset.bzMotion === 'card') {
-          element.style.setProperty('--bz-motion-step', Math.min(5, siblings.indexOf(element)));
+          element.style.setProperty('--bz-motion-step', Math.min(3, siblings.indexOf(element)));
         }
         return;
       }
       const band = officinaBand(element);
       if (band) {
         cardTriggers.set(element, band[0]);
-        stage(element, 'card', band[0], 0, '0px 0px -14% 0px');
+        stage(element, 'card', band[0], 0, defaultMargin);
         if (element.dataset.bzMotion === 'card') {
-          element.style.setProperty('--bz-motion-step', Math.min(5, band.indexOf(element)));
+          element.style.setProperty('--bz-motion-step', Math.min(3, band.indexOf(element)));
         }
         return;
       }
@@ -191,9 +184,9 @@
       const heading = section?.querySelector(heads);
       const trigger = row || (heading?.dataset.bzMotion === 'head' ? heading : element);
       const siblings = [...element.parentElement.children].filter(el => el.matches(cards));
-      const step = Math.min(5, siblings.indexOf(element));
+      const step = Math.min(3, siblings.indexOf(element));
       cardTriggers.set(element, trigger);
-      stage(element, 'card', trigger, heading ? 240 : 0, marginFor(undefined));
+      stage(element, 'card', trigger, heading ? 110 : 0, marginFor(undefined));
       if (element.dataset.bzMotion === 'card') element.style.setProperty('--bz-motion-step', step);
       return;
     }
@@ -210,10 +203,10 @@
       const lead = element.parentElement.querySelector(':scope > .bz-sh-sub') ||
         (element.nextElementSibling?.matches('p:not([role]),.cura-quote-copy') ? element.nextElementSibling :
           element.parentElement.querySelector(':scope > p:not([role])'));
-      const margin = marginFor(element.matches('.bz-officina > .bz-sh > h2') ? '0px 0px -15% 0px' : undefined);
-      stage(element, 'head', element, 60, margin);
+      const margin = marginFor(undefined);
+      stage(element, 'head', element, 0, margin);
       if (kicker?.matches('.bz-kick,[class*=kicker],[class*=eyebrow]')) stage(kicker, 'head', element, 0, margin);
-      if (lead && !lead.closest('.store-bleed-copy')) stage(lead, 'head', element, 150, margin);
+      if (lead && !lead.closest('.store-bleed-copy')) stage(lead, 'soft', element, 50, margin);
     } else {
       stage(element, 'head', element, 0, marginFor(undefined));
     }
