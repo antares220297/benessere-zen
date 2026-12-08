@@ -98,7 +98,7 @@
           deck.setOpen(false);
         }
       }
-    }, { threshold: [0, .12, .3, .55, .8, 1] });
+    }, { threshold: [0, .12, .3, .55, .8, 1], rootMargin: '0px 0px -18% 0px' });
 
     function columns() {
       section.classList.toggle('tar-1col', MOB());

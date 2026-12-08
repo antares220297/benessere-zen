@@ -17,6 +17,7 @@
 
     const vv = $('.vv');
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const narrow = matchMedia('(max-width: 1023px)');
     const rot = { m: $('.vv-m'), a: $('.vv-a'), b: $('.vv-b') };
     const keys = Object.keys(rot);
     const angles = { m: 0, a: 0, b: 0 };
@@ -56,6 +57,7 @@
     let liveTimer;
     let frame;
     let observer;
+    let contentObserver;
     let entered = false;
     let interacted = false;
     let breathTimer;
@@ -335,6 +337,7 @@
       freezeRings();
       clearDateFades();
       root.classList.remove('is-content-pre', 'is-content-entering');
+      contentObserver?.disconnect();
       reveal();
     }
 
@@ -362,13 +365,16 @@
       entered = true;
       if (motion.matches || !vv.classList.contains('is-pre')) {
         root.classList.remove('is-content-pre');
+        contentObserver?.disconnect();
         showDate();
         reveal();
         return;
       }
       const key = dayKey(day);
-      root.classList.replace('is-content-pre', 'is-content-entering');
-      setTimeout(() => { cart.inert = false; }, 300);
+      if (!narrow.matches) {
+        root.classList.replace('is-content-pre', 'is-content-entering');
+        setTimeout(() => { cart.inert = false; }, 300);
+      }
       const finished = await Promise.all([['m', month], [key, day]].map(([ring, value]) =>
         animateRing(ring, [{ angle: angles[ring] }, { angle: targetOf(ring, value) }], 1800, DRAG.snapEase)));
       if (finished.every(Boolean) && !interacted) {
@@ -390,6 +396,17 @@
         enter();
       }, { threshold: 0.4 });
       observer.observe(vv);
+      if (!narrow.matches) return;
+      contentObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-content-in');
+          if (entry.target === cart) cart.inert = false;
+          contentObserver.unobserve(entry.target);
+        }
+      }, { threshold: 0, rootMargin: '0px 0px -20% 0px' });
+      contentObserver.observe(alm);
+      contentObserver.observe(cart);
     }
 
     async function commitDate(nextMonth, nextDay, key) {

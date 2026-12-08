@@ -243,9 +243,15 @@ html #cielo .c3-cart h3{
   #cielo .vv.is-pre .vv-dy[aria-checked=true] span{background:none;color:#fbf5e8;text-shadow:0 1px 2px rgba(0,0,0,.85)}
   #cielo .vv :is(.vv-mo,.vv-dy).is-revealed span{animation:vv-fade .45s ease-out}
 
-  #cielo.is-content-pre :is(.c2-alm,.c3-cart){opacity:0;translate:0 24px}
+  #cielo.is-content-pre :is(.c2-alm,.c3-cart):not(.is-content-in){opacity:0;translate:0 24px}
   #cielo.is-content-entering :is(.c2-alm,.c3-cart){
     animation:vv-content-in 800ms cubic-bezier(.22,1,.36,1) 300ms backwards;
+  }
+  #cielo.is-content-pre .c2-alm.is-content-in{
+    animation:vv-content-in 800ms cubic-bezier(.22,1,.36,1) 0ms backwards;
+  }
+  #cielo.is-content-pre .c3-cart.is-content-in{
+    animation:vv-content-in 800ms cubic-bezier(.22,1,.36,1) 120ms backwards;
   }
   #cielo.is-date-out :is(.c2-alm,.bz-pick__rows){
     animation:vv-date-out 160ms ease-out var(--vv-date-delay,0ms) forwards;
