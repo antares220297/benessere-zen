@@ -2388,9 +2388,6 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
 @media (max-width: 374px) {
   .bb-row .bb-atc.bb-btn { padding: 0 12px !important; gap: 6px; }
   .bb-row .bb-atc .bb-btn__ic { display: none; }
-  /* breadcrumb: il separatore resta attaccato alla voce precedente */
-  .bz-scope .crumbs li { display: contents; }
-  .bz-scope .crumbs__separator { margin-inline: 8px; }
   /* «Abbinalo con»: 3 righe invece di tagliare il nome */
   .bz-scope .drawer .abb__name { -webkit-line-clamp: 3; }
 }
