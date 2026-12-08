@@ -2339,13 +2339,13 @@ html .bz-scope .ritual-section.ritual-section--product .row-price {
 .bz-scope .drawer .shipping__head{display:flex;align-items:center;gap:10px}
 .bz-scope .drawer .shipping__ic{flex:none;width:20px;height:20px;color:var(--bz-gold-hover)}
 .bz-scope .drawer .shipping__ic.is-swap{animation:bz-ship-ic 150ms linear both}
-.bz-scope .drawer .shipping p{margin:0;font:400 13px/1.4 var(--bz-font-sans);color:var(--bz-text-2)}
+.bz-scope .drawer .shipping p{margin:0;font-family:var(--bz-font-sans);font-size:13px;font-weight:400;line-height:1.4;color:var(--bz-text-2)}
 .bz-scope .drawer .shipping p strong{font-weight:600;color:var(--bz-gold-hover)}
-.bz-scope .drawer .shipping-line{display:flex;align-items:center;gap:15px;margin-top:12px;font:400 12px/1 var(--bz-font-sans);color:var(--bz-text-3)}
+.bz-scope .drawer .shipping-line{display:flex;align-items:center;gap:15px;margin-top:12px;font-family:var(--bz-font-sans);font-size:12px;font-weight:400;line-height:1;color:var(--bz-text-3)}
 .bz-scope .drawer .shipping .track{height:5px;background:#413b30;border-radius:10px;flex:1;overflow:hidden}
 .bz-scope .drawer .shipping .track span{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(var(--p,0));transition:transform var(--bz-dur-large) var(--bz-ease-enter);background:linear-gradient(90deg,var(--bz-gold-hover),var(--bz-gold));border-radius:10px;will-change:transform}
 .bz-scope .drawer .abb{margin:16px 0 4px;animation:bz-abb-in 200ms linear both}
-.bz-scope .drawer .abb h3{margin:0 0 8px;font:400 20px/1.25 var(--bz-font-serif);color:var(--bz-text)}
+.bz-scope .drawer .abb h3{margin:0 0 8px;font-family:var(--bz-font-serif);font-size:20px;font-weight:400;line-height:1.25;color:var(--bz-text)}
 .bz-scope .drawer .abb h3:focus{outline:none}
 .bz-scope .drawer .abb h3:focus-visible{outline:2px solid var(--bz-gold);outline-offset:3px}
 .bz-scope .drawer .abb__list{list-style:none;margin:0;padding:0}
@@ -2354,15 +2354,15 @@ html .bz-scope .ritual-section.ritual-section--product .row-price {
 .bz-scope .drawer .abb__img{display:block;width:60px;height:60px;border-radius:var(--bz-r-img);overflow:hidden;background:var(--bz-bg)}
 .bz-scope .drawer .abb__img img{display:block;width:100%;height:100%;object-fit:cover;border-radius:0}
 .bz-scope .drawer .abb__txt{min-width:0}
-.bz-scope .drawer .abb__name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:400 14px/1.35 var(--bz-font-sans);color:var(--bz-text);text-decoration:none}
-.bz-scope .drawer .abb__price{margin:4px 0 0;font:400 14px/1.2 var(--bz-font-sans);color:var(--bz-text-2);font-variant-numeric:tabular-nums}
+.bz-scope .drawer .abb__name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-family:var(--bz-font-sans);font-size:14px;font-weight:400;line-height:1.35;color:var(--bz-text);text-decoration:none}
+.bz-scope .drawer .abb__price{margin:4px 0 0;font-family:var(--bz-font-sans);font-size:14px;font-weight:400;line-height:1.2;color:var(--bz-text-2);font-variant-numeric:tabular-nums}
 .bz-scope .drawer .abb__add{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--bz-gold);color:#17130d;cursor:pointer;transition:transform var(--bz-dur-press) linear,opacity 150ms linear}
 .bz-scope .drawer .abb__add svg{display:block;width:20px;height:20px}
 .bz-scope .drawer .abb__add:active{transform:scale(.94)}
 .bz-scope .drawer .abb__add:focus-visible{outline:2px solid var(--bz-gold-hover);outline-offset:3px}
 .bz-scope .drawer .abb__add[aria-busy=true]{opacity:.85}
 .bz-scope .drawer .abb__add[aria-busy=true] svg{animation:bz-abb-spin 800ms linear infinite}
-.bz-scope .drawer .abb__err{grid-column:1/-1;margin:0;font:400 12px/1.4 var(--bz-font-sans);color:var(--bz-text-2)}
+.bz-scope .drawer .abb__err{grid-column:1/-1;margin:0;font-family:var(--bz-font-sans);font-size:12px;font-weight:400;line-height:1.4;color:var(--bz-text-2)}
 .bz-scope .drawer .abb__live{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media(min-width:768px){
   .bz-scope .drawer .shipping{margin:20px 0 4px}

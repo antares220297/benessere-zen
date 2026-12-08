@@ -4,6 +4,8 @@
 {%- endcomment -%}
 {%- capture abb_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
 {%- assign abb_name = abb_name | strip -%}
+{%- assign abb_variant_label = product.metafields.custom.variante_vetrina.value | strip -%}
+{%- if abb_variant_label != blank -%}{%- assign abb_name = abb_name | append: ' · ' | append: abb_variant_label -%}{%- endif -%}
 {%- assign abb_variant = product.selected_or_first_available_variant -%}
 <li class="abb__item">
   <a class="abb__img" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
