@@ -2346,6 +2346,7 @@ html .bz-scope .ritual-section.ritual-section--product .row-price {
 .bz-scope .drawer .shipping .track span{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(var(--p,0));transition:transform var(--bz-dur-large) var(--bz-ease-enter);background:linear-gradient(90deg,var(--bz-gold-hover),var(--bz-gold));border-radius:10px;will-change:transform}
 .bz-scope .drawer .abb{margin:16px 0 4px;animation:bz-abb-in 200ms linear both}
 .bz-scope .drawer .abb h3{margin:0 0 8px;font-family:var(--bz-font-serif);font-size:20px;font-weight:400;line-height:1.25;color:var(--bz-text)}
+html .bz-scope .drawer .abb h3{font-size:20px!important}
 .bz-scope .drawer .abb h3:focus{outline:none}
 .bz-scope .drawer .abb h3:focus-visible{outline:2px solid var(--bz-gold);outline-offset:3px}
 .bz-scope .drawer .abb__list{list-style:none;margin:0;padding:0}
