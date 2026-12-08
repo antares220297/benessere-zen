@@ -2,35 +2,31 @@
   const main = document.querySelector('#MainContent');
   const footerArea = document.querySelector('.bz-footer-area');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const defaultMargin = '0px 0px -10% 0px';
-  const footerMargin = '0px 0px -5% 0px';
+  const defaultMargin = '0px 0px -48px 0px';
+  const footerMargin = '0px 0px -24px 0px';
   const decks = '.bz-tarocchi .deck';
   const categories = '.category-row';
-  const ritualRows = '#ritual .bz-pick__row';
-  const softs = '#ritual .bz-pills,#ritual .ritual-caption,#ritual .bz-pick__foot,' +
-    '.bz-officina .bz-pills,.bz-officina-cap,.bz-officina > .bz-officina-layout > .bz-row-link,' +
-    '.faq-card .bz-pills,.faq-card [data-faq-panel]:not([hidden]) > details,' +
-    '.store-bleed-copy > :not(h2)';
-  const heads = '.bz-sh>h2,.bz-related__head,.store-bleed-copy>h2,.bz-news__heading,' +
-    '.categories>h2,.split-copy>:is(h1,h2),.cura-hero-copy,.cura-quote-text,' +
+  const blockHeaders = '.bz-sh,.store-bleed-copy';
+  const visualBlocks = '#ritual [data-ritual-set]:not([hidden]) .ritual-visual,.bz-officina .bz-officina-stage,.store-bleed-inner>img';
+  const waveContainers = '#ritual [data-ritual-set]:not([hidden]) .ritual-list,.bz-officina .bz-officina-prods,.faq-card [data-faq-panel]:not([hidden])';
+  const heads = '.bz-related__head,.categories>h2,.split-copy>:is(h1,h2),.cura-hero-copy,.cura-quote-text,' +
     '.ay-copy>:is(h1,h2),.ayt-head-row,#tre-energie>h2,#ay-prod-title,#ay-faq-title,' +
     '.shop-hero-copy,.shop-visit-col>h2,.shop-gallery-head>h2,' +
     '.bz-page-chi-siamo section>h2,.visit-copy>h2,.contact-hero,#form-title,.hours-top,' +
     '.plp-head-row,.plp-head>h1,.bz-buy h1';
-  const cards = '.bz-product-tile,.compare-grid>*,.ritual-row,.bz-pick__row,.spheres>a,' +
-    '.intention,.photo-card,.cura-quote,.cura-hours,.cura-routine-product,.ay-cat,' +
+  const cards = '.bz-product-tile,.compare-grid>*,.ritual-row,.spheres>a,' +
+    '.intention,.cura-quote,.cura-hours,.cura-routine-product,.ay-cat,' +
     '.shop-visit-col,.tour-card,.cards>.info-card,.contact-tile,.hours-card,.bz-dbento>article';
-  const images = '.hero-photo,.split-photo img,.store-bleed-inner>img,.ritual-shot,' +
-    '.bz-officina-scene,.cura-hero>img,.cura-quote-photo img,.ay-photo img,' +
-    '.ayt-fig img,.shop-hero>img,.bz-stage img,:is(' + cards + ') img';
-  const candidates = [decks, categories, heads, softs, cards, images].join(',');
+  const images = '.split-photo img,.cura-hero>img,.cura-quote-photo img,.ay-photo img,' +
+    '.ayt-fig img,.shop-hero>img,.bz-stage img';
+  const candidates = [decks, categories, blockHeaders, visualBlocks, waveContainers, heads, cards, images].join(',');
   const prepared = new WeakSet();
   const groups = new WeakMap();
-  const cardTriggers = new WeakMap();
 
   const observers = new Map();
-  function watch(rootMargin = defaultMargin) {
-    let obs = observers.get(rootMargin);
+  function watch(rootMargin = defaultMargin, threshold = 0.08) {
+    const key = rootMargin + '|' + threshold;
+    let obs = observers.get(key);
     if (obs) return obs;
     obs = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -42,8 +38,8 @@
         group.items.length = 0;
         obs.unobserve(entry.target);
       }
-    }, { threshold: 0, rootMargin });
-    observers.set(rootMargin, obs);
+    }, { threshold, rootMargin });
+    observers.set(key, obs);
     return obs;
   }
   const observer = main && 'IntersectionObserver' in window && watch();
@@ -52,7 +48,8 @@
     let limit = innerHeight;
     if (rootMargin) {
       const bottom = rootMargin.split(/\s+/)[2];
-      if (bottom?.endsWith('%')) limit = innerHeight * (1 + parseFloat(bottom) / 100);
+      if (bottom?.endsWith('px')) limit = innerHeight + parseFloat(bottom);
+      else if (bottom?.endsWith('%')) limit = innerHeight * (1 + parseFloat(bottom) / 100);
     }
     return element.getBoundingClientRect().top < limit || element.matches(':target');
   }
@@ -63,7 +60,7 @@
     }
   }
 
-  function stage(element, type, trigger, delay = 0, rootMargin) {
+  function stage(element, type, trigger, delay = 0, rootMargin = defaultMargin, threshold = 0.08) {
     if (prepared.has(element)) return;
     prepared.add(element);
     if ((!groups.has(trigger) && onScreen(trigger, rootMargin)) ||
@@ -75,7 +72,7 @@
     if (!group) {
       group = { revealed: false, items: [] };
       groups.set(trigger, group);
-      watch(rootMargin).observe(trigger);
+      watch(rootMargin, threshold).observe(trigger);
     }
     if (group.revealed) {
       element.classList.add('bz-motion-in');
@@ -86,129 +83,92 @@
     group.items.push(element);
   }
 
-  function officinaBand(tile) {
-    const box = tile.closest('.bz-officina-prods');
-    if (!box) return null;
-    const tiles = [...box.children].filter(el => el.matches('.bz-product-tile'));
-    if (!tiles.length) return null;
-    const lower = tiles.filter(el => el.offsetTop > tiles[0].offsetTop + 8);
-    const band = lower.length ? lower : tiles;
-    return band.includes(tile) ? band : null;
+  function stageWave(container, items, type, stepDelay, maxSteps = 4) {
+    items.forEach((item, i) => {
+      stage(item, type, container, Math.min(maxSteps, i) * stepDelay, defaultMargin, 0.05);
+    });
   }
 
   function prepare(element) {
     if (prepared.has(element) ||
-        element.closest('#cielo,#libro,section.lb,.bz-officina-prods[data-officina-swapped],[data-ritual-set][data-ritual-swapped],[data-faq-panel][data-faq-swapped]') ||
+        element.closest('#cielo,#libro,section.lb,.home-hero,.bz-officina-prods[data-officina-swapped],[data-ritual-set][data-ritual-swapped],[data-faq-panel][data-faq-swapped]') ||
         !element.getClientRects().length) return;
     const inFooter = Boolean(footerArea && footerArea.contains(element));
-    const marginFor = (fallback) => inFooter ? footerMargin : fallback;
+    const margin = inFooter ? footerMargin : defaultMargin;
+
+    // Tarocchi: animate each .deck__head as ONE cohesive editorial block
     const deck = element.closest(decks);
     if (deck) {
       if (element === deck) {
         prepared.add(deck);
         const head = deck.querySelector('.deck__head');
-        if (head) {
-          [...head.children].forEach((child, i) => {
-            const delay = child.matches('h2') ? 0 : child.matches('.deck__intro') ? 50 : child.matches('.deck__more') ? 130 : 90;
-            stage(child, child.matches('h2') ? 'head' : 'soft', head, delay);
-          });
-        }
+        if (head) stage(head, 'head', head, 0, defaultMargin, 0.1);
       }
       return;
     }
+
+    // Category spheres: ONE container observer, smooth wave without bounce
     if (element.matches(categories)) {
       prepared.add(element);
-      [...element.querySelectorAll(':scope > a')].forEach((link, index) => {
-        stage(link, 'pop', element, index * 40, defaultMargin);
-      });
+      const links = [...element.querySelectorAll(':scope > a')];
+      stageWave(element, links, 'pop', 65, 6);
       return;
     }
-    if (element.matches(softs)) {
-      if (element.matches('.faq-card details')) {
-        const siblings = [...element.parentElement.children].filter(el => el.matches('details'));
-        stage(element, 'soft', element.parentElement, 40 + Math.min(3, siblings.indexOf(element)) * 40);
-        return;
-      }
-      if (element.matches('.store-bleed-copy > :not(h2)')) {
-        const copy = element.parentElement;
-        const delay = element.matches('.store-directions') ? 120 : 70;
-        stage(element, 'soft', copy, delay);
-        return;
-      }
-      if (element.matches('.bz-officina-cap')) {
-        const stageEl = element.closest('.bz-officina-stage') || element;
-        stage(element, 'soft', stageEl, 80);
-        return;
-      }
-      if (element.matches('#ritual .ritual-caption')) {
-        const vis = element.closest('.ritual-visual') || element;
-        stage(element, 'soft', vis, 70);
-        return;
-      }
-      if (element.matches('#ritual .bz-pick__foot')) {
-        const firstRow = element.closest('.bz-pick')?.querySelector('.bz-pick__row') || element;
-        stage(element, 'soft', firstRow, 120);
-        return;
-      }
-      if (element.matches('.bz-pills')) {
-        const sec = element.closest('section,.faq-card');
-        const heading = sec?.querySelector('h2') || element;
-        stage(element, 'soft', heading, 60);
-        return;
-      }
-      stage(element, 'soft', element, 60);
+
+    // Cohesive section headers & Store copy column (1 single glide, zero micro-splitting)
+    if (element.matches(blockHeaders)) {
+      const delay = element.matches('.store-bleed-copy') && innerWidth >= 1024 ? 120 : 0;
+      const trigger = element.matches('.store-bleed-copy') && innerWidth >= 1024
+        ? (element.closest('.store-bleed-inner') || element)
+        : element;
+      stage(element, 'head', trigger, delay, margin, 0.1);
       return;
     }
+
+    // Cohesive visual frames (photo + caption together as 1 calm glide)
+    if (element.matches(visualBlocks)) {
+      stage(element, 'image', element, 0, margin, 0.08);
+      return;
+    }
+
+    // Container-driven waves (DMTG useStaggerAnimation style)
+    if (element.matches(waveContainers)) {
+      prepared.add(element);
+      if (element.matches('.ritual-list')) {
+        const rows = [...element.querySelectorAll('.bz-pick__row')];
+        stageWave(element, rows, 'card', 85, 3);
+      } else if (element.matches('.bz-officina-prods')) {
+        const tiles = [...element.children].filter(el => el.matches('.bz-product-tile'));
+        stageWave(element, tiles, 'card', 80, 4);
+      } else if (element.matches('[data-faq-panel]')) {
+        const items = [...element.children].filter(el => el.matches('details'));
+        stageWave(element, items, 'soft', 70, 4);
+      }
+      return;
+    }
+
+    // Cards on secondary pages (skip home waves already handled by their container)
     if (element.matches(cards)) {
-      if (element.matches(ritualRows)) {
-        const siblings = [...element.parentElement.children].filter(el => el.matches(ritualRows));
-        const trigger = siblings[0] || element;
-        cardTriggers.set(element, trigger);
-        stage(element, 'card', trigger);
-        if (element.dataset.bzMotion === 'card') {
-          element.style.setProperty('--bz-motion-step', Math.min(3, siblings.indexOf(element)));
-        }
-        return;
-      }
-      const band = officinaBand(element);
-      if (band) {
-        cardTriggers.set(element, band[0]);
-        stage(element, 'card', band[0], 0, defaultMargin);
-        if (element.dataset.bzMotion === 'card') {
-          element.style.setProperty('--bz-motion-step', Math.min(3, band.indexOf(element)));
-        }
-        return;
-      }
+      if (element.closest('.bz-officina-prods,.ritual-list')) return;
       const row = scrollRow(element);
-      const section = element.closest('section,.shopify-section');
-      const heading = section?.querySelector(heads);
-      const trigger = row || (heading?.dataset.bzMotion === 'head' ? heading : element);
-      const siblings = [...element.parentElement.children].filter(el => el.matches(cards));
-      const step = Math.min(3, siblings.indexOf(element));
-      cardTriggers.set(element, trigger);
-      stage(element, 'card', trigger, heading ? 110 : 0, marginFor(undefined));
-      if (element.dataset.bzMotion === 'card') element.style.setProperty('--bz-motion-step', step);
+      const container = row || element.parentElement || element;
+      const siblings = [...container.children].filter(el => el.matches(cards));
+      const idx = Math.max(0, siblings.indexOf(element));
+      stage(element, 'card', container, Math.min(4, idx) * 80, margin, 0.05);
       return;
     }
+
+    // Standalone editorial images on secondary pages
     if (element.matches(images)) {
-      const card = element.closest(cards);
-      if (card && !prepared.has(card)) prepare(card);
-      const trigger = card ? cardTriggers.get(card) || card : element;
-      const type = /^(hidden|clip)$/.test(getComputedStyle(element.parentElement).overflowX) ? 'zoom' : 'image';
-      stage(element, type, trigger, 0, marginFor(undefined));
+      if (element.closest(cards)) return;
+      stage(element, 'image', element, 0, margin, 0.08);
       return;
     }
-    if (element.matches('h1,h2')) {
-      const kicker = element.previousElementSibling;
-      const lead = element.parentElement.querySelector(':scope > .bz-sh-sub') ||
-        (element.nextElementSibling?.matches('p:not([role]),.cura-quote-copy') ? element.nextElementSibling :
-          element.parentElement.querySelector(':scope > p:not([role])'));
-      const margin = marginFor(undefined);
-      stage(element, 'head', element, 0, margin);
-      if (kicker?.matches('.bz-kick,[class*=kicker],[class*=eyebrow]')) stage(kicker, 'head', element, 0, margin);
-      if (lead && !lead.closest('.store-bleed-copy')) stage(lead, 'soft', element, 50, margin);
-    } else {
-      stage(element, 'head', element, 0, marginFor(undefined));
+
+    // Secondary page headings
+    if (element.matches(heads)) {
+      if (element.closest(blockHeaders)) return;
+      stage(element, 'head', element, 0, margin, 0.1);
     }
   }
 
@@ -221,8 +181,7 @@
   if (observer && !reduced.matches) {
     scan(main);
     if (footerArea) {
-      footerArea.querySelectorAll('.bz-news__card').forEach(card => stage(card, 'section', card, 0, footerMargin));
-      scan(footerArea);
+      footerArea.querySelectorAll('.bz-news__card').forEach(card => stage(card, 'section', card, 0, footerMargin, 0.08));
     }
     new MutationObserver(records => {
       for (const { target, addedNodes, type } of records) {
