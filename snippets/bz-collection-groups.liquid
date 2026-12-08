@@ -138,7 +138,9 @@
     if by_family and key == 0 and collection.handle == 'incensi-e-brucia-incensi'
       assign t = product.title | downcase
       assign fam_guess = ''
-      if t contains 'incens'
+      if t contains 'aura cleansing'
+        assign fam_guess = 'salvia-e-smudge'
+      elsif t contains 'incens'
         assign fam_guess = 'incensi'
       elsif t contains 'smudge' or t contains 'palo santo' or t contains 'salvia'
         if t contains 'palo santo'
