@@ -94,8 +94,8 @@
 /* ---------- stati: alone della carta attiva ---------- */
 .bz-tarocchi .tc__glow{position:absolute;inset:-1px;border-radius:7px;pointer-events:none;opacity:0;transition:opacity var(--glow-duration) ease;
   box-shadow:0 0 0 1px rgba(227,203,149,.9),0 0 26px 2px color-mix(in srgb,var(--acc) 55%,rgba(201,169,110,.5)),0 24px 44px -14px rgba(0,0,0,.9)}
-/* l'alone non gira con la carta: si accende a flip quasi finito e si spegne subito quando la carta viene lasciata */
-.bz-tarocchi .tc.is-active .tc__glow{opacity:1;transition:opacity var(--glow-duration) ease calc(var(--bz-dur-fan) - 80ms)}
+/* l'alone non gira con la carta: si accende a metà flip e si spegne subito quando la carta viene lasciata */
+.bz-tarocchi .tc.is-active .tc__glow{opacity:1;transition:opacity var(--glow-duration) ease calc(var(--fd,0ms) + var(--bz-dur-flip) * .36)}
 /* reduced motion: niente flip, il retro compare in dissolvenza sopra il fronte */
 @media (prefers-reduced-motion:reduce){
   .bz-tarocchi .tc__flip,.bz-tarocchi .tc.is-active .tc__flip{transform:none!important;transition:none!important}
@@ -218,7 +218,19 @@
    linear-gradient(180deg,var(--back1,#1c1712),var(--back2,#0f0d0b));
   border:1px solid rgba(201,169,110,.55)}
 .bz-tarocchi .tc__back::before{inset:3.6cqw;border:1px solid rgba(201,169,110,.42);border-radius:2.6cqw}
-.bz-tarocchi .tc__back::after{content:none}
+.bz-tarocchi .tc__back::after{content:"";position:absolute;inset:-10%;z-index:2;border:0;border-radius:0;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 28%,rgba(245,224,170,.14) 45%,rgba(255,248,224,.26) 50%,rgba(245,224,170,.10) 55%,transparent 72%);
+  transform:translateX(-125%) skewX(-8deg)}
+@media (prefers-reduced-motion:no-preference){
+  .bz-tarocchi .tc.is-active .tc__back::after{
+    animation:bz-foil-sheen 720ms var(--bz-ease-reveal,cubic-bezier(.22,1,.36,1)) calc(var(--fd,0ms) + var(--face-swap) + 30ms) both;
+  }
+}
+@keyframes bz-foil-sheen{
+  0%{opacity:0;transform:translateX(-125%) skewX(-8deg)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translateX(125%) skewX(-8deg)}
+}
 .bz-tarocchi .tc__back .tc__seal{width:24cqw;filter:drop-shadow(0 0 2cqw rgba(227,203,149,.18))}
 .bz-tarocchi .tc__bgroup{gap:var(--g);width:100%;margin:0}
 .bz-tarocchi .tc__bname{margin:0;font:400 calc(20px / var(--sa,1))/1.06 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);letter-spacing:0;color:var(--goldl);white-space:pre;text-wrap:balance}
@@ -302,7 +314,7 @@
   transform: translateX(var(--tx, 0px));
 }
 /* «Apri la carta» (touch): spazio sempre riservato, niente salti di layout */
-.bz-tarocchi .deck__actions{display:flex;justify-content:center;align-items:center;min-height:52px;margin-top:6px}
+.bz-tarocchi .deck__actions{display:flex;justify-content:center;align-items:center;min-height:56px;margin-top:12px;padding-bottom:4px}
 .bz-tarocchi .deck__open{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:999px;
   background:var(--goldl,#e3cb95);color:#16130f;font:600 14px/1 var(--sans);text-decoration:none;white-space:nowrap;
   opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity var(--bz-dur-ui) ease,transform var(--bz-dur-ui) ease;box-shadow:0 10px 26px -10px rgba(227,203,149,.55)}

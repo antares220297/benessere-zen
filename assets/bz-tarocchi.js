@@ -102,22 +102,22 @@
       for (const entry of entries) {
         const deck = decks.find(item => item.stage === entry.target);
         deck.root.classList.toggle('is-live', entry.isIntersecting);
-        if (entry.intersectionRatio >= .55) deck.setOpen(true);
-        else if (entry.intersectionRatio < .12 && !headUp(deck) &&
+        if (entry.intersectionRatio >= .32) deck.setOpen(true);
+        else if (entry.intersectionRatio < .08 && !headUp(deck) &&
           !(deck.root.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) {
           deck.setOpen(false);
         }
       }
-    }, { threshold: [0, .12, .3, .55, .8, 1], rootMargin: '0px 0px -18% 0px' });
-    // Il ventaglio si apre quando il titolo della sezione arriva nella parte alta dello schermo (30% superiore).
+    }, { threshold: [0, .08, .32, .55, .8, 1], rootMargin: '0px 0px -8% 0px' });
+    // Il ventaglio si apre quando il titolo entra in alto e lo stage è già visibile.
     const headObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const deck = decks.find(item => item.root.contains(entry.target));
         if (!deck) continue;
         const above = entry.boundingClientRect.top < (entry.rootBounds ? entry.rootBounds.top : 0);
-        if (entry.isIntersecting || above) deck.setOpen(true);
+        if ((entry.isIntersecting || above) && entry_stage_visible(deck)) deck.setOpen(true);
       }
-    }, { threshold: 0, rootMargin: '0px 0px -70% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -60% 0px' });
 
     function columns() {
       section.classList.toggle('tar-1col', MOB());
@@ -168,8 +168,12 @@
         const need=()=>{ const k=[...g.children]; const gap=parseFloat(getComputedStyle(g).rowGap)||0; return k.reduce((a,e)=>a+e.offsetHeight,0)+gap*(k.length+1); };
         // spazio per il gruppo: alto della carta − padding − sigillo − firma (il gruppo ha anche un passo libero sopra e sotto)
         const room=()=>b.clientHeight-2*parseFloat(cs.paddingTop)-b.querySelector('.tc__seal').offsetHeight-b.querySelector('.tc__brand').offsetHeight;
-        let mk=1; while(mo&&need()>room()&&mk>.86){ mk-=.05; b.style.setProperty('--mk',mk.toFixed(2)); }
-        let gk=parseFloat(getComputedStyle(g).rowGap)/u; while(need()>room()&&gk>.41){ gk-=.05; b.style.setProperty('--g',`calc(var(--u) * ${gk.toFixed(2)})`); }
+        let mk=1; while(mo&&need()>room()&&mk>.76){ mk-=.04; b.style.setProperty('--mk',mk.toFixed(2)); }
+        let gk=parseFloat(getComputedStyle(g).rowGap)/u; while(need()>room()&&gk>.28){ gk-=.05; b.style.setProperty('--g',`calc(var(--u) * ${gk.toFixed(2)})`); }
+        if (need() > room()) {
+          const cur = parseFloat(getComputedStyle(nm).fontSize);
+          if (cur > 8) nm.style.fontSize = (cur * .92).toFixed(2) + 'px';
+        }
       }); }
     function Deck(root){
       const key=root.dataset.deck, deckCards=cards.filter(card => card.deck === key);
@@ -465,12 +469,19 @@
         });
       }
       function go(i) { location.href = deckCards[i].href; }
-      /* desktop: la carta (posa aperta) sotto il puntatore; vince quella sopra */
+      /* desktop: la carta (posa aperta) sotto il puntatore; priorità alla carta attiva per evitare zone morte tra le file */
       function pickFromPointer(e){
         const r=stage.getBoundingClientRect(), px=e.clientX-r.left-r.width/2, py=e.clientY-r.top;
+        const hitPose = (p, pad = 0) => {
+          const t=-rad(p.rot), dx=px-p.x, dy=py-(G.top+p.y+G.ch/2);
+          const u=dx*Math.cos(t)-dy*Math.sin(t), v=dx*Math.sin(t)+dy*Math.cos(t);
+          return Math.abs(u)<=G.cw*p.sc/2+pad && Math.abs(v)<=G.ch*p.sc/2+pad;
+        };
+        if (st.active >= 0 && hitPose(pose(st.active, { open: true, act: st.active }, G), 4)) return st.active;
         const zOf=i=>stackOrder(i,G.desktop);
-        for(const i of [...Array(n).keys()].sort((a,b)=>zOf(b)-zOf(a))){ const p=pose(i,{open:true,act:-1},G), t=-rad(p.rot), dx=px-p.x, dy=py-(G.top+p.y+G.ch/2);
-          const u=dx*Math.cos(t)-dy*Math.sin(t), v=dx*Math.sin(t)+dy*Math.cos(t); if(Math.abs(u)<=G.cw/2&&Math.abs(v)<=G.ch/2) return i; }
+        for(const i of [...Array(n).keys()].sort((a,b)=>zOf(b)-zOf(a))){
+          if (hitPose(pose(i,{open:true,act:-1},G))) return i;
+        }
         return -1;
       }
       listen(stage, 'pointermove',e=>{ if(e.pointerType!=='mouse'&&e.pointerType!=='pen') return; lastPtr='mouse';

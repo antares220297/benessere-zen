@@ -1290,6 +1290,7 @@ html .bz-scope .ritual-section--product .ritual-visual::after {content:none}
 html .bz-scope .ritual-section--home .ritual-shot {
   position:static;
   display:block;
+  width:100%;
   height:auto;
   aspect-ratio:4 / 3;
   object-fit:contain;
@@ -1300,6 +1301,7 @@ html .bz-scope .ritual-section--home .ritual-caption {
   position:static;
   transform:none;
   max-width:none;
+  min-height:68px;
   background:transparent;
 }
 html .bz-scope .ritual-section--home .ritual-caption h3 {font-size:24px !important}

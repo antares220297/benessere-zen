@@ -54,6 +54,9 @@
 .bz-pick__count{white-space:nowrap;font:500 14px/20px var(--bz-font-sans,Figtree,Arial,sans-serif);color:var(--pk-ink-2)}
 .bz-pick__deal{display:inline-flex;align-items:center;gap:10px;transition:opacity 220ms ease}
 .bz-pick__deal[data-on="0"]{opacity:0;pointer-events:none}
+.bz-pick__deal[data-on="nudge"]{opacity:.88}
+.bz-pick__deal[data-on="nudge"] .bz-pick__off{color:var(--bz-gold,#c9a96e);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bz-gold,#c9a96e) 48%,transparent);font-weight:500}
+.bz-pick__was[hidden]{display:none}
 .bz-pick__was{white-space:nowrap;font:400 17px/22px var(--bz-font-serif,Baskervville,Georgia,serif);font-variant-numeric:lining-nums;color:var(--pk-mute);text-decoration:line-through}
 .bz-pick__off{display:inline-flex;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--bz-line-2,rgba(238,231,219,.24));font:600 13px/1 var(--bz-font-sans,Figtree,Arial,sans-serif);color:var(--pk-ink);font-variant-numeric:lining-nums}
 /* CTA unica */

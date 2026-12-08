@@ -867,11 +867,13 @@
     if (homeSetVariants.has(panel)) {
       const discount = checked.length === 3;
       const bundleVariant = discount ? homeSetVariants.get(panel) : null;
-      return { checked, bundleVariant, sum: discount ? Math.round(full * 0.9) : full, full, discount };
+      return { checked, bundleVariant, sum: discount ? Math.round(full * 0.9) : full, full, discount, canDiscount: inputs.length === 3 };
     }
+    const allFull = inputs.reduce((total, input) => total + Number(input.closest('.bz-pick__row').dataset.price), 0);
+    const hasBundleDiscount = Boolean(panel.dataset.bundleVariant) && inputs.length === 3 && Number(panel.dataset.bundlePrice) < allFull;
     const bundleVariant = checked.length > 0 && checked.length === inputs.length ? Number(panel.dataset.bundleVariant) : null;
     const sum = bundleVariant ? Number(panel.dataset.bundlePrice) : full;
-    return { checked, bundleVariant, sum, full, discount: checked.length === 3 && sum < full };
+    return { checked, bundleVariant, sum, full, discount: checked.length === 3 && sum < full, canDiscount: hasBundleDiscount };
   }
 
   function initRituals(root) {
@@ -924,11 +926,39 @@
     const target = event.target.closest('[data-set]');
     const ritual = target?.closest('[data-bz-ritual]');
     if (!ritual) return;
+    const nextPanel = q('[data-ritual-set="' + CSS.escape(target.dataset.set) + '"]', ritual);
+    const changed = nextPanel && nextPanel.hidden;
     qa('[data-ritual-set]', ritual).forEach(panel => { panel.hidden = panel.id !== target.dataset.set; });
     qa('[data-set]', ritual).forEach(pill => pill.setAttribute('aria-pressed', String(pill === target)));
     qa('[data-ritual-background]', ritual).forEach(layer => {
       layer.classList.toggle('on', layer.dataset.ritualBackground === target.dataset.set);
     });
+    if (changed && !reduced.matches && nextPanel.animate) {
+      const visual = q('.ritual-visual', nextPanel);
+      const caption = q('.ritual-caption', nextPanel);
+      const rows = qa('.bz-pick__row', nextPanel);
+      if (visual) {
+        visual.getAnimations().forEach(a => a.cancel());
+        visual.animate([
+          { opacity: 0, transform: 'scale(1.018)' },
+          { opacity: 1, transform: 'scale(1)' }
+        ], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      }
+      if (caption) {
+        caption.getAnimations().forEach(a => a.cancel());
+        caption.animate([
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 240, delay: 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      }
+      rows.forEach((row, i) => {
+        row.getAnimations().forEach(a => a.cancel());
+        row.animate([
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 230, delay: i * 38, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      });
+    }
   });
 
   const stoneGrid = q('#gem-grid');
