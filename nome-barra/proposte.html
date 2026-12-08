@@ -7,7 +7,7 @@
 <title>Proposte per il nome · Benessere Zen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Figtree:wght@400;500&family=Zen+Old+Mincho:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Figtree:wght@400;500&family=Pinyon+Script&family=Zen+Old+Mincho:wght@900&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #141312;
@@ -149,6 +149,14 @@
     letter-spacing: .01em;
   }
   .wm.firma em { font-style: italic; }
+  .wm.mano {
+    font-family: "Pinyon Script", cursive;
+    font-weight: 400;
+    font-size: 28px;
+    line-height: 1;
+    padding: 6px 0 2px;
+  }
+  .wm.mano em { font-style: normal; }
   .wm.rituale small { font-size: 9px; }
   .wm.rituale em {
     margin-top: 1px;
@@ -167,6 +175,7 @@
   .plate .wm.stemma { font-size: 22px; letter-spacing: .24em; gap: 8px; }
   .plate .wm.stemma em { font-size: 28px; letter-spacing: .42em; }
   .plate .wm.firma { font-size: 36px; }
+  .plate .wm.mano { font-size: 48px; padding: 0; }
   .plate .wm.rituale small { font-size: 13px; letter-spacing: .28em; }
   .plate .wm.rituale em { font-size: 64px; }
   .tools { display: flex; align-items: center; flex: none; }
@@ -350,6 +359,13 @@ const options = [
     tall: false
   },
   {
+    id: "mano",
+    title: "La mano",
+    text: "Scritta come una firma. Le lettere restano quelle di sempre, legate tra loro, e l’oro è solo su «Zen».",
+    kind: "mano",
+    tall: true
+  },
+  {
     id: "rituale",
     title: "Il rituale",
     text: "«Benessere» spaziato, «Zen» grande. Due voci, come Tiny Rituals e Conscious Items.",
@@ -363,6 +379,7 @@ const plates = {
   officina: '<span class="wm officina"><small>Benessere</small><i></i><b>Zen</b></span>',
   stemma: '<span class="wm stemma">Benessere<em>Zen</em></span>',
   firma: '<span class="wm firma">Benessere <em>Zen</em></span>',
+  mano: '<span class="wm mano">Benessere <em>Zen</em></span>',
   rituale: '<span class="wm rituale"><small>Benessere</small><em>Zen</em></span>'
 };
 
@@ -372,6 +389,7 @@ const marks = {
   officina: seal + plates.officina,
   stemma: seal + plates.stemma,
   firma: seal + plates.firma,
+  mano: seal + plates.mano,
   rituale: seal + plates.rituale
 };
 
