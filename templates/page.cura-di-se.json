@@ -18,7 +18,7 @@
         "viso_products": [
           "siero-viso-rimpolpante-ebrand-cosmetics-30-ml-copia",
           "crema-viso-purificante-ebrand-cosmetics-50-ml-copia",
-          "detergente-delicato-100-ml-ebrand-cosmetics",
+          "crema-viso-lenitiva-50ml",
           "siero-viso-rimpolpante-30-ml-ebrand-cosmetics"
         ],
         "corpo_products": [
@@ -57,7 +57,7 @@
           "type": "sphere",
           "settings": {
             "label": "Viso",
-            "collection": "latte-detergente"
+            "collection": "cosmetica"
           }
         },
         "s1": {
