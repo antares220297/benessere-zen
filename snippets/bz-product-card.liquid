@@ -11,6 +11,37 @@
     assign name_class = 'is-title-fallback'
   endif
   assign subtitle = card.metafields.custom.variante_vetrina.value | strip
+  assign display_name = display_name | strip
+  if name_mode == 'grezze' or name_mode == 'burattate'
+    assign kept_name = ''
+    assign name_words = display_name | split: ' '
+    for name_word in name_words
+      assign name_token = name_word | downcase | remove: ',' | remove: '.'
+      assign drop_word = false
+      if name_mode == 'grezze'
+        if name_token == 'grezza' or name_token == 'grezzo' or name_token == 'grezze' or name_token == 'grezzi'
+          assign drop_word = true
+        endif
+      elsif name_token == 'burattata' or name_token == 'burattato' or name_token == 'burattate' or name_token == 'burattati'
+        assign drop_word = true
+      endif
+      unless drop_word
+        assign kept_name = kept_name | append: name_word | append: ' '
+      endunless
+    endfor
+    assign kept_name = kept_name | strip
+    if kept_name != blank
+      assign display_name = kept_name
+    endif
+  elsif name_mode == 'selenite' and subtitle != blank
+    assign symbol = subtitle | split: ',' | first | strip
+    if symbol != blank
+      assign symbol_initial = symbol | slice: 0, 1 | upcase
+      assign symbol_rest = symbol | slice: 1, 80
+      assign display_name = symbol_initial | append: symbol_rest
+      assign subtitle = ''
+    endif
+  endif
   assign image_sizes = '(min-width: 1024px) 18vw, 45vw'
   assign vertical = false
   case card_style

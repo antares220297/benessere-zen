@@ -14,7 +14,7 @@
       assign map = 'Oli e creme corpo|creme-e-latti-corpo|olio,oli ,crema,creme,latte;Scrub corpo|scrub-corpo|scrub,esfoliant;Balsami corpo|balsami-corpo|balsam;Mani e piedi|creme-mani-e-piedi|mani,piedi;Solari|solari|solare,solari,doposole,spf'
       assign keyword_priority = '2,3,4,5,1'
     when 'ayurveda'
-      assign map = 'Cosmesi viso|cosmesi-viso-ayurvedica|viso;Cosmesi corpo|cosmesi-corpo-ayurvedica|corpo;Gel doccia|gel-doccia-ayurvedici|gel doccia,bagnoschiuma;Igiene e cura della persona|igiene-e-cura-della-persona-ayurvedica|deodorant,dentifric,igiene;Capelli|prodotti-per-capelli-ayurvedici,prodotti-per-capelli-ayur|capelli,shampoo;Oil pulling|oil-pulling|oil pulling,oil-pulling;Roll-on|roll-on-ayurvedici|roll-on,roll on;Saponi naturali|saponi-naturali-ayurvedici,saponi-naturali-ayur|sapon;Tè e tisane|te-e-tisane-ayurvediche|tè,tisan,infuso'
+      assign map = 'Cosmesi viso/corpo|cosmesi-viso-ayurvedica|viso;Cosmesi corpo|cosmesi-corpo-ayurvedica|corpo;Gel doccia|gel-doccia-ayurvedici|gel doccia,bagnoschiuma;Igiene e cura della persona|igiene-e-cura-della-persona-ayurvedica|deodorant,dentifric,igiene;Capelli|prodotti-per-capelli-ayurvedici,prodotti-per-capelli-ayur|capelli,shampoo;Oil pulling|oil-pulling|oil pulling,oil-pulling;Roll-on|roll-on-ayurvedici|roll-on,roll on;Saponi naturali|saponi-naturali-ayurvedici,saponi-naturali-ayur|sapon;Tè e tisane|te-e-tisane-ayurvediche|tè,tisan,infuso'
       assign keyword_priority = '3,4,5,6,7,8,9,1,2'
     when 'cura-della-persona'
       assign map = 'Bagnoschiuma|bagnoschiuma|bagnoschiuma,bagno schiuma,gel doccia;Deodoranti|deodoranti|deodorant;Sali da bagno|sali-da-bagno|sali da bagno,sale da bagno;Saponi naturali|saponi-naturali|sapon;Balsami labbra|balsamo-labbra|labbra,burrocacao'
@@ -26,13 +26,13 @@
     when 'profumi-in-olio', 'sali-da-bagno'
       assign map = ''
     when 'candele-e-brucia-candele'
-      assign map = 'Portacandele|portacandele|portacandel,porta candel,candeliere,bruciacandel,brucia candel,portalumin,porta lumin,porta-lumin;Candele||candela,candele'
+      assign map = 'Portacandele|portacandele|portacandel,porta candel,candeliere,bruciacandel,brucia candel,portalumin,porta lumin,porta-lumin,loto illuminazione,capiz;Candele||candela,candele,lumini,lumino'
       assign keyword_priority = '1,2'
     when 'te-tisane', 'te-e-tisane-ayurvediche'
       assign map = 'Tè e tisane||tè,tisan,infuso,rooibos,yogi;Tazze|tazze|tazza,tazze'
       assign keyword_priority = '2,1'
     when 'pietre-burattate'
-      assign map = 'Pietre grezze|pietre-grezze|grezza,grezze;Pietre burattate||burattat;Piatti di ricarica in selenite||'
+      assign map = 'Pietre grezze|pietre-grezze|grezza,grezze;Pietre burattate||burattat;Piatti di ricarica in Selenite||'
       assign stones_by_type = true
     when 'collane-e-braccialetti'
       assign map = 'Bracciali||braccial;Collane||collana,collane;Amuleti||amulet;Porta oggetti|scatole-porta-gioielli|porta oggett,porta gioiell,portagioiell,scatola,scatole'
@@ -101,6 +101,7 @@
       capture family
         render 'bz-libro-famiglia', product: product, dato: 'catalogo'
       endcapture
+      assign family = family | strip
     endif
     if by_family
       # A burner can have a mineral as its book family.
@@ -114,6 +115,19 @@
           break
         endif
       endfor
+      # No book family, or a family that is not one of these groups (carta eritrea): incense belongs with Incensi.
+      if key == 0
+        assign product_type = product.type | downcase
+        if product_type == 'incensi e smudge' or product.tags contains 'incensi'
+          for row in rows
+            assign fields = row | split: '|'
+            if fields[1] == 'incensi'
+              assign key = forloop.index
+              break
+            endif
+          endfor
+        endif
+      endif
     elsif stones_by_type
       case product.type
         when 'Pietre grezze'
@@ -159,7 +173,14 @@
         endfor
       endif
     endif
-    if key == 0 and row_count > 0 and by_family != true
+    assign skip_keyword_groups = false
+    if collection.handle == 'cosmesi-corpo'
+      assign lip_title = product.title | downcase
+      if lip_title contains 'labbra' or lip_title contains 'lip care'
+        assign skip_keyword_groups = true
+      endif
+    endif
+    if key == 0 and row_count > 0 and by_family != true and skip_keyword_groups == false
       assign memberships = product.collections | map: 'handle'
       for row in rows
         assign position = forloop.index
@@ -241,7 +262,20 @@
           {%- if departments == false or shown < 12 -%}
             {%- assign shown = shown | plus: 1 -%}
             {%- assign card = products[forloop.index0] -%}
-            {% render 'bz-product-card', card: card, style: 'plp' %}
+            {%- liquid
+              assign name_mode = ''
+              if stones_by_type
+                case key
+                  when '1'
+                    assign name_mode = 'grezze'
+                  when '2'
+                    assign name_mode = 'burattate'
+                  when '3'
+                    assign name_mode = 'selenite'
+                endcase
+              endif
+            -%}
+            {% render 'bz-product-card', card: card, style: 'plp', name_mode: name_mode %}
           {%- endif -%}
         {%- endif -%}
       {%- endfor -%}
