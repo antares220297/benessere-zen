@@ -433,7 +433,7 @@
             "bundle_product": "set-rituale-sera",
             "product_1": "pietre-burattate-ametista-1",
             "product_2": "braccialetto-pierre-de-lune-blanche",
-            "product_3": "candela-profumata-in-cera-di-soia-chakra-ajna-lavanda"
+            "product_3": "acquamarina"
           }
         }
       },
@@ -693,7 +693,7 @@
               "roll-on-mix-oli-essenziali-hop-hare-la-luna"
             ],
             "veil": "#3a281c",
-            "caption": "Si mette sui polsi, sul collo e dietro le orecchie, e resta sulla pelle per tutto il giorno.",
+            "caption": "Si mettono sui polsi, sul collo e dietro le orecchie, e restano sulla pelle per tutto il giorno.",
             "cta": "Vedi tutti gli oli",
             "alt": "Un contagocce lascia cadere una goccia d'olio sul palmo di una mano",
             "scene": "officina-scena-olio.webp"
@@ -731,7 +731,7 @@
               "candela-di-soia-profumata-song-of-india-relax-in-vetro"
             ],
             "veil": "#3d2a16",
-            "caption": "Si accende e la stanza cambia profumo.",
+            "caption": "Si accendono e la stanza cambia profumo.",
             "cta": "Vedi tutte le candele",
             "alt": "Candela accesa in un bicchiere scuro accanto a due pietre viola",
             "scene": "officina-scena-candela.webp"
@@ -760,7 +760,7 @@
         "tisana": {
           "type": "chapter",
           "settings": {
-            "label": "Tisane",
+            "label": "Tè e tisane",
             "collection": "te-e-tisane-ayurvediche",
             "products": [
               "te-yogi-speziato",
@@ -771,7 +771,7 @@
               "shoti-maa-magic-box-12-tisane"
             ],
             "veil": "#2e3121",
-            "caption": "Fai spazio ad una tisana calda e lascia fuori il resto",
+            "caption": "Fai spazio a tè e tisane calde e lascia fuori il resto",
             "cta": "Vedi tè, tisane e tazze",
             "alt": "Tazza fumante accanto a bastoncini di cannella",
             "scene": "officina-scena-tisana.webp"
