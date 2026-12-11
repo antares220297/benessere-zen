@@ -354,11 +354,7 @@
           assign label = fields.first
           if label == '@'
             assign title_handle = fields[1] | split: ',' | first
-            assign raw_title = collections[title_handle].title
-            capture label
-              render 'bz-collection-label', handle: title_handle, title: raw_title
-            endcapture
-            assign label = label | strip
+            assign label = collections[title_handle].title | strip
           endif
           if label == 'Incensi' or by_family and fields[1] == 'incensi'
             assign anchor = 'gruppo-incensi'
