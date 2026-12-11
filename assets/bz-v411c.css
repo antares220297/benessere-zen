@@ -1926,6 +1926,8 @@ html .bz-scope.plp .bz-grouped-plp .plp-group-head h2 em {
 }
 .plp .bz-grouped-plp .plp-group-head span { color: #958d7f; font-size: 13px; white-space: nowrap; }
 .plp .bz-grouped-plp .plp-group-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; }
+.plp .bz-grouped-plp .plp-other-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.plp .bz-grouped-plp .plp-other-links .plp-group-link { max-width: 100%; margin-top: 0; white-space: normal; }
 .plp .bz-grouped-plp .plp-pagination { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; }
 @media (min-width: 1024px) {
   .plp .bz-grouped-plp .plp-groups { gap: 64px; }

@@ -47,11 +47,12 @@
     assign hide_department_copy = true
   endif
   assign departments = false
+  assign hub = false
   assign generic = false
   assign filter_jewelry_products = false
   case collection.handle
     when 'oggettistica-e-idee-regalo'
-      assign departments = true
+      assign hub = true
     when 'collane-e-braccialetti'
       assign filter_jewelry_products = true
     when 'cosmetica', 'cosmesi-corpo', 'ayurveda', 'cura-della-persona', 'prodotti-per-capelli', 'essenze-e-brucia-essenze', 'te-tisane', 'te-e-tisane-ayurvediche', 'profumi-in-olio', 'sali-da-bagno', 'candele-e-brucia-candele', 'pietre-burattate'
@@ -73,7 +74,8 @@
     assign bz_nuovi_arrivi = true
   endif
 -%}
-{%- comment -%}Classify at the group page size first. A flat result keeps the theme's configured page size.{%- endcomment -%}
+{%- comment -%}Classify at the group page size first. A flat result keeps the theme's configured page size. The gifts hub does not paginate.{%- endcomment -%}
+{%- unless hub -%}
 {%- paginate collection.products by group_page_size -%}
   {%- liquid
     assign classify_page = false
@@ -119,7 +121,8 @@
     {%- endif -%}
   {%- endif -%}
 {%- endpaginate -%}
-{%- if grouped -%}<div class="bz-grouped-plp" data-bz-grouped-plp>{%- endif -%}
+{%- endunless -%}
+{%- if grouped or hub -%}<div class="bz-grouped-plp"{% if grouped %} data-bz-grouped-plp{% endif %}>{%- endif -%}
 <section class="plp-head" aria-labelledby="plp-title">
   {% render 'bz-breadcrumb', parent_label: parent_label, parent_url: parent_url, current_label: title %}
   <div class="plp-head-row">
@@ -162,6 +165,11 @@
   </div>
 </section>
 
+{%- if hub -%}
+  <section class="plp-results" aria-label="Prodotti">
+    {% render 'bz-hub-departments' %}
+  </section>
+{%- else -%}
 {%- paginate collection.products by per_page -%}
   <form method="get" action="{{ collection.url }}">
     {%- if grouped -%}
@@ -288,8 +296,11 @@
     {%- endif -%}
   </section>
 {%- endpaginate -%}
-{%- if grouped -%}
+{%- endif -%}
+{%- if grouped or hub -%}
   </div>
+{%- endif -%}
+{%- if grouped -%}
   <script src="{{ 'bz-collection-groups.js' | asset_url }}" defer></script>
 {%- endif -%}
 {%- if intro_rest != blank and hide_department_copy == false -%}
