@@ -14,10 +14,12 @@
         assign label = 'Pietre e cristalli'
       endunless
       assign url = collections['pietre-burattate'].url | default: '/collections/pietre-burattate'
-    when 'incensi-e-brucia-incensi'
-      assign label = 'Incensi e smudge'
     when 'il-negozio'
       assign label = 'Il negozio'
   endcase
+  capture label
+    render 'bz-collection-label', handle: link_handle, title: label
+  endcapture
+  assign label = label | strip
 -%}
 <a{% if top %} class="bz-menu-top"{% endif %} href="{{ url | escape }}"{% if active or request.path == url %} aria-current="page"{% endif %}>{{ label | escape }}</a>

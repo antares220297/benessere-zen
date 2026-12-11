@@ -1,10 +1,16 @@
 {%- comment -%}
   Map rows are label | child handles | Italian title fragments, or label | family for incense collections.
+  A product is placed once: child-collection membership wins, most specific handle first, then title keywords.
   Output is group count, visible card count, chips and sections, in that order.
 {%- endcomment -%}
 {%- liquid
+  assign incense_departments = false
+  assign priority_membership = false
   case collection.handle
-    when 'incensi-e-brucia-incensi', 'incensi-e-brucia-incensi-1', 'brucia-incensi-a-riflusso-e-coni-a-riflusso', 'brucia-incensi-e-incensi-a-mattoncino'
+    when 'incensi-e-brucia-incensi', 'incensi-e-brucia-incensi-1'
+      assign incense_departments = true
+      assign map = 'Incensi||;Brucia incensi||;Brucia incensi a riflusso e coni a riflusso|brucia-incensi-a-riflusso-e-coni-a-riflusso|;Brucia incensi e incensi a mattoncino|brucia-incensi-e-incensi-a-mattoncino|;Smudge e palo santo|smudge-e-paolo-santo|'
+    when 'brucia-incensi-a-riflusso-e-coni-a-riflusso', 'brucia-incensi-e-incensi-a-mattoncino'
       assign by_family = true
       assign map = 'Incensi|incensi;Brucia incensi|brucia-incensi;Palo santo|palo-santo;Salvia e smudge|salvia-e-smudge;Oli e profumi|oli-e-profumi'
     when 'cosmetica'
@@ -21,8 +27,9 @@
     when 'prodotti-per-capelli'
       assign map = 'Shampoo||shampoo;Balsami||balsam,conditioner;Oli||olio,oli ;Maschere||mascher;Lozioni e trattamenti||lozion,siero,trattament'
     when 'essenze-e-brucia-essenze'
-      assign map = 'Profumi in olio|profumi-in-olio|profum,olio;Roll-on viso e corpo|roll-on-viso-e-corpo|roll-on,roll on;Roll-on ai fiori di Bach|roll-on-ai-fiori-di-bach,roll-on-bach|bach;Diffusori per ambienti|diffusori-per-ambienti,diffusori|diffusor,brucia essenz,brucia-essenz,bruciaessenz'
-      assign keyword_priority = '3,4,2,1'
+      assign priority_membership = true
+      assign map = 'Brucia essenze||brucia essenz,bruciatore essenz;Roll-on ai fiori di Bach|roll-on-ai-fiori-di-bach,roll-on-bach|bach;Roll-on viso e corpo|roll-on-viso-e-corpo|roll-on,roll on;Profumi in olio|profumi-in-olio|fragranza,profum,olio,oli'
+      assign keyword_priority = '2,3,1,4'
     when 'profumi-in-olio', 'sali-da-bagno'
       assign map = ''
     when 'candele-e-brucia-candele'
@@ -38,7 +45,9 @@
       assign map = 'Bracciali||braccial;Collane||collana,collane;Amuleti||amulet;Porta oggetti|scatole-porta-gioielli|porta oggett,porta gioiell,portagioiell,scatola,scatole'
       assign keyword_priority = '4,1,2,3'
     when 'oggettistica-e-idee-regalo'
-      assign map = 'Statuette|statuette|statuett,statua;Lampade di sale|lampade-di-sale|lampada di sale,lampada al sale;Scatole porta oggetti|scatole-porta-gioielli|porta oggett,porta gioiell,portagioiell,scatola;Cuscini per il benessere|cuscini-per-il-benessere|cuscin;Diffusori per ambienti|diffusori-per-ambienti,diffusori|diffusor,brucia essenz;Candele e bruciacandele|candele-e-brucia-candele|candela,candele;Incensi e smudge|incensi-e-brucia-incensi|incens,smudge,palo santo;Gioielli con pietre|gioielli-con-pietre|collana,bracciale,orecchin,ciondol;Pietre|pietre-burattate,pietre-grezze|burattat,pietra grezza,pietre grezze;Cosmesi viso|cosmetica|siero viso,crema viso,contorno occhi;Cosmesi corpo|cosmesi-corpo|crema corpo,scrub corpo,olio corpo;Tè e tisane|te-tisane|tè,tisan,infuso'
+      assign priority_membership = true
+      assign map = "Statue e statuette|statuette|statuett,statua;Lampade di Sale|lampade-di-sale|lampada di sale,lampada al sale,lampade di sale;Candele e Porta Candele|candele-e-brucia-candele|portacandel,porta candel,candela,candele,lumini;Essenze e Brucia Essenze|essenze-e-brucia-essenze,roll-on-ai-fiori-di-bach|porta essenze,fragranza,bach,brucia essenz;Diffusori e Spray per Ambienti|diffusori-per-ambienti|diffusore botanico,diffusore a bastoncini,diffusore d'eritrea,spray per ambienti,profumo vapo;Carta d'Eritrea|carta-deritrea|eritrea,deritrea;Incensi e Brucia Incensi|incensi-e-brucia-incensi,incensi-e-brucia-incensi-1,smudge-e-paolo-santo,brucia-incensi-a-riflusso-e-coni-a-riflusso,brucia-incensi-e-incensi-a-mattoncino|incens,smudge,palo santo;Cuscini per il Benessere|cuscini-per-il-benessere|cuscino;Mala Tibetani|mala-tibetani|mala "
+      assign keyword_priority = '6,8,2,9,5,4,3,1,7'
     else
       assign family_priority = true
       assign map = 'Contorno occhi||contorno occhi;Detergenti||detergent,struc;Tonici||tonic;Sieri||siero,sieri;Maschere||mascher;Scrub||scrub,esfoliant;Balsami||balsam;Saponi||sapon;Creme||crema,creme;Oli||olio,oli ;Candele||candela,candele;Incensi e smudge||incens,smudge,palo santo;Tazze||tazza,tazze;Tè e tisane||tè,tisan,infuso'
@@ -94,10 +103,40 @@
   assign assignments = ''
 -%}
 
+{%- if products.size >= 10 -%}
 {%- for product in products -%}
   {%- liquid
     assign key = 0
-    if by_family or family_priority and row_count > 0
+    if incense_departments
+      assign memberships = product.collections | map: 'handle'
+      assign title_down = product.title | downcase
+      if memberships contains 'smudge-e-paolo-santo' or product.tags contains 'smudge'
+        assign key = 5
+      elsif memberships contains 'brucia-incensi-a-riflusso-e-coni-a-riflusso' or title_down contains 'riflusso' or title_down contains 'reflusso'
+        assign key = 3
+      elsif title_down contains 'diffusore' and title_down contains 'mattoncin'
+        unless title_down contains 'set '
+          assign key = 2
+        endunless
+      endif
+      if key == 0 and memberships contains 'brucia-incensi-e-incensi-a-mattoncino'
+        assign key = 4
+      endif
+      if key == 0 and title_down contains 'mattoncin'
+        assign key = 4
+      endif
+      if key == 0
+        if product.tags contains 'brucia-incenso' or title_down contains 'brucia incens' or title_down contains 'portaincens' or title_down contains 'porta incens' or title_down contains 'bruciatore'
+          assign key = 2
+        endif
+      endif
+      if key == 0
+        unless title_down contains 'spray' or title_down contains 'fragranza' or title_down contains 'olio '
+          assign key = 1
+        endunless
+      endif
+    endif
+    if incense_departments != true and by_family or family_priority and row_count > 0
       capture family
         render 'bz-libro-famiglia', product: product, dato: 'catalogo'
       endcapture
@@ -180,22 +219,43 @@
         assign skip_keyword_groups = true
       endif
     endif
-    if key == 0 and row_count > 0 and by_family != true and skip_keyword_groups == false
+    if key == 0 and row_count > 0 and by_family != true and skip_keyword_groups == false and incense_departments != true
       assign memberships = product.collections | map: 'handle'
-      for row in rows
-        assign position = forloop.index
-        assign fields = row | split: '|'
-        assign handles = fields[1] | split: ','
-        for handle in handles
-          if memberships contains handle
-            assign key = position
+      if priority_membership
+        for position in keyword_priority
+          assign index = position | minus: 1
+          assign fields = rows[index] | split: '|'
+          assign handles = fields[1] | split: ','
+          for handle in handles
+            if handle != blank and memberships contains handle
+              assign key = position
+              break
+            endif
+          endfor
+          if key > 0
             break
           endif
         endfor
-        if key > 0
-          break
-        endif
-      endfor
+      else
+        for row in rows
+          assign position = forloop.index
+          assign fields = row | split: '|'
+          assign handles = fields[1] | split: ','
+          for handle in handles
+            if handle != blank and memberships contains handle
+              assign key = position
+              break
+            endif
+          endfor
+          if key > 0
+            break
+          endif
+        endfor
+      endif
+
+      if key == 0 and collection.handle == 'candele-e-brucia-candele' and product.tags contains 'portacandela'
+        assign key = 1
+      endif
 
       if key == 0 and product.type != 'Mala'
         assign title = product.title | downcase | append: ' '
@@ -207,7 +267,7 @@
           assign fields = rows[index] | split: '|'
           assign keywords = fields[2] | split: ','
           for keyword in keywords
-            if title contains keyword
+            if keyword != blank and title contains keyword
               assign key = index | plus: 1
               break
             endif
@@ -259,7 +319,7 @@
       {%- for assignment in assignments -%}
         {%- if assignment == key -%}
           {%- assign count = count | plus: 1 -%}
-          {%- if departments == false or shown < 12 -%}
+          {%- if departments == false or key == '0' or shown < 12 -%}
             {%- assign shown = shown | plus: 1 -%}
             {%- assign card = products[forloop.index0] -%}
             {%- liquid
@@ -286,12 +346,12 @@
         assign child_url = nil
         assign anchor = nil
         if position == other_key
-          assign label = 'Altro'
+          assign label = ''
         elsif position <= row_count
           assign index = position | minus: 1
           assign fields = rows[index] | split: '|'
           assign label = fields.first
-          if by_family and fields[1] == 'incensi'
+          if label == 'Incensi' or by_family and fields[1] == 'incensi'
             assign anchor = 'gruppo-incensi'
           endif
           if departments
@@ -302,13 +362,16 @@
           assign label = types[index]
         endif
       -%}
-      {%- capture chip -%}
-        <button class="filter-group-option" type="button" data-bz-chip="{{ key }}" data-count="{{ shown }}" aria-pressed="false">{{ label | escape }} <small>{{ count }}</small></button>
-      {%- endcapture -%}
-      {%- assign chips = chips | append: chip -%}
+      {%- if label != blank -%}
+        {%- capture chip -%}
+          <button class="filter-group-option" type="button" data-bz-chip="{{ key }}" data-count="{{ shown }}" aria-pressed="false">{{ label | escape }} <small>{{ count }}</small></button>
+        {%- endcapture -%}
+        {%- assign chips = chips | append: chip -%}
+      {%- endif -%}
       {% render 'bz-collection-group', id: key, title: label, count: count, shown: shown, cards: cards, child_url: child_url, anchor: anchor %}
     {%- endif -%}
   {%- endfor -%}
 {%- endcapture -%}
 {{- populated_groups -}}<!--BZ:GROUPS-->{{- visible_count -}}<!--BZ:GROUPS-->{{- chips -}}<!--BZ:GROUPS-->{{- groups -}}
+{%- endif -%}
 {%- endif -%}

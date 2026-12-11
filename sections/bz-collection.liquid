@@ -36,6 +36,16 @@
       assign parent_label = 'Cura di sé'
       assign parent_url = pages['cura-di-se'].url | default: '/pages/cura-di-se'
   endcase
+  capture title
+    render 'bz-collection-label', handle: collection.handle, title: title
+  endcapture
+  assign title = title | strip
+  assign department_pages = '|oggettistica-e-idee-regalo|statuette|lampade-di-sale|candele-e-brucia-candele|portacandele|essenze-e-brucia-essenze|diffusori-per-ambienti|carta-deritrea|incensi-e-brucia-incensi|incensi-e-brucia-incensi-1|incensi-e-brucia-incensi-2|brucia-incensi-a-riflusso-e-coni-a-riflusso|brucia-incensi-e-incensi-a-mattoncino|smudge-e-paolo-santo|cuscini-per-il-benessere|mala-tibetani|'
+  assign department_key = collection.handle | prepend: '|' | append: '|'
+  assign hide_department_copy = false
+  if department_pages contains department_key
+    assign hide_department_copy = true
+  endif
   assign departments = false
   assign generic = false
   assign filter_jewelry_products = false
@@ -123,7 +133,8 @@
       {%- endif -%}
     </h1>
     <div class="plp-intro">
-      {%- if collection.description != blank -%}
+      {%- if hide_department_copy -%}
+      {%- elsif collection.description != blank -%}
         {%- liquid
           assign collection_intro = collection.description
           case collection.handle
@@ -281,7 +292,7 @@
   </div>
   <script src="{{ 'bz-collection-groups.js' | asset_url }}" defer></script>
 {%- endif -%}
-{%- if intro_rest != blank -%}
+{%- if intro_rest != blank and hide_department_copy == false -%}
   <section class="plp-guide" aria-label="Guida della collezione">
     <div class="plp-guide-copy">{{ intro_rest }}</div>
   </section>

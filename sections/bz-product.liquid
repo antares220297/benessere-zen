@@ -63,7 +63,8 @@
 {%- assign display_name_lower = display_name | downcase -%}
 {%- assign stage_image = current.featured_image | default: product.featured_image -%}
 <div class="bz bz-product" data-bz-product="{{ product.id }}" data-featured-image-id="{{ product.featured_image.id }}" data-bz-cart-total="{{ cart.total_price }}"{% if allow_demo_offer %} data-demo-offer="1"{% endif %}>
-  {% render 'bz-breadcrumb', parent_label: collection.title, parent_url: collection.url, current_label: display_name %}
+  {%- capture parent_collection_label -%}{% render 'bz-collection-label', handle: collection.handle, title: collection.title %}{%- endcapture -%}
+  {% render 'bz-breadcrumb', parent_label: parent_collection_label, parent_url: collection.url, current_label: display_name %}
 
   <section class="bz-pdp">
     <div class="bz-gal">

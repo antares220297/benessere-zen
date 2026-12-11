@@ -1,4 +1,5 @@
-<section{% if anchor != blank %} id="{{ anchor | escape }}"{% endif %} class="plp-group" data-bz-group="{{ id }}" aria-labelledby="bz-plp-group-{{ id }}">
+<section{% if anchor != blank %} id="{{ anchor | escape }}"{% endif %} class="plp-group" data-bz-group="{{ id }}"{% if title != blank %} aria-labelledby="bz-plp-group-{{ id }}"{% endif %}>
+  {%- if title != blank -%}
   <div class="plp-group-head">
     {%- assign accent = title | split: ' ' | last -%}
     {%- case title -%}
@@ -9,6 +10,7 @@
     <h2 id="bz-plp-group-{{ id }}">{{ title | slice: 0, prefix_size | escape }}<em>{{ accent | escape }}</em></h2>
     <span>{{ count }} {% if count == 1 %}prodotto{% else %}prodotti{% endif %}{% if shown < count %}, {{ shown }} in anteprima{% endif %}</span>
   </div>
+  {%- endif -%}
   <div class="pgrid bz-catalog-grid">{{ cards }}</div>
   {%- if child_url != blank -%}
     <a class="text-link plp-group-link" href="{{ child_url | escape }}" aria-label="Vedi tutto: {{ title | escape }}">Vedi tutto</a>

@@ -8,7 +8,8 @@
           {%- if group.featured_image -%}
             {{ group.featured_image | image_url: width: 640 | image_tag: alt: '', widths: '300, 480, 640', sizes: '(min-width: 1024px) 300px, (min-width: 360px) 45vw, 90vw', loading: 'lazy' }}
           {%- endif -%}
-          <span>{{ group.title | escape }}</span>
+          {%- capture group_label -%}{% render 'bz-collection-label', handle: handle, title: group.title %}{%- endcapture -%}
+          <span>{{ group_label | strip | escape }}</span>
           {% render 'bz-icon', name: 'arrow_forward', icon_class: 'bz-main-collections__arrow' %}
         </a>
       </li>

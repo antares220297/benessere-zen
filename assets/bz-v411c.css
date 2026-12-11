@@ -181,7 +181,7 @@
 .bz-scope .crumbs a:hover{color:var(--ivory);text-decoration:underline;text-underline-offset:3px}
 .bz-scope .crumbs [aria-current]{color:var(--ivory)}
 .plp .plp-head-row{display:flex;flex-direction:column;align-items:flex-start;gap:16px 48px;margin-top:clamp(10px,1.2vw,16px)}
-.plp .plp-head h1{font-size:clamp(38px,4.4vw,66px);line-height:1.02}
+.plp .plp-head h1{font-size:clamp(38px,4.4vw,66px);line-height:1.02;max-width:100%;overflow-wrap:anywhere}
 .plp .plp-intro{max-width:38.46em;text-align:left;text-wrap:pretty}
 .plp .plp-intro p{margin:0;font-size:15px}
 .plp .plp-intro-copy p + p{margin-top:16px}
@@ -327,7 +327,7 @@ body.locked{overflow:hidden}
 }
 .plp .filter-option input[type=checkbox]:disabled { opacity: 0.5; }
 .plp .filter-option small{color:var(--bz-text-3)}
-.plp .filter-group-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:var(--bz-control-h);padding:0 10px;border-radius:4px;text-align:start;color:inherit}
+.plp .filter-group-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:var(--bz-control-h);padding:8px 10px;border-radius:4px;text-align:start;color:inherit;white-space:normal;overflow-wrap:anywhere}
 .plp .filter-group-option small{color:var(--bz-text-3)}
 .plp .filter-group-option:hover,.plp .filter-group-option[aria-pressed=true]{background:var(--card2)}
 .plp .filter-group-option[aria-pressed=true]{color:var(--ivory);box-shadow:inset 2px 0 var(--gold)}
@@ -1591,6 +1591,7 @@ main.bz-page-home > .shopify-section:has(> .category-row) + .shopify-section:has
 .bz-header-section .mobile-content .bz-menu-top { justify-content: space-between; min-height: 56px; font: 400 22px/1.2 var(--serif); }
 .bz-header-section .mobile-content .bz-menu-top svg { width: 24px; height: 24px; }
 .bz-header-section .mobile-content .bz-menu-sub { padding: 0 0 12px 12px; }
+.bz-header-section .mobile-content .bz-menu-sub a { display: flex; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .bz-header-section .mobile-content .bz-menu-sub li + li { margin-top: 4px; }
 .bz-header-section .mobile-content .bz-menu-sub .bz-menu-sub3 a {
   display: flex;
@@ -1890,6 +1891,7 @@ body:has(.bz-footer-area #newsletter) main:is(.bz-page-home,.bz-page-ayurveda) {
 }
 .plp .bz-grouped-plp .plp-group-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 12px;
   margin-bottom: 16px;
@@ -1898,6 +1900,9 @@ body:has(.bz-footer-area #newsletter) main:is(.bz-page-home,.bz-page-ayurveda) {
 }
 html .bz-scope.plp .bz-grouped-plp .plp-group-head h2 {
   margin: 0;
+  min-width: 0;
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
   font: italic 400 24px/1.2 "IM Fell English", Georgia, serif !important;
   color: #eee7db !important;
   letter-spacing: 0;
