@@ -231,12 +231,13 @@
       assign memberships = product.collections | map: 'handle'
       if priority_membership
         for position in keyword_priority
+          assign position = position | plus: 0
           assign index = position | minus: 1
           assign fields = rows[index] | split: '|'
           assign handles = fields[1] | split: ','
           for handle in handles
             if handle != blank and memberships contains handle
-              assign key = position
+              assign key = position | plus: 0
               break
             endif
           endfor
@@ -268,6 +269,7 @@
       if key == 0 and product.type != 'Mala'
         assign title = product.title | downcase | append: ' '
         for position in keyword_priority
+          assign position = position | plus: 0
           assign index = position | minus: 1
           if departments and department_urls[index] == blank
             continue
@@ -276,7 +278,7 @@
           assign keywords = fields[2] | split: ','
           for keyword in keywords
             if keyword != blank and title contains keyword
-              assign key = index | plus: 1
+              assign key = index | plus: 0 | plus: 1
               break
             endif
           endfor
