@@ -1,7 +1,7 @@
 {%- comment -%}
   Map rows are label | child handles | Italian title fragments, or label | family for incense collections.
   A product is placed once: child-collection membership wins, most specific handle first, then title keywords.
-  On the gifts hub, rows marked @ take their heading from that collection's title.
+  Hub extras use product.collections only (handle and title). They never call collections[handle].
   Output is group count, visible card count, chips and sections, in that order.
 {%- endcomment -%}
 {%- liquid
@@ -47,8 +47,10 @@
       assign keyword_priority = '4,1,2,3'
     when 'oggettistica-e-idee-regalo'
       assign priority_membership = true
-      assign map = "Statue e statuette|statuette|statuett,statua;Lampade di Sale|lampade-di-sale|lampada di sale,lampada al sale,lampade di sale;Candele e Porta Candele|candele-e-brucia-candele|portacandel,porta candel,candela,candele,lumini;Essenze e Brucia Essenze|essenze-e-brucia-essenze,roll-on-ai-fiori-di-bach|porta essenze,fragranza,bach,brucia essenz;Diffusori e Spray per Ambienti|diffusori-per-ambienti|diffusore botanico,diffusore a bastoncini,diffusore d'eritrea,spray per ambienti,profumo vapo;Carta d'Eritrea|carta-deritrea|eritrea,deritrea;Incensi e Brucia Incensi|incensi-e-brucia-incensi,incensi-e-brucia-incensi-1,smudge-e-paolo-santo,brucia-incensi-a-riflusso-e-coni-a-riflusso,brucia-incensi-e-incensi-a-mattoncino|incens,smudge,palo santo;Cuscini per il Benessere|cuscini-per-il-benessere|cuscino;Mala Tibetani|mala-tibetani|mala ;@|bracciali|;@|ciondoli|;@|gemese|;@|pendoli|;@|collane-e-braccialetti|;@|ambra-baltica|;@|pietre-grezze|;@|pietre-burattate|;@|tazze|;@|te-tisane|;@|scatole-porta-gioielli|;@|gioielli-con-pietre|;@|saponi-naturali-ayurvedici|;@|saponi-naturali|;@|profumi-in-olio|;@|roll-on-viso-e-corpo|;@|cosmetica|;@|cosmesi-corpo|;@|prodotti-per-capelli|;@|cura-della-persona|;@|portacandele|;@|balsamo-labbra|;@|sali-da-bagno|;@|deodoranti|;@|ayurveda|"
-      assign keyword_priority = '6,8,2,9,5,4,3,1,7,15,12,20,16,18,30,31,32,33,22,10,11,13,17,19,23,14,24,25,26,27,28,29,21,34'
+      assign map = "Statue e statuette|statuette|statuett,statua;Lampade di Sale|lampade-di-sale|lampada di sale,lampada al sale,lampade di sale;Candele e Porta Candele|candele-e-brucia-candele|portacandel,porta candel,candela,candele,lumini;Essenze e Brucia Essenze|essenze-e-brucia-essenze,roll-on-ai-fiori-di-bach|porta essenze,fragranza,bach,brucia essenz;Diffusori e Spray per Ambienti|diffusori-per-ambienti|diffusore botanico,diffusore a bastoncini,diffusore d'eritrea,spray per ambienti,profumo vapo;Carta d'Eritrea|carta-deritrea|eritrea,deritrea;Incensi e Brucia Incensi|incensi-e-brucia-incensi,incensi-e-brucia-incensi-1,smudge-e-paolo-santo,brucia-incensi-a-riflusso-e-coni-a-riflusso,brucia-incensi-e-incensi-a-mattoncino|incens,smudge,palo santo;Cuscini per il Benessere|cuscini-per-il-benessere|cuscino;Mala Tibetani|mala-tibetani|mala "
+      assign keyword_priority = '6,8,2,9,5,4,3,1,7'
+      assign extra_priority = 'ambra-baltica,gemese,scatole-porta-gioielli,pietre-grezze,tazze,portacandele,balsamo-labbra,sali-da-bagno,deodoranti,saponi-naturali-ayurvedici,bracciali,ciondoli,pendoli,pietre-burattate,te-tisane,saponi-naturali,collane-e-braccialetti,profumi-in-olio,roll-on-viso-e-corpo,cosmetica,cosmesi-corpo,prodotti-per-capelli,cura-della-persona,gioielli-con-pietre,ayurveda'
+      assign extra_display = 'bracciali,ciondoli,gemese,pendoli,collane-e-braccialetti,ambra-baltica,pietre-grezze,pietre-burattate,tazze,te-tisane,scatole-porta-gioielli,gioielli-con-pietre,saponi-naturali-ayurvedici,saponi-naturali,profumi-in-olio,roll-on-viso-e-corpo,cosmetica,cosmesi-corpo,prodotti-per-capelli,cura-della-persona,portacandele,balsamo-labbra,sali-da-bagno,deodoranti,ayurveda'
     else
       assign family_priority = true
       assign map = 'Contorno occhi||contorno occhi;Detergenti||detergent,struc;Tonici||tonic;Sieri||siero,sieri;Maschere||mascher;Scrub||scrub,esfoliant;Balsami||balsam;Saponi||sapon;Creme||crema,creme;Oli||olio,oli ;Candele||candela,candele;Incensi e smudge||incens,smudge,palo santo;Tazze||tazza,tazze;Tè e tisane||tè,tisan,infuso'
@@ -69,6 +71,10 @@
   assign rows = map | split: ';'
   assign row_count = rows.size
   assign keyword_priority = keyword_priority | split: ','
+  if extra_priority != blank
+    assign extra_priority = extra_priority | split: ','
+    assign extra_display = extra_display | split: ','
+  endif
   if keyword_priority == empty
     assign default_priority = ''
     for row in rows
@@ -102,6 +108,7 @@
   endif
   assign visible_count = 0
   assign assignments = ''
+  assign extra_picks = ''
 -%}
 
 {%- if products.size >= 10 -%}
@@ -288,9 +295,21 @@
         endif
       endfor
     endif
+    assign extra_pick = ''
+    if key == 0 and departments and extra_priority != blank
+      assign memberships = product.collections | map: 'handle'
+      for extra_handle in extra_priority
+        if memberships contains extra_handle
+          assign extra_pick = extra_handle
+          break
+        endif
+      endfor
+    endif
     assign assignments = assignments | append: key
+    assign extra_picks = extra_picks | append: extra_pick
     unless forloop.last
       assign assignments = assignments | append: ','
+      assign extra_picks = extra_picks | append: ','
     endunless
   -%}
 {%- endfor -%}
@@ -305,6 +324,8 @@
   assign other_key = last_key | plus: 1
 -%}
 {%- if populated_groups >= 2 or collection.handle == 'collane-e-braccialetti' and populated_groups == 1 and assignments.first != '0' -%}
+{%- assign headed = 0 -%}
+{%- assign extra_list = extra_picks | split: ',' -%}
 {%- capture chips -%}{%- endcapture -%}
 {%- capture groups -%}
   {%- for position in (1..other_key) -%}
@@ -319,6 +340,11 @@
     {%- capture cards -%}
       {%- for assignment in assignments -%}
         {%- if assignment == key -%}
+          {%- assign skip_extra = false -%}
+          {%- if key == '0' and extra_list[forloop.index0] != blank -%}
+            {%- assign skip_extra = true -%}
+          {%- endif -%}
+          {%- unless skip_extra -%}
           {%- assign count = count | plus: 1 -%}
           {%- if departments == false or key == '0' or shown < 12 -%}
             {%- assign shown = shown | plus: 1 -%}
@@ -338,6 +364,7 @@
             -%}
             {% render 'bz-product-card', card: card, style: 'plp', name_mode: name_mode %}
           {%- endif -%}
+          {%- endunless -%}
         {%- endif -%}
       {%- endfor -%}
     {%- endcapture -%}
@@ -352,10 +379,6 @@
           assign index = position | minus: 1
           assign fields = rows[index] | split: '|'
           assign label = fields.first
-          if label == '@'
-            assign title_handle = fields[1] | split: ',' | first
-            assign label = collections[title_handle].title | strip
-          endif
           if label == 'Incensi' or by_family and fields[1] == 'incensi'
             assign anchor = 'gruppo-incensi'
           endif
@@ -368,6 +391,7 @@
         endif
       -%}
       {%- if label != blank -%}
+        {%- assign headed = headed | plus: 1 -%}
         {%- capture chip -%}
           <button class="filter-group-option" type="button" data-bz-chip="{{ key }}" data-count="{{ shown }}" aria-pressed="false">{{ label | escape }} <small>{{ count }}</small></button>
         {%- endcapture -%}
@@ -376,6 +400,50 @@
       {% render 'bz-collection-group', id: key, title: label, count: count, shown: shown, cards: cards, child_url: child_url, anchor: anchor %}
     {%- endif -%}
   {%- endfor -%}
+  {%- if departments and extra_display != blank -%}
+    {%- for extra_handle in extra_display -%}
+      {%- assign extra_count = 0 -%}
+      {%- assign extra_shown = 0 -%}
+      {%- capture extra_cards -%}
+        {%- for pick in extra_list -%}
+          {%- if pick == extra_handle -%}
+            {%- assign extra_count = extra_count | plus: 1 -%}
+            {%- if extra_shown < 12 -%}
+              {%- assign extra_shown = extra_shown | plus: 1 -%}
+              {%- assign card = products[forloop.index0] -%}
+              {% render 'bz-product-card', card: card, style: 'plp' %}
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if extra_count > 0 -%}
+        {%- assign extra_title = '' -%}
+        {%- assign extra_url = '' -%}
+        {%- for pick in extra_list -%}
+          {%- if pick == extra_handle and extra_title == blank -%}
+            {%- assign card = products[forloop.index0] -%}
+            {%- for col in card.collections -%}
+              {%- if col.handle == extra_handle -%}
+                {%- assign extra_title = col.title | strip -%}
+                {%- assign extra_url = col.url -%}
+                {%- break -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if extra_title != blank -%}
+          {%- assign headed = headed | plus: 1 -%}
+          {%- assign visible_count = visible_count | plus: extra_shown -%}
+          {%- capture chip -%}
+            <button class="filter-group-option" type="button" data-bz-chip="{{ extra_handle | escape }}" data-count="{{ extra_shown }}" aria-pressed="false">{{ extra_title | escape }} <small>{{ extra_count }}</small></button>
+          {%- endcapture -%}
+          {%- assign chips = chips | append: chip -%}
+          {% render 'bz-collection-group', id: extra_handle, title: extra_title, count: extra_count, shown: extra_shown, cards: extra_cards, child_url: extra_url %}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+<!-- bz-groups: {{ headed }} -->
 {%- endcapture -%}
 {{- populated_groups -}}<!--BZ:GROUPS-->{{- visible_count -}}<!--BZ:GROUPS-->{{- chips -}}<!--BZ:GROUPS-->{{- groups -}}
 {%- endif -%}
