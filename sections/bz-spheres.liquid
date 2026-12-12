@@ -4,6 +4,8 @@
     {%- if coll == blank or coll.title == blank -%}
       {%- assign coll = collections['pietre-burattate'] -%}
     {%- endif -%}
+    {%- capture sphere_live -%}{% render 'bz-collection-live', collection: coll %}{%- endcapture -%}
+    {%- if sphere_live contains 'hide' -%}{%- continue -%}{%- endif -%}
     {%- assign image_coll = block.settings.image_collection | default: coll -%}
     {%- assign sphere_image = block.settings.image | default: image_coll.image | default: image_coll.products.first.featured_image -%}
     <a href="{{ coll.url | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>

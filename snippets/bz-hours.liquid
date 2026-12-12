@@ -97,6 +97,7 @@
       {%- endfor -%}
     </tbody>
   </table>
+  <p class="shop-hours-note">{{ note | escape }}</p>
 {%- elsif part == 'footer' -%}
   Orari: {{ footer_line | strip }}
 {%- else -%}

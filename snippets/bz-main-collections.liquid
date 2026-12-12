@@ -2,7 +2,8 @@
 <ul class="bz-main-collections" role="list">
   {%- for handle in handles -%}
     {%- assign group = collections[handle] -%}
-    {%- if group != blank -%}
+    {%- capture group_live -%}{% render 'bz-collection-live', collection: group %}{%- endcapture -%}
+    {%- if group != blank and group_live contains 'live' -%}
       <li>
         <a href="{{ group.url }}">
           {%- if group.featured_image -%}

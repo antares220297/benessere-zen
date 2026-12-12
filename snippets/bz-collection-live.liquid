@@ -1,0 +1,22 @@
+{%- comment -%}
+  Collezione con almeno un pezzo disponibile.
+  Sopra 50 prodotti resta visibile. Parametri: collection oppure handle.
+  Stampa live oppure hide.
+{%- endcomment -%}
+{%- liquid
+  assign live_collection = collection
+  if live_collection == blank and handle != blank
+    assign live_collection = collections[handle]
+  endif
+  assign live_state = 'live'
+  if live_collection != blank and live_collection.all_products_count <= 50
+    assign live_state = 'hide'
+    for live_product in live_collection.products
+      if live_product.available
+        assign live_state = 'live'
+        break
+      endif
+    endfor
+  endif
+-%}
+{{- live_state -}}

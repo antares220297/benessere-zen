@@ -160,7 +160,7 @@
       {%- elsif intro != blank -%}
         <p>{{ intro | escape }}</p>
       {%- endif -%}
-      {%- unless bz_nuovi_arrivi -%}<p class="plp-count"><span data-total{% if grouped %} aria-live="polite" aria-atomic="true"{% endif %}>{{ visible_total }}</span> pezzi</p>{%- endunless -%}
+      {%- unless bz_nuovi_arrivi -%}<p class="plp-count"><span data-total{% if grouped %} aria-live="polite" aria-atomic="true"{% endif %}>{{ visible_total }}</span> {% if visible_total == 1 %}pezzo{% else %}pezzi{% endif %}</p>{%- endunless -%}
     </div>
   </div>
 </section>
@@ -170,11 +170,13 @@
     {% render 'bz-hub-departments' %}
   </section>
 {%- else -%}
+{%- unless grouped or hub -%}{%- assign per_page = 24 -%}{%- endunless -%}
 {%- paginate collection.products by per_page -%}
   <form method="get" action="{{ collection.url }}">
     {%- if grouped -%}
       <input type="hidden" name="tipo" disabled>
     {%- endif -%}
+    {% render 'bz-format-pills', collection: collection %}
     <section class="plp-controls" aria-label="Filtra e ordina">
       <div class="toolbar">
         <button class="tool-btn" type="button" data-filters-open aria-haspopup="dialog" aria-controls="filters-{{ section.id }}" aria-expanded="false">
@@ -290,7 +292,10 @@
       <div class="more-track" aria-hidden="true"><span data-bar style="transform:scaleX({{ ratio }})"></span></div>
       {%- endunless -%}
       {%- if paginate.next -%}
-        <a class="btn outline"{% if collection.products_count <= 250 %} data-load{% endif %} href="{{ paginate.next.url }}">Carica altri</a>
+        {%- assign more_left = total | minus: shown -%}
+        {%- assign more_step = 24 -%}
+        {%- if more_left < more_step -%}{%- assign more_step = more_left -%}{%- endif -%}
+        <a class="bb-btn bb-btn--secondary bz-more"{% if collection.products_count <= 250 %} data-load{% endif %} href="{{ paginate.next.url }}">Mostra altri {{ more_step }} pezzi</a>
       {%- endif -%}
     </div>
     {%- endif -%}
@@ -303,6 +308,9 @@
 {%- if grouped -%}
   <script src="{{ 'bz-collection-groups.js' | asset_url }}" defer></script>
 {%- endif -%}
+{%- unless hub -%}
+  <script src="{{ 'bz-formats.js' | asset_url }}" defer></script>
+{%- endunless -%}
 {%- if intro_rest != blank and hide_department_copy == false -%}
   <section class="plp-guide" aria-label="Guida della collezione">
     <div class="plp-guide-copy">{{ intro_rest }}</div>

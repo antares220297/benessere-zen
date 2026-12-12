@@ -1,7 +1,7 @@
 <div class="bz-cart-line-actions">
   <div class="bz-cart-line-quantity" role="group" aria-label="Quantità: {{ item_name | escape }}">
     <button type="button" data-cart-delta="-1" aria-label="Diminuisci quantità: {{ item_name | escape }}"{% if item.quantity <= 1 %} disabled{% endif %}>−</button>
-    <output aria-label="Quantità: {{ item_name | escape }}">{{ item.quantity }}</output>
+    <input class="bz-cart-line-qty" type="text" inputmode="numeric" pattern="[0-9]*" value="{{ item.quantity }}" data-cart-qty aria-label="Quantità: {{ item_name | escape }}">
     <button type="button" data-cart-delta="1" aria-label="Aumenta quantità: {{ item_name | escape }}">+</button>
   </div>
   <button type="button" class="bz-cart-line-remove" data-cart-remove aria-label="Rimuovi {{ item_name | escape }}">Rimuovi</button>

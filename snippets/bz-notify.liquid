@@ -1,0 +1,63 @@
+{%- comment -%}
+  Avviso di rientro senza app. Il form clienti iscrive anche alla newsletter:
+  la riga di consenso lo dice. Tag: avvisami, avvisami:handle.
+{%- endcomment -%}
+<div class="bz-notify" data-bz-notify>
+  {%- form 'customer', id: 'bz-notify' -%}
+    <input type="hidden" name="contact[tags]" value="avvisami, avvisami:{{ product.handle }}">
+    <label class="bz-notify__label" for="bz-notify-email-{{ product.id }}">Avvisami quando torna</label>
+    <div class="bz-notify__row">
+      <input class="bz-notify__email" id="bz-notify-email-{{ product.id }}" type="email" name="contact[email]" autocomplete="email" placeholder="La tua email" required aria-describedby="bz-notify-error-{{ product.id }}">
+      <button class="bb-btn bb-btn--primary" type="submit">Avvisami</button>
+    </div>
+    <p class="bz-notify__error" id="bz-notify-error-{{ product.id }}" role="alert" hidden></p>
+    <p class="bz-notify__consent">{{ 'bz.notify.consent' | t }}</p>
+    <p class="bz-notify__help">Una sola email, solo per questo pezzo.</p>
+  {%- endform -%}
+  <p class="bz-notify__ok" role="status" hidden>
+    {% render 'bz-icon', name: 'check', icon_class: 'bz-notify__check' %}
+    <span>Fatto. Ti scriviamo appena torna.</span>
+  </p>
+</div>
+<script>
+  (function () {
+    var root = document.currentScript.previousElementSibling;
+    if (!root || root.dataset.bzNotifyBound) return;
+    root.dataset.bzNotifyBound = '1';
+    var form = root.querySelector('form');
+    var error = root.querySelector('.bz-notify__error');
+    var ok = root.querySelector('.bz-notify__ok');
+    var email = root.querySelector('input[type="email"]');
+    if (!form || !email) return;
+    email.setAttribute('aria-describedby', error.id);
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      error.hidden = true;
+      error.textContent = '';
+      if (!email.checkValidity()) {
+        error.textContent = 'Controlla l’email: sembra incompleta.';
+        error.hidden = false;
+        return;
+      }
+      form.setAttribute('aria-busy', 'true');
+      fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin'
+      }).then(function (response) {
+        if (!response.ok) throw new Error('send');
+        return response.json().catch(function () { return {}; });
+      }).then(function (payload) {
+        if (payload && (payload.errors || payload.error)) throw new Error('send');
+        form.hidden = true;
+        ok.hidden = false;
+      }).catch(function () {
+        error.textContent = 'Non siamo riusciti a inviarla. Riprova tra poco.';
+        error.hidden = false;
+      }).finally(function () {
+        form.removeAttribute('aria-busy');
+      });
+    });
+  })();
+</script>

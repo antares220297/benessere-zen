@@ -39,12 +39,19 @@
     };
   }
 
+  function rowTagged(input) {
+    return input.closest('.bz-pick__row')?.dataset.tagged === '1';
+  }
+
   function state(root) {
-    const inputs = [...root.querySelectorAll('.bz-pick__input:not(:disabled)')];
+    const inputs = [...root.querySelectorAll('.bz-pick__row:not([hidden]) .bz-pick__input:not(:disabled)')];
     const checked = inputs.filter(input => input.checked);
     const full = checked.reduce((sum, input) => sum + Number(input.closest('.bz-pick__row').dataset.price), 0);
-    const discount = checked.length === 3;
-    return { checked, full, discount, canDiscount: inputs.length === 3, sum: discount ? Math.round(full * 0.9) : full };
+    const min = Number(root.dataset.discountMin || 0);
+    const allow = root.dataset.bundleDiscount === 'on';
+    const poolTagged = min > 0 && inputs.length >= min && inputs.every(rowTagged);
+    const discount = allow && poolTagged && checked.length >= min && checked.every(rowTagged);
+    return { checked, full, discount, canDiscount: allow && poolTagged, sum: discount ? Math.round(full * 0.9) : full };
   }
 
   function paint(root, announce = false, animate = true) {
@@ -99,7 +106,8 @@
     });
     let feedbackTimer;
     cta.addEventListener('click', async () => {
-      const { checked, bundleVariant } = pick.selection();
+      const selection = pick.selection();
+      const { checked, bundleVariant } = selection;
       const count = checked.length;
       if (!count || pick.busy) return;
       options.interact?.();
@@ -109,10 +117,14 @@
         quantity: 1,
         ...(properties && Object.keys(properties).length ? { properties } : {})
       }));
+      const setId = root.dataset.bzSet || root.closest('[data-bz-set]')?.dataset.bzSet;
       if (!bundleVariant && count === 3) {
         const ids = items.map(item => item.id).sort((a, b) => a - b);
         const ritualProperties = { ...properties, _bz_rituale: 'r-' + ids.join('-'), _bz_rituale_n: '3' };
         items.forEach(item => { item.properties = ritualProperties; });
+      }
+      if (setId) {
+        items.forEach(item => { item.properties = { ...(item.properties || {}), _bz_set: setId }; });
       }
 
       clearTimeout(feedbackTimer);
@@ -126,9 +138,19 @@
       let error = addError;
       try {
         ok = await window.bzAddRitualItems(items);
+        if (!ok && window.bzLastCartError) error = window.bzLastCartError;
+        if (ok && selection.discount && window.BZ?.cart) {
+          const cart = await fetch(window.BZ.cart, { headers: { Accept: 'application/json' } }).then(response => response.json());
+          const ids = new Set(items.map(item => item.id));
+          const lines = (cart.items || []).filter(line => ids.has(line.variant_id));
+          const original = lines.reduce((sum, line) => sum + line.original_line_price, 0);
+          const finalPrice = lines.reduce((sum, line) => sum + line.final_line_price, 0);
+          if (lines.length && finalPrice !== Math.round(original * 0.9)) console.warn('bz:set-discount-mismatch');
+        }
       } catch {
-        error = pick.requestError;
+        error = window.bzLastCartError || pick.requestError;
       } finally {
+        window.bzLastCartError = '';
         pick.busy = false;
         root.removeAttribute('aria-busy');
       }

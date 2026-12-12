@@ -1,33 +1,26 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "bz_hero": {
       "type": "bz-hero",
-      "settings": {
-        "heading": "Un rituale",
-        "heading_accent": "per il tuo benessere quotidiano",
-        "text": "Bracciali, ciondoli, pietre, candele, cosmesi naturale e molto altro.",
-        "primary_label": "Tutti i gioielli",
-        "primary_link": "/collections/gioielli-con-pietre",
-        "secondary_label": "Ayurveda",
-        "secondary_link": "/collections/ayurveda",
-        "featured_product": "mala-diaspro-rosso-108-perle",
-        "rotation_collection": "gioielli-con-pietre",
-        "slide_2_heading": "Nuovi arrivi",
-        "slide_2_accent": "online",
-        "slide_2_text": "",
-        "slide_2_link": "/collections/all?sort_by=created-descending",
-        "slide_3_link": "/pages/cura-di-se"
-      },
       "blocks": {
         "tile-pietre": {
           "type": "tile",
           "settings": {
             "badge": "Novità",
             "title": "Pietre",
-            "accent": "tascabili",
+            "accent": "da tasca",
             "text": "Burattate e grezze, da tenere vicino.",
             "button_label": "Vedi le pietre",
-            "link": "/collections/pietre-burattate",
+            "link": "#stones",
             "collection": "pietre-burattate",
             "image_alt": "Pietre burattate in una vaschetta, viste da vicino"
           }
@@ -35,14 +28,12 @@
         "tile-regali": {
           "type": "tile",
           "settings": {
-            "title": "Note",
-            "accent": "ayurvediche",
-            "text": "Ambra, patchouli e vaniglia in roll-on da 10 ml.",
-            "button_label": "Scegli il tuo",
-            "link": "/collections/profumi-in-olio",
-            "collection": "profumi-in-olio",
-            "image": "shopify://shop_images/IMG-7643.jpg",
-            "image_alt": "Roll-on di profumo ayurvedico alla vaniglia",
+            "title": "Regali",
+            "accent": "piccoli",
+            "text": "Pietre, ciondoli e scatole in velluto sotto 25 €.",
+            "button_label": "Idee regalo →",
+            "link": "/collections/oggettistica-e-idee-regalo?filter.v.price.lte=24.99",
+            "collection": "oggettistica-e-idee-regalo",
             "image_asset": "bz-hero-regali.jpg"
           }
         }
@@ -50,7 +41,20 @@
       "block_order": [
         "tile-pietre",
         "tile-regali"
-      ]
+      ],
+      "settings": {
+        "heading": "Un rituale",
+        "heading_accent": "da portare addosso",
+        "text": "Ciondoli, pietre, candele e creme naturali.",
+        "primary_label": "Tutti i gioielli",
+        "primary_link": "/collections/gioielli-con-pietre",
+        "secondary_label": "Ayurveda",
+        "secondary_link": "/collections/ayurveda",
+        "featured_product": "mala-diaspro-rosso-108-perle",
+        "rotation_collection": "gioielli-con-pietre",
+        "slide_2_link": "/collections/all?sort_by=created-descending",
+        "slide_3_link": "/pages/cura-di-se"
+      }
     },
     "bz_spheres": {
       "type": "bz-spheres",
@@ -66,16 +70,14 @@
           "type": "sphere",
           "settings": {
             "label": "Bracciali",
-            "collection": "bracciali",
-            "image_collection": "gioielli-con-pietre"
+            "collection": "collane-e-braccialetti"
           }
         },
         "s2": {
           "type": "sphere",
           "settings": {
             "label": "Ciondoli",
-            "collection": "ciondoli",
-            "image_collection": "ciondoli"
+            "collection": "gioielli-con-pietre"
           }
         },
         "s3": {
@@ -88,7 +90,7 @@
         "s4": {
           "type": "sphere",
           "settings": {
-            "label": "Palo santo e smudge",
+            "label": "Palo santo",
             "collection": "smudge-e-paolo-santo"
           }
         },
@@ -96,8 +98,7 @@
           "type": "sphere",
           "settings": {
             "label": "Incensi",
-            "collection": "incensi-e-brucia-incensi-1",
-            "image": "shopify://shop_images/FullSizeRender_96290843-b2c5-4e10-a693-057b92d4b174.jpg"
+            "collection": "incensi-e-brucia-incensi"
           }
         },
         "s6": {
@@ -110,7 +111,7 @@
         "s7": {
           "type": "sphere",
           "settings": {
-            "label": "Porta oggetti",
+            "label": "Portagioielli",
             "collection": "scatole-porta-gioielli"
           }
         }
@@ -124,22 +125,22 @@
         "s5",
         "s6",
         "s7"
-      ]
+      ],
+      "settings": {}
     },
     "bz_tarocchi": {
       "type": "bz-tarocchi",
-      "settings": {},
       "blocks": {
         "senti-agitazione": {
           "type": "card",
           "settings": {
             "deck": "senti",
             "slug": "agitazione",
-            "title": "Agita­zione\ne rabbia",
-            "motto": "Quando tutto corre troppo",
+            "title": "Agitazione\ne rabbia",
             "stone_1": "Ametista",
             "stone_2": "Howlite",
             "stone_3": "Rodonite",
+            "motto": "Quando tutto corre troppo",
             "collection_handle": "senti-agitazione"
           }
         },
@@ -149,10 +150,10 @@
             "deck": "senti",
             "slug": "tristezza",
             "title": "Tristezza e\npoco slancio",
-            "motto": "Quando la luce sembra poca",
             "stone_1": "Citrino",
             "stone_2": "Ambra",
             "stone_3": "Calcite arancione",
+            "motto": "Quando la luce sembra poca",
             "collection_handle": "senti-tristezza"
           }
         },
@@ -162,10 +163,10 @@
             "deck": "senti",
             "slug": "paura",
             "title": "Paura",
-            "motto": "Terra sotto i piedi",
             "stone_1": "Quarzo fumé",
             "stone_2": "Ematite",
             "stone_3": "Malachite",
+            "motto": "Terra sotto i piedi",
             "collection_handle": "senti-paura"
           }
         },
@@ -174,11 +175,11 @@
           "settings": {
             "deck": "senti",
             "slug": "confusione",
-            "title": "Confu­sione",
-            "motto": "Pensieri da mettere in fila",
+            "title": "Confusione",
             "stone_1": "Cristallo di rocca",
             "stone_2": "Cianite blu",
             "stone_3": "Calcite blu",
+            "motto": "Pensieri da mettere in fila",
             "collection_handle": "senti-confusione"
           }
         },
@@ -187,11 +188,11 @@
           "settings": {
             "deck": "senti",
             "slug": "insicurezza",
-            "title": "Insicu­rezza",
-            "motto": "Quando dubiti di te",
+            "title": "Insicurezza",
             "stone_1": "Diaspro giallo",
             "stone_2": "Calcite miele",
             "stone_3": "Septaria",
+            "motto": "Quando dubiti di te",
             "collection_handle": "senti-insicurezza"
           }
         },
@@ -201,10 +202,10 @@
             "deck": "senti",
             "slug": "blocco",
             "title": "Senso\ndi blocco",
-            "motto": "Quando tutto sembra fermo",
             "stone_1": "Ossidiana neve",
             "stone_2": "Unakite",
             "stone_3": "Avventurina arancione",
+            "motto": "Quando tutto sembra fermo",
             "collection_handle": "senti-blocco"
           }
         },
@@ -214,10 +215,10 @@
             "deck": "desideri",
             "slug": "amore",
             "title": "Amore",
-            "motto": "La carta del cuore",
             "stone_1": "Quarzo rosa",
             "stone_2": "Kunzite",
             "stone_3": "Smeraldo",
+            "motto": "La carta del cuore",
             "collection_handle": "desiderio-amore"
           }
         },
@@ -226,11 +227,11 @@
           "settings": {
             "deck": "desideri",
             "slug": "abbondanza",
-            "title": "Abbon­danza",
-            "motto": "Un gesto di buon auspicio",
+            "title": "Abbondanza",
             "stone_1": "Pirite",
             "stone_2": "Avventurina verde",
             "stone_3": "Giada",
+            "motto": "Un gesto di buon auspicio",
             "collection_handle": "desiderio-abbondanza"
           }
         },
@@ -240,10 +241,10 @@
             "deck": "desideri",
             "slug": "gioia",
             "title": "Gioia",
-            "motto": "Il colore del sole",
             "stone_1": "Pietra del sole",
             "stone_2": "Opale giallo",
             "stone_3": "Calcite gialla",
+            "motto": "Il colore del sole",
             "collection_handle": "desiderio-gioia"
           }
         },
@@ -252,11 +253,11 @@
           "settings": {
             "deck": "desideri",
             "slug": "protezione",
-            "title": "Prote­zione",
-            "motto": "Amuleti antichi da portare",
+            "title": "Protezione",
             "stone_1": "Tormalina nera",
             "stone_2": "Ossidiana nera",
             "stone_3": "Onice nero",
+            "motto": "Amuleti antichi da portare",
             "collection_handle": "desiderio-protezione"
           }
         },
@@ -265,11 +266,11 @@
           "settings": {
             "deck": "desideri",
             "slug": "serenita",
-            "title": "Sere­nità",
-            "motto": "Un angolo di pace",
+            "title": "Serenità",
             "stone_1": "Amazzonite",
             "stone_2": "Angelite",
             "stone_3": "Crisocolla",
+            "motto": "Un angolo di pace",
             "collection_handle": "desiderio-serenita"
           }
         },
@@ -278,11 +279,11 @@
           "settings": {
             "deck": "desideri",
             "slug": "concentrazione",
-            "title": "Concen­trazione",
-            "motto": "A mente lucida",
+            "title": "Concentrazione",
             "stone_1": "Fluorite",
             "stone_2": "Sodalite",
             "stone_3": "Occhio di falco",
+            "motto": "A mente lucida",
             "collection_handle": "desiderio-concentrazione"
           }
         },
@@ -292,10 +293,10 @@
             "deck": "desideri",
             "slug": "coraggio",
             "title": "Coraggio",
-            "motto": "Il passo che rimandi",
             "stone_1": "Occhio di tigre",
             "stone_2": "Corniola",
             "stone_3": "Diaspro rosso",
+            "motto": "Il passo che rimandi",
             "collection_handle": "desiderio-coraggio"
           }
         },
@@ -304,11 +305,11 @@
           "settings": {
             "deck": "desideri",
             "slug": "comunicazione",
-            "title": "Comuni­cazione",
-            "motto": "Le pietre della parola",
+            "title": "Comunicazione",
             "stone_1": "Lapislazzuli",
             "stone_2": "Acquamarina",
             "stone_3": "Calcedonio",
+            "motto": "Le pietre della parola",
             "collection_handle": "desiderio-comunicazione"
           }
         },
@@ -317,11 +318,11 @@
           "settings": {
             "deck": "desideri",
             "slug": "intuizione",
-            "title": "Intui­zione",
-            "motto": "La voce dell'anima",
+            "title": "Intuizione",
             "stone_1": "Labradorite",
             "stone_2": "Pietra di luna",
             "stone_3": "Ametista",
+            "motto": "La voce dell'anima",
             "collection_handle": "desiderio-intuizione"
           }
         },
@@ -330,11 +331,11 @@
           "settings": {
             "deck": "desideri",
             "slug": "purificazione",
-            "title": "Purifi­cazione",
-            "motto": "Per fare spazio in casa",
+            "title": "Purificazione",
             "stone_1": "Selenite",
             "stone_2": "Cristallo di rocca",
             "stone_3": "Quarzo latteo",
+            "motto": "Per fare spazio in casa",
             "collection_handle": "desiderio-purificazione"
           }
         }
@@ -356,47 +357,104 @@
         "desideri-comunicazione",
         "desideri-intuizione",
         "desideri-purificazione"
-      ]
+      ],
+      "settings": {}
+    },
+    "bz_picked": {
+      "type": "bz-picked",
+      "blocks": {
+        "tab-scelti": {
+          "type": "list",
+          "settings": {
+            "label": "Più scelti",
+            "products": [
+              "lumini-luna-crescente-set-da-5",
+              "acquamarina",
+              "pietre-burattate-amazzonite",
+              "amazzonite",
+              "pietre-burattate-ametista-1"
+            ]
+          }
+        },
+        "tab-novita": {
+          "type": "list",
+          "settings": {
+            "label": "Novità",
+            "products": [
+              "epidoto-4-varianti",
+              "pietra-di-luna-arcobaleno-4-varianti-1",
+              "giada",
+              "kunzite",
+              "opale-blu"
+            ]
+          }
+        },
+        "tab-ultimi": {
+          "type": "list",
+          "settings": {
+            "label": "Ultimi pezzi",
+            "products": [
+              "ciondolo-quarzo-rosa-cuore",
+              "ciondolo-ala-angelo-cristallo-di-rocca",
+              "ciondolo-ala-angelo-quarzo-rosa",
+              "braccialetto-con-apatite",
+              "braccialetto-con-amazzonite"
+            ]
+          }
+        }
+      },
+      "block_order": [
+        "tab-scelti",
+        "tab-novita",
+        "tab-ultimi"
+      ],
+      "settings": {
+        "heading": "I più",
+        "heading_accent": "scelti",
+        "link_label": "Vedi tutto",
+        "link": "/collections/all",
+        "limit": 5
+      }
     },
     "bz_ritual": {
       "type": "bz-home-ritual",
-      "settings": {
-        "bundle_discount": true
-      },
       "blocks": {
         "set-0": {
           "type": "set",
           "settings": {
             "label": "Intuizione",
-            "caption": "",
-            "image_asset": "bz-rituale-serenita.jpg",
+            "caption": "Ametista da tenere vicino o portare addosso.",
+            "set_id": "intuizione",
             "bundle_product": "set-rituale-serenita",
             "product_1": "ametista",
-            "product_2": "braccialetto-in-labradorite-ohm",
-            "product_3": "ciondolo-in-pietra-di-luna-bianca-grezza"
+            "product_2": "braccialetto-ametista-avventurina-cristallo-di-rocca-om",
+            "product_3": "ciondolo-ametista-cuore"
           }
         },
         "set-1": {
           "type": "set",
           "settings": {
             "label": "Coraggio",
-            "caption": "",
+            "set_id": "coraggio",
+            "caption": "Le venature calde dell’occhio di tigre.",
             "image_asset": "bz-rituale-coraggio.jpg",
             "bundle_product": "set-rituale-coraggio",
             "product_1": "pietre-burattate-corniola",
-            "product_2": "mala-braccialetto-elastico-con-pietra-occhio-di-tigre-coraggio-iniziativa",
-            "product_3": "ciondolo-in-pietra-diaspro-rosso"
+            "product_2": "occhio-di-tigre",
+            "product_3": "mala-braccialetto-elastico-con-pietra-occhio-di-tigre-coraggio-iniziativa"
           }
         },
         "set-2": {
           "type": "set",
           "settings": {
             "label": "Protezione",
-            "caption": "",
+            "set_id": "protezione",
+            "caption": "Pietre scure, da mettere insieme.",
             "image_asset": "bz-rituale-protezione.jpg",
             "bundle_product": "set-rituale-protezione",
             "product_1": "tormalina-nera-grezza",
-            "product_2": "braccialetto-con-hematite",
+            "product_2": "bracciale-tormalina-nera-elastico",
+            "product_2_alt": "bracciale-shungite-elastico-6mm",
             "product_3": "ciondolo-larme-obsideinne-noire"
           }
         },
@@ -404,36 +462,42 @@
           "type": "set",
           "settings": {
             "label": "Amore",
-            "caption": "",
+            "set_id": "amore",
+            "caption": "Il quarzo rosa, in tre forme.",
             "image_asset": "bz-rituale-affetti.jpg",
             "bundle_product": "set-rituale-affetti",
             "product_1": "quarzo-rosa",
-            "product_2": "braccialetto-con-kunzite",
-            "product_3": "ciondolo-cuore-rodonite"
+            "product_2": "braccialetto-gold-quarzo-rosa-e-rodonite",
+            "product_2_alt": "braccialetto-quarzo-rosa-e-quarzo-fragola-cuore",
+            "product_3": "ciondolo-in-quarzo-rosa-con-gancio"
           }
         },
         "set-4": {
           "type": "set",
           "settings": {
             "label": "Comunicazione",
-            "caption": "",
+            "set_id": "comunicazione",
+            "caption": "Il blu del lapislazzuli, al collo e al polso.",
             "image_asset": "bz-rituale-concentrazione.jpg",
             "bundle_product": "set-rituale-concentrazione",
             "product_1": "lapislazzuli",
-            "product_2": "mala-braccialetto-elastico-con-sodalite-verita-pensieri-chiari",
-            "product_3": "ciondolo-pietra-calcedonio"
+            "product_2": "braccialetto-lapis-lazuli",
+            "product_3": "ciondolo-a-cuore-in-lapislazzuli"
           }
         },
         "set-5": {
           "type": "set",
           "settings": {
-            "label": "Serenità",
-            "caption": "",
+            "label": "Sera",
+            "set_id": "serenita",
+            "caption": "Ametista e una candela alla lavanda.",
             "image_asset": "bz-rituale-sera.jpg",
             "bundle_product": "set-rituale-sera",
             "product_1": "pietre-burattate-ametista-1",
-            "product_2": "braccialetto-pierre-de-lune-blanche",
-            "product_3": "acquamarina"
+            "product_2": "bracciale-ametista-naturale",
+            "product_2_alt": "bracciale-cristallo-rocca-ametista-fiore-della-vita",
+            "product_3": "candela-profumata-in-cera-di-soia-chakra-ajna-lavanda-tierra",
+            "product_3_alt": "candela-profumata-in-cera-di-soia-chakra-ajna-lavanda"
           }
         }
       },
@@ -444,257 +508,252 @@
         "set-3",
         "set-4",
         "set-5"
-      ]
+      ],
+      "settings": {
+        "bundle_discount": true
+      }
     },
-      "bz_cielo": {
-        "type": "bz-cielo",
-        "blocks": {
-          "gennaio": {
-            "type": "month",
-            "settings": {
-              "month": "1",
-              "stone": "Granato",
-              "note": "Il granato è nel bracciale; accanto, il diaspro rosso, dello stesso colore.",
-              "early": "Il granato è nel bracciale, insieme al diaspro rosso dello stesso colore. Per la tradizione il Capricorno è la terra di montagna, tenace: a lui il patchouli.",
-              "late": "Il granato è nel bracciale, insieme al diaspro rosso dello stesso colore. Si dice che l’Acquario sia l’aria che guarda lontano: per lui lavanda e palo santo.",
-              "st": "pietre-burattate-diaspro-rosso",
-              "st_name": "Diaspro rosso burattato",
-              "j": "bracciale-granato-quarzo-rosa-cuore",
-              "j_name": "Bracciale con granato"
-            }
-          },
-          "febbraio": {
-            "type": "month",
-            "settings": {
-              "month": "2",
-              "stone": "Ametista",
-              "note": "",
-              "early": "Si dice che l’Acquario sia l’aria che guarda lontano. Per lui, la lavanda con una nota di palo santo.",
-              "late": "I Pesci chiudono il giro dei segni e, si dice, sono l’acqua che sogna. Per loro, gelsomino e oud.",
-              "st": "pietre-burattate-ametista-1",
-              "st_name": "Ametista burattata",
-              "j": "bracciale-ametista-naturale",
-              "j_name": "Bracciale con ametista"
-            }
-          },
-          "marzo": {
-            "type": "month",
-            "settings": {
-              "month": "3",
-              "stone": "Acquamarina",
-              "note": "",
-              "early": "I Pesci chiudono il giro dei segni e, si dice, sono l’acqua che sogna. Per loro, gelsomino e oud.",
-              "late": "Nella tradizione l’Ariete apre il giro dei segni: è il fuoco che parte. Per lui, incenso e mirra.",
-              "st": "acquamarina",
-              "st_name": "Acquamarina grezza",
-              "j": "ciondolo-in-acquamarina-grezza",
-              "j_name": "Ciondolo acquamarina"
-            }
-          },
-          "aprile": {
-            "type": "month",
-            "settings": {
-              "month": "4",
-              "stone": "Diamante",
-              "note": "Ad aprile la tradizione affianca al diamante il cristallo di rocca.",
-              "early": "Ad aprile la tradizione affianca al diamante il cristallo di rocca, e all’Ariete, fuoco che apre il giro dei segni, incenso e mirra.",
-              "late": "Ad aprile la tradizione affianca al diamante il cristallo di rocca, e al Toro, terra che ama le cose buone e lente, il patchouli.",
-              "st": "pietre-burattate-cristallo-di-rocca",
-              "st_name": "Cristallo burattato",
-              "j": "ciondolo-cristallo-di-rocca-grezzo",
-              "j_name": "Ciondolo cristallo grezzo"
-            }
-          },
-          "maggio": {
-            "type": "month",
-            "settings": {
-              "month": "5",
-              "stone": "Smeraldo",
-              "note": "Lo smeraldo è nel ciondolo; accanto, l’avventurina verde.",
-              "early": "Lo smeraldo è nel ciondolo, insieme all’avventurina verde. Si dice che il Toro sia la terra che ama le cose buone e lente: il patchouli, intenso, gli somiglia.",
-              "late": "Lo smeraldo è nel ciondolo, insieme all’avventurina verde. Nella tradizione i Gemelli sono l’aria che si muove e chiacchiera: per loro, lavanda e palo santo.",
-              "st": "pietre-burattate-avventurina",
-              "st_name": "Avventurina burattata",
-              "j": "ciondolo-di-smeraldo-forato",
-              "j_name": "Ciondolo con smeraldo"
-            }
-          },
-          "giugno": {
-            "type": "month",
-            "settings": {
-              "month": "6",
-              "stone": "Perla",
-              "note": "A giugno la tradizione affianca alla perla la pietra di luna.",
-              "early": "A giugno la tradizione affianca alla perla la pietra di luna, e ai Gemelli, aria che si muove e chiacchiera, lavanda e palo santo.",
-              "late": "A giugno la tradizione affianca alla perla la pietra di luna, e al Cancro, segno della Luna e della casa, gelsomino e oud.",
-              "st": "pietra-di-luna-arcobaleno-4-varianti-1",
-              "st_name": "Pietra di luna arcobaleno",
-              "j": "braccialetto-pierre-de-lune-blanche",
-              "j_name": "Bracciale pietra di luna"
-            }
-          },
-          "luglio": {
-            "type": "month",
-            "settings": {
-              "month": "7",
-              "stone": "Rubino",
-              "note": "A luglio la tradizione affianca al rubino la corniola.",
-              "early": "A luglio la tradizione affianca al rubino la corniola, e al Cancro, segno della Luna e della casa, gelsomino e oud.",
-              "late": "A luglio la tradizione affianca al rubino la corniola, e al Leone, segno del Sole, la resina calda di incenso e mirra.",
-              "st": "pietre-burattate-corniola",
-              "st_name": "Corniola burattata",
-              "j": "braccialetto-con-perle-di-rubino-zoisite",
-              "j_name": "Bracciale rubino zoisite"
-            }
-          },
-          "agosto": {
-            "type": "month",
-            "settings": {
-              "month": "8",
-              "stone": "Peridoto",
-              "note": "Nel corredo giada e prehnite, scelte per il verde del peridoto.",
-              "early": "Nel corredo giada e prehnite, scelte per il verde del peridoto. Nella tradizione il Leone è il segno del Sole: al suo fuoco si dà la resina calda di incenso e mirra.",
-              "late": "Nel corredo giada e prehnite, scelte per il verde del peridoto. Si dice che la Vergine sia la terra del raccolto, paziente e precisa: per lei, il patchouli.",
-              "st": "giada",
-              "st_name": "Giada grezza",
-              "j": "braccialetto-prehnite",
-              "j_name": "Bracciale con prehnite"
-            }
-          },
-          "settembre": {
-            "type": "month",
-            "settings": {
-              "month": "9",
-              "stone": "Zaffiro",
-              "note": "Accanto allo zaffiro, settembre ha anche il lapislazzuli.",
-              "early": "Accanto allo zaffiro, settembre ha anche il lapislazzuli. Si dice che la Vergine sia la terra del raccolto, paziente e precisa: per lei, il patchouli.",
-              "late": "Accanto allo zaffiro, settembre ha anche il lapislazzuli. C’è chi vede nella Bilancia l’aria che cerca equilibrio: per lei, la candela a lavanda e palo santo.",
-              "st": "lapislazzuli",
-              "st_name": "Lapislazzuli grezzo",
-              "j": "ciondolo-in-lapis-lazuli",
-              "j_name": "Ciondolo in lapislazzuli"
-            }
-          },
-          "ottobre": {
-            "type": "month",
-            "settings": {
-              "month": "10",
-              "stone": "Opale",
-              "note": "",
-              "early": "C’è chi vede nella Bilancia l’aria che cerca equilibrio. Per lei, la candela a lavanda e palo santo.",
-              "late": "Si dice che lo Scorpione sia l’acqua profonda, quella che non si vede. Per lui, l’oud con il gelsomino.",
-              "st": "opale-blu",
-              "st_name": "Opale blu grezzo",
-              "j": "braccialetto-oplae-jaune",
-              "j_name": "Bracciale opale giallo"
-            }
-          },
-          "novembre": {
-            "type": "month",
-            "settings": {
-              "month": "11",
-              "stone": "Topazio",
-              "note": "A novembre la tradizione affianca al topazio il citrino.",
-              "early": "A novembre la tradizione affianca al topazio il citrino, e allo Scorpione, acqua profonda che non si vede, l’oud con il gelsomino.",
-              "late": "A novembre la tradizione affianca al topazio il citrino, e al Sagittario, fuoco che viaggia lontano, incenso e mirra.",
-              "st": "pietre-burattate-quarzo-citrino",
-              "st_name": "Citrino burattato",
-              "j": "braccialetto-citrine-naturelle",
-              "j_name": "Bracciale con citrino"
-            }
-          },
-          "dicembre": {
-            "type": "month",
-            "settings": {
-              "month": "12",
-              "stone": "Turchese",
-              "note": "A dicembre la tradizione affianca al turchese il lapislazzuli.",
-              "early": "A dicembre la tradizione affianca al turchese il lapislazzuli, e al Sagittario, fuoco che viaggia lontano, incenso e mirra.",
-              "late": "A dicembre la tradizione affianca al turchese il lapislazzuli, e al Capricorno, terra di montagna e tenace, il patchouli.",
-              "st": "pietre-burattate-lapislazzuli",
-              "st_name": "Lapislazzuli burattato",
-              "j": "ciondolo-a-cuore-in-lapislazzuli",
-              "j_name": "Cuore in lapislazzuli"
-            }
-          },
-          "fuoco": {
-            "type": "element",
-            "settings": {
-              "element": "fuoco",
-              "product": "stamford-premium-bastoncini-di-incenso-incenso-e-mirra",
-              "short_name": "Incenso e mirra"
-            }
-          },
-          "terra": {
-            "type": "element",
-            "settings": {
-              "element": "terra",
-              "product": "bastoncini-incenso-stamford-premium-patchouli",
-              "short_name": "Incenso al patchouli"
-            }
-          },
-          "aria": {
-            "type": "element",
-            "settings": {
-              "element": "aria",
-              "product": "candela-intenti-purifying-moon",
-              "short_name": "Candela Purifying Moon"
-            }
-          },
-          "acqua": {
-            "type": "element",
-            "settings": {
-              "element": "acqua",
-              "product": "candela-intenti-divine-goddess",
-              "short_name": "Candela Divine Goddess"
-            }
+    "bz_cielo": {
+      "type": "bz-cielo",
+      "blocks": {
+        "gennaio": {
+          "type": "month",
+          "settings": {
+            "month": "1",
+            "stone": "Granato",
+            "note": "Il granato è nel bracciale; accanto, il diaspro rosso, dello stesso colore.",
+            "early": "Il granato è nel bracciale, insieme al diaspro rosso dello stesso colore. Per la tradizione il Capricorno è la terra di montagna, tenace: a lui il patchouli.",
+            "late": "Il granato è nel bracciale, insieme al diaspro rosso dello stesso colore. Si dice che l’Acquario sia l’aria che guarda lontano: per lui lavanda e palo santo.",
+            "st": "pietre-burattate-diaspro-rosso",
+            "st_name": "Diaspro rosso burattato",
+            "j": "bracciale-granato-quarzo-rosa-cuore",
+            "j_name": "Bracciale con granato"
           }
         },
-        "block_order": [
-          "gennaio",
-          "febbraio",
-          "marzo",
-          "aprile",
-          "maggio",
-          "giugno",
-          "luglio",
-          "agosto",
-          "settembre",
-          "ottobre",
-          "novembre",
-          "dicembre",
-          "fuoco",
-          "terra",
-          "aria",
-          "acqua"
-        ],
-        "settings": {
-          "signs": "[{\"n\":\"Capricorno\",\"m\":12,\"d\":22,\"el\":\"terra\",\"pietre\":\"granato e rubino\",\"g\":\"♑\",\"fr\":\"Per la tradizione il Capricorno è la terra di montagna, tenace. Nel suo corredo c’è il patchouli.\"},{\"n\":\"Acquario\",\"m\":1,\"d\":20,\"el\":\"aria\",\"pietre\":\"ametista e granato\",\"g\":\"♒\",\"fr\":\"Si dice che l’Acquario sia l’aria che guarda lontano. Per lui, la lavanda con una nota di palo santo.\"},{\"n\":\"Pesci\",\"m\":2,\"d\":19,\"el\":\"acqua\",\"pietre\":\"acquamarina e ametista\",\"g\":\"♓\",\"fr\":\"I Pesci chiudono il giro dei segni e, si dice, sono l’acqua che sogna. Per loro, gelsomino e oud.\"},{\"n\":\"Ariete\",\"m\":3,\"d\":21,\"el\":\"fuoco\",\"pietre\":\"diamante ed eliotropio\",\"g\":\"♈\",\"fr\":\"Nella tradizione l’Ariete apre il giro dei segni: è il fuoco che parte. Per lui, incenso e mirra.\"},{\"n\":\"Toro\",\"m\":4,\"d\":20,\"el\":\"terra\",\"pietre\":\"smeraldo e zaffiro\",\"g\":\"♉\",\"fr\":\"Si dice che il Toro sia la terra che ama le cose buone e lente. Il patchouli, intenso, gli somiglia.\"},{\"n\":\"Gemelli\",\"m\":5,\"d\":21,\"el\":\"aria\",\"pietre\":\"perla e agata\",\"g\":\"♊\",\"fr\":\"Nella tradizione i Gemelli sono l’aria che si muove e chiacchiera: per loro, lavanda e palo santo.\"},{\"n\":\"Cancro\",\"m\":6,\"d\":21,\"el\":\"acqua\",\"pietre\":\"rubino e smeraldo\",\"g\":\"♋\",\"fr\":\"Per la tradizione il Cancro è il segno della Luna e della casa. Accanto a lui, gelsomino e oud.\"},{\"n\":\"Leone\",\"m\":7,\"d\":23,\"el\":\"fuoco\",\"pietre\":\"peridoto e onice\",\"g\":\"♌\",\"fr\":\"Nella tradizione il Leone è il segno del Sole. Al suo fuoco si dà la resina calda di incenso e mirra.\"},{\"n\":\"Vergine\",\"m\":8,\"d\":23,\"el\":\"terra\",\"pietre\":\"zaffiro e corniola\",\"g\":\"♍\",\"fr\":\"Si dice che la Vergine sia la terra del raccolto, paziente e precisa. Per lei, un profumo di patchouli.\"},{\"n\":\"Bilancia\",\"m\":9,\"d\":23,\"el\":\"aria\",\"pietre\":\"opale e crisolito\",\"g\":\"♎\",\"fr\":\"C’è chi vede nella Bilancia l’aria che cerca equilibrio. Per lei, la candela a lavanda e palo santo.\"},{\"n\":\"Scorpione\",\"m\":10,\"d\":23,\"el\":\"acqua\",\"pietre\":\"topazio e berillo\",\"g\":\"♏\",\"fr\":\"Si dice che lo Scorpione sia l’acqua profonda, quella che non si vede. Per lui, l’oud con il gelsomino.\"},{\"n\":\"Sagittario\",\"m\":11,\"d\":22,\"el\":\"fuoco\",\"pietre\":\"turchese e topazio\",\"g\":\"♐\",\"fr\":\"Nella tradizione il Sagittario è il fuoco che viaggia lontano. Con lui, incenso e mirra.\"}]"
+        "febbraio": {
+          "type": "month",
+          "settings": {
+            "month": "2",
+            "stone": "Ametista",
+            "note": "",
+            "early": "Si dice che l’Acquario sia l’aria che guarda lontano. Per lui, la lavanda con una nota di palo santo.",
+            "late": "I Pesci chiudono il giro dei segni e, si dice, sono l’acqua che sogna. Per loro, gelsomino e oud.",
+            "st": "pietre-burattate-ametista-1",
+            "st_name": "Ametista burattata",
+            "j": "bracciale-ametista-naturale",
+            "j_name": "Bracciale con ametista"
+          }
+        },
+        "marzo": {
+          "type": "month",
+          "settings": {
+            "month": "3",
+            "stone": "Acquamarina",
+            "note": "",
+            "early": "I Pesci chiudono il giro dei segni e, si dice, sono l’acqua che sogna. Per loro, gelsomino e oud.",
+            "late": "Nella tradizione l’Ariete apre il giro dei segni: è il fuoco che parte. Per lui, incenso e mirra.",
+            "st": "acquamarina",
+            "st_name": "Acquamarina grezza",
+            "j": "ciondolo-in-acquamarina-grezza",
+            "j_name": "Ciondolo acquamarina"
+          }
+        },
+        "aprile": {
+          "type": "month",
+          "settings": {
+            "month": "4",
+            "stone": "Diamante",
+            "note": "Ad aprile la tradizione affianca al diamante il cristallo di rocca.",
+            "early": "Ad aprile la tradizione affianca al diamante il cristallo di rocca, e all’Ariete, fuoco che apre il giro dei segni, incenso e mirra.",
+            "late": "Ad aprile la tradizione affianca al diamante il cristallo di rocca, e al Toro, terra che ama le cose buone e lente, il patchouli.",
+            "st": "pietre-burattate-cristallo-di-rocca",
+            "st_name": "Cristallo burattato",
+            "j": "ciondolo-cristallo-di-rocca-grezzo",
+            "j_name": "Ciondolo cristallo grezzo"
+          }
+        },
+        "maggio": {
+          "type": "month",
+          "settings": {
+            "month": "5",
+            "stone": "Smeraldo",
+            "note": "Lo smeraldo è nel ciondolo; accanto, l’avventurina verde.",
+            "early": "Lo smeraldo è nel ciondolo, insieme all’avventurina verde. Si dice che il Toro sia la terra che ama le cose buone e lente: il patchouli, intenso, gli somiglia.",
+            "late": "Lo smeraldo è nel ciondolo, insieme all’avventurina verde. Nella tradizione i Gemelli sono l’aria che si muove e chiacchiera: per loro, lavanda e palo santo.",
+            "st": "pietre-burattate-avventurina",
+            "st_name": "Avventurina burattata",
+            "j": "ciondolo-di-smeraldo-forato",
+            "j_name": "Ciondolo con smeraldo"
+          }
+        },
+        "giugno": {
+          "type": "month",
+          "settings": {
+            "month": "6",
+            "stone": "Perla",
+            "note": "A giugno la tradizione affianca alla perla la pietra di luna.",
+            "early": "A giugno la tradizione affianca alla perla la pietra di luna, e ai Gemelli, aria che si muove e chiacchiera, lavanda e palo santo.",
+            "late": "A giugno la tradizione affianca alla perla la pietra di luna, e al Cancro, segno della Luna e della casa, gelsomino e oud.",
+            "st": "pietra-di-luna-arcobaleno-4-varianti-1",
+            "st_name": "Pietra di luna arcobaleno",
+            "j": "braccialetto-pierre-de-lune-blanche",
+            "j_name": "Bracciale pietra di luna"
+          }
+        },
+        "luglio": {
+          "type": "month",
+          "settings": {
+            "month": "7",
+            "stone": "Rubino",
+            "note": "A luglio la tradizione affianca al rubino la corniola.",
+            "early": "A luglio la tradizione affianca al rubino la corniola, e al Cancro, segno della Luna e della casa, gelsomino e oud.",
+            "late": "A luglio la tradizione affianca al rubino la corniola, e al Leone, segno del Sole, la resina calda di incenso e mirra.",
+            "st": "pietre-burattate-corniola",
+            "st_name": "Corniola burattata",
+            "j": "braccialetto-con-perle-di-rubino-zoisite",
+            "j_name": "Bracciale rubino zoisite"
+          }
+        },
+        "agosto": {
+          "type": "month",
+          "settings": {
+            "month": "8",
+            "stone": "Peridoto",
+            "note": "Nel corredo giada e prehnite, scelte per il verde del peridoto.",
+            "early": "Nel corredo giada e prehnite, scelte per il verde del peridoto. Nella tradizione il Leone è il segno del Sole: al suo fuoco si dà la resina calda di incenso e mirra.",
+            "late": "Nel corredo giada e prehnite, scelte per il verde del peridoto. Si dice che la Vergine sia la terra del raccolto, paziente e precisa: per lei, il patchouli.",
+            "st": "giada",
+            "st_name": "Giada grezza",
+            "j": "braccialetto-prehnite",
+            "j_name": "Bracciale con prehnite"
+          }
+        },
+        "settembre": {
+          "type": "month",
+          "settings": {
+            "month": "9",
+            "stone": "Zaffiro",
+            "note": "Accanto allo zaffiro, settembre ha anche il lapislazzuli.",
+            "early": "Accanto allo zaffiro, settembre ha anche il lapislazzuli. Si dice che la Vergine sia la terra del raccolto, paziente e precisa: per lei, il patchouli.",
+            "late": "Accanto allo zaffiro, settembre ha anche il lapislazzuli. C’è chi vede nella Bilancia l’aria che cerca equilibrio: per lei, la candela a lavanda e palo santo.",
+            "st": "lapislazzuli",
+            "st_name": "Lapislazzuli grezzo",
+            "j": "ciondolo-in-lapis-lazuli",
+            "j_name": "Ciondolo in lapislazzuli"
+          }
+        },
+        "ottobre": {
+          "type": "month",
+          "settings": {
+            "month": "10",
+            "stone": "Opale",
+            "note": "",
+            "early": "C’è chi vede nella Bilancia l’aria che cerca equilibrio. Per lei, la candela a lavanda e palo santo.",
+            "late": "Si dice che lo Scorpione sia l’acqua profonda, quella che non si vede. Per lui, l’oud con il gelsomino.",
+            "st": "opale-blu",
+            "st_name": "Opale blu grezzo",
+            "j": "braccialetto-oplae-jaune",
+            "j_name": "Bracciale opale giallo"
+          }
+        },
+        "novembre": {
+          "type": "month",
+          "settings": {
+            "month": "11",
+            "stone": "Topazio",
+            "note": "A novembre la tradizione affianca al topazio il citrino.",
+            "early": "A novembre la tradizione affianca al topazio il citrino, e allo Scorpione, acqua profonda che non si vede, l’oud con il gelsomino.",
+            "late": "A novembre la tradizione affianca al topazio il citrino, e al Sagittario, fuoco che viaggia lontano, incenso e mirra.",
+            "st": "pietre-burattate-quarzo-citrino",
+            "st_name": "Citrino burattato",
+            "j": "braccialetto-citrine-naturelle",
+            "j_name": "Bracciale con citrino"
+          }
+        },
+        "dicembre": {
+          "type": "month",
+          "settings": {
+            "month": "12",
+            "stone": "Turchese",
+            "note": "A dicembre la tradizione affianca al turchese il lapislazzuli.",
+            "early": "A dicembre la tradizione affianca al turchese il lapislazzuli, e al Sagittario, fuoco che viaggia lontano, incenso e mirra.",
+            "late": "A dicembre la tradizione affianca al turchese il lapislazzuli, e al Capricorno, terra di montagna e tenace, il patchouli.",
+            "st": "pietre-burattate-lapislazzuli",
+            "st_name": "Lapislazzuli burattato",
+            "j": "ciondolo-a-cuore-in-lapislazzuli",
+            "j_name": "Cuore in lapislazzuli"
+          }
+        },
+        "fuoco": {
+          "type": "element",
+          "settings": {
+            "element": "fuoco",
+            "product": "stamford-premium-bastoncini-di-incenso-incenso-e-mirra",
+            "short_name": "Incenso e mirra"
+          }
+        },
+        "terra": {
+          "type": "element",
+          "settings": {
+            "element": "terra",
+            "product": "bastoncini-incenso-stamford-premium-patchouli",
+            "short_name": "Incenso al patchouli"
+          }
+        },
+        "aria": {
+          "type": "element",
+          "settings": {
+            "element": "aria",
+            "product": "candela-intenti-purifying-moon",
+            "short_name": "Candela Purifying Moon"
+          }
+        },
+        "acqua": {
+          "type": "element",
+          "settings": {
+            "element": "acqua",
+            "product": "candela-intenti-divine-goddess",
+            "short_name": "Candela Divine Goddess"
+          }
         }
       },
+      "block_order": [
+        "gennaio",
+        "febbraio",
+        "marzo",
+        "aprile",
+        "maggio",
+        "giugno",
+        "luglio",
+        "agosto",
+        "settembre",
+        "ottobre",
+        "novembre",
+        "dicembre",
+        "fuoco",
+        "terra",
+        "aria",
+        "acqua"
+      ],
+      "settings": {
+        "signs": "[{\"n\":\"Capricorno\",\"m\":12,\"d\":22,\"el\":\"terra\",\"pietre\":\"granato e rubino\",\"g\":\"♑\",\"fr\":\"Per la tradizione il Capricorno è la terra di montagna, tenace. Nel suo corredo c’è il patchouli.\"},{\"n\":\"Acquario\",\"m\":1,\"d\":20,\"el\":\"aria\",\"pietre\":\"ametista e granato\",\"g\":\"♒\",\"fr\":\"Si dice che l’Acquario sia l’aria che guarda lontano. Per lui, la lavanda con una nota di palo santo.\"},{\"n\":\"Pesci\",\"m\":2,\"d\":19,\"el\":\"acqua\",\"pietre\":\"acquamarina e ametista\",\"g\":\"♓\",\"fr\":\"I Pesci chiudono il giro dei segni e, si dice, sono l’acqua che sogna. Per loro, gelsomino e oud.\"},{\"n\":\"Ariete\",\"m\":3,\"d\":21,\"el\":\"fuoco\",\"pietre\":\"diamante ed eliotropio\",\"g\":\"♈\",\"fr\":\"Nella tradizione l’Ariete apre il giro dei segni: è il fuoco che parte. Per lui, incenso e mirra.\"},{\"n\":\"Toro\",\"m\":4,\"d\":20,\"el\":\"terra\",\"pietre\":\"smeraldo e zaffiro\",\"g\":\"♉\",\"fr\":\"Si dice che il Toro sia la terra che ama le cose buone e lente. Il patchouli, intenso, gli somiglia.\"},{\"n\":\"Gemelli\",\"m\":5,\"d\":21,\"el\":\"aria\",\"pietre\":\"perla e agata\",\"g\":\"♊\",\"fr\":\"Nella tradizione i Gemelli sono l’aria che si muove e chiacchiera: per loro, lavanda e palo santo.\"},{\"n\":\"Cancro\",\"m\":6,\"d\":21,\"el\":\"acqua\",\"pietre\":\"rubino e smeraldo\",\"g\":\"♋\",\"fr\":\"Per la tradizione il Cancro è il segno della Luna e della casa. Accanto a lui, gelsomino e oud.\"},{\"n\":\"Leone\",\"m\":7,\"d\":23,\"el\":\"fuoco\",\"pietre\":\"peridoto e onice\",\"g\":\"♌\",\"fr\":\"Nella tradizione il Leone è il segno del Sole. Al suo fuoco si dà la resina calda di incenso e mirra.\"},{\"n\":\"Vergine\",\"m\":8,\"d\":23,\"el\":\"terra\",\"pietre\":\"zaffiro e corniola\",\"g\":\"♍\",\"fr\":\"Si dice che la Vergine sia la terra del raccolto, paziente e precisa. Per lei, un profumo di patchouli.\"},{\"n\":\"Bilancia\",\"m\":9,\"d\":23,\"el\":\"aria\",\"pietre\":\"opale e crisolito\",\"g\":\"♎\",\"fr\":\"C’è chi vede nella Bilancia l’aria che cerca equilibrio. Per lei, la candela a lavanda e palo santo.\"},{\"n\":\"Scorpione\",\"m\":10,\"d\":23,\"el\":\"acqua\",\"pietre\":\"topazio e berillo\",\"g\":\"♏\",\"fr\":\"Si dice che lo Scorpione sia l’acqua profonda, quella che non si vede. Per lui, l’oud con il gelsomino.\"},{\"n\":\"Sagittario\",\"m\":11,\"d\":22,\"el\":\"fuoco\",\"pietre\":\"turchese e topazio\",\"g\":\"♐\",\"fr\":\"Nella tradizione il Sagittario è il fuoco che viaggia lontano. Con lui, incenso e mirra.\"}]"
+      }
+    },
     "bz_officina": {
       "type": "bz-officina",
-      "settings": {
-        "heading": "Rituali del",
-        "heading_accent": "corpo"
-      },
       "blocks": {
         "olio": {
           "type": "chapter",
           "settings": {
-            "label": "Oli",
+            "label": "Olio",
             "collection": "profumi-in-olio",
             "products": [
               "olio-profumato-ayurveda-ambra",
               "olio-profumato-ayurveda-vaniglia",
-              "olio-profumato-naturale-sandalwood-10-ml",
-              "olio-profumato-naturale-oudh-10-ml",
-              "olio-profumato-naturale-opium-10-ml",
-              "roll-on-mix-oli-essenziali-hop-hare-la-luna"
+              "olio-profumato-naturale-sandalwood-10-ml"
             ],
             "veil": "#3a281c",
-            "caption": "Si mettono sui polsi, sul collo e dietro le orecchie, e restano sulla pelle per tutto il giorno.",
-            "cta": "Vedi tutti gli oli",
+            "caption": "Si lascia sui polsi, e resta sulla pelle per tutta la sera.",
             "alt": "Un contagocce lascia cadere una goccia d'olio sul palmo di una mano",
             "scene": "officina-scena-olio.webp"
           }
@@ -702,17 +761,15 @@
         "bagno": {
           "type": "chapter",
           "settings": {
-            "label": "Sali da bagno",
+            "label": "Bagno",
             "collection": "sali-da-bagno",
             "products": [
               "mix-sali-himalayani-500g-relax",
               "mix-sali-himalayani-500g-detox",
-              "sali-da-bagno-eucalipto-zenzero-e-pepe-nero-350-gr",
-              "mix-sali-himalayani-500g-rivitalizzante"
+              "sali-da-bagno-raffreddore-influenza-350g"
             ],
             "veil": "#1e272c",
-            "caption": "Si sciolgono nell'acqua calda per un rituale di benessere",
-            "cta": "Vedi tutti i sali da bagno",
+            "caption": "I sali si sciolgono nell'acqua calda, quando si chiude la porta.",
             "alt": "Una mano versa i sali da una ciotola nell'acqua di una vasca di pietra",
             "scene": "officina-scena-bagno.webp"
           }
@@ -720,19 +777,15 @@
         "candela": {
           "type": "chapter",
           "settings": {
-            "label": "Candele",
+            "label": "Candela",
             "collection": "candele-e-brucia-candele",
             "products": [
-              "candela-ayurvedica-vata-tuberosa-gelsomino-200g",
-              "pitta-aqua-oud-candela-ayurveda",
-              "candela-ayurvedica-kapha-salvia-menta-200g",
-              "candela-ayurvedica-tridosha-lavanda-citronella-200g",
-              "candela-di-soia-profumata-song-of-india-sleep-in-vetro",
-              "candela-di-soia-profumata-song-of-india-relax-in-vetro"
+              "candela-di-soia-profumata-song-of-india-sleep-in-vetro-1",
+              "candela-organic-goodness-rosa-geranio",
+              "candela-profumata-in-cera-di-soia-chakra-sahasrara-oud-e-ambra"
             ],
             "veil": "#3d2a16",
-            "caption": "Si accendono e la stanza cambia profumo.",
-            "cta": "Vedi tutte le candele",
+            "caption": "Si accende e la stanza cambia odore.",
             "alt": "Candela accesa in un bicchiere scuro accanto a due pietre viola",
             "scene": "officina-scena-candela.webp"
           }
@@ -740,19 +793,15 @@
         "sapone": {
           "type": "chapter",
           "settings": {
-            "label": "Saponi",
+            "label": "Sapone",
             "collection": "saponi-naturali-ayurvedici",
             "products": [
               "sapone-curcuma-holy-lama",
               "sapone-yogi-di-holy-lama-alla-rosa",
-              "sapone-yogi-di-holy-lama-alla-lavanda",
-              "holy-lama-sapone-yogi-neem-tulsi",
-              "holy-lama-noce-di-cocco-sapone-kewra",
-              "holy-lama-sapone-vetiver-rainforest"
+              "sapone-yogi-di-holy-lama-alla-lavanda"
             ],
             "veil": "#332415",
-            "caption": "Il gesto di ogni giorno, con oli e spezie.",
-            "cta": "Vedi tutti i saponi",
+            "caption": "Il gesto di ogni mattina, con oli e spezie.",
             "alt": "Una saponetta bagnata su un portasapone in un lavabo di pietra",
             "scene": "officina-scena-sapone.webp"
           }
@@ -760,19 +809,15 @@
         "tisana": {
           "type": "chapter",
           "settings": {
-            "label": "Tè e tisane",
+            "label": "Tisana",
             "collection": "te-e-tisane-ayurvediche",
             "products": [
               "te-yogi-speziato",
               "te-verde-marrakech-e-petali-50gr",
-              "te-nero-pakistano-supremo-50gr",
-              "te-total-relax-50gr",
-              "te-rooibos-relax-50gr",
-              "shoti-maa-magic-box-12-tisane"
+              "te-nero-pakistano-supremo-50gr"
             ],
             "veil": "#2e3121",
-            "caption": "Fai spazio a tè e tisane calde e lascia fuori il resto",
-            "cta": "Vedi tè, tisane e tazze",
+            "caption": "Una tazza calda, quando si ha un momento solo per sé.",
             "alt": "Tazza fumante accanto a bastoncini di cannella",
             "scene": "officina-scena-tisana.webp"
           }
@@ -784,13 +829,14 @@
         "candela",
         "sapone",
         "tisana"
-      ]
+      ],
+      "settings": {
+        "heading": "L'officina del",
+        "heading_accent": "corpo"
+      }
     },
     "bz_store": {
       "type": "bz-store",
-      "settings": {
-        "button_link": "/pages/il-negozio"
-      },
       "blocks": {
         "faq-0": {
           "type": "faq",
@@ -821,7 +867,7 @@
           "settings": {
             "tab": "0",
             "question": "Posso restituire un acquisto?",
-            "answer": "<p>Hai 14 giorni dalla ricezione per recedere. Scrivi a <a href=\"mailto:info@benesserezen.shop\">info@benesserezen.shop</a> con il numero d'ordine: ti rispondiamo con le istruzioni per il reso. Il prodotto deve essere integro, non usato e nella confezione originale. Cosmetici e prodotti per l'igiene che hai aperto non si possono rendere; se sono ancora sigillati, sì. La spedizione del reso è a carico tuo. Ti rimborsiamo il prezzo e anche la spedizione di andata, quella standard, entro 14 giorni da quando ci comunichi il recesso.</p>"
+            "answer": "<p>Sì, entro 14 giorni dalla ricezione, con il pezzo non usato e nel suo imballo originale. Scrivi a <a href=\"mailto:info@benesserezen.shop\">info@benesserezen.shop</a>: se il reso è accettato ti mandiamo le istruzioni. La spedizione del reso è a carico tuo, e il rimborso arriva entro 10 giorni lavorativi dall'approvazione.</p>"
           }
         },
         "faq-4": {
@@ -853,15 +899,7 @@
           "settings": {
             "tab": "1",
             "question": "In cosa posso regalare un gioiello?",
-            "answer": "<p>Nelle nostre <a href=\"/collections/scatole-porta-gioielli\">scatole porta oggetti</a>: in velluto a 18,50&nbsp;€, in legno e pietra a 29,90&nbsp;€.</p>"
-          }
-        },
-        "faq-8": {
-          "type": "faq",
-          "settings": {
-            "tab": "2",
-            "question": "Ricevo la pietra della foto?",
-            "answer": "<p>Ricevi la stessa pietra, nella misura indicata in scheda.</p>"
+            "answer": "<p>Nelle nostre <a href=\"/collections/scatole-porta-gioielli\">scatole porta gioielli</a>: in velluto a 18,50&nbsp;€, in legno e pietra a 29,90&nbsp;€.</p>"
           }
         },
         "faq-9": {
@@ -906,21 +944,33 @@
         "faq-5",
         "faq-6",
         "faq-7",
-        "faq-8",
         "faq-9",
         "faq-10",
         "faq-11",
         "faq-12"
-      ]
+      ],
+      "settings": {
+        "button_link": "/pages/il-negozio"
+      }
+    },
+    "bz_newsletter": {
+      "type": "bz-newsletter",
+      "settings": {
+        "heading": "Novità,",
+        "heading_accent": "via email",
+        "note": "Ti scriviamo quando arrivano pietre nuove o tornano quelle finite."
+      }
     }
   },
   "order": [
     "bz_hero",
     "bz_spheres",
     "bz_tarocchi",
+    "bz_picked",
     "bz_ritual",
     "bz_cielo",
     "bz_officina",
-    "bz_store"
+    "bz_store",
+    "bz_newsletter"
   ]
 }

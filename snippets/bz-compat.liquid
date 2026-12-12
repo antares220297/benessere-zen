@@ -1,0 +1,218 @@
+{%- comment -%}
+  Abbinamento per tag, non per parole nel titolo.
+  Parametri: anchor, candidate. Stampa ok oppure no.
+  Un candidato con tag formato: o uso: passa solo se una regola lo ammette.
+  Coppie candela–portacandela: nessuna, finché non sono confermate.
+{%- endcomment -%}
+{%- liquid
+  assign verdict = 'no'
+  assign blocked = false
+  if anchor == blank or candidate == blank or candidate.id == blank or candidate.id == anchor.id
+    assign blocked = true
+  endif
+
+  assign a_pelle = false
+  assign c_pelle = false
+  assign a_bruciatore = false
+  assign c_bruciatore = false
+  assign a_coni = false
+  assign c_coni = false
+  assign a_mattoncini = false
+  assign c_mattoncini = false
+  assign a_diffusore = false
+  assign c_diffusore = false
+  assign a_essenze = false
+  assign c_essenze = false
+  assign a_vaso = false
+  assign c_vaso = false
+  assign a_stelo = false
+  assign c_stelo = false
+  assign a_porta = false
+  assign c_porta = false
+  assign a_has_rule = false
+  assign c_has_rule = false
+  assign c_exclusive = false
+
+  if anchor.tags contains 'uso:pelle'
+    assign a_pelle = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'uso:pelle'
+    assign c_pelle = true
+    assign c_has_rule = true
+  endif
+  if anchor.tags contains 'formato:bruciatore-riflusso'
+    assign a_bruciatore = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'formato:bruciatore-riflusso'
+    assign c_bruciatore = true
+    assign c_has_rule = true
+    assign c_exclusive = true
+  endif
+  if anchor.tags contains 'formato:coni-riflusso'
+    assign a_coni = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'formato:coni-riflusso'
+    assign c_coni = true
+    assign c_has_rule = true
+    assign c_exclusive = true
+  endif
+  if anchor.tags contains 'formato:mattoncini'
+    assign a_mattoncini = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'formato:mattoncini'
+    assign c_mattoncini = true
+    assign c_has_rule = true
+    assign c_exclusive = true
+  endif
+  if anchor.tags contains 'formato:diffusore-mattoncini'
+    assign a_diffusore = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'formato:diffusore-mattoncini'
+    assign c_diffusore = true
+    assign c_has_rule = true
+    assign c_exclusive = true
+  endif
+  if anchor.tags contains 'formato:brucia-essenze'
+    assign a_essenze = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'formato:brucia-essenze'
+    assign c_essenze = true
+    assign c_has_rule = true
+    assign c_exclusive = true
+  endif
+  if anchor.tags contains 'formato:candela-vaso'
+    assign a_vaso = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'formato:candela-vaso'
+    assign c_vaso = true
+    assign c_has_rule = true
+  endif
+  if anchor.tags contains 'formato:candela-stelo'
+    assign a_stelo = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'formato:candela-stelo'
+    assign c_stelo = true
+    assign c_has_rule = true
+  endif
+  if anchor.tags contains 'formato:portacandela'
+    assign a_porta = true
+    assign a_has_rule = true
+  endif
+  if candidate.tags contains 'formato:portacandela'
+    assign c_porta = true
+    assign c_has_rule = true
+    assign c_exclusive = true
+  endif
+
+  assign a_type = anchor.type | downcase
+  assign c_type = candidate.type | downcase
+  assign a_stone = false
+  assign c_stone = false
+  assign a_oil = false
+  assign c_oil = false
+  assign c_incense = false
+  assign c_candle = false
+  if a_type contains 'pietr' or a_type contains 'gioiell' or a_type contains 'mala' or a_type contains 'braccial' or a_type contains 'ciondol' or a_type contains 'collan' or a_type contains 'pendol'
+    assign a_stone = true
+  endif
+  if c_type contains 'pietr' or c_type contains 'gioiell' or c_type contains 'mala' or c_type contains 'braccial' or c_type contains 'ciondol' or c_type contains 'collan' or c_type contains 'pendol'
+    assign c_stone = true
+  endif
+  if a_type contains 'olio' or a_type contains 'essenz' or a_type contains 'profum' or a_type contains 'fragran'
+    assign a_oil = true
+  endif
+  if c_type contains 'olio' or c_type contains 'essenz' or c_type contains 'profum' or c_type contains 'fragran'
+    assign c_oil = true
+  endif
+  if c_type contains 'incens'
+    assign c_incense = true
+  endif
+  if c_type contains 'candel' or c_vaso or c_stelo
+    assign c_candle = true
+  endif
+
+  if blocked == false and a_pelle
+    if c_pelle
+      assign verdict = 'ok'
+    elsif c_stone and c_exclusive == false and c_vaso == false and c_stelo == false
+      assign verdict = 'ok'
+    endif
+    assign blocked = true
+  endif
+
+  if blocked == false and c_pelle
+    if a_stone and a_has_rule == false
+      assign verdict = 'ok'
+    endif
+    assign blocked = true
+  endif
+
+  if blocked == false and a_bruciatore
+    if c_coni and c_bruciatore == false and c_mattoncini == false and c_diffusore == false
+      assign verdict = 'ok'
+    endif
+    assign blocked = true
+  endif
+  if blocked == false and a_coni
+    if c_bruciatore and c_coni == false and c_mattoncini == false and c_diffusore == false
+      assign verdict = 'ok'
+    endif
+    assign blocked = true
+  endif
+  if blocked == false and a_mattoncini
+    if c_diffusore and c_mattoncini == false and c_coni == false and c_bruciatore == false
+      assign verdict = 'ok'
+    endif
+    assign blocked = true
+  endif
+  if blocked == false and a_diffusore
+    if c_mattoncini and c_diffusore == false and c_coni == false and c_bruciatore == false
+      assign verdict = 'ok'
+    endif
+    assign blocked = true
+  endif
+
+  if blocked == false and a_essenze
+    if c_oil and c_exclusive == false
+      assign verdict = 'ok'
+    endif
+    assign blocked = true
+  endif
+  if blocked == false and c_essenze
+    if a_oil and a_has_rule == false
+      assign verdict = 'ok'
+    endif
+    assign blocked = true
+  endif
+
+  if blocked == false
+    if a_vaso or a_stelo or a_porta or c_porta
+      assign blocked = true
+    endif
+  endif
+
+  if blocked == false and c_exclusive
+    assign blocked = true
+  endif
+
+  if blocked == false and a_has_rule
+    assign blocked = true
+  endif
+
+  if blocked == false and a_has_rule == false and a_stone
+    if c_stone or c_incense or c_candle
+      if c_exclusive == false and c_pelle == false and c_porta == false
+        assign verdict = 'ok'
+      endif
+    endif
+  endif
+-%}
+{{- verdict -}}

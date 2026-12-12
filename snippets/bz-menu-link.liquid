@@ -21,5 +21,17 @@
     render 'bz-collection-label', handle: link_handle, title: label
   endcapture
   assign label = label | strip
+  assign skip_link = false
+  if url contains '/collections/'
+    assign live_handle = url | split: '/collections/' | last | split: '/' | first | split: '?' | first
+    capture live_state
+      render 'bz-collection-live', handle: live_handle
+    endcapture
+    if live_state contains 'hide'
+      assign skip_link = true
+    endif
+  endif
 -%}
+{%- unless skip_link -%}
 <a{% if top %} class="bz-menu-top"{% endif %} href="{{ url | escape }}"{% if active or request.path == url %} aria-current="page"{% endif %}>{{ label | escape }}</a>
+{%- endunless -%}

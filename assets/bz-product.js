@@ -4,6 +4,10 @@
   function init(root) {
     const form = root.querySelector('form.bb-buy');
     if (!form) return;
+    if (root.dataset.soldOut === '1') {
+      form.querySelector('[data-sold-product]')?.addEventListener('click', event => event.preventDefault());
+      return;
+    }
 
     const purchaseTexts = root.querySelector('[data-bz-purchase-texts]');
     if (!purchaseTexts) return;

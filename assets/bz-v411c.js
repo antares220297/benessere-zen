@@ -520,9 +520,9 @@
     abbPending = (async () => {
       try {
         const slot = q('[data-bz-abb-slot]', content);
-        if (!slot || Number(slot.dataset.abbN) >= 3) return;
+        if (!slot || slot.dataset.abbSkip === '1' || Number(slot.dataset.abbN) >= 1 || content.dataset.abbDone === '1') return;
         let best = await fetchAbbSlot(content.dataset.cartSectionId, seed, 'complementary');
-        if (!best || Number(best.dataset.abbN) < 2) {
+        if (!best || Number(best.dataset.abbN) < 1) {
           const related = await fetchAbbSlot(content.dataset.cartSectionId, seed, 'related');
           if (related && (!best || Number(related.dataset.abbN) > Number(best.dataset.abbN))) best = related;
         }
@@ -577,6 +577,8 @@
       return;
     }
     await abbPending;
+    const content = q('[data-cart-content]');
+    if (content) content.dataset.abbDone = '1';
     abbAnnounce('Aggiunto al carrello: ' + name);
     if (!overlay || overlay.hidden) return;
     const buttons = qa('[data-cart-content] .abb__add');
@@ -606,7 +608,7 @@
       const row = active?.closest('[data-cart-line]');
       const restoreFocus = row && surface.contains(row);
       const oldRows = restoreFocus ? qa('[data-cart-line]', surface) : [];
-      const scroll = surface.closest('.drawer') || q('.bz-drawer__scroll', surface);
+      const scroll = q('.cart-scroll', surface) || surface.closest('.drawer') || q('.bz-drawer__scroll', surface);
       const top = scroll?.scrollTop;
       surface.replaceChildren(...update.childNodes);
       if (surface.matches('#CartDrawer')) {
@@ -721,6 +723,8 @@
     clearTimeout(cartCloseTimer);
     overlay.classList.remove('is-open');
     document.body.classList.remove('locked');
+    const content = q('[data-cart-content]');
+    if (content) delete content.dataset.abbDone;
     returnFocus?.focus();
     if (reduced.matches) {
       overlay.hidden = true;
@@ -733,6 +737,36 @@
     drawer?.addEventListener('transitionend', finish, { once: true });
     cartCloseTimer = setTimeout(finish, 300);
   }
+  function cartKeyboard() {
+    const viewport = window.visualViewport;
+    const field = document.activeElement?.matches?.('[data-cart-qty]');
+    const cramped = viewport && viewport.height < window.innerHeight * 0.75;
+    drawer?.classList.toggle('is-kb', Boolean(field && cramped));
+  }
+  window.visualViewport?.addEventListener('resize', cartKeyboard);
+  document.addEventListener('focusin', event => { if (event.target.matches?.('[data-cart-qty]')) cartKeyboard(); });
+  document.addEventListener('focusout', event => { if (event.target.matches?.('[data-cart-qty]')) setTimeout(cartKeyboard, 50); });
+  document.addEventListener('change', event => {
+    const field = event.target.closest?.('[data-cart-qty]');
+    if (!field || cartLinePending) return;
+    const row = field.closest('[data-cart-line]');
+    const surface = row?.closest('[data-cart-section-id]');
+    if (!row || !surface) return;
+    const quantity = Math.max(0, Math.floor(Number(String(field.value).replace(/\D/g, '')) || 0));
+    const key = row.dataset.key;
+    queueCartLine(async () => {
+      const response = await postCart(routes.change, { id: key, quantity }).catch(() => null);
+      if (response?.status === 422) window.bzLastCartError = 'Prodotto non disponibile';
+      try { await clearInvalidRituals(await cartAfterChange(response)); } catch {}
+      await refreshCart().catch(() => {});
+      const error = q('[data-cart-line-error]', findCartLine(q('[data-cart-content]'), key) || undefined);
+      if (response && !response.ok && error) {
+        error.textContent = window.bzLastCartError || 'Prodotto non disponibile';
+        error.hidden = false;
+      }
+      window.bzLastCartError = '';
+    });
+  });
   qa('[data-cart-open]').forEach(button => button.addEventListener('click', openCart));
   qa('[data-cart-close]').forEach(button => button.addEventListener('click', closeCart));
   document.addEventListener('keydown', event => {
@@ -781,6 +815,7 @@
     const payload = returnPayload ? await response.json() : null;
     if (returnPayload && !response.ok && !payload.status) payload.status = response.status;
     if (!ritual && (response.ok || returnPayload)) await refreshCart().catch(() => {});
+    if (response?.status === 422 || payload?.status === 422) window.bzLastCartError = 'Prodotto non disponibile';
     if (!response.ok || payload?.status || payload?.description) return returnPayload ? payload : false;
     if (openDrawer) openCart();
     return returnPayload ? payload : true;
@@ -1011,9 +1046,11 @@
     const checked = inputs.filter(input => input.checked);
     const full = checked.reduce((total, input) => total + Number(input.closest('.bz-pick__row').dataset.price), 0);
     if (homeSetVariants.has(panel)) {
-      const discount = checked.length === 3;
-      const bundleVariant = discount ? homeSetVariants.get(panel) : null;
-      return { checked, bundleVariant, sum: discount ? Math.round(full * 0.9) : full, full, discount, canDiscount: inputs.length === 3 };
+      const allow = panel.closest('[data-bz-ritual]')?.dataset.bundleDiscount !== 'off';
+      const tagged = input => input.closest('.bz-pick__row')?.dataset.tagged === '1';
+      const poolTagged = inputs.length === 3 && inputs.every(tagged);
+      const discount = allow && poolTagged && checked.length === 3;
+      return { checked, bundleVariant: null, sum: discount ? Math.round(full * 0.9) : full, full, discount, canDiscount: allow && poolTagged };
     }
     const allFull = inputs.reduce((total, input) => total + Number(input.closest('.bz-pick__row').dataset.price), 0);
     const hasBundleDiscount = Boolean(panel.dataset.bundleVariant) && inputs.length === 3 && Number(panel.dataset.bundlePrice) < allFull;
@@ -1404,18 +1441,28 @@
   qa('[data-load]').forEach(link => link.addEventListener('click', async event => {
     event.preventDefault();
     if (!link.href || link.getAttribute('aria-busy') === 'true') return;
-    link.setAttribute('aria-busy', 'true');
+      link.setAttribute('aria-busy', 'true');
+      const label = link.textContent;
+      link.textContent = 'Carico…';
     try {
       const response = await fetch(link.href);
       if (!response.ok) throw new Error('Caricamento');
       const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (!q('[data-grid]', doc)) throw new Error('Griglia mancante');
-      link.textContent = 'Carica altri';
       const grid = q('[data-grid]');
+      const firstNew = doc.querySelector('[data-grid] .product');
       const firstSoldOut = grid?.hasAttribute('data-stock-first') ? q('[data-sold-out]', grid) : null;
       doc.querySelectorAll('[data-grid] .product').forEach(card => {
+        card.style.opacity = '0';
         grid?.insertBefore(card, card.hasAttribute('data-sold-out') ? null : firstSoldOut);
+        requestAnimationFrame(() => { card.style.transition = 'opacity .25s'; card.style.opacity = '1'; });
       });
+      history.replaceState(null, '', link.href);
+      const title = firstNew?.querySelector('h3, .bz-product-tile__title');
+      if (title) {
+        title.tabIndex = -1;
+        title.focus();
+      }
       const next = doc.querySelector('[data-load]');
       const shown = q('[data-shown]');
       const of = q('[data-of]');
@@ -1425,9 +1472,14 @@
       if (of && nextOf) of.textContent = nextOf.textContent;
       const bar = q('[data-bar]');
       if (bar && shown && of) bar.style.transform = 'scaleX(' + (Number(shown.textContent) / Number(of.textContent) || 0) + ')';
-      if (next) link.href = next.href; else link.hidden = true;
+      if (next) {
+        link.href = next.href;
+        link.textContent = next.textContent;
+      } else {
+        link.hidden = true;
+      }
     } catch {
-      link.textContent = 'Riprova';
+      link.textContent = label || 'Mostra altri 24 pezzi';
     } finally {
       link.removeAttribute('aria-busy');
     }

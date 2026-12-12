@@ -3,11 +3,13 @@
   assign use_bundle = false
   assign display_total = total
   assign discount = false
-  if bundle.available and bundle_variant.available and count > 0 and count == piece_count
+  if home
+    assign use_bundle = false
+  elsif bundle.available and bundle_variant.available and count > 0 and count == piece_count
     assign use_bundle = true
   endif
   if home and bundle_discount
-    if count == 3
+    if count == 3 and tagged == 3
       assign discount = true
       assign display_total = total | times: 0.9 | round
     endif
@@ -18,9 +20,9 @@
     endif
   endif
 -%}
-<div class="ritual-grid{% if shot == blank and asset == blank %} ritual-grid--solo{% endif %}" id="{{ panel_id }}" data-ritual-set="{{ panel_id }}"{% unless first %} hidden{% endunless %}{% if use_bundle %} data-bundle-variant="{{ bundle_variant.id }}" data-bundle-price="{{ bundle_variant.price }}"{% endif %} {{ block.shopify_attributes }}>
+<div class="ritual-grid{% if shot == blank and asset == blank %} ritual-grid--solo{% endif %}" id="{{ panel_id }}" data-ritual-set="{{ panel_id }}" data-bz-set="{{ set_id | escape }}"{% unless first %} hidden{% endunless %}{% if use_bundle %} data-bundle-variant="{{ bundle_variant.id }}" data-bundle-price="{{ bundle_variant.price }}"{% endif %} {{ block.shopify_attributes }}>
   <div class="ritual-list">
-    <div class="bz-pick" data-bz-pick>
+    <div class="bz-pick" data-bz-pick data-bz-set="{{ set_id | escape }}" data-bundle-discount="{% if bundle_discount %}on{% else %}off{% endif %}" data-discount-min="3">
       <div class="bz-pick__rows" role="group" aria-label="Pezzi del set">{{ rows }}</div>
       {% render 'bz-pick-foot', count: count, full: total, total: display_total, discount: discount %}
     </div>
