@@ -147,9 +147,10 @@ html.ps-lock{overflow:hidden}
 }
 @media (min-width:1024px){
   .ps-panel{
-    height:auto;
-    max-height:min(640px,100dvh);
-    box-shadow:0 28px 60px rgba(0,0,0,.55);
+    height:100dvh;
+    max-height:100dvh;
+    overflow:hidden;
+    box-shadow:none;
   }
   .ps-bar{padding:28px 0 8px 0}
   .ps-form{width:min(720px,calc(100% - 120px));margin-inline:auto}
@@ -159,4 +160,25 @@ html.ps-lock{overflow:hidden}
   .ps-scroll{padding:0}
   .ps-foot{border-top:0;padding:0 40px 28px;max-width:1200px;margin:0 auto;width:100%}
   .ps-all{width:auto;min-width:300px;justify-content:center}
+  /* Content column. The panel background stays full width. */
+  .ps-bar,
+  #ps-list,
+  .ps-idle,
+  .ps-error,
+  .ps-skel,
+  .ps-none{
+    width:min(760px,calc(100% - 56px));
+    max-width:760px;
+    margin-left:auto;
+    margin-right:auto;
+    box-sizing:border-box;
+  }
+  #ps-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .ps-bar{padding:28px 0 12px}
+  .ps-form{flex:1 1 auto;width:auto;min-width:0;max-width:none;margin:0}
+  .ps-close{position:static;top:auto;right:auto}
+  #ps-groups.ps-scroll{flex:1 1 auto;min-height:0;padding:8px 0 12px;overflow-x:hidden;overflow-y:auto}
+  .ps-foot{width:100%;max-width:none;margin:0;padding:12px 0 28px}
+  .ps-all{width:100%;min-width:0;max-width:none}
+  .ps-msg,.ps-cats{margin-left:0;margin-right:0}
 }
