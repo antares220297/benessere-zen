@@ -12,6 +12,7 @@
         <input type="hidden" name="type" value="product">
         <input type="hidden" name="options[prefix]" value="last">
       </form>
+      <button type="button" class="ps-close" data-ps-close aria-label="Chiudi la ricerca">{% render 'bz-icon', name: 'close' %}</button>
     </div>
     <p class="ps-msg ps-idle" id="ps-idle">Cerca un mala, una pietra, un ciondolo.</p>
     <p class="ps-msg ps-error" id="ps-error" hidden>La ricerca veloce non risponde. Premi Invio per cercare.</p>
@@ -38,6 +39,5 @@
       <div class="ps-foot" id="ps-foot"></div>
     </div>
     <p class="ps-live" id="ps-live" role="status" aria-live="polite"></p>
-    <button type="button" class="ps-close" data-ps-close aria-label="Chiudi la ricerca">{% render 'bz-icon', name: 'close' %}</button>
   </div>
 </div>

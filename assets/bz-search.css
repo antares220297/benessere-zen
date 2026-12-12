@@ -5,13 +5,6 @@ body:has(section.bz-404),
   background: #141312;
 }
 
-body:has(section.bz-search) main.bz-main,
-body:has(section.bz-404) main.bz-main {
-  width: 100%;
-  max-width: none;
-  padding-left: 0;
-  padding-right: 0;
-}
 section.bz-search,
 section.bz-404 {
   box-sizing: border-box;
