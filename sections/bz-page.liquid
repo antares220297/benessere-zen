@@ -18,7 +18,24 @@
       <p>Benessere Zen di Balboni Simona, P. IVA 02091600383. Sede legale: Via Olindo Malagodi 2, 44042 Cento FE.</p>
     </div>
   {%- elsif page.content != blank -%}
-    <div class="bz-page__body rte">{{ page.content }}</div>
+    {%- liquid
+      assign page_body = page.content
+      if page_body contains 'Ricevo la pietra della foto'
+        assign page_head = page_body | split: '<h3>Ricevo la pietra della foto?</h3>' | first
+        assign page_tail = page_body | split: '<h3>Ricevo la pietra della foto?</h3>' | last
+        assign page_after = ''
+        assign page_parts = page_tail | split: '</p>'
+        for page_part in page_parts offset: 1
+          assign page_after = page_after | append: page_part
+          unless forloop.last
+            assign page_after = page_after | append: '</p>'
+          endunless
+        endfor
+        assign page_head = page_head | replace: '<h2>Le pietre</h2>', ''
+        assign page_body = page_head | append: page_after
+      endif
+    -%}
+    <div class="bz-page__body rte">{{ page_body }}</div>
   {%- endif -%}
 </article>
 

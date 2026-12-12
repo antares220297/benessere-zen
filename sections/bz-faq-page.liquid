@@ -11,6 +11,7 @@
     {%- assign answer = chunk | remove_first: heading | split: '<h2>' | first | strip -%}
     {%- assign answer_text = answer | replace: '</p>', ' ' | strip_html | strip -%}
     {%- if question == blank or answer_text == blank -%}{%- continue -%}{%- endif -%}
+    {%- if question contains 'Ricevo la pietra della foto' -%}{%- continue -%}{%- endif -%}
 
     <details>
       <summary>
