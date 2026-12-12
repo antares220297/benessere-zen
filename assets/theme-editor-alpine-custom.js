@@ -585,29 +585,29 @@ document.addEventListener('alpine:init', () => {
     zoomIsOpen: false,
     productMediaIsOpen: '',
     videoExternalListened: false,
-    thumbnailHandleMouseDown(e) {
+    thumbnailHandleMouseDown(e, direction = settings.thumbnail_direction) {
       this.thumbnailOnMouseDown = true;
       this.thumbnailGrabbingClass = 'cursor-grabbing';
-      if (settings.thumbnail_direction == 'horizontal') {
-        this.thumbnailOfset = e.pageX - this.$refs.thumbnail.offsetLeft;
-        this.thumbnailScrollOfset = this.$refs.thumbnail.scrollLeft;
+      if (direction === 'horizontal') {
+        this.thumbnailOfset = e.pageX - e.currentTarget.offsetLeft;
+        this.thumbnailScrollOfset = e.currentTarget.scrollLeft;
       } else {
-        this.thumbnailOfset = e.pageY - this.$refs.thumbnail.offsetTop;
-        this.thumbnailScrollOfset = this.$refs.thumbnail.scrollTop;
+        this.thumbnailOfset = e.pageY - e.currentTarget.offsetTop;
+        this.thumbnailScrollOfset = e.currentTarget.scrollTop;
       }
     },
-    thumbnailHandleMouseMove(e) {
+    thumbnailHandleMouseMove(e, direction = settings.thumbnail_direction) {
       if(!this.thumbnailOnMouseDown) return;
       e.preventDefault();
-      if (settings.thumbnail_direction == 'horizontal') {
-        const x = e.pageX - this.$refs.thumbnail.offsetLeft;
+      if (direction === 'horizontal') {
+        const x = e.pageX - e.currentTarget.offsetLeft;
         const walk = (x - this.thumbnailOfset) * 2; 
-        this.$refs.thumbnail.scrollLeft = this.thumbnailScrollOfset - walk;
+        e.currentTarget.scrollLeft = this.thumbnailScrollOfset - walk;
       }
       else {
-        const y = e.pageY - this.$refs.thumbnail.offsetTop;
+        const y = e.pageY - e.currentTarget.offsetTop;
         const walk = (y - this.thumbnailOfset) * 2; 
-        this.$refs.thumbnail.scrollTop = this.thumbnailScrollOfset - walk;
+        e.currentTarget.scrollTop = this.thumbnailScrollOfset - walk;
       }
     },
     thumbnailHandleMouseLeave() {

@@ -1,0 +1,20 @@
+{% doc %}
+  Storefront name for a collection. The title stored in Shopify stays unchanged.
+  @param {string} handle - Collection handle
+  @param {string} [title] - Title to show when this handle has no override
+{% enddoc %}
+{%- liquid
+  assign label = title | strip
+  case handle
+    when 'statuette'
+      assign label = 'Statue e statuette'
+    when 'incensi-e-brucia-incensi'
+      assign label = 'Incensi e Brucia Incensi'
+    when 'cuscini-per-il-benessere'
+      assign bare = label | downcase
+      if bare == 'cuscini'
+        assign label = 'Cuscini per il Benessere'
+      endif
+  endcase
+  echo label
+-%}

@@ -1,0 +1,39 @@
+{% doc %}
+  Gifts hub: nine department previews, then links to the other collections.
+  Each department is a single collections[handle] lookup. The links are plain URLs.
+{% enddoc %}
+{%- assign rows = "Statue e statuette|statuette;Lampade di Sale|lampade-di-sale;Candele e Porta Candele|candele-e-brucia-candele;Essenze e Brucia Essenze|essenze-e-brucia-essenze;Diffusori e Spray per Ambienti|diffusori-per-ambienti;Carta d'Eritrea|carta-deritrea;Incensi e Brucia Incensi|incensi-e-brucia-incensi;Cuscini per il Benessere|cuscini-per-il-benessere;Mala Tibetani|mala-tibetani" | split: ';' -%}
+{%- assign others = "Bracciali|bracciali;Ciondoli|ciondoli;Collane Genesa con Pietre|gemese;Pendoli|pendoli;Collane, Braccialetti e Amuleti|collane-e-braccialetti;Ambra Baltica|ambra-baltica;Pietre Grezze e Burattate|pietre-burattate;Tè, Tisane e Tazze|te-tisane;Scatole Porta Oggetti|scatole-porta-gioielli;Gioielli con Pietre|gioielli-con-pietre;Saponi Naturali Ayurvedici|saponi-naturali-ayurvedici" | split: ';' -%}
+{%- assign headed = 0 -%}
+<div class="plp-groups">
+  {%- for row in rows -%}
+    {%- assign fields = row | split: '|' -%}
+    {%- assign label = fields[0] -%}
+    {%- assign handle = fields[1] -%}
+    {%- assign dept = collections[handle] -%}
+    {%- assign count = dept.products_count | plus: 0 -%}
+    {%- if count > 0 -%}
+      {%- assign shown = 0 -%}
+      {%- capture cards -%}
+        {%- for product in dept.products limit: 12 -%}
+          {%- assign shown = shown | plus: 1 -%}
+          {% render 'bz-product-card', card: product, style: 'plp' %}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- assign headed = headed | plus: 1 -%}
+      {% render 'bz-collection-group', id: handle, title: label, count: count, shown: shown, cards: cards, child_url: dept.url %}
+    {%- endif -%}
+  {%- endfor -%}
+  <section class="plp-group" aria-labelledby="bz-altre-idee">
+    <div class="plp-group-head">
+      <h2 id="bz-altre-idee">Altre idee <em>regalo</em></h2>
+    </div>
+    <div class="plp-other-links">
+      {%- for row in others -%}
+        {%- assign fields = row | split: '|' -%}
+        <a class="text-link plp-group-link" href="/collections/{{ fields[1] | escape }}">{{ fields[0] | escape }}</a>
+      {%- endfor -%}
+    </div>
+  </section>
+  <!-- bz-groups: {{ headed }} -->
+</div>

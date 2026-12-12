@@ -1,0 +1,77 @@
+{{ 'bz-faq-page.css' | asset_url | stylesheet_tag }}
+
+{%- assign chunks = page.content | prepend: ' ' | split: '<h3>' -%}
+{%- assign faq_entities = '' -%}
+{%- capture faq_items -%}
+  {%- for chunk in chunks offset: 1 -%}
+    {%- unless chunk contains '</h3>' -%}{%- continue -%}{%- endunless -%}
+    {%- assign question_html = chunk | split: '</h3>' | first -%}
+    {%- assign question = question_html | strip_html | strip -%}
+    {%- assign heading = question_html | append: '</h3>' -%}
+    {%- assign answer = chunk | remove_first: heading | split: '<h2>' | first | strip -%}
+    {%- assign answer_text = answer | replace: '</p>', ' ' | strip_html | strip -%}
+    {%- if question == blank or answer_text == blank -%}{%- continue -%}{%- endif -%}
+    {%- if question contains 'Ricevo la pietra della foto' -%}{%- continue -%}{%- endif -%}
+
+    <details>
+      <summary>
+        <span>{{ question_html }}</span>
+        <span class="bz-faq-page__icons">
+          <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+          <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+        </span>
+      </summary>
+      <div class="faq-answer">{{ answer }}</div>
+    </details>
+
+    {%- capture entity -%}
+      {
+        "@type": "Question",
+        "name": {{ question | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ answer_text | json }}
+        }
+      }
+    {%- endcapture -%}
+    {%- if faq_entities != blank -%}
+      {%- assign faq_entities = faq_entities | append: ',' -%}
+    {%- endif -%}
+    {%- assign faq_entities = faq_entities | append: entity -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+<section class="bz-faq-page" aria-labelledby="bz-faq-page-title">
+  {% render 'bz-breadcrumb', current_label: 'Domande frequenti' %}
+  <div class="bz-faq-page__grid">
+    <div class="bz-faq-page__heading">
+      <h1 id="bz-faq-page-title">Domande <em>frequenti</em></h1>
+      {%- if faq_items != blank -%}
+        <a class="bz-faq-page__contact" href="/pages/contact">
+          <span>Non trovi la risposta? Scrivici</span>
+          <svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+    {%- if faq_items != blank -%}
+      <div class="bz-faq">{{ faq_items }}</div>
+    {%- endif -%}
+  </div>
+</section>
+
+{%- if faq_entities != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [{{ faq_entities | replace: '<', '\u003c' }}]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Domande frequenti",
+  "settings": []
+}
+{% endschema %}

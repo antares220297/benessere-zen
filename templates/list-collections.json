@@ -29,7 +29,7 @@
     "main": {
       "type": "main-list-collections",
       "settings": {
-        "title": "Collections",
+        "title": "Le collezioni",
         "sort": "alphabetical",
         "image_ratio": "square"
       }

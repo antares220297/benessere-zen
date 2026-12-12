@@ -1,0 +1,149 @@
+{%- if product.available -%}
+  {%- liquid
+    assign handle = product.handle
+    assign title_key = product.title | downcase
+    assign tools = ''
+    assign complements = ''
+    assign line = ''
+    assign stone = product.metafields.custom.pietre.value | first
+    assign stone = stone | default: product.metafields.custom.pietra.value
+    assign mineral = stone.system.handle | default: stone.handle
+    assign pair_handles = 'pietre-burattate,gioielli-con-pietre,bracciali,ciondoli,mala-tibetani,incensi-e-brucia-incensi,essenze-e-brucia-essenze,candele-e-brucia-candele,portacandele' | split: ','
+
+    assign first = nil
+    assign second = nil
+    assign found = 0
+    for pool_handle in pair_handles
+      assign pool = collections[pool_handle]
+      if pool == blank or found >= 2
+        continue
+      endif
+      for item in pool.products
+        if found >= 2
+          break
+        endif
+        unless item.available and item.id != product.id and item.featured_image
+          continue
+        endunless
+        capture pair_verdict
+          render 'bz-compat', anchor: product, candidate: item
+        endcapture
+        unless pair_verdict contains 'ok'
+          continue
+        endunless
+        if first == nil
+          assign first = item
+          assign found = 1
+        elsif item.id != first.id
+          assign second = item
+          assign found = 2
+        endif
+      endfor
+    endfor
+    if found < 2 and recommendations.performed
+      for item in recommendations.products
+        if found >= 2
+          break
+        endif
+        unless item.available and item.id != product.id and item.featured_image
+          continue
+        endunless
+        capture pair_verdict
+          render 'bz-compat', anchor: product, candidate: item
+        endcapture
+        unless pair_verdict contains 'ok'
+          continue
+        endunless
+        if first == nil
+          assign first = item
+          assign found = 1
+        elsif item.id != first.id
+          assign second = item
+          assign found = 2
+        endif
+      endfor
+    elsif found == 0 and recommendations.performed == false
+      assign rec_url = routes.product_recommendations_url | append: '?section_id=' | append: section_id | append: '&product_id=' | append: product.id | append: '&limit=10&intent=complementary'
+    endif
+
+    assign pair_slots = ''
+    if first.first_available_variant.available
+      assign pair_slots = 'first'
+    endif
+    if second.first_available_variant.available
+      if pair_slots != blank
+        assign pair_slots = pair_slots | append: ','
+      endif
+      assign pair_slots = pair_slots | append: 'second'
+    endif
+    assign available_pairs = pair_slots | split: ','
+  -%}
+  {%- if available_pairs.size > 0 -%}
+    {%- liquid
+      assign set_size = available_pairs.size | plus: 1
+      assign slots = 'current,first,second' | split: ','
+      assign count = 0
+      assign full = 0
+    -%}
+    <section class="bb-rit" aria-label="{% render 'bz-product-texts', id: 'ritual.aria' %}" data-bz-product-ritual data-set-size="{{ set_size }}" data-offer="{% if show_offer %}on{% else %}off{% endif %}"{% unless current.available %} hidden{% endunless %}>
+      <h2 class="bb-rit__t" aria-label="{% render 'bz-product-texts', id: 'ritual.title' %}">{% render 'bz-product-texts', id: 'ritual.title_html' %}</h2>
+      <div class="bz-pick" data-bz-pick>
+        <div class="bz-pick__rows" role="group" aria-label="Pezzi del set">
+          {%- for slot in slots -%}
+            {%- liquid
+              case slot
+                when 'current'
+                  assign item = product
+                when 'first'
+                  assign item = first
+                when 'second'
+                  assign item = second
+              endcase
+              if item == nil
+                continue
+              endif
+              assign row_image = item.featured_image
+              if slot == 'current'
+                assign variant = current
+                assign row_image = current.featured_image | default: row_image
+              else
+                assign variant = item.first_available_variant
+              endif
+              if variant.available
+                assign count = count | plus: 1
+                assign full = full | plus: variant.price
+              endif
+              capture name
+                render 'bz-product-name', product: item
+              endcapture
+              assign subtitle = item.metafields.custom.variante_vetrina.value | strip
+            -%}
+            <label class="bz-pick__row{% if slot == 'current' %} is-current{% endif %}{% unless variant.available %} is-out{% endunless %}" data-variant="{{ variant.id }}" data-price="{{ variant.price | default: 0 }}"{% if slot == 'current' %} data-current{% else %} data-bz-pair-handle="{{ item.handle | escape }}"{% endif %}>
+              <input class="bz-vh bz-pick__input" type="checkbox"{% if variant.available %} checked{% else %} disabled{% endif %} aria-label="Includi nel set: {{ name | escape }}">
+              <span class="bz-pick__box" aria-hidden="true"><svg viewBox="0 0 256 256" class="" aria-hidden="true" focusable="false" fill="currentColor"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg></span>
+              <span class="bz-pick__thumb">
+                {%- if row_image -%}
+                  {{ row_image | image_url: width: 192 | image_tag: alt: '', loading: 'lazy', decoding: 'async', widths: '56, 64, 96, 128, 192', sizes: '(min-width: 1024px) 96px, (min-width: 390px) 64px, 56px' }}
+                {%- endif -%}
+              </span>
+              <span class="bz-pick__text">
+                {%- if slot == 'current' -%}<span class="bz-pick__role">Questo prodotto</span>{%- endif -%}
+                <span class="bz-pick__name">{{ name | escape }}</span>
+                {%- if subtitle != blank -%}<span class="bz-pick__sub">{{ subtitle | escape }}</span>{%- endif -%}
+              </span>
+              <span class="bz-pick__price">{% if variant.available %}{% render 'bz-money', cents: variant.price %}{% else %}Esaurito{% endif %}</span>
+            </label>
+          {%- endfor -%}
+        </div>
+        {%- assign discount = show_offer -%}
+        {%- assign display_total = full -%}
+        {%- if discount -%}
+          {%- assign display_total = full | times: 0.9 | round -%}
+        {%- endif -%}
+        {% render 'bz-pick-foot', count: count, full: full, total: display_total, discount: discount %}
+      </div>
+    </section>
+  {%- elsif rec_url != blank -%}
+    <div hidden data-bz-upsell-url="{{ rec_url | escape }}"></div>
+  {%- endif -%}
+{%- endif -%}

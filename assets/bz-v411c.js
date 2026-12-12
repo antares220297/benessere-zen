@@ -41,12 +41,16 @@
 
   const hoursNode = q('#bz-hours');
   const hours = hoursNode ? JSON.parse(hoursNode.textContent) : { note: '', free: 50, days: ['', '', '', '', '', '', ''], exceptions: '' };
-  const parseRanges = value => String(value || '').split(',').map(part => part.trim()).filter(Boolean).map(part => {
-    const [a, b] = part.split('-');
-    const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-    return [toMin(a), toMin(b)];
-  });
+  const parseRanges = value => String(value || '').split(',').flatMap(part => {
+    const range = /^(\d{1,2}):([0-5]\d)\s*-\s*(\d{1,2}):([0-5]\d)$/.exec(part.trim());
+    if (!range) return [];
+    const [, startHour, startMinute, endHour, endMinute] = range.map(Number);
+    const start = startHour * 60 + startMinute;
+    const end = endHour * 60 + endMinute;
+    return startHour < 24 && end <= 1440 && start < end ? [[start, end]] : [];
+  }).sort((a, b) => a[0] - b[0]);
   const H = hours.days.map(parseRanges);
+  const decemberRanges = parseRanges('09:30-12:30,16:00-19:30');
   const exceptions = String(hours.exceptions || '').split('\n').map(line => line.trim()).filter(Boolean);
   const DAYS = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
   const SHORT = ['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'];
@@ -71,23 +75,25 @@
     }
     return parts(new Date());
   }
+  function shiftDate(now, offset) {
+    const date = new Date(Date.UTC(now.y, now.mo - 1, now.d + offset));
+    return { day: date.getUTCDay(), y: date.getUTCFullYear(), mo: date.getUTCMonth() + 1, d: date.getUTCDate() };
+  }
   function rangesFor(now) {
     const key = `${now.y}-${String(now.mo).padStart(2, '0')}-${String(now.d).padStart(2, '0')}`;
-    const hit = exceptions.find(line => line.startsWith(key));
+    const hit = exceptions.find(line => line === key || line.startsWith(key + ' '));
     if (hit) {
       const rest = hit.slice(key.length).trim();
       if (!rest || rest === 'closed' || rest === 'chiuso') return [];
       return parseRanges(rest);
     }
-    return H[now.day] || [];
+    const ranges = H[now.day] || [];
+    if (!ranges.length && now.mo === 12 && now.d >= 1 && now.d <= 24) return decemberRanges;
+    return ranges;
   }
   function status(now = romeNow()) {
     const ranges = rangesFor(now);
     const { day, min } = now;
-    const sundayPending = day === 0 && !(H[0] || []).length && !ranges.length;
-    if (sundayPending) {
-      return { open: false, closing: false, state: hours.note, more: '', text: hours.note, key: 'sunday', day, min, ranges, sundayPending: true };
-    }
     for (const [start, end] of ranges) {
       if (min >= start && min < end) {
         const closing = end - min <= 30;
@@ -100,37 +106,59 @@
     let when = 'oggi';
     if (!next) {
       for (let offset = 1; offset <= 7; offset++) {
-        const nextDay = (day + offset) % 7;
-        const probe = { ...now, day: nextDay };
-        const nextRanges = nextDay === day ? ranges : (H[nextDay] || []);
-        if (nextRanges.length) { next = nextRanges[0]; when = DAYS[nextDay]; break; }
+        const date = shiftDate(now, offset);
+        const nextRanges = rangesFor(date);
+        if (nextRanges.length) { next = nextRanges[0]; when = DAYS[date.day]; break; }
       }
     }
-    if (!next) return { open: false, closing: false, state: hours.note || 'Orari in arrivo', more: '', text: hours.note, key: 'none', day, min, ranges };
+    if (!next) return { open: false, closing: false, state: 'Chiuso', more: '', text: 'Chiuso', key: 'none', day, min, ranges };
     const more = ' · riapre ' + when + ' alle ' + fmt(next[0]);
     return { open: false, closing: false, state: 'Chiuso', more, text: 'Chiuso' + more, key: 'closed-' + when, day, min, ranges };
   }
 
   const badgeStates = new WeakMap();
+  const badgeObservers = new WeakMap();
+  function armBadgePulse(el) {
+    const trigger = () => {
+      const dot = q('.ob-dot', el);
+      if (!dot) return;
+      dot.classList.remove('ob-pulse');
+      void dot.offsetWidth;
+      dot.classList.add('ob-pulse');
+    };
+    if (!('IntersectionObserver' in window)) {
+      trigger();
+      return;
+    }
+    badgeObservers.get(el)?.disconnect();
+    const obs = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      obs.disconnect();
+      badgeObservers.delete(el);
+      trigger();
+    }, { threshold: 0.4 });
+    badgeObservers.set(el, obs);
+    obs.observe(el);
+  }
+
   function paintBadges(now) {
     const s = status(now);
     qa('[data-open-badge]').forEach(el => {
       const full = el.dataset.openBadge === 'full';
       const showDetails = el.dataset.openBadge !== 'status';
-      const hoursLabel = s.ranges.length ? s.ranges.map(([start, end]) => {
+      const hoursLabel = s.ranges.map(([start, end]) => {
         const text = fmt(start) + '–' + fmt(end);
         return s.min >= start && s.min < end ? '<b>' + text + '</b>' : text;
-      }).join(' · ') : (s.sundayPending ? hours.note : '');
+      }).join(' · ');
       const html = '<span class="ob-dot" aria-hidden="true"></span><span class="ob-state">' + s.state + '</span>' +
         (showDetails && s.more ? '<span class="ob-more' + (s.open ? '' : ' ob-next') + '">' + s.more.replace(/^ /, '\u00a0') + '</span>' : '') +
-        (full && hoursLabel && !s.sundayPending ? '<span class="ob-sep" aria-hidden="true"></span><span class="ob-hours">Oggi ' + hoursLabel + '</span>' : '');
+        (full && hoursLabel ? '<span class="ob-sep" aria-hidden="true"></span><span class="ob-hours">Oggi ' + hoursLabel + '</span>' : '');
       const previous = badgeStates.get(el);
       if (!previous || previous.html !== html) el.innerHTML = html;
       el.classList.toggle('closed', !s.open);
       el.classList.toggle('closing', s.closing);
       if (s.open && (!previous || previous.key !== s.key) && !reduced.matches && params.get('static') !== '1') {
-        const dot = q('.ob-dot', el);
-        if (dot) dot.classList.add('ob-pulse');
+        armBadgePulse(el);
       }
       badgeStates.set(el, { key: s.key, html });
     });
@@ -138,23 +166,24 @@
   const chartDays = new WeakMap();
   function buildChart(el, now) {
     const first = !chartDays.has(el);
+    const monday = shiftDate(now, -((now.day + 6) % 7));
     const columns = [1, 2, 3, 4, 5, 6, 0].map((day, index) => {
       const today = day === now.day;
-      const ranges = H[day] || [];
+      const ranges = rangesFor(shiftDate(monday, index));
       const bars = ranges.map(([start, end], slot) => {
         const label = fmt(start) + '–' + fmt(end);
         return '<div class="bw-slot" tabindex="0" aria-label="' + DAYS[day] + ': ' + label + '" style="--bw-top:' + ((start - 540) / 660 * 100) + '%;--bw-size:' + ((end - start) / 660 * 100) + '%;--bw-delay:' + ((index * 2 + slot) * 40) + 'ms"><span class="bw-bar"></span><span class="bw-time">' + label + '</span></div>';
       }).join('');
-      const empty = ranges.length ? '' : (day === 0 ? '<span class="bw-note">in arrivo</span>' : '<span class="bw-closed">chiuso</span>');
+      const empty = ranges.length ? '' : '<span class="bw-closed">chiuso</span>';
       return '<div class="bw-day' + (today ? ' bw-today' : '') + '"><span class="bw-name">' + SHORT[day] + '</span><div class="bw-track">' + bars + empty + (today ? '<span class="bw-now" hidden><span></span></span>' : '') + '</div></div>';
     }).join('');
     el.innerHTML = '<p class="bw-heading">Questa settimana</p><div class="bw-plot" role="img" aria-label="Orari settimanali. ' + (q('[data-hours-summary]')?.textContent || hours.note) + '"><div class="bw-guides" aria-hidden="true">' + [540, 780, 1020, 1200].map(m => '<span style="--bw-guide:' + ((m - 540) / 660 * 100) + '%"><i>' + fmt(m) + '</i></span>').join('') + '</div><div class="bw-days">' + columns + '</div></div>';
-    chartDays.set(el, now.day);
+    chartDays.set(el, now.d);
     el.classList.add('bw-ready');
   }
   function paintCharts(now) {
     qa('[data-week-chart]').forEach(el => {
-      if (chartDays.get(el) !== now.day) buildChart(el, now);
+      if (chartDays.get(el) !== now.d) buildChart(el, now);
       const line = q('.bw-now', el);
       if (!line) return;
       line.hidden = now.min < 540 || now.min > 1200;
@@ -172,7 +201,7 @@
   paintHours();
   setInterval(paintHours, 60000);
 
-  qa('.bz-pills').forEach(row => {
+  qa('.bz-pills, .category-row').forEach(row => {
     const update = () => {
       const overflow = row.scrollWidth > row.clientWidth + 2;
       row.classList.toggle('is-overflowing', overflow);
@@ -191,6 +220,9 @@
   const desktop = matchMedia('(min-width:1024px)');
   const isMenuOpen = () => Boolean(menuSection?.classList.contains('is-menu-open'));
 
+  const stickyChrome = q('.bz-chrome');
+  let menuOpenScrollY = 0;
+
   function closeGroups(menu, except) {
     if (!menu) return;
     qa('.bz-menu-group[open]', menu).forEach(group => {
@@ -199,12 +231,28 @@
   }
   [desktopMenu, mobile].filter(Boolean).forEach(menu => {
     qa('.bz-menu-group', menu).forEach(group => {
-      group.addEventListener('toggle', () => { if (group.open) closeGroups(menu, group); });
+      group.addEventListener('toggle', () => {
+        if (group.open) {
+          closeGroups(menu, group);
+          if (menu === desktopMenu) menuOpenScrollY = scrollY;
+        }
+      });
     });
   });
   document.addEventListener('click', event => {
     if (!desktopMenu?.contains(event.target)) closeGroups(desktopMenu);
   });
+
+  if (stickyChrome) {
+    const syncChrome = () => {
+      stickyChrome.classList.toggle('is-scrolled', scrollY > 12);
+      if (desktopMenu && q('.bz-menu-group[open]', desktopMenu) && Math.abs(scrollY - menuOpenScrollY) > 80) {
+        closeGroups(desktopMenu);
+      }
+    };
+    syncChrome();
+    addEventListener('scroll', syncChrome, { passive: true });
+  }
 
   function positionMobileMenu() {
     if (!isMenuOpen()) return;
@@ -216,6 +264,7 @@
     menuSection.classList.toggle('is-menu-open', open);
     document.body.classList.toggle('menu-locked', open);
     mobile.toggleAttribute('inert', !open);
+    q('.brand', menuHeader)?.toggleAttribute('inert', open);
     mobile.setAttribute('aria-hidden', String(!open));
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Chiudi menu' : 'Apri menu');
@@ -256,128 +305,720 @@
         q('summary', openGroup)?.focus();
       }
     }
-    if (event.key !== 'Tab' || !isMenuOpen()) return;
-    const items = qa('a[href], button:not(:disabled), summary', menuSection)
-      .filter(item => !item.closest('.cart-overlay') && item.getClientRects().length &&
-        getComputedStyle(item).visibility === 'visible' && (item.matches('summary') || !item.closest('details:not([open])')));
+    if (event.key === 'Tab' && isMenuOpen()) trapTab(event, menuSection);
+  });
+
+  function trapTab(event, root) {
+    const items = qa('a[href], button:not(:disabled), summary, input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]', root)
+      .filter(item => !item.closest('[inert]') && item.getClientRects().length &&
+        getComputedStyle(item).visibility === 'visible');
     const first = items[0], last = items[items.length - 1];
     const active = document.activeElement;
     if (!items.includes(active) || (event.shiftKey ? active === first : active === last)) {
       event.preventDefault();
       (event.shiftKey ? last : first)?.focus();
     }
-  });
+  }
 
   const overlay = q('.cart-overlay');
   const drawer = q('.drawer');
   let returnFocus;
   const routes = window.BZ || {};
-  async function refreshCart() {
-    if (!drawer || !routes.cart) return;
-    const cart = await fetch(routes.cart, { headers: { Accept: 'application/json' } }).then(r => r.json());
-    const rows = q('[data-cart-rows]', drawer);
-    if (rows) {
-      rows.innerHTML = cart.items.map(item => `<div class="cart-row"><img src="${item.image}" alt="${item.product_title.replace(/"/g, '&quot;')}" width="200" height="200"><div><a href="${item.url}">${item.product_title}</a><p>${item.quantity} × ${euro(item.final_price)}</p></div></div>`).join('') || '<p>Il carrello è vuoto.</p>';
+  function findCartLine(surface, key) {
+    return q('[data-cart-line][data-key="' + CSS.escape(key) + '"]', surface);
+  }
+
+  async function cartFetch(url, options) {
+    for (let attempt = 0; ; attempt++) {
+      const response = await fetch(url, options);
+      if (response.status !== 429 || attempt === 2) return response;
+      const retryAfter = response.headers.get('Retry-After');
+      const wait = retryAfter && (/^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000 : Date.parse(retryAfter) - Date.now());
+      const delay = Math.max(350 * 2 ** attempt, wait || 0);
+      if (delay > 3000) return response;
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
-    const total = q('[data-cart-total]', drawer);
-    if (total) total.textContent = euro(cart.total_price);
-    paintShipping(q('[data-shipping]', drawer), cart.total_price);
+  }
+
+  function postCart(url, payload, request = cartFetch) {
+    return request(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function readCart() {
+    const response = await cartFetch(routes.cart, { cache: 'no-store', headers: { Accept: 'application/json' } });
+    if (!response.ok) throw new Error('Cart unavailable', { cause: response.status });
+    return response.json();
+  }
+
+  async function cartAfterChange(response) {
+    if (response?.ok) {
+      const cart = await response.json().catch(() => null);
+      if (Array.isArray(cart?.items)) return cart;
+    }
+    return readCart();
+  }
+
+  function invalidRitualIds(items) {
+    const groups = new Map();
+    for (const item of items) {
+      const id = item.properties?._bz_rituale;
+      if (!id) continue;
+      if (!groups.has(id)) groups.set(id, []);
+      groups.get(id).push(item);
+    }
+    const invalid = new Set();
+    for (const [id, lines] of groups) {
+      const valid = lines.length === 3 && new Set(lines.map(line => line.variant_id)).size === 3 &&
+        lines.every(line => line.quantity >= 1);
+      if (!valid) invalid.add(id);
+    }
+    return invalid;
+  }
+
+  function withoutRitual(line) {
+    const { _bz_rituale, _bz_rituale_n, ...properties } = line.properties || {};
+    return properties;
+  }
+
+  async function clearRitualLine(cart, line) {
+    const { key, quantity, variant_id: variantId } = line;
+    const ritual = line.properties._bz_rituale;
+    const sellingPlan = line.selling_plan_allocation?.selling_plan?.id;
+    const properties = withoutRitual(line);
+    const entries = Object.entries(properties);
+    const matches = item => {
+      if (item.variant_id !== variantId || item.selling_plan_allocation?.selling_plan?.id !== sellingPlan) return false;
+      const other = withoutRitual(item);
+      return Object.keys(other).length === entries.length && entries.every(([name, value]) => other[name] === value);
+    };
+    const cleanLines = state => state.items.filter(item => matches(item) &&
+      (item.properties?._bz_rituale ?? '') === '' && (item.properties?._bz_rituale_n ?? '') === '');
+    const originalLines = state => state.items.filter(item => matches(item) && (
+      item.properties?._bz_rituale === ritual ||
+      (!item.properties?._bz_rituale && item.properties?._bz_rituale_n &&
+        (item.key === key || !cart.items.some(previous => previous.key === item.key)))
+    ));
+    const sum = lines => lines.reduce((total, item) => total + item.quantity, 0);
+    const before = cleanLines(cart);
+    const cleanQuantity = sum(before);
+    const originalQuantity = sum(originalLines(cart));
+    const replaced = state => sum(cleanLines(state)) === cleanQuantity + quantity &&
+      sum(originalLines(state)) === originalQuantity - quantity;
+    const findOriginal = state => {
+      const candidates = originalLines(state).filter(item => item.quantity === quantity);
+      return candidates.find(item => item.key === key) || (candidates.length === 1 ? candidates[0] : null);
+    };
+
+    // Shopify can't replace an existing properties object with an empty object.
+    const response = await postCart(routes.change, {
+      id: key, quantity, properties: entries.length ? properties : { _bz_rituale: '', _bz_rituale_n: '' }
+    }).catch(() => null);
+    if (response?.status === 429) throw new Error('Cart rate limited', { cause: 429 });
+    let updated = await cartAfterChange(response);
+    if (replaced(updated)) return updated;
+    if (!findOriginal(updated)) throw new Error('Ritual line unavailable');
+
+    // Verify the replacement was added in full before removing the tagged line.
+    const replacement = { id: variantId, quantity, properties };
+    if (sellingPlan) replacement.selling_plan = sellingPlan;
+    const added = await postCart(routes.add, { items: [replacement] }).catch(() => null);
+    if (added?.status === 429) throw new Error('Cart rate limited', { cause: 429 });
+    updated = await readCart();
+    const original = findOriginal(updated);
+    let removed;
+    if (original && sum(cleanLines(updated)) === cleanQuantity + quantity) {
+      removed = await postCart(routes.change, { id: original.key, quantity: 0 }).catch(() => null);
+      updated = await cartAfterChange(removed);
+      if (replaced(updated)) return updated;
+    }
+
+    // An add can be partial. Undo the extra units if the tagged line is still present.
+    const after = cleanLines(updated);
+    const extra = sum(after) - cleanQuantity;
+    if (extra > 0 && extra <= quantity && sum(originalLines(updated)) === originalQuantity) {
+      const changed = after.filter(item => item.quantity - (before.find(previous => previous.key === item.key)?.quantity || 0) === extra);
+      const rollback = after.length === 1 ? after[0] : changed.length === 1 ? changed[0] : null;
+      if (rollback) await postCart(routes.change, { id: rollback.key, quantity: rollback.quantity - extra }).catch(() => {});
+    }
+    throw new Error('Ritual line cleanup failed', { cause: removed?.status });
+  }
+
+  async function clearInvalidRituals(cart) {
+    const invalid = invalidRitualIds(cart.items);
+    const isInvalid = item => invalid.has(item.properties?._bz_rituale);
+    const failed = new Set();
+    const attempts = cart.items.filter(isInvalid).length;
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      const line = cart.items.find(item => isInvalid(item) && !failed.has(item.key));
+      if (!line) break;
+      try {
+        cart = await clearRitualLine(cart, line);
+      } catch (error) {
+        if (error.cause === 429) throw error;
+        failed.add(line.key);
+        cart = await readCart();
+      }
+    }
+    if (failed.size || cart.items.some(isInvalid)) throw new Error('Ritual cart cleanup failed');
+  }
+
+  // Carrello laterale: barra della spedizione gratuita e «Abbinalo con»
+  const shipGet = key => { try { return sessionStorage.getItem(key); } catch { return null; } };
+  const shipSet = (key, value) => { try { sessionStorage.setItem(key, value); } catch {} };
+
+  // Il riempimento riparte dall'ultimo valore mostrato (bzShipP) e arriva al nuovo, solo con scaleX.
+  function animateShipping() {
+    if (!overlay || overlay.hidden) return;
+    const bar = q('[data-cart-content] [data-shipping]');
+    const track = bar && q('.track', bar);
+    if (!track) return;
+    const next = track.style.getPropertyValue('--p').trim() || '0';
+    const prev = shipGet('bzShipP');
+    const prevDone = shipGet('bzShipDone');
+    const done = bar.dataset.reached === '1' ? '1' : '0';
+    shipSet('bzShipP', next);
+    shipSet('bzShipDone', done);
+    if (reduced.matches) return;
+    if (prev != null && prev !== next) {
+      track.style.setProperty('--p', prev);
+      void track.offsetWidth;
+      track.style.setProperty('--p', next);
+    }
+    if (prevDone != null && prevDone !== done) q('.shipping__ic', bar)?.classList.add('is-swap');
+  }
+
+  let abbSeq = 0;
+  let abbPending = Promise.resolve();
+
+  async function fetchAbbSlot(sectionId, seed, intent) {
+    const url = new URL(routes.recs, location.origin);
+    url.searchParams.set('section_id', sectionId);
+    url.searchParams.set('product_id', seed);
+    url.searchParams.set('limit', '8');
+    url.searchParams.set('intent', intent);
+    if (params.get('preview_theme_id')) url.searchParams.set('preview_theme_id', params.get('preview_theme_id'));
+    const response = await cartFetch(url, { cache: 'no-store' });
+    if (!response.ok) return null;
+    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+    return q('[data-bz-abb-slot]', html);
+  }
+
+  // Le raccomandazioni Shopify si leggono solo rendendo la sezione dall'endpoint dedicato: qui le prendo
+  // (complementary, poi related se ne restano meno di 2) e rimpiazzo il punto di innesto della lista.
+  function loadAbbinalo(force = false) {
+    const content = q('[data-cart-content]');
+    const seed = content?.dataset.abbSeed;
+    if (!content || !seed || !routes.recs) return abbPending;
+    const key = [seed, content.dataset.itemCount, content.dataset.totalPrice].join('|');
+    if (!force && content.dataset.abbLoaded === key) return abbPending;
+    content.dataset.abbLoaded = key;
+    const seq = ++abbSeq;
+    abbPending = (async () => {
+      try {
+        const slot = q('[data-bz-abb-slot]', content);
+        if (!slot || slot.dataset.abbSkip === '1' || Number(slot.dataset.abbN) >= 1 || content.dataset.abbDone === '1') return;
+        let best = await fetchAbbSlot(content.dataset.cartSectionId, seed, 'complementary');
+        if (!best || Number(best.dataset.abbN) < 1) {
+          const related = await fetchAbbSlot(content.dataset.cartSectionId, seed, 'related');
+          if (related && (!best || Number(related.dataset.abbN) > Number(best.dataset.abbN))) best = related;
+        }
+        const current = q('[data-cart-content] [data-bz-abb-slot]');
+        if (seq !== abbSeq || !best || !current || q('[data-cart-content]').dataset.abbSeed !== seed) return;
+        if (current.innerHTML.trim() === best.innerHTML.trim()) return;
+        current.dataset.abbN = best.dataset.abbN;
+        current.replaceChildren(...best.childNodes);
+      } catch {}
+    })();
+    return abbPending;
+  }
+
+  function abbAnnounce(text) {
+    let live = q('[data-bz-abb-live]');
+    if (!live) {
+      live = document.createElement('span');
+      live.className = 'abb__live';
+      live.setAttribute('aria-live', 'polite');
+      live.setAttribute('data-bz-abb-live', '');
+      drawer?.append(live);
+    }
+    live.textContent = '';
+    setTimeout(() => { live.textContent = text; }, 50);
+  }
+
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-bz-abb-add]');
+    if (!button || button.disabled || button.getAttribute('aria-busy') === 'true') return;
+    event.preventDefault();
+    const row = button.closest('.abb__item');
+    const index = row ? [...row.parentElement.children].indexOf(row) : 0;
+    const name = button.dataset.bzAbbName || '';
+    qa('.abb__err', row?.parentElement).forEach(node => node.remove());
+    button.setAttribute('aria-busy', 'true');
+    button.disabled = true;
+    let ok = false;
+    try {
+      const payload = await window.bzAddProductItems([{ id: Number(button.dataset.bzAbbAdd), quantity: 1 }]);
+      ok = Boolean(payload) && !payload.status && !payload.description;
+    } catch {}
+    if (!ok) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      if (row?.isConnected) {
+        const error = document.createElement('p');
+        error.className = 'abb__err';
+        error.setAttribute('role', 'alert');
+        error.textContent = 'Impossibile aggiungere al carrello. Verifica la disponibilità e riprova.';
+        row.append(error);
+      }
+      return;
+    }
+    await abbPending;
+    const content = q('[data-cart-content]');
+    if (content) content.dataset.abbDone = '1';
+    abbAnnounce('Aggiunto al carrello: ' + name);
+    if (!overlay || overlay.hidden) return;
+    const buttons = qa('[data-cart-content] .abb__add');
+    const target = buttons[Math.min(index, buttons.length - 1)] || q('[data-cart-content] .abb h3');
+    target?.focus({ preventScroll: true });
+  });
+
+  async function refreshCart() {
+    const surfaces = qa('[data-cart-section-id]');
+    if (!surfaces.length) return;
+    const url = new URL(location.href);
+    url.searchParams.delete('section_id');
+    url.searchParams.set('sections', surfaces.map(surface => surface.dataset.cartSectionId).join(','));
+    const response = await cartFetch(url, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Cart sections unavailable');
+    const sections = await response.json();
+    const updates = surfaces.map(surface => {
+      const id = surface.dataset.cartSectionId;
+      const html = new DOMParser().parseFromString(sections[id] || '', 'text/html');
+      return q('[data-cart-section-id="' + CSS.escape(id) + '"]', html);
+    });
+    if (updates.some(update => !update)) throw new Error('Cart section missing');
+
+    surfaces.forEach((surface, i) => {
+      const update = updates[i];
+      const active = document.activeElement;
+      const row = active?.closest('[data-cart-line]');
+      const restoreFocus = row && surface.contains(row);
+      const oldRows = restoreFocus ? qa('[data-cart-line]', surface) : [];
+      const scroll = q('.cart-scroll', surface) || surface.closest('.drawer') || q('.bz-drawer__scroll', surface);
+      const top = scroll?.scrollTop;
+      surface.replaceChildren(...update.childNodes);
+      if (surface.matches('#CartDrawer')) {
+        const nextScroll = q('.bz-drawer__scroll', surface);
+        if (nextScroll && top != null) nextScroll.scrollTop = top;
+      } else if (scroll) {
+        scroll.scrollTop = top;
+      }
+      if (restoreFocus) {
+        const rows = qa('[data-cart-line]', surface);
+        const nextRow = findCartLine(surface, row.dataset.key) || rows[Math.min(oldRows.indexOf(row), rows.length - 1)];
+        const selector = active.hasAttribute('data-cart-remove') ? '[data-cart-remove]' :
+          '[data-cart-delta="' + CSS.escape(active.dataset.cartDelta || '') + '"]:not(:disabled)';
+        const next = nextRow ? q(selector, nextRow) || q('[data-cart-delta="1"]', nextRow) : q('a', surface);
+        next?.focus({ preventScroll: true });
+      }
+    });
+
+    const updated = updates.find(update => update.matches('[data-cart-content]'));
+    if (!updated) return;
+    paintBadges(romeNow());
+    const live = q('[data-cart-content]');
+    live.dataset.itemCount = updated.dataset.itemCount;
+    live.dataset.totalPrice = updated.dataset.totalPrice;
+    live.dataset.abbSeed = updated.dataset.abbSeed || '';
+    animateShipping();
+    loadAbbinalo(true);
+    const itemCount = Number(updated.dataset.itemCount);
     const count = q('[data-cart-count]');
     if (count) {
-      count.textContent = String(cart.item_count);
-      count.hidden = cart.item_count < 1;
+      count.textContent = String(itemCount);
+      count.hidden = itemCount < 1;
     }
     const label = q('[data-bz-header-cart]');
-    if (label) label.setAttribute('aria-label', 'Carrello, ' + cart.item_count + (cart.item_count === 1 ? ' pezzo' : ' pezzi'));
-    return cart;
+    if (label) label.setAttribute('aria-label', label.dataset.bzHeaderCart + (itemCount ? ', ' + itemCount + (itemCount === 1 ? ' pezzo' : ' pezzi') : ''));
+    document.dispatchEvent(new CustomEvent('bz:cart-updated', { detail: { totalPrice: Number(updated.dataset.totalPrice) } }));
   }
-  function paintShipping(box, cents) {
-    if (!box) return;
-    const goal = (hours.free || 50) * 100;
-    const missing = Math.max(0, goal - cents);
-    const text = q('[data-shipping-text]', box) || q('p', box);
-    if (text) text.innerHTML = missing === 0 ? 'Spedizione gratuita' : 'Ti mancano <strong>' + euro(missing) + '</strong> per la spedizione gratuita';
-    const bar = q('.track span', box);
-    if (bar) bar.style.transform = 'scaleX(' + Math.min(cents / goal, 1) + ')';
-    const track = q('.track', box);
-    if (track) track.setAttribute('aria-valuenow', String(Math.min(cents, goal)));
+  let cartCloseTimer;
+  let toastNode;
+  let toastText;
+  let toastTimer;
+  let toastHideTimer;
+
+  function hideCartToast(immediate = false) {
+    if (!toastNode || toastNode.hidden) return;
+    clearTimeout(toastTimer);
+    clearTimeout(toastHideTimer);
+    toastNode.classList.remove('is-open');
+    if (immediate || reduced.matches) {
+      toastNode.hidden = true;
+      return;
+    }
+    toastHideTimer = setTimeout(() => {
+      if (!toastNode.classList.contains('is-open')) toastNode.hidden = true;
+    }, 240);
   }
+
+  function scheduleToastDismiss() {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => hideCartToast(), 3600);
+  }
+
+  function showCartToast(message = 'Aggiunto al carrello') {
+    if (!toastNode) {
+      toastNode = document.createElement('div');
+      toastNode.className = 'bz-cart-toast';
+      toastNode.setAttribute('role', 'status');
+      toastNode.setAttribute('aria-live', 'polite');
+      toastNode.hidden = true;
+      toastNode.innerHTML =
+        '<span class="bz-cart-toast__dot" aria-hidden="true"></span>' +
+        '<span class="bz-cart-toast__msg"></span>' +
+        '<button type="button" class="bz-cart-toast__action">Vedi carrello</button>' +
+        '<button type="button" class="bz-cart-toast__close" aria-label="Chiudi notifica">\u00d7</button>';
+      toastText = q('.bz-cart-toast__msg', toastNode);
+      q('.bz-cart-toast__action', toastNode).addEventListener('click', () => {
+        hideCartToast(true);
+        openCart();
+      });
+      q('.bz-cart-toast__close', toastNode).addEventListener('click', () => hideCartToast());
+      toastNode.addEventListener('pointerenter', () => clearTimeout(toastTimer));
+      toastNode.addEventListener('pointerleave', scheduleToastDismiss);
+      toastNode.addEventListener('focusin', () => clearTimeout(toastTimer));
+      toastNode.addEventListener('focusout', scheduleToastDismiss);
+      document.body.append(toastNode);
+    }
+    clearTimeout(toastHideTimer);
+    toastText.textContent = message;
+    toastNode.hidden = false;
+    if (!reduced.matches) void toastNode.offsetWidth;
+    toastNode.classList.add('is-open');
+    scheduleToastDismiss();
+  }
+
   function openCart() {
     if (!overlay) return;
+    hideCartToast(true);
+    clearTimeout(cartCloseTimer);
+    if (!overlay.hidden && overlay.classList.contains('is-open')) return;
     if (isMenuOpen()) setMobileMenu(false);
     returnFocus = document.activeElement;
     overlay.hidden = false;
+    if (!reduced.matches) void overlay.offsetWidth;
+    overlay.classList.add('is-open');
     document.body.classList.add('locked');
     drawer?.focus();
+    animateShipping();
+    loadAbbinalo();
   }
-  function closeCart() { if (!overlay) return; overlay.hidden = true; document.body.classList.remove('locked'); returnFocus?.focus(); }
+  function closeCart() {
+    if (!overlay || overlay.hidden) return;
+    clearTimeout(cartCloseTimer);
+    overlay.classList.remove('is-open');
+    document.body.classList.remove('locked');
+    const content = q('[data-cart-content]');
+    if (content) delete content.dataset.abbDone;
+    returnFocus?.focus();
+    if (reduced.matches) {
+      overlay.hidden = true;
+      return;
+    }
+    const finish = () => {
+      if (overlay.classList.contains('is-open')) return;
+      overlay.hidden = true;
+    };
+    drawer?.addEventListener('transitionend', finish, { once: true });
+    cartCloseTimer = setTimeout(finish, 300);
+  }
+  function cartKeyboard() {
+    const viewport = window.visualViewport;
+    const field = document.activeElement?.matches?.('[data-cart-qty]');
+    const cramped = viewport && viewport.height < window.innerHeight * 0.75;
+    drawer?.classList.toggle('is-kb', Boolean(field && cramped));
+  }
+  window.visualViewport?.addEventListener('resize', cartKeyboard);
+  document.addEventListener('focusin', event => { if (event.target.matches?.('[data-cart-qty]')) cartKeyboard(); });
+  document.addEventListener('focusout', event => { if (event.target.matches?.('[data-cart-qty]')) setTimeout(cartKeyboard, 50); });
+  document.addEventListener('change', event => {
+    const field = event.target.closest?.('[data-cart-qty]');
+    if (!field || cartLinePending) return;
+    const row = field.closest('[data-cart-line]');
+    const surface = row?.closest('[data-cart-section-id]');
+    if (!row || !surface) return;
+    const quantity = Math.max(0, Math.floor(Number(String(field.value).replace(/\D/g, '')) || 0));
+    const key = row.dataset.key;
+    queueCartLine(async () => {
+      const response = await postCart(routes.change, { id: key, quantity }).catch(() => null);
+      if (response?.status === 422) window.bzLastCartError = 'Prodotto non disponibile';
+      try { await clearInvalidRituals(await cartAfterChange(response)); } catch {}
+      await refreshCart().catch(() => {});
+      const error = q('[data-cart-line-error]', findCartLine(q('[data-cart-content]'), key) || undefined);
+      if (response && !response.ok && error) {
+        error.textContent = window.bzLastCartError || 'Prodotto non disponibile';
+        error.hidden = false;
+      }
+      window.bzLastCartError = '';
+    });
+  });
   qa('[data-cart-open]').forEach(button => button.addEventListener('click', openCart));
   qa('[data-cart-close]').forEach(button => button.addEventListener('click', closeCart));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && overlay && !overlay.hidden) closeCart();
+    if (event.key === 'Escape' && toastNode && !toastNode.hidden) hideCartToast();
+    if (!drawer || overlay.hidden) return;
+    if (event.key === 'Escape') closeCart();
+    if (event.key === 'Tab') trapTab(event, drawer);
   });
-  async function addItems(items) {
-    const response = await fetch(routes.add, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ items })
-    });
-    if (!response.ok) return false;
-    await refreshCart().catch(() => {});
-    openCart();
-    return true;
+
+  let cartQueue = Promise.resolve();
+  function queueCart(task) {
+    const operation = cartQueue.then(task);
+    cartQueue = operation.catch(() => {});
+    return operation;
   }
-  document.addEventListener('submit', async event => {
+
+  let cartLinePending = 0;
+  function queueCartLine(task) {
+    cartLinePending++;
+    qa('[data-cart-section-id]').forEach(node => node.setAttribute('data-cart-mutating', ''));
+    return queueCart(task).finally(() => {
+      cartLinePending--;
+      if (!cartLinePending) qa('[data-cart-mutating]').forEach(node => node.removeAttribute('data-cart-mutating'));
+    });
+  }
+
+  async function addQueuedItems(items, returnPayload, openDrawer = true) {
+    if (!items.length) {
+      if (openDrawer) openCart();
+      return true;
+    }
+    const ritual = items.some(item => item.properties?._bz_rituale);
+    let response;
+    try {
+      response = await postCart(routes.add, { items }, returnPayload ? fetch : cartFetch);
+    } finally {
+      if (ritual) {
+        // A rejected multi-item add can still leave some pieces in the cart.
+        try { await clearInvalidRituals(await readCart()); }
+        catch (error) { if (!returnPayload) throw error; }
+        finally {
+          await refreshCart().catch(error => { if (!returnPayload) throw error; });
+        }
+      }
+    }
+    const payload = returnPayload ? await response.json() : null;
+    if (returnPayload && !response.ok && !payload.status) payload.status = response.status;
+    if (!ritual && (response.ok || returnPayload)) await refreshCart().catch(() => {});
+    if (response?.status === 422 || payload?.status === 422) window.bzLastCartError = 'Prodotto non disponibile';
+    if (!response.ok || payload?.status || payload?.description) return returnPayload ? payload : false;
+    if (openDrawer) openCart();
+    return returnPayload ? payload : true;
+  }
+
+  function addItems(items, returnPayload = false, openDrawer = true) {
+    const ritual = items.some(item => item.properties?._bz_rituale);
+    const enqueue = ritual ? queueCartLine : queueCart;
+    return enqueue(() => addQueuedItems(items, returnPayload, openDrawer));
+  }
+
+  window.bzAddRitualItems = addItems;
+  window.bzAddProductItems = items => addItems(items, true);
+
+  const adding = new WeakSet();
+  async function submitItems(owner, anchor, items, { openDrawer = true } = {}) {
+    if (adding.has(owner)) return;
+    adding.add(owner);
+    owner.setAttribute('aria-busy', 'true');
+    qa('.bz-ajax-error', owner.parentElement).forEach(message => { message.hidden = true; });
+    const sibling = anchor.nextElementSibling;
+    const status = sibling?.matches('.bz-ajax-error') ? sibling : document.createElement('p');
+    status.className = 'bz-cart-error bz-ajax-error';
+    status.setAttribute('role', 'alert');
+    status.hidden = true;
+    if (!status.isConnected) anchor.after(status);
+    try {
+      const ok = await addItems(items, false, openDrawer);
+      if (!ok) {
+        status.textContent = 'Impossibile aggiungere al carrello. Verifica la disponibilità e riprova.';
+        status.hidden = false;
+      } else if (!openDrawer) {
+        showCartToast('Aggiunto al carrello');
+      }
+    } catch {
+      status.textContent = 'Impossibile confermare l’aggiunta. Controlla il carrello prima di riprovare.';
+      status.hidden = false;
+    } finally {
+      adding.delete(owner);
+      owner.removeAttribute('aria-busy');
+    }
+  }
+
+  document.addEventListener('submit', event => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.classList.contains('bz-ajax-cart')) return;
     event.preventDefault();
     const data = new FormData(form);
     const id = Number(data.get('id'));
-    const quantity = Math.max(1, Number(data.get('quantity') || 1));
-    if (!id) { form.submit(); return; }
-    let added = false;
-    try { added = await addItems([{ id, quantity }]); } catch (error) { added = false; }
-    if (!added) form.submit();
+    const quantity = Math.max(1, Math.floor(Number(data.get('quantity')) || 1));
+    const variant = q('[name="id"][data-bz-variant]:checked, [type="hidden"][name="id"][data-bz-variant]', form);
+    if (id && variant?.dataset.available !== 'false') {
+      submitItems(form, form, [{ id, quantity }]);
+    }
   });
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-bz-add]');
     if (!button || button.disabled) return;
     event.preventDefault();
-    addItems([{ id: Number(button.dataset.bzAdd), quantity: 1 }]);
+    submitItems(button, button.closest('.product-bottom') || button, [{ id: Number(button.dataset.bzAdd), quantity: 1 }], { openDrawer: false });
   });
 
   const hero = q('[data-bz-hero]');
   if (hero) {
+    const heroSection = hero.closest('.home-hero');
     const slides = qa('.hero-slide', hero);
-    const mobile = matchMedia('(max-width: 767px), (hover: none)');
-    let index = 0, timer, loops = 0, stopped = false, seen = true, hiddenDoc = false;
-    const show = n => {
-      index = (n + slides.length) % slides.length;
-      slides.forEach((slide, i) => {
-        const on = i === index;
-        slide.classList.toggle('active', on);
-        slide.toggleAttribute('inert', !on);
-        slide.setAttribute('aria-hidden', String(!on));
-      });
-    };
-    const can = () => !stopped && seen && !hiddenDoc && !reduced.matches && params.get('static') !== '1' && !mobile.matches;
-    const arm = () => { clearInterval(timer); if (can()) timer = setInterval(() => {
-      const next = (index + 1) % slides.length;
-      if (next === 0) { loops += 1; show(0); if (loops >= 3) { stopped = true; clearInterval(timer); } return; }
-      show(next);
-    }, 7000); };
-    const stopForever = () => { stopped = true; clearInterval(timer); };
-    show(0);
-    arm();
-    hero.addEventListener('pointerenter', stopForever);
-    hero.addEventListener('focusin', stopForever);
-    hero.addEventListener('touchstart', stopForever, { passive: true });
-    document.addEventListener('visibilitychange', () => { hiddenDoc = document.hidden; arm(); });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(entries => { seen = entries.some(entry => entry.intersectionRatio >= 0.3); arm(); }, { threshold: [0, 0.3, 1] }).observe(hero);
+    const navigation = q('.hero-navigation', hero);
+    const buttons = qa('[data-hero-target]', navigation);
+    const heroDesktop = matchMedia('(min-width: 1024px)');
+    const AUTOPLAY_MS = 6000;
+    let index = 0;
+    let timer;
+    let startedAt = 0;
+    let remaining = AUTOPLAY_MS;
+    let manualStop = false;
+    let hovered = matchMedia('(any-hover: hover)').matches && heroSection.matches(':hover');
+    let focused = heroSection.contains(document.activeElement);
+    let inView = true;
+    let swipeStart;
+
+    const canAutoplay = () => !manualStop && heroDesktop.matches && !reduced.matches;
+    const isPaused = () => hovered || focused || document.hidden || !inView;
+
+    function syncNavState() {
+      const active = canAutoplay();
+      navigation.classList.toggle('is-autoplay', active);
+      navigation.classList.toggle('is-paused', active && isPaused());
     }
-    mobile.addEventListener?.('change', arm);
-    reduced.addEventListener?.('change', arm);
+
+    function pauseTimer() {
+      if (!timer) return;
+      clearTimeout(timer);
+      timer = undefined;
+      remaining = Math.max(400, remaining - (performance.now() - startedAt));
+    }
+
+    function stopAutoplay() {
+      manualStop = true;
+      clearTimeout(timer);
+      timer = undefined;
+      syncNavState();
+    }
+
+    function schedule(reset = false) {
+      if (reset) remaining = AUTOPLAY_MS;
+      clearTimeout(timer);
+      timer = undefined;
+      syncNavState();
+      if (!canAutoplay() || isPaused()) return;
+      startedAt = performance.now();
+      timer = setTimeout(() => {
+        timer = undefined;
+        showSlide((index + 1) % slides.length);
+        schedule(true);
+      }, remaining);
+    }
+
+    function warmHeroSlides() {
+      qa('img[loading="lazy"]', hero).forEach(image => {
+        image.loading = 'eager';
+        image.decode?.().catch(() => {});
+      });
+    }
+
+    function showSlide(next) {
+      if (next === index) return;
+      index = next;
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle('active', active);
+        slide.toggleAttribute('inert', !active);
+        slide.setAttribute('aria-hidden', String(!active));
+      });
+      buttons.forEach((control, i) => {
+        if (i === index) control.setAttribute('aria-current', 'true');
+        else control.removeAttribute('aria-current');
+      });
+    }
+
+    navigation.hidden = false;
+    navigation.addEventListener('click', event => {
+      const button = event.target.closest('[data-hero-target]');
+      if (!button) return;
+      stopAutoplay();
+      showSlide(Number(button.dataset.heroTarget));
+    });
+    heroSection.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      warmHeroSlides();
+      hovered = true;
+      pauseTimer();
+      syncNavState();
+    });
+    heroSection.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'touch') return;
+      hovered = false;
+      schedule(false);
+    });
+    heroSection.addEventListener('focusin', () => {
+      focused = true;
+      pauseTimer();
+      syncNavState();
+    });
+    heroSection.addEventListener('focusout', event => {
+      if (heroSection.contains(event.relatedTarget)) return;
+      focused = false;
+      schedule(false);
+    });
+    hero.addEventListener('touchstart', event => {
+      warmHeroSlides();
+      swipeStart = event.touches.length === 1 ? event.touches[0] : null;
+    }, { passive: true });
+    hero.addEventListener('touchcancel', () => { swipeStart = null; });
+    hero.addEventListener('touchend', event => {
+      const start = swipeStart;
+      swipeStart = null;
+      if (!start || event.touches.length) return;
+      const end = [...event.changedTouches].find(touch => touch.identifier === start.identifier);
+      if (!end) return;
+      const dx = end.clientX - start.clientX;
+      const dy = end.clientY - start.clientY;
+      if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+      if (event.cancelable) event.preventDefault();
+      stopAutoplay();
+      showSlide((index + (dx < 0 ? 1 : -1) + slides.length) % slides.length);
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (!inView) { pauseTimer(); syncNavState(); }
+        else schedule(false);
+      }, { threshold: 0.15 }).observe(heroSection);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { pauseTimer(); syncNavState(); }
+      else schedule(false);
+    });
+    reduced.addEventListener('change', () => schedule(true));
+    heroDesktop.addEventListener('change', () => schedule(true));
+    if (heroDesktop.matches) {
+      (window.requestIdleCallback || (fn => setTimeout(fn, 1500)))(warmHeroSlides);
+    }
+    schedule(true);
   }
 
   function warmHiddenImages(section) {
@@ -398,75 +1039,120 @@
     observer.observe(section);
   });
 
+  const homeSetVariants = new WeakMap();
+
   function ritualSelection(panel) {
-    const inputs = qa('input[data-variant]', panel);
+    const inputs = qa('.bz-pick__input:not(:disabled)', panel);
     const checked = inputs.filter(input => input.checked);
-    const bundle = panel.dataset.bundleVariant && checked.length > 0 && checked.length === inputs.length;
-    const sum = bundle ? Number(panel.dataset.bundlePrice) : checked.reduce((total, input) => total + Number(input.dataset.price), 0);
-    return { checked, bundle, sum };
+    const full = checked.reduce((total, input) => total + Number(input.closest('.bz-pick__row').dataset.price), 0);
+    if (homeSetVariants.has(panel)) {
+      const allow = panel.closest('[data-bz-ritual]')?.dataset.bundleDiscount !== 'off';
+      const tagged = input => input.closest('.bz-pick__row')?.dataset.tagged === '1';
+      const poolTagged = inputs.length === 3 && inputs.every(tagged);
+      const discount = allow && poolTagged && checked.length === 3;
+      return { checked, bundleVariant: null, sum: discount ? Math.round(full * 0.9) : full, full, discount, canDiscount: allow && poolTagged };
+    }
+    const allFull = inputs.reduce((total, input) => total + Number(input.closest('.bz-pick__row').dataset.price), 0);
+    const hasBundleDiscount = Boolean(panel.dataset.bundleVariant) && inputs.length === 3 && Number(panel.dataset.bundlePrice) < allFull;
+    const bundleVariant = checked.length > 0 && checked.length === inputs.length ? Number(panel.dataset.bundleVariant) : null;
+    const sum = bundleVariant ? Number(panel.dataset.bundlePrice) : full;
+    return { checked, bundleVariant, sum, full, discount: checked.length === 3 && sum < full, canDiscount: hasBundleDiscount };
   }
 
-  function paintRitual(panel) {
-    const { checked, bundle, sum } = ritualSelection(panel);
-    const count = checked.length;
-    q('.ritual-count', panel).textContent = count + (count === 1 ? ' pezzo scelto' : ' pezzi scelti');
-    q('.ritual-sum', panel).textContent = euro(sum);
-    qa('.ritual-compare, .ritual-saving', panel).forEach(node => { node.hidden = !bundle; });
-    q('[data-bz-add-set]', panel).disabled = count === 0 || panel.hasAttribute('aria-busy');
-    const selectAll = q('[data-select-all]', panel.closest('[data-bz-ritual]'));
-    selectAll?.setAttribute('aria-pressed', String(count === qa('input[data-variant]', panel).length));
-    paintShipping(q('[data-shipping]', panel), sum);
+  function initRituals(root) {
+    if (!window.bzPick) return;
+    qa('[data-bz-ritual]', root).forEach(ritual => {
+      const config = ritual.previousElementSibling;
+      const variants = config?.matches('[data-bz-home-sets]') ? JSON.parse(config.textContent) : null;
+      qa('[data-ritual-set]', ritual).forEach(panel => {
+        if (variants) homeSetVariants.set(panel, variants[panel.id]);
+        window.bzPick.init(q('[data-bz-pick]', panel), {
+          selection: () => ritualSelection(panel),
+          format: euro,
+          interact: () => ritual.setAttribute('data-ritual-interacted', ''),
+          requestError: 'Non è stato possibile aggiornare il carrello.'
+        });
+      });
+    });
   }
 
-  document.addEventListener('change', event => {
-    if (!event.target.matches('.ritual-row input[data-variant]')) return;
-    const panel = event.target.closest('[data-ritual-set]');
-    panel.closest('[data-bz-ritual]').setAttribute('data-ritual-interacted', '');
-    paintRitual(panel);
-  });
+  if (window.bzPick) initRituals(document);
+  else document.addEventListener('bz:pick-ready', () => initRituals(document), { once: true });
+  document.addEventListener('shopify:section:load', event => initRituals(event.target));
 
-  document.addEventListener('click', async event => {
-    const target = event.target.closest('[data-set], [data-select-all], [data-bz-add-set]');
+  async function loadUpsell(marker) {
+    const product = marker.closest('[data-bz-product]');
+    const url = new URL(marker.dataset.bzUpsellUrl, location.origin);
+    const preview = new URL(location.href).searchParams.get('preview_theme_id');
+    if (preview) url.searchParams.set('preview_theme_id', preview);
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return;
+      const html = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const upsell = q('.bb-rit', html);
+      if (upsell) {
+        marker.replaceWith(upsell);
+        product?.dispatchEvent(new Event('bz:ritual-loaded'));
+      }
+    } catch {
+      // Complementary products are optional.
+    }
+  }
+
+  function initUpsells(root) {
+    qa('[data-bz-upsell-url]', root).forEach(loadUpsell);
+  }
+
+  initUpsells(document);
+  document.addEventListener('shopify:section:load', event => initUpsells(event.target));
+  document.addEventListener('click', event => {
+    const target = event.target.closest('[data-set]');
     const ritual = target?.closest('[data-bz-ritual]');
     if (!ritual) return;
-    if (target.hasAttribute('data-set')) {
-      qa('[data-ritual-set]', ritual).forEach(panel => { panel.hidden = panel.id !== target.dataset.set; });
-      qa('[data-set]', ritual).forEach(pill => pill.setAttribute('aria-pressed', String(pill === target)));
-      return;
-    }
-
-    const panel = q('[data-ritual-set]:not([hidden])', ritual);
-    ritual.setAttribute('data-ritual-interacted', '');
-    if (target.hasAttribute('data-select-all')) {
-      const select = target.getAttribute('aria-pressed') !== 'true';
-      qa('input[data-variant]', panel).forEach(input => { input.checked = select; });
-      paintRitual(panel);
-      return;
-    }
-
-    const { checked, bundle } = ritualSelection(panel);
-    if (!checked.length || panel.hasAttribute('aria-busy')) return;
-    const items = bundle ? [{ id: Number(panel.dataset.bundleVariant), quantity: 1 }] :
-      checked.map(input => ({ id: Number(input.dataset.variant), quantity: 1 }));
-    panel.setAttribute('aria-busy', 'true');
-    const status = q('[data-ritual-status]', panel);
-    status.textContent = '';
-    try {
-      if (!await addItems(items)) status.textContent = 'Non è stato possibile aggiungere i pezzi al carrello.';
-    } catch {
-      status.textContent = 'Non è stato possibile aggiornare il carrello.';
-    } finally {
-      panel.removeAttribute('aria-busy');
-      paintRitual(panel);
+    const nextPanel = q('[data-ritual-set="' + CSS.escape(target.dataset.set) + '"]', ritual);
+    const changed = nextPanel && nextPanel.hidden;
+    if (changed) nextPanel.dataset.ritualSwapped = 'true';
+    qa('[data-ritual-set]', ritual).forEach(panel => { panel.hidden = panel.id !== target.dataset.set; });
+    qa('[data-set]', ritual).forEach(pill => pill.setAttribute('aria-pressed', String(pill === target)));
+    qa('[data-ritual-background]', ritual).forEach(layer => {
+      layer.classList.toggle('on', layer.dataset.ritualBackground === target.dataset.set);
+    });
+    if (changed && !reduced.matches && nextPanel.animate) {
+      const visual = q('.ritual-visual', nextPanel);
+      const caption = q('.ritual-caption', nextPanel);
+      const rows = qa('.bz-pick__row', nextPanel);
+      if (visual) {
+        visual.getAnimations().forEach(a => a.cancel());
+        visual.animate([
+          { opacity: 0, transform: 'scale(1.018)' },
+          { opacity: 1, transform: 'scale(1)' }
+        ], { duration: 300, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      }
+      if (caption) {
+        caption.getAnimations().forEach(a => a.cancel());
+        caption.animate([
+          { opacity: 0, transform: 'translateY(6px)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 240, delay: 50, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      }
+      rows.forEach((row, i) => {
+        row.getAnimations().forEach(a => a.cancel());
+        row.animate([
+          { opacity: 0, transform: 'translateY(8px)' },
+          { opacity: 1, transform: 'none' }
+        ], { duration: 230, delay: i * 38, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
+      });
     }
   });
 
   const stoneGrid = q('#gem-grid');
   if (stoneGrid) {
+    let intent = 'all';
     qa('[data-stone-filter]').forEach(button => button.addEventListener('click', () => {
       qa('[data-stone-filter]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      const intent = button.dataset.stoneFilter;
+      intent = button.dataset.stoneFilter;
       qa('.gem', stoneGrid).forEach(card => { card.hidden = intent !== 'all' && card.dataset.intent !== intent; });
+      syncStones();
     }));
     let openCard = null;
     const setOpen = (card, open) => {
@@ -475,8 +1161,8 @@
       const back = q('.gem-back', card);
       card.classList.toggle('flipped', open);
       button?.setAttribute('aria-expanded', String(open));
-      const label = q('span', button);
-      if (label) label.textContent = open ? 'Torna alla foto' : 'Scopri il significato';
+      const label = q('.stone__label', button);
+      if (label) label.textContent = open ? 'Foto' : 'Significato';
       front?.toggleAttribute('inert', open);
       back?.toggleAttribute('inert', !open);
       if (back) back.setAttribute('aria-hidden', String(!open));
@@ -495,28 +1181,107 @@
     const mobileStones = matchMedia('(max-width: 767px)');
     const syncStones = () => {
       if (!more) return;
-      const collapsed = mobileStones.matches && more.dataset.expanded !== 'true';
+      const showToggle = mobileStones.matches && intent === 'all';
+      const collapsed = showToggle && more.dataset.expanded !== 'true';
       stoneGrid.classList.toggle('is-collapsed', collapsed);
-      more.hidden = !mobileStones.matches;
+      more.hidden = !showToggle;
+      more.setAttribute('aria-expanded', String(!collapsed));
     };
     more?.addEventListener('click', () => { more.dataset.expanded = more.dataset.expanded === 'true' ? 'false' : 'true'; more.textContent = more.dataset.expanded === 'true' ? 'Mostra meno' : 'Vedile tutte'; syncStones(); });
     syncStones();
     mobileStones.addEventListener?.('change', syncStones);
   }
 
-  qa('[data-faq]').forEach(faq => {
+  function fadeSwap(el) {
+    if (!el || reduced.matches || !el.animate) return;
+    el.getAnimations().forEach(a => a.cancel());
+    el.animate([
+      { opacity: 0, transform: 'translateY(8px)' },
+      { opacity: 1, transform: 'none' }
+    ], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
+  }
+
+  new Set([...qa('[data-faq]'), ...qa('.bz-faq')]).forEach(faq => {
     const panels = qa('[data-faq-panel]', faq);
+    const faqAnims = new WeakMap();
+
+    function finishDetails(details, keepOpen) {
+      faqAnims.delete(details);
+      details.open = keepOpen;
+      details.classList.remove('is-closing');
+      details.style.height = '';
+      details.style.overflow = '';
+      details.style.boxSizing = '';
+    }
+
+    function animateDetails(details, shouldOpen) {
+      const summary = q('summary', details);
+      if (!summary || !details.animate || reduced.matches) {
+        details.open = shouldOpen;
+        return;
+      }
+      faqAnims.get(details)?.cancel();
+      const styles = getComputedStyle(details);
+      const startHeight = details.offsetHeight + 'px';
+      details.style.boxSizing = 'border-box';
+      details.style.overflow = 'hidden';
+      let endHeight;
+      if (shouldOpen) {
+        details.classList.remove('is-closing');
+        details.open = true;
+        endHeight = details.offsetHeight + 'px';
+      } else {
+        details.classList.add('is-closing');
+        endHeight = (summary.offsetHeight + parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom) +
+          parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth)) + 'px';
+      }
+      const anim = details.animate({ height: [startHeight, endHeight] }, {
+        duration: 280,
+        easing: 'cubic-bezier(.16,1,.3,1)'
+      });
+      faqAnims.set(details, anim);
+      anim.onfinish = () => finishDetails(details, shouldOpen);
+      anim.oncancel = () => {
+        if (faqAnims.get(details) === anim) faqAnims.delete(details);
+      };
+    }
+
+    qa('details', faq).forEach(details => {
+      const summary = q('summary', details);
+      if (!summary) return;
+      summary.addEventListener('click', event => {
+        if (reduced.matches || !details.animate) return;
+        event.preventDefault();
+        const isClosing = details.classList.contains('is-closing');
+        const opening = !details.open || isClosing;
+        if (opening && details.name) {
+          qa('details[name="' + CSS.escape(details.name) + '"][open]', faq).forEach(other => {
+            if (other !== details) animateDetails(other, false);
+          });
+        }
+        animateDetails(details, opening);
+      });
+    });
+
     qa('[data-faq-tab]', faq).forEach(tab => tab.addEventListener('click', () => {
+      const nextPanel = panels.find(panel => panel.dataset.faqPanel === tab.dataset.faqTab);
+      const changed = nextPanel && nextPanel.hidden;
+      if (changed) nextPanel.dataset.faqSwapped = 'true';
       qa('[data-faq-tab]', faq).forEach(other => other.setAttribute('aria-pressed', String(other === tab)));
-      panels.forEach(panel => { panel.hidden = panel.dataset.faqPanel !== tab.dataset.faqTab; });
+      panels.forEach(panel => { panel.hidden = panel !== nextPanel; });
+      if (changed) fadeSwap(nextPanel);
     }));
   });
 
   qa('[data-compare]').forEach(root => {
     const groups = qa('[data-compare-group]', root);
     qa('[data-compare-stone]', root).forEach(button => button.addEventListener('click', () => {
+      const nextGroup = groups.find(group => group.dataset.compareGroup === button.dataset.compareStone);
+      const changed = nextGroup && nextGroup.hidden;
+      if (changed) nextGroup.dataset.bzSwapped = 'true';
       qa('[data-compare-stone]', root).forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      groups.forEach(group => { group.hidden = group.dataset.compareGroup !== button.dataset.compareStone; });
+      groups.forEach(group => { group.hidden = group !== nextGroup; });
+      if (changed) fadeSwap(nextGroup);
       const status = q('#compare-status', root);
       if (status) status.textContent = button.textContent.trim();
     }));
@@ -525,7 +1290,7 @@
   qa('[data-add-month]').forEach(button => button.addEventListener('click', () => {
     const panel = button.closest('[data-month-panel]');
     const items = qa('[data-bz-add]', panel).filter(node => !node.disabled).map(node => ({ id: Number(node.dataset.bzAdd), quantity: 1 }));
-    if (items.length) addItems(items);
+    if (items.length) submitItems(panel, button, items);
   }));
   qa('[data-birthstones]').forEach(root => {
     const row = q('.bz-pills', root);
@@ -540,8 +1305,12 @@
     }
     const selected = () => buttons.find(button => button.getAttribute('aria-pressed') === 'true');
     buttons.forEach(button => button.addEventListener('click', () => {
+      const nextPanel = panels.find(panel => panel.dataset.monthPanel === button.dataset.month);
+      const changed = nextPanel && nextPanel.hidden;
+      if (changed) nextPanel.dataset.bzSwapped = 'true';
       buttons.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      panels.forEach(panel => { panel.hidden = panel.dataset.monthPanel !== button.dataset.month; });
+      panels.forEach(panel => { panel.hidden = panel !== nextPanel; });
+      if (changed) fadeSwap(nextPanel);
       centerMonth(button, true);
     }));
     const resizeMonths = new ResizeObserver(() => centerMonth(selected()));
@@ -554,15 +1323,23 @@
   if (routine) {
     const products = qa('[data-routine-product]', routine);
     let mode = 0, step = 0;
-    const paint = () => {
+    const paint = (animate = false) => {
       routine.classList.toggle('is-night', mode === 1);
       qa('[data-mode]', routine).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.mode) === mode)));
       qa('[data-step]', routine).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.step) === step)));
-      products.forEach(product => { product.hidden = product.dataset.routineProduct !== mode + '-' + step; });
+      qa('[data-only-mode]', routine).forEach(item => { item.hidden = Number(item.dataset.onlyMode) !== mode; });
+      const activeKey = mode + '-' + step;
+      products.forEach(product => {
+        const show = product.dataset.routineProduct === activeKey;
+        const wasHidden = product.hidden;
+        if (show && animate) product.dataset.bzSwapped = 'true';
+        product.hidden = !show;
+        if (show && animate && wasHidden) fadeSwap(product);
+      });
     };
-    qa('[data-mode]', routine).forEach(button => button.addEventListener('click', () => { mode = Number(button.dataset.mode); step = 0; paint(); }));
-    qa('[data-step]', routine).forEach(button => button.addEventListener('click', () => { step = Number(button.dataset.step); paint(); }));
-    paint();
+    qa('[data-mode]', routine).forEach(button => button.addEventListener('click', () => { mode = Number(button.dataset.mode); step = 0; paint(true); }));
+    qa('[data-step]', routine).forEach(button => button.addEventListener('click', () => { step = Number(button.dataset.step); paint(true); }));
+    paint(false);
   }
 
   const stage = q('.venn-stage');
@@ -571,6 +1348,7 @@
     const products = q('#circle-products');
     const names = ['Vata', 'Pitta', 'Kapha'];
     const centers = [[.5, .33], [.33, .62], [.67, .62]];
+    let doshaInitialized = false;
     const selectCircle = index => {
       circles.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
       const panel = q('#circle-panel');
@@ -578,10 +1356,15 @@
       if (panel && source) {
         const content = source.content.cloneNode(true);
         const selection = q('.dosha-selection', content);
-        if (products && selection) products.replaceChildren(selection);
+        if (products && selection) {
+          products.dataset.bzSwapped = 'true';
+          products.replaceChildren(selection);
+          if (doshaInitialized) fadeSwap(selection);
+        }
         panel.replaceChildren(content);
-        if (!reduced.matches) panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'cubic-bezier(.2,.7,.1,1)' });
+        if (doshaInitialized) fadeSwap(panel);
       }
+      doshaInitialized = true;
     };
     stage.addEventListener('click', event => {
       const rect = stage.getBoundingClientRect();
@@ -619,7 +1402,7 @@
       const build = () => {
         const W = stage.clientWidth; if (!W) return;
         svg.setAttribute('viewBox', `0 0 ${W} ${W}`); svg.replaceChildren(); orbs = [];
-        const fsN = Math.max(17, Math.min(22, 6.9 + .029 * W)), fsE = W < 400 ? 10.5 : 11;
+        const fsN = Math.max(17, Math.min(22, 6.9 + .029 * W)), fsE = 12;
         const rIn = .29 * W * 1.04 + Math.max(6, .016 * W);
         const defs = el('defs', {}, svg);
         C.forEach((c, i) => {
@@ -658,12 +1441,28 @@
   qa('[data-load]').forEach(link => link.addEventListener('click', async event => {
     event.preventDefault();
     if (!link.href || link.getAttribute('aria-busy') === 'true') return;
-    link.setAttribute('aria-busy', 'true');
+      link.setAttribute('aria-busy', 'true');
+      const label = link.textContent;
+      link.textContent = 'Carico…';
     try {
-      const html = await fetch(link.href).then(r => r.text());
-      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const response = await fetch(link.href);
+      if (!response.ok) throw new Error('Caricamento');
+      const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (!q('[data-grid]', doc)) throw new Error('Griglia mancante');
       const grid = q('[data-grid]');
-      doc.querySelectorAll('[data-grid] .product').forEach(card => grid?.append(card));
+      const firstNew = doc.querySelector('[data-grid] .product');
+      const firstSoldOut = grid?.hasAttribute('data-stock-first') ? q('[data-sold-out]', grid) : null;
+      doc.querySelectorAll('[data-grid] .product').forEach(card => {
+        card.style.opacity = '0';
+        grid?.insertBefore(card, card.hasAttribute('data-sold-out') ? null : firstSoldOut);
+        requestAnimationFrame(() => { card.style.transition = 'opacity .25s'; card.style.opacity = '1'; });
+      });
+      history.replaceState(null, '', link.href);
+      const title = firstNew?.querySelector('h3, .bz-product-tile__title');
+      if (title) {
+        title.tabIndex = -1;
+        title.focus();
+      }
       const next = doc.querySelector('[data-load]');
       const shown = q('[data-shown]');
       const of = q('[data-of]');
@@ -673,7 +1472,14 @@
       if (of && nextOf) of.textContent = nextOf.textContent;
       const bar = q('[data-bar]');
       if (bar && shown && of) bar.style.transform = 'scaleX(' + (Number(shown.textContent) / Number(of.textContent) || 0) + ')';
-      if (next) link.href = next.href; else link.hidden = true;
+      if (next) {
+        link.href = next.href;
+        link.textContent = next.textContent;
+      } else {
+        link.hidden = true;
+      }
+    } catch {
+      link.textContent = label || 'Mostra altri 24 pezzi';
     } finally {
       link.removeAttribute('aria-busy');
     }
@@ -681,31 +1487,101 @@
 
   qa('[data-sort]').forEach(select => select.addEventListener('change', () => select.form?.requestSubmit()));
 
-  qa('.cart-item [data-delta]').forEach(button => button.addEventListener('click', async () => {
-    const item = button.closest('.cart-item');
-    const key = item?.dataset.key;
-    const qty = Number(item?.dataset.quantity || 1) + Number(button.dataset.delta);
-    await fetch(routes.change, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ id: key, quantity: Math.max(0, qty) }) });
-    location.reload();
-  }));
-  qa('.remove-item').forEach(button => button.addEventListener('click', async () => {
-    const key = button.closest('.cart-item')?.dataset.key;
-    await fetch(routes.change, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ id: key, quantity: 0 }) });
-    location.reload();
-  }));
+  document.addEventListener('submit', event => {
+    if (cartLinePending && event.target.closest('[data-cart-section-id]')) event.preventDefault();
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-cart-delta], [data-cart-remove]');
+    if (!button || button.disabled || cartLinePending) return;
+    const row = button.closest('[data-cart-line]');
+    const surface = row.closest('[data-cart-section-id]');
+    const key = row.dataset.key;
+    const removing = button.hasAttribute('data-cart-remove');
+    const delta = Number(button.dataset.cartDelta);
+    const stockError = 'Quantità non disponibile per questo prodotto.';
+    const updateError = 'Impossibile aggiornare il carrello. Riprova.';
+    queueCartLine(async () => {
+      const current = findCartLine(surface, key);
+      if (!current) return;
+      const quantity = removing ? 0 : Number(current.dataset.quantity) + delta;
+      if (!removing && quantity < 1) return;
+      const rowIndex = qa('[data-cart-line]', surface).indexOf(current);
+      const response = await postCart(routes.change, { id: key, quantity }).catch(() => null);
+      let message = response?.ok ? '' : (response?.status === 422 && !removing ? stockError : updateError);
+      try {
+        // Shopify can adjust the line even when it rejects the requested quantity.
+        const cart = await cartAfterChange(response);
+        const line = cart.items.find(entry => entry.key === key);
+        if (response?.ok && !removing && line && line.quantity !== quantity) message = stockError;
+        await clearInvalidRituals(cart);
+      } catch {
+        message = updateError;
+      }
+      await refreshCart().catch(() => { message ||= updateError; });
+      if (message) {
+        qa('[data-cart-section-id]').forEach(node => {
+          const rows = qa('[data-cart-line]', node);
+          const item = findCartLine(node, key) || rows[Math.min(rowIndex, rows.length - 1)];
+          const status = item ? q('[data-cart-line-error]', item) : q('.cart-empty, .bz-drawer__empty, [data-cart-content] > p', node);
+          if (status) status.textContent = message;
+        });
+      }
+    });
+  });
 
   const footerMedia = matchMedia('(max-width:600px)');
   const adjustFooter = () => qa('footer details').forEach(details => { if (footerMedia.matches) details.open = false; else details.open = true; });
   adjustFooter();
   footerMedia.addEventListener?.('change', adjustFooter);
+  function selectPickedTab(tab) {
+    const root = tab.closest('.picked');
+    const targetId = tab.getAttribute('aria-controls');
+    const nextPanel = qa('[data-picked-panel]', root).find(panel => panel.id === targetId);
+    const changed = nextPanel && nextPanel.hidden;
+    if (changed) nextPanel.dataset.bzSwapped = 'true';
+    qa('[data-picked]', root).forEach(other => {
+      other.setAttribute('aria-selected', String(other === tab));
+      other.tabIndex = other === tab ? 0 : -1;
+    });
+    qa('[data-picked-panel]', root).forEach(panel => { panel.hidden = panel !== nextPanel; });
+    if (changed) fadeSwap(nextPanel);
+  }
+
   document.addEventListener('click', event => {
     const tab = event.target.closest('button[data-picked]');
-    if (!tab) return;
-    const root = tab.closest('section');
-    if (!root) return;
-    root.querySelectorAll('[data-picked]').forEach(other => other.setAttribute('aria-selected', String(other === tab)));
-    root.querySelectorAll('[data-picked-panel]').forEach(panel => { panel.hidden = panel.dataset.pickedPanel !== tab.dataset.picked; });
+    if (tab) selectPickedTab(tab);
   });
+
+  document.addEventListener('keydown', event => {
+    const tab = event.target.closest('button[data-picked]');
+    if (!tab) return;
+    const tabs = qa('[data-picked]', tab.closest('[role="tablist"]'));
+    const index = tabs.indexOf(tab);
+    let next;
+    switch (event.key) {
+      case 'ArrowLeft': next = (index - 1 + tabs.length) % tabs.length; break;
+      case 'ArrowRight': next = (index + 1) % tabs.length; break;
+      case 'Home': next = 0; break;
+      case 'End': next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectPickedTab(tabs[next]);
+    tabs[next].focus();
+  });
+  qa('.shopify-policy__body table').forEach(table => {
+    table.classList.add('bz-policy-table');
+    table.setAttribute('role', 'table');
+    qa('thead, tbody, tfoot', table).forEach(group => group.setAttribute('role', 'rowgroup'));
+    [...table.rows].forEach(row => {
+      row.setAttribute('role', 'row');
+      [...row.cells].forEach(cell => {
+        const role = cell.tagName === 'TD' ? 'cell' : cell.scope === 'row' || cell.scope === 'rowgroup' ? 'rowheader' : 'columnheader';
+        cell.setAttribute('role', role);
+      });
+    });
+  });
+
   const tour = q('#shop-lightbox');
   const tourCards = qa('.tour-card');
   const tourOpener = q('[data-tour-open]');

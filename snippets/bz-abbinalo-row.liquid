@@ -1,0 +1,40 @@
+{%- comment -%}
+  Riga «Abbinalo con» del carrello laterale.
+  @param {product} product
+{%- endcomment -%}
+{%- capture abb_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
+{%- assign abb_name = abb_name | strip -%}
+{%- assign abb_variant_label = product.metafields.custom.variante_vetrina.value | strip -%}
+{%- comment -%}La variante aiuta a distinguere pezzi con lo stesso nome; se è una frase lunga si lascia fuori.{%- endcomment -%}
+{%- comment -%}Spazio non separabile tra numero e unità (10 cm, 50 ml, 100 g…), così l'unità non va a capo da sola. L'unità conta solo se è una parola intera.{%- endcomment -%}
+{%- assign abb_nbsp = ' ' -%}
+{%- assign abb_chk = abb_variant_label | append: ' ~' -%}
+{%- assign abb_units = 'kg|ml|cm|mm|pz|g|l' | split: '|' -%}
+{%- assign abb_ends = ' |,|.|;|:|)|~' | split: '|' -%}
+{%- for abb_u in abb_units -%}
+  {%- for abb_e in abb_ends -%}
+    {%- assign abb_from = ' ' | append: abb_u | append: abb_e -%}
+    {%- assign abb_to = abb_nbsp | append: abb_u | append: abb_e -%}
+    {%- assign abb_chk = abb_chk | replace: abb_from, abb_to -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- assign abb_chk_size = abb_chk | size | minus: 2 -%}
+{%- assign abb_variant_label = abb_chk | slice: 0, abb_chk_size -%}
+{%- if abb_variant_label != blank and abb_variant_label.size <= 28 -%}{%- assign abb_name = abb_name | append: ' · ' | append: abb_variant_label -%}{%- endif -%}
+{%- assign abb_variant = product.selected_or_first_available_variant -%}
+<li class="abb__item">
+  <a class="abb__img" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+    {%- if product.featured_image -%}
+      {{ product.featured_image | image_url: width: 192, height: 192, crop: 'center' | image_tag: alt: '', loading: 'lazy', width: 64, height: 64 }}
+    {%- endif -%}
+  </a>
+  <div class="abb__txt">
+    <a class="abb__name" href="{{ product.url }}">{{ abb_name | escape }}</a>
+    <p class="abb__price">{% render 'bz-money', cents: abb_variant.price %}</p>
+  </div>
+  {%- if product.variants.size > 1 -%}
+    <a class="abb__add abb__opts" href="{{ product.url }}" aria-label="Scegli le opzioni: {{ abb_name | escape }}">{% render 'bz-icon', name: 'arrow_forward' %}</a>
+  {%- else -%}
+    <button class="abb__add" type="button" data-bz-abb-add="{{ abb_variant.id }}" data-bz-abb-name="{{ abb_name | escape }}" aria-label="Aggiungi al carrello: {{ abb_name | escape }}">{% render 'bz-icon', name: 'add' %}</button>
+  {%- endif -%}
+</li>

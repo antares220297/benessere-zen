@@ -1,21 +1,130 @@
-{%- if collection.handle == 'cosmetica' or collection.handle == 'cosmesi-corpo' -%}
-  {% render 'bz-collection-groups' %}
+{%- if collection.handle == 'le-nostre-collezioni' -%}
+  <section class="plp-head">
+    <h1>Le nostre collezioni</h1>
+    {% render 'bz-main-collections' %}
+  </section>
 {%- else -%}
 {%- liquid
   assign per_page = section.settings.per_page | default: 24
   assign accent = section.settings.heading_accent
   assign title = collection.title
+  assign intro = section.settings.intro
+  assign parent_label = section.settings.parent_label
+  assign parent_url = section.settings.parent_url
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+  assign stock_first = false
+  if sort_by == collection.default_sort_by
+    assign stock_first = true
+  endif
+  case collection.handle
+    when 'all'
+      assign title = 'Tutti i prodotti'
+      if sort_by == 'created-descending'
+        assign title = 'Nuovi arrivi'
+      endif
+      assign parent_label = blank
+    when 'cosmetica'
+      assign title = 'Cosmesi viso'
+      assign accent = 'viso'
+      assign intro = section.settings.viso_intro
+      assign parent_label = 'Cura di sé'
+      assign parent_url = pages['cura-di-se'].url | default: '/pages/cura-di-se'
+    when 'cosmesi-corpo'
+      assign title = 'Cosmesi corpo'
+      assign accent = 'corpo'
+      assign intro = section.settings.corpo_intro
+      assign parent_label = 'Cura di sé'
+      assign parent_url = pages['cura-di-se'].url | default: '/pages/cura-di-se'
+  endcase
+  capture title
+    render 'bz-collection-label', handle: collection.handle, title: title
+  endcapture
+  assign title = title | strip
+  assign department_pages = '|oggettistica-e-idee-regalo|statuette|lampade-di-sale|candele-e-brucia-candele|portacandele|essenze-e-brucia-essenze|diffusori-per-ambienti|carta-deritrea|incensi-e-brucia-incensi|incensi-e-brucia-incensi-1|incensi-e-brucia-incensi-2|brucia-incensi-a-riflusso-e-coni-a-riflusso|brucia-incensi-e-incensi-a-mattoncino|smudge-e-paolo-santo|cuscini-per-il-benessere|mala-tibetani|'
+  assign department_key = collection.handle | prepend: '|' | append: '|'
+  assign hide_department_copy = false
+  if department_pages contains department_key
+    assign hide_department_copy = true
+  endif
+  assign departments = false
+  assign hub = false
+  assign generic = false
+  assign filter_jewelry_products = false
+  case collection.handle
+    when 'oggettistica-e-idee-regalo'
+      assign hub = true
+    when 'collane-e-braccialetti'
+      assign filter_jewelry_products = true
+    when 'cosmetica', 'cosmesi-corpo', 'ayurveda', 'cura-della-persona', 'prodotti-per-capelli', 'essenze-e-brucia-essenze', 'te-tisane', 'te-e-tisane-ayurvediche', 'profumi-in-olio', 'sali-da-bagno', 'candele-e-brucia-candele', 'pietre-burattate'
+      assign generic = false
+    else
+      assign generic = true
+  endcase
+  assign group_page_size = per_page
+  if collection.products_count <= 250 or departments
+    assign group_page_size = 250
+  endif
+  if departments and collection.products_count > 250
+    assign per_page = group_page_size
+  endif
+  assign grouped = false
+  assign visible_total = collection.products_count
+  assign bz_nuovi_arrivi = false
+  if collection.handle == 'all' and sort_by == 'created-descending'
+    assign bz_nuovi_arrivi = true
+  endif
 -%}
+{%- comment -%}Classify at the group page size first. A flat result keeps the theme's configured page size. The gifts hub does not paginate.{%- endcomment -%}
+{%- unless hub -%}
+{%- paginate collection.products by group_page_size -%}
+  {%- liquid
+    assign classify_page = false
+    if paginate.current_page == 1 or collection.products_count > 250
+      assign classify_page = true
+    endif
+    if collection.products_count > 250 and departments == false
+      assign classify_page = false
+    endif
+  -%}
+  {%- if filter_jewelry_products or classify_page and collection.products.size > 1 -%}
+    {%- assign products = collection.products -%}
+    {%- if stock_first -%}
+      {%- assign available_products = products | where: 'available', true -%}
+      {%- assign sold_out_products = products | where: 'available', false -%}
+      {%- assign products = available_products | concat: sold_out_products -%}
+    {%- endif -%}
+    {%- if filter_jewelry_products -%}
+      {%- liquid
+        assign visible_products = '' | split: ','
+        for product in products
+          assign product_title = product.title | downcase
+          if product_title contains 'piastra' or product_title contains 'piatto' or product_title contains 'piatti' or product_title contains 'ciotola' or product_title contains 'selenite'
+            continue
+          endif
+          assign product_entry = products | slice: forloop.index0, 1
+          assign visible_products = visible_products | concat: product_entry
+        endfor
+        assign products = visible_products
+        assign visible_total = visible_products.size
+        assign per_page = group_page_size
+      -%}
+    {%- endif -%}
+    {%- capture group_output -%}
+      {% render 'bz-collection-groups', collection: collection, products: products, departments: departments, generic: generic %}
+    {%- endcapture -%}
+    {%- assign group_output = group_output | split: '<!--BZ:GROUPS-->' -%}
+    {%- assign group_count = group_output.first | plus: 0 -%}
+    {%- if group_count > 0 -%}
+      {%- assign grouped = true -%}
+      {%- assign per_page = group_page_size -%}
+      {%- assign visible_total = group_output[1] -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endpaginate -%}
+{%- endunless -%}
+{%- if grouped or hub -%}<div class="bz-grouped-plp"{% if grouped %} data-bz-grouped-plp{% endif %}>{%- endif -%}
 <section class="plp-head" aria-labelledby="plp-title">
-  <nav class="crumbs" aria-label="Percorso">
-    <ol>
-      <li><a href="{{ routes.root_url }}">Home</a></li>
-      {%- if section.settings.parent_label != blank and section.settings.parent_url != blank -%}
-        <li><a href="{{ section.settings.parent_url }}">{{ section.settings.parent_label | escape }}</a></li>
-      {%- endif -%}
-      <li><span aria-current="page">{{ collection.title | escape }}</span></li>
-    </ol>
-  </nav>
+  {% render 'bz-breadcrumb', parent_label: parent_label, parent_url: parent_url, current_label: title %}
   <div class="plp-head-row">
     <h1 id="plp-title">
       {%- if accent != blank and title contains accent -%}
@@ -27,64 +136,58 @@
       {%- endif -%}
     </h1>
     <div class="plp-intro">
-      {%- if collection.description != blank -%}
-        <p>{{ collection.description | strip_html }}</p>
-      {%- elsif section.settings.intro != blank -%}
-        <p>{{ section.settings.intro | escape }}</p>
+      {%- if hide_department_copy -%}
+      {%- elsif collection.description != blank -%}
+        {%- liquid
+          assign collection_intro = collection.description
+          case collection.handle
+            when 'gioielli-con-pietre'
+              assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».'
+            when 'mala-tibetani'
+              assign collection_intro = collection_intro | replace: ', tutti da 108 grani', ''
+            when 'collane-e-braccialetti'
+              assign collection_intro = collection_intro | replace: 'Collane, bracciali e amuleti, anche con pietre,', 'Collane, bracciali, amuleti e porta oggetti,'
+          endcase
+          assign collection_intro = collection_intro | strip
+        -%}
+        {%- assign intro_first = collection_intro -%}
+        {%- assign intro_rest = '' -%}
+        {%- if collection_intro contains '</p>' -%}
+          {%- assign intro_first = collection_intro | split: '</p>' | first | append: '</p>' -%}
+          {%- assign intro_rest = collection_intro | remove_first: intro_first | strip -%}
+        {%- endif -%}
+        <div class="plp-intro-copy">{{ intro_first }}</div>
+      {%- elsif intro != blank -%}
+        <p>{{ intro | escape }}</p>
       {%- endif -%}
-      <p class="plp-count"><span data-total>{{ collection.products_count }}</span> pezzi</p>
+      {%- unless bz_nuovi_arrivi -%}<p class="plp-count"><span data-total{% if grouped %} aria-live="polite" aria-atomic="true"{% endif %}>{{ visible_total }}</span> {% if visible_total == 1 %}pezzo{% else %}pezzi{% endif %}</p>{%- endunless -%}
     </div>
   </div>
 </section>
 
+{%- if hub -%}
+  <section class="plp-results" aria-label="Prodotti">
+    {% render 'bz-hub-departments' %}
+  </section>
+{%- else -%}
+{%- unless grouped or hub -%}{%- assign per_page = 24 -%}{%- endunless -%}
 {%- paginate collection.products by per_page -%}
   <form method="get" action="{{ collection.url }}">
+    {%- if grouped -%}
+      <input type="hidden" name="tipo" disabled>
+    {%- endif -%}
+    {% render 'bz-format-pills', collection: collection %}
     <section class="plp-controls" aria-label="Filtra e ordina">
-      <div class="chips-scroll">
-        <div class="chips" role="group" aria-label="Tipo">
-          {%- liquid
-            assign type_filter = blank
-            for filter in collection.filters
-              if filter.param_name == 'filter.p.product_type'
-                assign type_filter = filter
-              endif
-            endfor
-            assign type_active = false
-            if type_filter
-              for value in type_filter.active_values
-                assign type_active = true
-              endfor
-            endif
-          -%}
-          <a class="chip{% unless type_active %} is-on{% endunless %}" href="{{ collection.url }}">Tutti</a>
-          {%- if type_filter -%}
-            {%- for value in type_filter.values -%}
-              <a class="chip{% if value.active %} is-on{% endif %}" href="{% if value.active %}{{ value.url_to_remove }}{% else %}{{ value.url_to_add }}{% endif %}">{{ value.label | escape }} <span class="chip-count">{{ value.count }}</span></a>
-            {%- endfor -%}
-          {%- else -%}
-            {%- for type in collection.all_types -%}
-              <a class="chip" href="{{ collection.url }}?filter.p.product_type={{ type | url_encode }}">{{ type | escape }}</a>
-            {%- endfor -%}
-          {%- endif -%}
-          {%- for block in section.blocks -%}
-            {%- if block.type == 'chip' -%}
-              {%- assign show = block.settings.show_on -%}
-              {%- if show == blank or show == collection.handle -%}
-                {%- assign chip_collection = collections[block.settings.collection] -%}
-                {%- if chip_collection.title != blank -%}
-                  <a class="chip" href="{{ chip_collection.url }}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
-                {%- endif -%}
-              {%- endif -%}
-            {%- endif -%}
-          {%- endfor -%}
-        </div>
-      </div>
       <div class="toolbar">
-        <button class="tool-btn" type="button" data-filters-open aria-haspopup="dialog" aria-controls="filters-{{ section.id }}" aria-expanded="false">Filtri</button>
-        <label class="sort"><span>Ordina</span>
-          <select name="sort_by" data-sort>
+        <button class="tool-btn" type="button" data-filters-open aria-haspopup="dialog" aria-controls="filters-{{ section.id }}" aria-expanded="false">
+          <span class="ico ico-tune" aria-hidden="true"></span>
+          <span data-filters-label>Filtri</span>
+        </button>
+        <label class="sort">
+          <span aria-hidden="true">Ordina: <span class="sort-value">{{ collection.sort_options | where: 'value', sort_by | map: 'name' | first | escape }}</span></span>
+          <select name="sort_by" data-sort aria-label="Ordina">
             {%- for option in collection.sort_options -%}
-              <option value="{{ option.value }}" {% if option.value == collection.sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
+              <option value="{{ option.value }}" {% if option.value == sort_by %}selected{% endif %}>{{ option.name | escape }}</option>
             {%- endfor -%}
           </select>
         </label>
@@ -102,93 +205,138 @@
         {%- endif -%}
       {%- endfor -%}
     </div>
-    <div class="filters-overlay" id="filters-{{ section.id }}" hidden>
-      <button class="filters-backdrop" type="button" data-filters-close aria-label="Chiudi filtri"></button>
-      <div class="filters" role="dialog" aria-modal="true" aria-labelledby="filters-title-{{ section.id }}">
-      <div class="filters-top"><h2 id="filters-title-{{ section.id }}">Filtri</h2><button class="icon-btn" type="button" data-filters-close aria-label="Chiudi">×</button></div>
+    <dialog class="filters" id="filters-{{ section.id }}" aria-labelledby="filters-title-{{ section.id }}">
+      <div class="filters-top"><h2 id="filters-title-{{ section.id }}">Filtri</h2><button class="icon-btn" type="button" data-filters-close aria-label="Chiudi filtri">{% render 'bz-icon', name: 'close' %}</button></div>
       <div class="filters-body">
+      {%- if grouped -%}
+        <fieldset class="fgroup">
+          <legend>Tipologia</legend>
+          <div class="filter-options" data-group-chips>
+            <button class="filter-group-option" type="button" data-bz-chip="all" data-count="{{ visible_total }}" aria-pressed="true">Tutti <small>{% if filter_jewelry_products %}{{ visible_total }}{% else %}{{ collection.products.size }}{% endif %}</small></button>
+            {{ group_output[2] }}
+          </div>
+        </fieldset>
+      {%- endif -%}
       {%- for filter in collection.filters -%}
         <fieldset class="fgroup">
           <legend>{{ filter.label | escape }}</legend>
           {%- case filter.type -%}
             {%- when 'price_range' -%}
               {%- liquid
-                assign currencies_using_comma_decimals = 'ANG,ARS,BRL,BYN,BYR,CLF,CLP,COP,CRC,CZK,DKK,EUR,HRK,HUF,IDR,ISK,MZN,NOK,PLN,RON,RUB,SEK,TRY,UYU,VES,VND' | split: ','
-                assign uses_comma_decimals = false
-                if currencies_using_comma_decimals contains cart.currency.iso_code
-                  assign uses_comma_decimals = true
-                endif
-                if filter.min_value.value
-                  if uses_comma_decimals
-                    assign price_min = filter.min_value.value | money_without_currency | replace: '.', '' | replace: ',', '.'
-                  else
-                    assign price_min = filter.min_value.value | money_without_currency | replace: ',', ''
-                  endif
-                endif
-                if filter.max_value.value
-                  if uses_comma_decimals
-                    assign price_max = filter.max_value.value | money_without_currency | replace: '.', '' | replace: ',', '.'
-                  else
-                    assign price_max = filter.max_value.value | money_without_currency | replace: ',', ''
-                  endif
-                endif
+                assign price_min = filter.min_value.value | divided_by: 100.0
+                assign price_max = filter.max_value.value | divided_by: 100.0
               -%}
-              <label>Da <input type="number" name="{{ filter.min_value.param_name }}" min="0" step="0.01" {% if filter.min_value.value %}value="{{ price_min }}"{% endif %}></label>
-              <label>A <input type="number" name="{{ filter.max_value.param_name }}" min="0" step="0.01" {% if filter.max_value.value %}value="{{ price_max }}"{% endif %}></label>
+              <label class="filter-price">Da <input type="number" name="{{ filter.min_value.param_name }}" min="0" step="0.01" {% if filter.min_value.value %}value="{{ price_min }}"{% endif %}></label>
+              <label class="filter-price">A <input type="number" name="{{ filter.max_value.param_name }}" min="0" step="0.01" {% if filter.max_value.value %}value="{{ price_max }}"{% endif %}></label>
             {%- else -%}
+              <div class="filter-options">
               {%- for value in filter.values -%}
-                <label>
+                <label class="filter-option">
                   <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
-                  {{ value.label | escape }} <small>{{ value.count }}</small>
+                  <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
                 </label>
               {%- endfor -%}
+              </div>
           {%- endcase -%}
         </fieldset>
       {%- endfor -%}
-      <button class="btn gold" type="submit">Mostra i pezzi</button>
       </div>
-      </div>
-    </div>
+      <div class="filters-foot"><button class="btn gold" type="submit">Mostra i pezzi</button></div>
+    </dialog>
   </form>
 
   <section class="plp-results" aria-label="Prodotti">
-    <div class="pgrid" data-grid>
-      {%- for product in collection.products -%}
+    {%- if grouped -%}
+      <div class="plp-groups">{{ group_output[3] }}</div>
+      {%- if paginate.pages > 1 -%}
+        <nav class="plp-pagination" aria-label="Pagine della collezione">{{ paginate | default_pagination }}</nav>
+      {%- endif -%}
+    {%- else -%}
+    {%- liquid
+      assign products = collection.products
+      assign shown = paginate.current_offset | plus: products.size
+      assign total = paginate.items
+      if filter_jewelry_products
+        assign products = visible_products
+        assign shown = visible_total
+        assign total = visible_total
+      elsif stock_first
+        assign available_products = products | where: 'available', true
+        assign sold_out_products = products | where: 'available', false
+        assign products = available_products | concat: sold_out_products
+      endif
+    -%}
+    <div class="pgrid bz-catalog-grid" data-grid{% if stock_first %} data-stock-first{% endif %}>
+      {%- for product in products -%}
         {% render 'bz-product-card', card: product, style: 'plp' %}
       {%- endfor -%}
     </div>
-    <div class="empty" {% if collection.products.size > 0 %}hidden{% endif %}>
+    {%- if collection.all_products_count == 0 -%}
+      <div class="empty empty--none">
+        <h2>Nessun pezzo <em>per ora</em></h2>
+        <p>Questa raccolta si sta riempiendo.</p>
+        <a class="btn outline" href="{{ routes.collections_url }}">Vedi tutte le raccolte</a>
+      </div>
+    {%- else -%}
+    <div class="empty" {% if products.size > 0 %}hidden{% endif %}>
       <h2>Nessun pezzo con questi <em>filtri</em></h2>
       <p>Prova a togliere una pietra o ad allargare il prezzo.</p>
       <a class="btn outline" href="{{ collection.url }}">Azzera i filtri</a>
     </div>
-    {%- assign shown = paginate.current_offset | plus: collection.products.size -%}
+    {%- endif -%}
     {%- assign ratio = 0 -%}
-    {%- if paginate.items > 0 -%}{%- assign ratio = shown | times: 1.0 | divided_by: paginate.items | at_most: 1 -%}{%- endif -%}
+    {%- if total > 0 -%}{%- assign ratio = shown | times: 1.0 | divided_by: total | at_most: 1 -%}{%- endif -%}
     <div class="more">
-      <p class="more-line"><span data-shown>{{ shown }}</span> di <span data-of>{{ paginate.items }}</span></p>
+      {%- unless bz_nuovi_arrivi -%}
+      <p class="more-line"><span data-shown>{{ shown }}</span> di <span data-of>{{ total }}</span></p>
       <div class="more-track" aria-hidden="true"><span data-bar style="transform:scaleX({{ ratio }})"></span></div>
+      {%- endunless -%}
       {%- if paginate.next -%}
-        <a class="btn outline" data-load href="{{ paginate.next.url }}">Carica altri</a>
+        {%- assign more_left = total | minus: shown -%}
+        {%- assign more_step = 24 -%}
+        {%- if more_left < more_step -%}{%- assign more_step = more_left -%}{%- endif -%}
+        <a class="bb-btn bb-btn--secondary bz-more"{% if collection.products_count <= 250 %} data-load{% endif %} href="{{ paginate.next.url }}">Mostra altri {{ more_step }} pezzi</a>
       {%- endif -%}
     </div>
+    {%- endif -%}
   </section>
 {%- endpaginate -%}
+{%- endif -%}
+{%- if grouped or hub -%}
+  </div>
+{%- endif -%}
+{%- if grouped -%}
+  <script src="{{ 'bz-collection-groups.js' | asset_url }}" defer></script>
+{%- endif -%}
+{%- unless hub -%}
+  <script src="{{ 'bz-formats.js' | asset_url }}" defer></script>
+{%- endunless -%}
+{%- if intro_rest != blank and hide_department_copy == false -%}
+  <section class="plp-guide" aria-label="Guida della collezione">
+    <div class="plp-guide-copy">{{ intro_rest }}</div>
+  </section>
+{%- endif -%}
 <script>
   (function () {
     var root = document.getElementById('shopify-section-{{ section.id }}');
     if (!root) return;
-    var overlay = root.querySelector('.filters-overlay');
-    var open = root.querySelector('[data-filters-open]');
-    function setOpen(on) {
-      if (!overlay) return;
-      overlay.hidden = !on;
-      overlay.classList.toggle('open', on);
-      if (open) open.setAttribute('aria-expanded', String(on));
-      document.body.classList.toggle('locked', on);
-    }
-    open && open.addEventListener('click', function () { setOpen(true); });
-    root.querySelectorAll('[data-filters-close]').forEach(function (button) { button.addEventListener('click', function () { setOpen(false); }); });
+    var dialog = root.querySelector('.filters');
+    var opener = root.querySelector('[data-filters-open]');
+    if (!dialog || !opener) return;
+    opener.addEventListener('click', function () {
+      dialog.showModal();
+      opener.setAttribute('aria-expanded', 'true');
+      document.body.classList.add('locked');
+    });
+    dialog.addEventListener('close', function () {
+      opener.setAttribute('aria-expanded', 'false');
+      document.body.classList.remove('locked');
+      opener.focus();
+    });
+    dialog.querySelector('[data-filters-close]').addEventListener('click', function () { dialog.close(); });
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
   })();
 </script>
 {%- endif -%}

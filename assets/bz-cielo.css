@@ -1,0 +1,286 @@
+#cielo{--gold:#c9a96e;--goldl:#e8d09a;--iv:#eee7db;--iv2:rgba(238,231,219,.7);--ink:#2e1d12;--ink2:#6a4a2e;--ox:#6e1c1c;--D:min(390px,calc(100vw - 40px));
+ position:relative;isolation:isolate;overflow:hidden;overflow:clip;border-radius:28px;padding:32px 20px 28px;color:var(--iv);font-family:Figtree,"Figtree Fallback",Arial,sans-serif;
+ background:radial-gradient(circle at 6% 9%,rgba(255,244,214,0.7) 0 1.2px,transparent 2.2px),radial-gradient(circle at 18% 4%,rgba(255,244,214,0.5) 0 1px,transparent 2.0px),radial-gradient(circle at 31% 12%,rgba(255,244,214,0.8) 0 1.4px,transparent 2.4px),radial-gradient(circle at 47% 6%,rgba(255,244,214,0.45) 0 1px,transparent 2.0px),radial-gradient(circle at 63% 10%,rgba(255,244,214,0.6) 0 1.2px,transparent 2.2px),radial-gradient(circle at 79% 5%,rgba(255,244,214,0.85) 0 1.5px,transparent 2.5px),radial-gradient(circle at 93% 13%,rgba(255,244,214,0.5) 0 1px,transparent 2.0px),radial-gradient(circle at 4% 38%,rgba(255,244,214,0.45) 0 1px,transparent 2.0px),radial-gradient(circle at 96% 33%,rgba(255,244,214,0.65) 0 1.3px,transparent 2.3px),radial-gradient(circle at 9% 61%,rgba(255,244,214,0.55) 0 1.2px,transparent 2.2px),radial-gradient(circle at 91% 58%,rgba(255,244,214,0.45) 0 1px,transparent 2.0px),radial-gradient(circle at 5% 84%,rgba(255,244,214,0.6) 0 1.4px,transparent 2.4px),radial-gradient(circle at 95% 82%,rgba(255,244,214,0.5) 0 1.1px,transparent 2.1px),radial-gradient(circle at 50% 97%,rgba(255,244,214,0.4) 0 1px,transparent 2.0px),radial-gradient(circle at 24% 93%,rgba(255,244,214,0.5) 0 1.2px,transparent 2.2px),radial-gradient(circle at 74% 95%,rgba(255,244,214,0.45) 0 1px,transparent 2.0px),radial-gradient(ellipse 70% 38% at var(--gx,50%) var(--gy,34%),rgba(64,86,140,.32),transparent 70%),linear-gradient(180deg,#0a1020 0%,#0d1529 45%,#0a0f1d 100%)}
+#cielo *{box-sizing:border-box}
+#cielo .ci{width:20px;height:20px;flex:none}
+/* intestazione centrata */
+#cielo .c3-head{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+#cielo h2{margin:0;font:400 32px/1.05 Baskervville,"Baskervville Fallback",Georgia,serif!important;letter-spacing:normal;color:#fff}
+#cielo h2 em{font-style:italic;color:var(--gold)}
+#cielo .c2-pills{display:flex;justify-content:center;gap:8px}
+#cielo .c2-pills button{position:relative;display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(232,208,154,.35);background:transparent;color:var(--iv);font:500 13px Figtree,"Figtree Fallback",Arial,sans-serif;cursor:pointer}
+#cielo .c2-pills button::after{content:"";position:absolute;inset:-2px 0}
+#cielo .c2-pills button[aria-pressed=true]{background:var(--iv);border-color:var(--iv);color:#141312}
+#cielo .c2-pills .ci{width:18px;height:18px}
+#cielo .c3-stage{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:0;margin-top:8px}
+#cielo .c3-head,#cielo .c2-alm,#cielo .c3-cart{width:100%;min-width:0}
+/* ---------- la volvella (come A2, piatto blu notte, niente fleurone) ---------- */
+#cielo .vv{position:relative;width:var(--D);height:var(--D);margin:38px calc((100% - var(--D))/2) 0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#cielo .vv>*{position:absolute;border-radius:50%;pointer-events:none}
+#cielo .vv>.vv-gd{inset:0;pointer-events:none}
+#cielo .vv-gd>.vv-rot{position:absolute;border-radius:50%}
+#cielo .vv-plate{inset:0;background:radial-gradient(circle,#1d2136 0%,#131628 60%,#0c0e1b 100%);box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 0 1px rgba(201,169,110,.25),0 0 90px rgba(120,140,200,.12)}
+#cielo .vv-bezel{inset:0;background:conic-gradient(from 10deg,#7d5f2f,#e9d39c,#9c7741,#f3e2b0,#86662f,#d9bd80,#7d5f2f,#efd9a3,#8f6d38,#7d5f2f);-webkit-mask:radial-gradient(circle closest-side,transparent 96.6%,#000 97%);mask:radial-gradient(circle closest-side,transparent 96.6%,#000 97%)}
+#cielo .vv-rimg{inset:0;background:
+ radial-gradient(circle closest-side,transparent calc(81% - 1px),rgba(232,208,154,.85) 81%,transparent calc(81% + 1.2px)),
+ radial-gradient(circle closest-side,transparent calc(79.4% - 1px),rgba(201,169,110,.45) 79.4%,transparent calc(79.4% + 1px)),
+ radial-gradient(circle closest-side,transparent calc(62.4% - 1px),rgba(232,208,154,.75) 62.4%,transparent calc(62.4% + 1.2px)),
+ radial-gradient(circle closest-side,transparent calc(45% - 1px),rgba(232,208,154,.85) 45%,transparent calc(45% + 1.4px)),
+ radial-gradient(circle closest-side,transparent calc(95.6% - 1px),rgba(201,169,110,.6) 95.6%,transparent calc(95.6% + 1px))}
+#cielo .vv-rot{inset:0;will-change:rotate;pointer-events:none}
+#cielo .vv-tick{position:absolute;inset:0;border-radius:50%}
+#cielo .vv-m .vv-tick{background:repeating-conic-gradient(from -15deg,rgba(232,208,154,.75) 0 .45deg,transparent .45deg 30deg),repeating-conic-gradient(from 0deg,rgba(201,169,110,.35) 0 .3deg,transparent .3deg 6deg);-webkit-mask:radial-gradient(circle closest-side,transparent 81%,#000 81.2%,#000 95.4%,transparent 95.6%);mask:radial-gradient(circle closest-side,transparent 81%,#000 81.2%,#000 95.4%,transparent 95.6%)}
+#cielo .vv-a .vv-tick{background:repeating-conic-gradient(from -11.25deg,rgba(201,169,110,.5) 0 .4deg,transparent .4deg 22.5deg);-webkit-mask:radial-gradient(circle closest-side,transparent 62.4%,#000 62.6%,#000 79.2%,transparent 79.4%);mask:radial-gradient(circle closest-side,transparent 62.4%,#000 62.6%,#000 79.2%,transparent 79.4%)}
+#cielo .vv-b .vv-tick{background:repeating-conic-gradient(from -12deg,rgba(201,169,110,.45) 0 .45deg,transparent .45deg 24deg);-webkit-mask:radial-gradient(circle closest-side,transparent 45%,#000 45.2%,#000 62.2%,transparent 62.4%);mask:radial-gradient(circle closest-side,transparent 45%,#000 45.2%,#000 62.2%,transparent 62.4%)}
+#cielo .vv-a .vv-band{position:absolute;inset:0;border-radius:50%;background:rgba(6,7,14,.5);-webkit-mask:radial-gradient(circle closest-side,transparent 62.4%,#000 62.6%,#000 79.2%,transparent 79.4%);mask:radial-gradient(circle closest-side,transparent 62.4%,#000 62.6%,#000 79.2%,transparent 79.4%)}
+#cielo .vv-b .vv-band{position:absolute;inset:0;border-radius:50%;background:rgba(6,7,14,.72);-webkit-mask:radial-gradient(circle closest-side,transparent 45%,#000 45.2%,#000 62.2%,transparent 62.4%);mask:radial-gradient(circle closest-side,transparent 45%,#000 45.2%,#000 62.2%,transparent 62.4%)}
+#cielo .vv-mo,#cielo .vv-dy{position:absolute;left:50%;top:50%;display:grid;place-items:center;padding:0;border:0;background:transparent;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+#cielo .vv-mo{width:calc(var(--D)*.215);height:44px;margin:-22px 0 0 calc(var(--D)*-.1075);transform:rotate(var(--a)) translateY(calc(var(--D)*-.4425))}
+#cielo .vv-dy{width:44px;height:44px;margin:-22px 0 0 -22px}
+#cielo .vv-a .vv-dy{transform:rotate(var(--a)) translateY(calc(var(--D)*-.355))}
+#cielo .vv-b .vv-dy{transform:rotate(var(--a)) translateY(calc(var(--D)*-.268))}
+#cielo .vv-mo span{font:italic calc(var(--D)*.042)/1 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--goldl);letter-spacing:.01em;text-shadow:0 1px 0 rgba(0,0,0,.6);transition:opacity var(--bz-dur-hover)}
+/* giorni: Baskervville 500 a ~17 px (D 390), avorio pieno, ombra scura per il contrasto */
+#cielo .vv-dy span{display:grid;place-items:center;width:calc(var(--D)*.084);height:calc(var(--D)*.084);border-radius:50%;font:500 calc(var(--D)*.044)/1 Baskervville,"Baskervville Fallback",Georgia,serif;font-variant-numeric:lining-nums;color:#fbf5e8;text-shadow:0 1px 2px rgba(0,0,0,.85);transition:opacity var(--bz-dur-hover)}
+#cielo .vv-flip span{transform:rotate(180deg)}
+#cielo .vv-mo[aria-checked=true] span{color:#fff6e2;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+#cielo .vv-dy[aria-checked=true] span{background:var(--iv);color:#141312;text-shadow:none}
+#cielo .vv-dy[aria-disabled=true]{cursor:default}
+#cielo .vv-rot.is-idle .vv-dy span{opacity:.7}
+#cielo .vv-dy[aria-disabled=true] span,#cielo .vv-rot.is-idle .vv-dy[aria-disabled=true] span{opacity:.2}
+#cielo .vv-mo:focus-visible span,#cielo .vv-dy:focus-visible span{outline:2px solid var(--goldl);outline-offset:3px;border-radius:6px}
+#cielo .vv-win{left:50%;top:calc(var(--D)*.03);width:calc(var(--D)*.2);height:calc(var(--D)*.255);margin-left:calc(var(--D)*-.1);border-radius:14px 14px 18px 18px;border:1.5px solid rgba(232,208,154,.9);background:linear-gradient(180deg,rgba(232,208,154,.16),rgba(232,208,154,.04));box-shadow:inset 0 0 18px rgba(232,208,154,.18),0 0 0 3px rgba(10,12,22,.4)}
+#cielo .vv-core{inset:calc(var(--D)*.275);overflow:hidden;box-shadow:0 0 0 2px #a88446,0 0 0 4px rgba(10,12,22,.75),0 0 0 5px rgba(232,208,154,.6),0 10px 30px rgba(0,0,0,.55)}
+#cielo .vv-core img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) contrast(1.05)}
+#cielo .vv-core::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(10,12,22,0) 50%,rgba(10,12,22,.45) 100%)}
+#cielo .vv-eye{inset:calc(var(--D)*.425);display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#242a44,#0d0f1c 75%);box-shadow:0 0 0 1.5px #c9a96e,0 0 0 4px rgba(10,12,22,.8),0 0 0 5px rgba(232,208,154,.55),0 0 22px rgba(0,0,0,.7)}
+#cielo .vv-glyph{font:calc(var(--D)*.085)/1 "BZ Segni",serif;color:var(--goldl);text-shadow:0 0 14px rgba(232,208,154,.65)}
+#cielo .vv-sweep{inset:calc(var(--D)*.275);background:conic-gradient(from 0deg,transparent 0 290deg,rgba(255,236,190,0) 300deg,rgba(255,236,190,.34) 340deg,transparent 360deg);opacity:0;mix-blend-mode:screen}
+#cielo .vv-sweep.go{animation:vv-sweep 1.4s cubic-bezier(.3,.6,.2,1)}
+@keyframes vv-sweep{0%{opacity:0;transform:rotate(-40deg)}25%{opacity:1}100%{opacity:0;transform:rotate(320deg)}}
+#cielo .vv-gl{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;margin:-7px;border-radius:0;background:radial-gradient(circle,rgba(255,244,214,.95) 0 1.2px,transparent 2.4px),linear-gradient(90deg,transparent 45%,rgba(255,236,190,.7) 50%,transparent 55%),linear-gradient(0deg,transparent 45%,rgba(255,236,190,.7) 50%,transparent 55%);opacity:.15;transform:scale(var(--s));animation:vv-tw 5.5s ease-in-out var(--t) infinite}
+@keyframes vv-tw{0%,100%{opacity:.12;transform:scale(calc(var(--s)*.6)) rotate(0)}50%{opacity:.95;transform:scale(var(--s)) rotate(45deg)}}
+/* ---------- almanacco centrato ---------- */
+#cielo .c2-alm{margin:26px auto 0;max-width:520px;min-height:224px;text-align:center}
+@media (max-width:374px){#cielo .c2-alm{min-height:244px}}
+#cielo .c2-alm h3{margin:0!important;font-family:Baskervville,"Baskervville Fallback",Georgia,serif!important;font-size:31px!important;line-height:1.1!important;font-weight:400!important;color:#fff}
+#cielo .c2-alm h3 em{font-style:italic;color:var(--gold)}
+#cielo .c2-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 0;padding:0}
+#cielo .c2-facts div{min-width:0;padding:2px 8px}
+#cielo .c2-facts div+div{border-left:1px solid rgba(201,169,110,.3)}
+#cielo .c2-facts dt{font:italic 13px/1.2 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--gold)}
+#cielo .c2-facts dd{margin:5px 0 0;font:16px/1.25 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--iv)}
+#cielo .c2-facts .g{font-family:"BZ Segni",serif;color:var(--goldl);margin-right:4px}
+#cielo .c2-note{margin:14px auto 0;max-width:28.20em;font-size:14px;line-height:1.5;color:var(--iv2)}
+/* ---------- il cartiglio di carta antica ---------- */
+#cielo .c3-cart{position:relative;margin:28px auto 0;max-width:560px;padding:26px 18px 20px;border-radius:4px;color:var(--ink);text-align:center;
+ background:linear-gradient(180deg,rgba(255,248,230,.25),rgba(120,80,40,.10)),#e9dcc0;
+ box-shadow:inset 0 0 0 6px rgba(233,220,192,.0),inset 0 0 0 7px rgba(110,72,36,.42),inset 0 0 0 10px rgba(233,220,192,0),inset 0 0 0 10.6px rgba(110,72,36,.25),inset 0 0 40px rgba(110,72,36,.28),0 24px 50px rgba(0,0,0,.5)}
+#cielo .c3-cart h3{margin:0!important;font-family:Baskervville,"Baskervville Fallback",Georgia,serif!important;font-size:24px!important;line-height:1!important;font-weight:400!important;color:var(--ox)}
+#cielo .c3-per{display:block;margin-top:4px;font:italic 15px/1.3 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--ink2)}
+#cielo .c3-rule{display:block;width:120px;height:1px;margin:12px auto 0;background:linear-gradient(90deg,transparent,rgba(110,28,28,.6),transparent)}
+#cielo .c3-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: grid-template-rows 260ms var(--bz-ease-standard, ease-out),
+    opacity 180ms var(--bz-ease-exit, ease-in),
+    transform 220ms var(--bz-ease-exit, ease-in);
+}
+#cielo .c3-fold.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  transition: grid-template-rows 300ms var(--bz-ease-enter, ease-out),
+    opacity var(--bz-dur-standard) var(--bz-ease-enter, ease-out) 40ms,
+    transform var(--bz-dur-standard) var(--bz-ease-enter, ease-out);
+}
+#cielo .c3-fold>div{min-height:0;overflow:hidden}
+#cielo .c3-gift .c3-in{padding-top:16px}
+#cielo .c3-gift .c3-line{display:block;width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(110,72,36,.4),transparent);margin-bottom:6px}
+#cielo .c2-check{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:44px;font:italic 16px Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--ink);cursor:pointer}
+#cielo .c2-check input{position:absolute;opacity:0;width:1px;height:1px}
+#cielo .c2-box{display:grid;place-items:center;width:22px;height:22px;flex:none;border-radius:5px;border:1px solid rgba(110,72,36,.7);color:#211b11;background:rgba(255,250,238,.5)}
+#cielo .c2-box svg{width:16px;height:16px;opacity:0}
+#cielo .c2-check input:checked+.c2-box{background:#c9a96e;border-color:#a88446}
+#cielo .c2-check input:checked+.c2-box svg{opacity:1}
+#cielo .c2-check input:focus-visible+.c2-box{outline:2px solid var(--ox);outline-offset:3px}
+#cielo .c3-msgw .c3-in{padding:4px 2px 2px}
+#cielo .c2-msg{display:block;width:100%;min-height:76px;padding:10px 14px;border-radius:6px;border:1px solid rgba(110,72,36,.4);background:rgba(255,250,238,.55);color:var(--ink);font:italic 16px/1.4 Baskervville,"Baskervville Fallback",Georgia,serif;resize:vertical}
+#cielo .c2-msg::placeholder{color:rgba(80,55,30,.55)}
+#cielo .c2-foot{margin:4px 0 0;font:italic 12.5px/1.4 Baskervville,"Baskervville Fallback",Georgia,serif;color:rgba(70,45,25,.7)}
+#cielo .bz-vh{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}
+
+/* A4: etichette e corpo in Figtree come nella home */
+#cielo .c2-facts dt{font:500 12px/1.2 Figtree,"Figtree Fallback",Arial,sans-serif;letter-spacing:.02em;color:var(--gold)}
+#cielo .c3-cart h3 em{font-style:italic;color:#8a6420}
+#cielo .c3-per{font:13px/1.3 Figtree,"Figtree Fallback",Arial,sans-serif;color:var(--ink2)}
+#cielo .c2-check{font:14px Figtree,"Figtree Fallback",Arial,sans-serif}
+#cielo .c2-msg{font:14px/1.45 Figtree,"Figtree Fallback",Arial,sans-serif}
+#cielo .c2-foot{font:11.5px/1.45 Figtree,"Figtree Fallback",Arial,sans-serif;color:rgba(70,45,25,.72)}
+#cielo [hidden]{display:none!important}
+#cielo .vv-dy{border-radius:50%}
+
+/* A5: ruota dello stesso colore dello sfondo: solo bordi e incisioni dorate */
+#cielo .vv-plate{background:none;box-shadow:0 0 0 1px rgba(201,169,110,.25)}
+#cielo .vv-a .vv-band,#cielo .vv-b .vv-band{background:none}
+#cielo .vv-core{background:none;box-shadow:0 0 0 1.5px #c9a96e,inset 0 0 0 4px rgba(0,0,0,0),inset 0 0 0 5px rgba(232,208,154,.35)}
+#cielo .vv-core::after{display:none}
+/* A5: figura del segno al centro, dritta, in dissolvenza tra due strati */
+#cielo .vv-core img.c5-fig{position:absolute;left:7%;top:7%;width:86%;height:86%;object-fit:contain;filter:none;opacity:0;transition:opacity .8s ease}
+#cielo .vv-core img.c5-fig.is-on{opacity:1}
+/* A5: il glifo passa accanto al nome del segno */
+#cielo .c2-alm h3 .vv-glyph{display:inline-block;margin-left:.22em;font-size:.78em;line-height:1;vertical-align:.04em;text-shadow:0 0 10px rgba(232,208,154,.45)}
+/* A5: «per il…» solo come dedica nel regalo */
+#cielo:not(.is-gift) .c3-per{display:none}
+/* A5: nota di tradizione sotto l'almanacco */
+#cielo .c2-alm .c2-foot{margin:8px 0 0;font:italic 13px/1.4 Baskervville,"Baskervville Fallback",Georgia,serif;color:rgba(238,231,219,.72)}
+@media (min-width:768px){#cielo{--D:460px}}
+@media (min-width:1024px){
+ #cielo{--cielo-gap:clamp(36px,4vw,64px);--D:clamp(420px,min(calc(100vh - 120px),51vw,calc(min(100vw,var(--bz-container-max,1440px)) - 2 * var(--bz-margin,28px) - 80px - var(--cielo-gap) - 424px)),680px);--gx:calc(40px + var(--D)/2);--gy:50%;padding:36px 40px}
+ #cielo .c3-stage{grid-template-columns:var(--D) minmax(0,520px);grid-template-rows:auto 1fr auto;grid-template-areas:"vv head" "vv alm" "vv cart";justify-content:center;justify-items:stretch;column-gap:var(--cielo-gap);margin:0}
+ #cielo .c3-head{grid-area:head;gap:10px}
+ #cielo h2{font-size:clamp(34px,4.6vh,42px)!important}
+ #cielo .c2-pills button{font-size:14px;padding:0 18px}
+ #cielo .vv{grid-area:vv;margin:0;align-self:start}
+ #cielo .c2-alm{grid-area:alm;align-self:center;margin:12px auto;min-height:178px}
+ #cielo .c2-alm h3{font-size:clamp(30px,3.6vh,32px)!important}
+ #cielo .c2-facts{display:flex;justify-content:center;margin-top:10px}
+ #cielo .c2-facts div{padding:2px clamp(10px,1.2vw,18px)}
+ #cielo .c2-facts dd{font-size:17px;white-space:nowrap}
+ #cielo .c2-note{margin-top:8px;max-width:none;font-size:13.5px;line-height:1.45}
+ #cielo .c3-cart{grid-area:cart;align-self:end;max-width:none;margin-inline:0;padding:0}
+ #cielo .c3-cart h3{font-size:24px!important}
+ #cielo .c3-per{font-size:14px;margin-top:2px}
+ #cielo .c3-rule{margin-top:6px}
+ #cielo .c2-msg{min-height:56px;height:56px}
+ #cielo .c2-alm .c2-foot{margin-top:6px}
+ #cielo.is-gift .c2-alm{margin:4px auto}
+ #cielo .c3-gift .c3-in{padding-top:8px}
+ #cielo .c3-gift .c3-line{margin-bottom:0}
+ #cielo .c3-msgw .c3-in{padding-top:2px}
+ #cielo .c2-msg{margin-top:2px}
+}
+
+/* A6: linee tra le stelle principali, sottili e azzurre, sopra la figura */
+@media (max-width:1023px){#cielo .vv{margin-top:52px}}
+#cielo .vv-core .c6-ln{position:absolute;left:7%;top:7%;width:86%;height:86%;overflow:visible;opacity:0;transition:opacity .9s ease}
+#cielo .vv-core .c6-ln.is-on{opacity:1}
+#cielo .c6-ln polyline{fill:none;stroke:rgba(196,224,255,.78);stroke-width:1.1px;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+#cielo .c6-ln circle{fill:#f4f9ff;filter:drop-shadow(0 0 3px rgba(200,228,255,.95))}
+
+/* A6 corredo: niente cartiglio di carta, tutto sul blu notte */
+#cielo .c3-cart{background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(232,208,154,.07),transparent 72%);box-shadow:none;border-radius:0;padding:4px 0 0;max-width:600px;color:var(--iv);margin-top:34px}
+#cielo .c3-cart h3{display:flex;align-items:center;justify-content:center;gap:14px;font:600 12.5px/1 Figtree,"Figtree Fallback",Arial,sans-serif!important;font-size:12.5px!important;letter-spacing:.16em!important;text-transform:uppercase;color:var(--goldl)}
+#cielo .c3-cart h3 em{font-style:normal;color:inherit;margin-left:-9px}
+#cielo .c3-cart h3::before,#cielo .c3-cart h3::after{content:"";flex:1;max-width:96px;height:1px;background:linear-gradient(90deg,transparent,rgba(232,208,154,.55))}
+#cielo .c3-cart h3::after{background:linear-gradient(90deg,rgba(232,208,154,.55),transparent)}
+#cielo .c3-rule{display:none}
+#cielo .c3-per{margin-top:8px;font:italic 16px/1.3 Baskervville,"Baskervville Fallback",Georgia,serif;color:var(--iv2)}
+#cielo .c3-gift .c3-line{background:linear-gradient(90deg,transparent,rgba(232,208,154,.4),transparent)}
+#cielo .c2-check{color:var(--iv)}
+#cielo .c2-box{border-color:rgba(232,208,154,.7);background:rgba(255,255,255,.04)}
+#cielo .c2-check input:focus-visible+.c2-box{outline-color:var(--goldl)}
+#cielo .c2-msg{border-color:rgba(232,208,154,.4);background:rgba(255,255,255,.05);color:var(--iv)}
+#cielo .c2-msg::placeholder{color:rgba(238,231,219,.55)}
+@media (prefers-reduced-motion:reduce){#cielo *,#cielo *::before,#cielo *::after{animation:none!important;transition:none!important}#cielo .vv-gl{opacity:.4}}
+#cielo .c6-ln polyline{stroke:rgba(190,215,255,.6);stroke-width:1px}#cielo .c6-ln circle.m1{opacity:.85}
+#cielo h2{margin:0}
+#cielo .c3-cart-error{margin:8px 0 0;color:var(--iv);font-size:14px}
+@media (max-width:360px){#cielo .c2-facts div{min-width:0;padding-inline:4px}}
+
+@media (max-width:767px){
+  #cielo .c3-stage{container-type:inline-size}
+  #cielo .vv{--D:min(390px,calc(100vw - 40px))}
+  @supports (width:1cqw){#cielo .vv{--D:min(390px,100cqw)}}
+  #cielo .vv-dy{width:min(44px,calc(var(--D)*.085));height:min(44px,calc(var(--D)*.085));margin:max(-22px,calc(var(--D)*-.0425))}
+}
+@media (min-width:1024px) and (max-width:1199px){
+  #cielo .c2-facts dd{white-space:normal}
+  #cielo .c2-facts div{min-width:0}
+}
+
+/* Etichetta e ritmo del corredo (§9b). */
+html #cielo .c3-cart{
+  margin-top:32px;
+  padding-top:0;
+}
+html #cielo .c3-cart h3{
+  font:600 12px/1 Figtree,"Figtree Fallback",Arial,sans-serif!important;
+  font-size:12px!important;
+  line-height:1!important;
+  font-weight:600!important;
+  letter-spacing:var(--bz-ls-kicker,.12em)!important;
+  text-transform:uppercase;
+  margin:0 0 24px!important;
+}
+@media (min-width:1024px){
+  html #cielo .c3-cart h3{margin:0 0 32px!important}
+}
+
+/* ===== Cielo: trascinamento degli anelli (17:14) ===== */
+#cielo .vv{touch-action:pan-y;cursor:default}
+#cielo .vv-core{pointer-events:none;touch-action:pan-y}
+#cielo .vv-hits{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:4;
+}
+#cielo .vv-hit{
+  pointer-events:fill;touch-action:none;cursor:grab;
+  fill:rgba(0,0,0,0.01);
+}
+#cielo .vv-hit.is-hold{cursor:grabbing}
+#cielo .vv-hint{
+  margin:14px auto 0;
+  text-align:center;
+  font:italic 400 13px/1.3 Baskervville,"Baskervville Fallback",Georgia,serif;
+  color:rgba(232,208,154,.72);
+  letter-spacing:.02em;
+  transition:opacity 320ms var(--bz-ease-standard,ease);
+}
+#cielo.is-interacted .vv-hint{opacity:0;pointer-events:none}
+@media (min-width:1024px){
+  #cielo .vv-hint{grid-area:vv;align-self:end;margin:0 0 -22px;position:relative;z-index:2}
+}
+
+/* Ingresso della volvella e aggiornamento della data. */
+#cielo .vv-core{transition:opacity .6s ease,scale .8s cubic-bezier(.2,.85,.22,1)}
+#cielo .vv-win{transition:opacity .5s ease}
+#cielo .c3-cart h3 em{font-weight:inherit}
+
+@media (prefers-reduced-motion:no-preference){
+  #cielo .vv-glyph{transition:opacity .35s,transform .6s cubic-bezier(.2,.85,.22,1)}
+  #cielo .vv-glyph.is-out{opacity:0;transform:scale(.7) rotate(-20deg)}
+  #cielo .vv.is-pre .vv-core{opacity:0;scale:.92}
+  #cielo .vv.is-pre .vv-win{opacity:0}
+  #cielo .vv.is-pre .vv-mo[aria-checked=true] span{color:var(--goldl);text-shadow:0 1px 0 rgba(0,0,0,.6)}
+  #cielo .vv.is-pre .vv-dy[aria-checked=true] span{background:none;color:#fbf5e8;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+  #cielo .vv :is(.vv-mo,.vv-dy).is-revealed span{animation:vv-fade .45s ease-out}
+
+  #cielo.is-content-pre :is(.c2-alm,.c3-cart):not(.is-content-in){opacity:0;translate:0 24px}
+  #cielo.is-content-entering :is(.c2-alm,.c3-cart){
+    animation:vv-content-in 800ms cubic-bezier(.22,1,.36,1) 300ms backwards;
+  }
+  #cielo.is-content-pre .c2-alm.is-content-in{
+    animation:vv-content-in 800ms cubic-bezier(.22,1,.36,1) 0ms backwards;
+  }
+  #cielo.is-content-pre .c3-cart.is-content-in{
+    animation:vv-content-in 800ms cubic-bezier(.22,1,.36,1) 120ms backwards;
+  }
+  #cielo.is-date-out :is(.c2-alm,.bz-pick__rows){
+    animation:vv-date-out 160ms ease-out var(--vv-date-delay,0ms) forwards;
+  }
+  #cielo.is-date-in :is(.c2-alm,.bz-pick__rows){animation:vv-date-in 240ms ease-out both}
+}
+
+@keyframes vv-fade{from{opacity:0}to{opacity:1}}
+@keyframes vv-content-in{from{opacity:0;translate:0 24px}to{opacity:1;translate:0 0}}
+@keyframes vv-date-out{from{opacity:1}to{opacity:0}}
+@keyframes vv-date-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@keyframes vv-turn{from{rotate:var(--vv-from)}to{rotate:var(--vv-to)}}
+@keyframes vv-breathe{
+  0%,100%{rotate:var(--vv-from)}
+  30%{rotate:var(--vv-rise)}
+  72%{rotate:var(--vv-fall)}
+}

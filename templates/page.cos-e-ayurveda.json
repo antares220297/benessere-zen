@@ -5,31 +5,20 @@
       "settings": {
         "cose_heading": "Il sapere",
         "cose_heading_accent": "della vita",
-        "intro": "L'Ayurveda è la medicina tradizionale dell'India, con radici che risalgono a circa tremila anni fa. Il nome unisce due parole sanscrite: āyus, «vita», e veda, «conoscenza». Guarda alla persona intera: cinque elementi, tre dosha, abitudini di ogni giorno. Qui trovi le basi spiegate in breve e gli oli, i saponi e le tisane che arrivano da questa tradizione.",
-        "overview": "<p>Ayurveda viene dal sanscrito. Āyus vuol dire «vita», nel senso di una vita lunga e piena, e veda vuol dire «conoscenza»: per questo si traduce spesso «scienza della vita». Gli stessi testi classici la legano all'Atharvaveda, uno dei quattro Veda, i testi sacri dell'India antica.</p><p>Secondo l'Ayurveda il mondo è fatto di cinque elementi: terra, acqua, fuoco, aria ed etere. Nella persona si combinano in tre dosha, vata, pitta e kapha, e ognuno ha la sua proporzione. La tradizione cerca l'equilibrio tra i tre e lo coltiva prima di tutto con le abitudini: una routine del mattino (dinacharya) fatta di gesti semplici, come pulire la lingua, massaggiarsi con l'olio e fare il bagno, e un'attenzione speciale al cibo e alle stagioni.</p>"
+        "intro": "L'Ayurveda nasce in India e, nella tradizione, si fa risalire a cinquemila anni fa. Usa erbe, oli e rituali, nelle abitudini di ogni giorno. Qui trovi le basi spiegate in breve e gli oli, i saponi e le tisane che arrivano da questa tradizione.",
+        "overview": "<p>Ayurveda è una parola sanscrita: āyus vuol dire «vita» e veda vuol dire «conoscenza», per questo si traduce «scienza della vita». Le sue radici sono nei testi sacri dell'India antica.</p><p>Nella tradizione ayurvedica tutto è fatto di cinque elementi: terra, acqua, fuoco, aria ed etere. In ognuno di noi si combinano in tre Dosha, Vata, Pitta e Kapha, in proporzioni che cambiano da persona a persona. La tradizione cerca l'equilibrio tra i tre e lo coltiva prima di tutto con le abitudini: una routine del mattino (dinacharya) fatta di gesti semplici, come pulire la lingua, massaggiarsi con l'olio e fare il bagno, e un'attenzione speciale al cibo e alle stagioni.</p>"
       }
     },
     "timeline": {
       "type": "bz-ayurveda-timeline",
       "blocks": {
-        "stage-1": {
-          "type": "stage",
-          "settings": {
-            "date": "Circa 1200 a.C.",
-            "title": "L'Atharvaveda",
-            "body": "<p>È il Veda più ricco di nozioni sul corpo e sulle piante. Gli inni più antichi risalgono a circa il 1200 a.C.; Britannica colloca i primi concetti dell'Ayurveda nel II millennio a.C. I testi ayurvedici successivi si dichiarano eredi di questo Veda.</p>",
-            "numeral": "I",
-            "painting": "tappa-1-atharvaveda",
-            "image_alt": "Dipinto evocativo in stile miniatura con cornice a fiori rossi: tre saggi dai capelli bianchi siedono attorno a un altare del fuoco sotto un baniano, mentre un ragazzo porta cesti di erbe appena raccolte"
-          }
-        },
         "stage-2": {
           "type": "stage",
           "settings": {
             "date": "Tra il 100 a.C. e il 200 d.C. circa",
             "title": "La Charaka Samhita",
             "body": "<p>È il grande trattato di medicina generale dell'Ayurveda. Il testo che leggiamo oggi è stato rivisto e completato da Dṛḍhabala, tra il IV e il VI secolo.</p>",
-            "numeral": "II",
+            "numeral": "I",
             "painting": "tappa-2-charaka",
             "image_alt": "Dipinto evocativo in stile miniatura con margine dorato: un anziano maestro con il turbante insegna a tre allievi su un tappeto in giardino, accanto a un mortaio, ciotole di erbe e radici"
           }
@@ -40,7 +29,7 @@
             "date": "Dagli ultimi secoli a.C. al 500 d.C. circa",
             "title": "La Sushruta Samhita",
             "body": "<p>È il trattato che si occupa anche di chirurgia. È nato in più strati: la composizione comincia negli ultimi secoli a.C. e la versione arrivata fino a noi esisteva già entro il 300-500 d.C. La data del 600 a.C., che si legge spesso, oggi gli studiosi non la accettano più.</p>",
-            "numeral": "III",
+            "numeral": "II",
             "painting": "tappa-3-sushruta",
             "image_alt": "Dipinto evocativo in stile affresco consumato, con crepe e cadute di intonaco: un guaritore fascia il braccio di un uomo seduto, mentre una donna regge un vassoio con una ciotola e bende di cotone"
           }
@@ -51,14 +40,13 @@
             "date": "Circa 600 d.C.",
             "title": "L'Ashtanga Hridaya di Vagbhata",
             "body": "<p>Riunisce in versi gli insegnamenti di Charaka e Sushruta ed è uno dei testi più commentati della tradizione. Insieme agli altri due forma i «tre grandi» dell'Ayurveda.</p>",
-            "numeral": "IV",
+            "numeral": "III",
             "painting": "tappa-4-vagbhata",
             "image_alt": "Dipinto evocativo a olio in cornice dorata: uno studioso in scialle bianco riflette sotto un padiglione in giardino, con mortaio, spezie, piante di tulsi e un fascio di foglie di palma chiuso"
           }
         }
       },
       "block_order": [
-        "stage-1",
         "stage-2",
         "stage-3",
         "stage-4"
@@ -75,7 +63,7 @@
       "settings": {
         "products_intro": "In negozio abbiamo una scelta di prodotti che vengono dalla tradizione ayurvedica, per la cura di ogni giorno. Sono cosmetici, tè e accessori, non rimedi: li trovi divisi per gesto.",
         "disclaimer": "Le informazioni di questa pagina descrivono la tradizione ayurvedica e, come i prodotti, non sostituiscono il parere del medico.",
-        "vata_text": "Nella tradizione ayurvedica vata unisce aria e spazio: è movimento e leggerezza, un ritmo che fa fatica a fermarsi. Si coltiva con gesti regolari e con oli più caldi.",
+        "vata_text": "Nella tradizione ayurvedica Vata unisce aria e spazio: è movimento e leggerezza, un ritmo che fa fatica a fermarsi. Si coltiva con gesti regolari e con oli più caldi.",
         "pitta_text": "Pitta, nella stessa tradizione, unisce fuoco e acqua: è trasformazione e determinazione, un fuoco che a volte sale troppo. Si tiene in equilibrio con pause e con ciò che è più fresco.",
         "kapha_text": "Kapha unisce terra e acqua. Nella tradizione è stabilità e costanza, un passo che a volte si fa pesante, e si rimette in moto con il corpo e con spezie più vive."
       },
@@ -177,66 +165,16 @@
           "type": "category",
           "settings": {
             "anchor": "oli",
-            "title": "Oli per il <em>massaggio</em> (abhyanga)",
-            "body": "<p>L'abhyanga è il massaggio con olio che la tradizione ayurvedica mette nella routine del mattino, prima del bagno. Si stende su tutto il corpo, con più attenzione a testa, orecchie e piedi, e gli oli classici sono quelli di sesamo e di cocco. Qui trovi oli per corpo e viso a base di mandorla, sesamo o crusca di riso, e un balsamo da massaggio con olio di sesamo, burro di karité e 18 erbe.</p>",
+            "title": "Oli per il <em>corpo</em>",
+            "body": "<p>Oli per corpo e viso, a base di sesamo e crusca di riso. In quattro c'è anche la mandorla. Accanto, un balsamo con olio di sesamo, burro di karité e 18 erbe.</p>",
             "link": "/collections/cosmesi-viso-ayurvedica",
             "products": [
               "olio-ayurvedico-corpo-viso-sandalo-himalayas-dreams",
               "olio-ayurvedico-viola-armonia",
               "olio-ayurvedico-loto-rosa-felicita",
-              "ayurvenat-balsamo-massaggio-18-erbe-bio",
-              "olio-ayurvedico-rosa-equilibrio",
-              "olio-ayurvedico-centella-chiarezza-himalayas-dreams"
+              "ayurvenat-balsamo-massaggio-18-erbe-bio"
             ],
-            "product_labels": "olio-ayurvedico-corpo-viso-sandalo-himalayas-dreams|Olio ayurvedico corpo e viso di Himalaya’s Dreams, sandalo\nolio-ayurvedico-viola-armonia|Olio ayurvedico corpo e viso di Himalaya’s Dreams con viola\nolio-ayurvedico-loto-rosa-felicita|Olio ayurvedico corpo e viso di Himalaya’s Dreams con loto\nayurvenat-balsamo-massaggio-18-erbe-bio|Balsamo massaggio 18 erbe ayurvediche BIO - Ayurvenat, 50 ml\nolio-ayurvedico-rosa-equilibrio|Olio ayurvedico corpo e viso di Himalaya’s Dreams con rosa\nolio-ayurvedico-centella-chiarezza-himalayas-dreams|Olio ayurvedico corpo e viso di Himalaya’s Dreams con centella"
-          }
-        },
-        "oil-pulling": {
-          "type": "category",
-          "settings": {
-            "anchor": "oil-pulling",
-            "title": "<em>Oil pulling</em> e cura della bocca",
-            "body": "<p>Nella routine ayurvedica la giornata comincia dalla bocca. Prima si passa il nettalingua, poi si fa il gandusha: si tiene in bocca un liquido, per esempio olio di sesamo, e lo si muove piano. Oggi questo gesto si chiama oil pulling. L'olio Balance unisce sesamo, cocco e spezie, e il nettalingua è in rame.</p>",
-            "link": "/collections/igiene-e-cura-della-persona-ayurvedica",
-            "products": [
-              "olio-ayurvedico-santulan-himalayas-dreams",
-              "netta-lingua-rame",
-              "ayurvenat-dentifricio-miswak-organico",
-              "olio-dentale-curcuma-organico-eliah-sahil"
-            ],
-            "product_labels": "olio-ayurvedico-santulan-himalayas-dreams|Olio Balance per l'oil pulling\nnetta-lingua-rame|Netta lingua in rame, igiene orale naturale\nayurvenat-dentifricio-miswak-organico|Dentifricio con Miswak senza fluoro, 75 ml\nolio-dentale-curcuma-organico-eliah-sahil|Olio alla curcuma per oil pulling"
-          }
-        },
-        "capelli": {
-          "type": "category",
-          "settings": {
-            "anchor": "capelli",
-            "title": "<em>Capelli</em>",
-            "body": "<p>Nell'abhyanga la testa ha un posto suo: la tradizione la massaggia con l'olio prima del bagno. Molti prodotti ayurvedici per capelli usano piante della tradizione indiana, come lo shikakai o la triphala, una miscela di tre frutti (haritaki, bibhitaki e amalaki). L'olio per capelli con triphala si usa come impacco prima dello shampoo.</p>",
-            "link": "/collections/prodotti-per-capelli-ayurvedici",
-            "products": [
-              "rasayana-kesha-olio-capelli-rivitalizzante-con-triphala",
-              "shampoo-rivitalizzante-con-triphala-200ml",
-              "shampoo-ayurvedico-shikakai-limone",
-              "rasayana-balsamo-leave-in-con-triphala-200ml-nutre-le-lunghezze-anticrespo"
-            ],
-            "product_labels": "rasayana-kesha-olio-capelli-rivitalizzante-con-triphala|Olio capelli Rasayana Kesha con Triphala, «Rivitalizzante»\nshampoo-rivitalizzante-con-triphala-200ml|Shampoo Rasayana «Rivitalizzante», 200 ml\nshampoo-ayurvedico-shikakai-limone|Shampoo ayurvedico con Shikakai e limone\nrasayana-balsamo-leave-in-con-triphala-200ml-nutre-le-lunghezze-anticrespo|Balsamo Rasayana leave-in (senza risciacquo) con Triphala"
-          }
-        },
-        "saponi": {
-          "type": "category",
-          "settings": {
-            "anchor": "saponi",
-            "title": "Saponi <em>ayurvedici</em>",
-            "body": "<p>Il bagno chiude la routine del mattino nella tradizione ayurvedica, con acqua né troppo calda né troppo fredda. Le nostre saponette usano erbe e piante della tradizione indiana: curcuma, neem e tulsi, rosa, lavanda. Quella alla lavanda è fatta a mano in India con olio di cocco.</p>",
-            "link": "/collections/saponi-naturali-ayurvedici",
-            "products": [
-              "sapone-curcuma-holy-lama",
-              "holy-lama-sapone-yogi-neem-tulsi",
-              "sapone-yogi-di-holy-lama-alla-lavanda",
-              "sapone-18-erbe-ayurvediche-bio-ayurvenat"
-            ],
-            "product_labels": "sapone-curcuma-holy-lama|Sapone ayurvedico Holy Lama, curcuma, 100 g\nholy-lama-sapone-yogi-neem-tulsi|Sapone ayurvedico Yogi Holy Lama, Neem e Tulsi, 100 g\nsapone-yogi-di-holy-lama-alla-lavanda|Sapone ayurvedico Holy Lama, lavanda, 100 g\nsapone-18-erbe-ayurvediche-bio-ayurvenat|Sapone di Ayurvenat con 18 erbe ayurvediche BIO"
+            "product_labels": "olio-ayurvedico-corpo-viso-sandalo-himalayas-dreams|Olio ayurvedico corpo e viso di Himalaya’s Dreams, sandalo\nolio-ayurvedico-viola-armonia|Olio ayurvedico corpo e viso di Himalaya’s Dreams con viola\nolio-ayurvedico-loto-rosa-felicita|Olio ayurvedico corpo e viso di Himalaya’s Dreams con loto\nayurvenat-balsamo-massaggio-18-erbe-bio|Balsamo da massaggio Ayurvenat, 18 erbe"
           }
         },
         "te-e-tisane": {
@@ -249,56 +187,23 @@
             "products": [
               "te-yogi-speziato",
               "hari-tea-buddha-box-tutte-le-varieta-organico",
-              "shoti-maa-tisana-joyful-silence",
-              "mug-infusore-per-te-buddha-paradiso"
+              "shoti-maa-tisana-joyful-silence"
             ],
-            "product_labels": "te-yogi-speziato|Tè Yogi speziato, 50 g\nhari-tea-buddha-box-tutte-le-varieta-organico|Hari Tea Buddha box\nshoti-maa-tisana-joyful-silence|Shoti Maa Magic Box, 16 tisane, Joyful Silence, 32 g\nmug-infusore-per-te-buddha-paradiso|Tazza con infusore, Buddha"
-          }
-        },
-        "profumi": {
-          "type": "category",
-          "settings": {
-            "anchor": "profumi",
-            "title": "Profumi in <em>olio</em>",
-            "body": "<p>Nella Charaka Samhita il profumo fa parte della routine di ogni giorno: tra i gesti consigliati c'è quello di portare essenze e ghirlande di fiori. Tra gli aromi che il testo nomina ci sono il sandalo e l'aguru, il legno da cui si ricava l'oudh. I nostri profumi in olio arrivano dall'India, in roll-on da 10 ml: se ne passa poco su polsi e dietro le orecchie.</p>",
-            "link": "/collections/ayurveda",
-            "products": [
-              "olio-profumato-naturale-sandalwood-10-ml",
-              "olio-profumato-naturale-oudh-10-ml",
-              "olio-profumato-ayurveda-vaniglia",
-              "olio-profumato-ayurveda-ambra"
-            ],
-            "product_labels": "olio-profumato-naturale-sandalwood-10-ml|Profumo ayurvedico roll-on, legno di sandalo, 10 ml\nolio-profumato-naturale-oudh-10-ml|Profumo ayurvedico roll-on, oudh, 10 ml\nolio-profumato-ayurveda-vaniglia|Profumo ayurvedico roll-on, vaniglia, 10 ml\nolio-profumato-ayurveda-ambra|Profumo ayurvedico roll-on, ambra, 10 ml"
-          }
-        },
-        "roll-on": {
-          "type": "category",
-          "settings": {
-            "anchor": "roll-on",
-            "title": "Roll-on <em>ayurvedici</em>",
-            "body": "<p>Sono roll-on da 10 ml per viso e corpo, con oli essenziali ed estratti vegetali, che le schede presentano come ayurvedici. La sferetta permette di stenderli con un piccolo massaggio, senza toccare l'olio con le dita.</p>",
-            "link": "/collections/roll-on-ayurvedici",
-            "products": [
-              "energyliner-harmony-roll-on-ayurvedico-himalayas-dreams",
-              "energyliner-balance-skin-roll-on-himalayas-dreams",
-              "energyliner-happiness-skin-roll-on",
-              "energyliner-serenity-roll-on-himalayas-dreams"
-            ],
-            "product_labels": "energyliner-harmony-roll-on-ayurvedico-himalayas-dreams|Roll-on viso e corpo - Energyliner Harmony\nenergyliner-balance-skin-roll-on-himalayas-dreams|Roll-on viso e corpo - Energyliner Balance Skin\nenergyliner-happiness-skin-roll-on|Roll-on viso e corpo - Energyliner Happiness Skin\nenergyliner-serenity-roll-on-himalayas-dreams|Roll-on viso e corpo - Energyliner Serenity"
+            "product_labels": "te-yogi-speziato|Tè Yogi speziato, 50 g\nhari-tea-buddha-box-tutte-le-varieta-organico|Hari Tea Buddha box\nshoti-maa-tisana-joyful-silence|Shoti Maa Magic Box, 16 tisane, Joyful Silence, 32 g"
           }
         },
         "faq-1": {
           "type": "faq",
           "settings": {
-            "question": "Che cos'è un dosha?",
-            "answer": "<p>Un dosha è una delle tre energie con cui l'Ayurveda descrive la persona: vata, pitta e kapha. Ognuno nasce da due dei cinque elementi: vata da aria ed etere, pitta da fuoco e acqua, kapha da acqua e terra. Nella tradizione ciascuno di noi li ha tutti e tre, in proporzioni diverse.</p>"
+            "question": "Che cos'è un Dosha?",
+            "answer": "<p>Un Dosha è una delle tre energie con cui l'Ayurveda descrive la persona: Vata, Pitta e Kapha. Ognuno nasce da due dei cinque elementi: Vata da aria ed etere, Pitta da fuoco e acqua, Kapha da acqua e terra. Nella tradizione ciascuno di noi li ha tutti e tre, in proporzioni diverse.</p>"
           }
         },
         "faq-2": {
           "type": "faq",
           "settings": {
-            "question": "Come capisco qual è il mio dosha?",
-            "answer": "<p>I test che trovi online danno solo un'idea di massima: nella tradizione la valutazione spetta a un medico ayurvedico. Per scegliere un olio o una tisana puoi partire dalle tre schede qui sopra.</p>"
+            "question": "Come capisco qual è il mio Dosha?",
+            "answer": "<p>I test che trovi online danno solo un'idea di massima: nella tradizione la valutazione spetta a un medico ayurvedico.</p>"
           }
         },
         "faq-3": {
@@ -344,12 +249,7 @@
         "d8",
         "d11",
         "oli",
-        "oil-pulling",
-        "capelli",
-        "saponi",
         "te-e-tisane",
-        "profumi",
-        "roll-on",
         "faq-1",
         "faq-2",
         "faq-3",
@@ -357,22 +257,11 @@
         "faq-5",
         "faq-6"
       ]
-    },
-    "newsletter": {
-      "type": "bz-newsletter",
-      "settings": {
-        "heading": "Novità,",
-        "heading_accent": "via email",
-        "placeholder": "La tua email",
-        "button_label": "Iscriviti",
-        "note": "Ti scriviamo quando arrivano pietre nuove o tornano quelle finite."
-      }
     }
   },
   "order": [
     "page",
     "timeline",
-    "details",
-    "newsletter"
+    "details"
   ]
 }

@@ -10,8 +10,19 @@
 {
   "bz": {
     "stock": {
-      "sold_out": "Esaurito",
+      "sold_out": "Prodotto non disponibile",
       "last_one": "Ultimo pezzo"
+    },
+    "pieces": {
+      "one": "{{ count }} pezzo",
+      "other": "{{ count }} pezzi"
+    },
+    "articles": {
+      "one": "{{ count }} articolo",
+      "other": "{{ count }} articoli"
+    },
+    "notify": {
+      "consent": "Ti avvisiamo quando torna disponibile. Riceverai ogni tanto anche le novità del negozio; ti cancelli quando vuoi."
     }
   },
   "general": {

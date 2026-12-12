@@ -1,0 +1,40 @@
+{%- comment -%}
+  Pillole formato dalla faccetta Tipologia. Solo se almeno due formati hanno pezzi.
+{%- endcomment -%}
+{%- liquid
+  assign format_filter = nil
+  for filter in collection.filters
+    assign format_label = filter.label | downcase
+    if format_label contains 'tipologia'
+      assign format_filter = filter
+    endif
+  endfor
+  assign format_count = 0
+  if format_filter
+    for value in format_filter.values
+      if value.count > 0
+        assign format_count = format_count | plus: 1
+      endif
+    endfor
+  endif
+-%}
+{%- if format_count >= 2 -%}
+<nav class="bz-formats" aria-label="Formati" data-bz-formats>
+  <ul>
+    <li>
+      <a href="{{ collection.url }}"{% if format_filter.active_values.size == 0 %} aria-current="true"{% endif %}>
+        Tutti <span>{{ collection.products_count }}</span>
+      </a>
+    </li>
+    {%- for value in format_filter.values -%}
+      {%- if value.count > 0 -%}
+        <li>
+          <a href="{{ value.url_to_add }}"{% if value.active %} aria-current="true"{% endif %}>
+            {{ value.label | escape }} <span>{{ value.count }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+    {%- endfor -%}
+  </ul>
+</nav>
+{%- endif -%}
