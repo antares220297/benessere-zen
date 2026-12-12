@@ -49,6 +49,27 @@
       }
       if (nextCount && count) count.replaceWith(nextCount);
       if (nextNav) nav.replaceWith(nextNav);
+      const shown = section.querySelector('[data-shown]');
+      const total = section.querySelector('[data-of]');
+      const nextShown = next.querySelector('[data-shown]');
+      const nextTotal = next.querySelector('[data-of]');
+      if (shown && nextShown) shown.textContent = nextShown.textContent;
+      if (total && nextTotal) total.textContent = nextTotal.textContent;
+      const more = section.querySelector('[data-load]');
+      const nextMore = next.querySelector('[data-load]');
+      if (more) {
+        if (nextMore) {
+          more.hidden = false;
+          more.href = nextMore.href;
+          more.textContent = nextMore.textContent;
+        } else {
+          more.hidden = true;
+        }
+      }
+      section.querySelectorAll('input[name="filter.p.product_type"]').forEach(input => {
+        const match = next.querySelector('input[name="filter.p.product_type"][value="' + CSS.escape(input.value) + '"]');
+        if (match) input.checked = match.checked;
+      });
       history.pushState(null, '', link.href);
       const fresh = section.querySelector('[data-bz-formats]');
       if (fresh) bind(fresh);

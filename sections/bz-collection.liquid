@@ -176,7 +176,9 @@
     {%- if grouped -%}
       <input type="hidden" name="tipo" disabled>
     {%- endif -%}
-    {% render 'bz-format-pills', collection: collection %}
+    {%- unless grouped -%}
+      {% render 'bz-format-pills', collection: collection %}
+    {%- endunless -%}
     <section class="plp-controls" aria-label="Filtra e ordina">
       <div class="toolbar">
         <button class="tool-btn" type="button" data-filters-open aria-haspopup="dialog" aria-controls="filters-{{ section.id }}" aria-expanded="false">

@@ -1,11 +1,12 @@
 {%- comment -%}
-  Pillole formato dalla faccetta Tipologia. Solo se almeno due formati hanno pezzi.
+  Pillole formato dalla faccetta Shopify «Tipo» (product type).
+  Solo sulle griglie piatte, e solo se ci sono almeno due valori con pezzi.
 {%- endcomment -%}
 {%- liquid
   assign format_filter = nil
   for filter in collection.filters
-    assign format_label = filter.label | downcase
-    if format_label contains 'tipologia'
+    assign format_label = filter.label | downcase | strip
+    if format_label == 'tipo'
       assign format_filter = filter
     endif
   endfor
@@ -23,7 +24,7 @@
   <ul>
     <li>
       <a href="{{ collection.url }}"{% if format_filter.active_values.size == 0 %} aria-current="true"{% endif %}>
-        Tutti <span>{{ collection.products_count }}</span>
+        Tutti <span>{{ collection.all_products_count }}</span>
       </a>
     </li>
     {%- for value in format_filter.values -%}
