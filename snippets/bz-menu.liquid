@@ -58,6 +58,11 @@
           <details class="bz-menu-group">
             <summary class="bz-menu-top">{{ link.title | escape }} {% render 'bz-icon', name: 'expand_more' %}</summary>
             <ul class="bz-menu-sub">
+              {%- if scope == 'desk' -%}
+                {%- assign search_placeholder = 'Cerca nel negozio…' -%}
+                {%- if link.title contains 'Pietre' -%}{%- assign search_placeholder = 'Cerca tra pietre, gioielli, incensi…' -%}{%- elsif link.title contains 'Cura' -%}{%- assign search_placeholder = 'Cerca tra creme, saponi, oli…' -%}{%- endif -%}
+                <li class="bz-menu-search"><form action="{{ routes.search_url }}" method="get" role="search"><label><span class="bz-vh">Cerca nel negozio</span>{% render 'bz-icon', name: 'magnifying-glass' %}<input type="search" name="q" placeholder="{{ search_placeholder }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label><input type="hidden" name="type" value="product"><input type="hidden" name="options[prefix]" value="last"></form></li>
+              {%- endif -%}
               {%- if link.url != blank and link.url != '#' -%}
                 <li class="bz-menu-vedi"><a href="{{ link.url }}">Vedi tutto{% render 'bz-icon', name: 'arrow_forward' %}</a></li>
               {%- endif -%}
