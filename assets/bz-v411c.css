@@ -1665,6 +1665,12 @@ main.bz-page-home > .shopify-section:has(> .category-row) + .shopify-section:has
   .bz-header-section .bz-menu-sub-toggle svg{transition:none}
 }
 .bz-header-section :is(.main-nav, .mobile-content) .bz-menu-sub a:is(:hover, :active, [aria-current='page']){background:transparent}
+.bz-header-section :is(.main-nav, #bz-mobile) .bz-menu-sub > li:not(.bz-menu-vedi) > a,
+.bz-header-section :is(.main-nav, #bz-mobile) .bz-menu-sub > li:not(.bz-menu-vedi) > a:is(:hover, :active, [aria-current='page']){color:#eee7db;background:transparent}
+.bz-header-section :is(.main-nav, #bz-mobile) .bz-menu-sub3 > li:not(.bz-menu-vedi) > a,
+.bz-header-section :is(.main-nav, #bz-mobile) .bz-menu-sub3 > li:not(.bz-menu-vedi) > a:is(:hover, :active, [aria-current='page']){color:#cdc4b4;background:transparent}
+.bz-header-section :is(.main-nav, #bz-mobile) .bz-menu-vedi > a,
+.bz-header-section :is(.main-nav, #bz-mobile) .bz-menu-vedi > a:is(:hover, :active, [aria-current='page']){color:#c9a96e;font-weight:500;background:transparent}
 .bz-header-section .bz-mobile-tools {
   display: flex;
   flex-wrap: wrap;
