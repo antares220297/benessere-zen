@@ -1205,7 +1205,7 @@ body.tour-locked{overflow:hidden}
 .bz-page-chi-siamo main>.split.story{min-height:330px}
 .bz-page-chi-siamo .split p{font-size:clamp(16px,1.25vw,18px)}
 .bz-page-chi-siamo mark.tbc{font:400 12px/1.6 Figtree,"Figtree Fallback",Arial,sans-serif;color:var(--goldl);border:1px dashed var(--gold);border-radius:6px;padding:1px 6px;background:transparent;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.bz-page-chi-siamo .cards .info-card{background:linear-gradient(125deg,var(--card2),var(--card));border-color:var(--line2)}
+.bz-page-chi-siamo .cards{grid-template-columns:1fr}.bz-page-chi-siamo .cards .info-card{background:linear-gradient(125deg,var(--card2),var(--card));border-color:var(--line2)}.bz-page-il-negozio .tour-caption p{margin-top:0}
 .bz-page-chi-siamo .visit.info-card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch;gap:clamp(24px,3vw,44px);background:linear-gradient(135deg,#1b1917,#201e1b);border-color:var(--line2)}
 .bz-page-chi-siamo .visit>div{max-width:none;min-width:0}
 .bz-page-chi-siamo .visit .visit-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
@@ -1379,7 +1379,7 @@ main.bz-main>.shopify-section{margin-left:0;margin-right:0}
 .bz-stack>section+section,.bz-stack>section+.visit,.bz-stack>.visit+.categories{margin-top:var(--sp)}
 
 /* Home: una distanza di sezione fra i bordi visibili di badge, sfere e tarocchi. */
-main.bz-page-home > .shopify-section:has(> .home-hero > .bz-trust) + .shopify-section:has(> .category-row){
+main.bz-page-home > .shopify-section:has(> .home-hero) + .shopify-section:has(> .category-row){
   margin-top:0;
 }
 main.bz-page-home > .shopify-section > .category-row{

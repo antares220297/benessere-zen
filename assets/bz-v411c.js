@@ -1587,7 +1587,6 @@
   const tourOpener = q('[data-tour-open]');
   if (tour && tourCards.length) {
     const shot = q('.tour-large', tour);
-    const caption = q('.tour-caption h3', tour);
     const count = q('.tour-caption p', tour);
     let tourIndex = 0;
     const showTour = index => {
@@ -1597,7 +1596,6 @@
         shot.src = img.currentSrc || img.src;
         shot.alt = img.alt;
       }
-      if (caption) caption.textContent = img ? img.alt : '';
       if (count) count.textContent = (tourIndex + 1) + ' / ' + tourCards.length;
       if (!tour.open) tour.showModal();
       tourOpener?.setAttribute('aria-expanded', 'true');
