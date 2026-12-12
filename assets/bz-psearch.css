@@ -1,4 +1,4 @@
-.ps{position:fixed;inset:0;z-index:2000;height:100dvh}
+.ps{position:fixed;inset:0;z-index:2000;width:auto;max-width:none;height:100dvh;margin:0}
 .ps[hidden]{display:none}
 .ps-scrim{position:absolute;inset:0;background:rgba(14,13,12,.72);opacity:0}
 .ps.is-open .ps-scrim{opacity:1}
@@ -138,10 +138,8 @@ html.ps-lock{overflow:hidden}
 @keyframes ps-pulse{50%{opacity:.4}}
 .ps-live{position:absolute;grid-row:1;grid-column:1;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ps :focus-visible{outline:2px solid #c9a96e;outline-offset:3px}
-@media (min-width:600px) and (max-width:1023px){
-  .ps-panel{width:min(680px,100%);margin-inline:auto}
-}
 @media (max-width:1023px){
+  .ps,.ps-panel{width:100%;max-width:none;margin:0}
   .ps-scrim{display:none}
 }
 @media (min-width:1024px){

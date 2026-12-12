@@ -65,8 +65,9 @@
   }
 
   function applyPayload(node, query) {
-    const state = node.dataset.state;
-    const total = Number(node.dataset.total || 0);
+    const parts = (node.querySelector('[data-counts]')?.dataset.counts || '0|0|0').split('|').map(Number);
+    const total = parts.reduce((sum, count) => sum + count, 0);
+    const state = total > 0 ? 'results' : 'none';
     if (state !== 'results') {
       noneQ.textContent = query;
       live.textContent = 'Nessun risultato';
@@ -218,6 +219,28 @@
     paintActive();
   });
 
+  const searchSection = document.querySelector('section.bz-search');
+  const searchParams = new URLSearchParams(location.search);
+  const searchTerms = (searchParams.get('q') || '').trim();
+  if (searchSection && searchTerms.length >= 2 && [...searchParams.keys()].some(key => key.indexOf('filter.p.product_type') === 0)) {
+    fetch('/search?q=' + encodeURIComponent(searchTerms) + '&type=product&options[prefix]=last&section_id=bz-psearch', { headers: { Accept: 'text/html' } })
+      .then(response => response.text())
+      .then(html => {
+        const marker = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-counts]');
+        if (!marker) return;
+        const [pietre, gioielli, oggetti] = marker.dataset.counts.split('|').map(Number);
+        const totals = { Tutti: pietre + gioielli + oggetti, Pietre: pietre, Gioielli: gioielli, Oggetti: oggetti };
+        document.querySelectorAll('.bz-formats a').forEach(link => {
+          const name = link.childNodes[0].textContent.trim();
+          const count = totals[name];
+          if (count == null) return;
+          const figure = link.querySelector('span');
+          if (figure) figure.textContent = String(count);
+          link.parentElement.hidden = name !== 'Tutti' && count === 0;
+        });
+      })
+      .catch(() => {});
+  }
   const currentPill = document.querySelector('.bz-search .bz-formats [aria-current="true"]');
   if (currentPill) currentPill.scrollIntoView({ inline: 'center', block: 'nearest' });
   if (reduced.matches) skel.querySelectorAll('i, span, em').forEach(node => { node.style.animation = 'none'; });

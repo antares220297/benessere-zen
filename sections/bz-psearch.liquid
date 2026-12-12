@@ -1,56 +1,34 @@
 {%- comment -%}
-  Frammento per la tendina. Si chiede con /search?q=…&type=product&options[prefix]=last&section_id=bz-psearch
+  Frammento per la tendina. /search?q=…&type=product&options[prefix]=last&section_id=bz-psearch
+  I conteggi sono i prodotti della ricerca, uno per gruppo.
 {%- endcomment -%}
 {%- liquid
   assign q = search.terms | strip
-  assign pietre_n = 0
-  assign gioielli_n = 0
-  assign oggetti_n = 0
-  assign counted = false
-  assign tipo_filter = nil
-  for filter in search.filters
-    assign filter_key = filter.param_name | default: ''
-    assign filter_label = filter.label | downcase | strip
-    if filter_key == 'filter.p.product_type' or filter_label == 'tipo'
-      assign tipo_filter = filter
-    endif
-  endfor
-  if tipo_filter
-    assign counted = true
-    for value in tipo_filter.values
-      capture group_name
-        render 'bz-search-groups', type: value.label
-      endcapture
-      assign group_name = group_name | strip
-      case group_name
-        when 'pietre'
-          assign pietre_n = pietre_n | plus: value.count
-        when 'gioielli'
-          assign gioielli_n = gioielli_n | plus: value.count
-        else
-          assign oggetti_n = oggetti_n | plus: value.count
-      endcase
-    endfor
-  endif
-  assign groups_with = 0
-  if pietre_n > 0
-    assign groups_with = groups_with | plus: 1
-  endif
-  if gioielli_n > 0
-    assign groups_with = groups_with | plus: 1
-  endif
-  if oggetti_n > 0
-    assign groups_with = groups_with | plus: 1
-  endif
-  assign row_limit = 3
-  if groups_with == 1
-    assign row_limit = 5
-  endif
-  assign total = search.results_count
   assign search_url = routes.search_url | append: '?q=' | append: q | url_param_escape | append: '&type=product&options[prefix]=last'
 -%}
-<div data-ps-payload data-state="{% if total > 0 %}results{% else %}none{% endif %}" data-total="{{ total }}" data-terms="{{ q | escape }}" data-counted="{% if counted %}filters{% else %}sample{% endif %}">
-  {%- paginate search.results by 24 -%}
+<div data-ps-payload data-terms="{{ q | escape }}">
+  {%- paginate search.results by 250 -%}
+    {%- assign pietre_n = 0 -%}
+    {%- assign gioielli_n = 0 -%}
+    {%- assign oggetti_n = 0 -%}
+    {%- for product in search.results -%}
+      {%- if product.object_type != 'product' -%}{%- continue -%}{%- endif -%}
+      {%- capture tally_group -%}{% render 'bz-search-groups', type: product.type %}{%- endcapture -%}
+      {%- assign tally_group = tally_group | strip -%}
+      {%- case tally_group -%}
+        {%- when 'pietre' -%}{%- assign pietre_n = pietre_n | plus: 1 -%}
+        {%- when 'gioielli' -%}{%- assign gioielli_n = gioielli_n | plus: 1 -%}
+        {%- else -%}{%- assign oggetti_n = oggetti_n | plus: 1 -%}
+      {%- endcase -%}
+    {%- endfor -%}
+    {%- assign total = pietre_n | plus: gioielli_n | plus: oggetti_n -%}
+    {%- assign groups_with = 0 -%}
+    {%- if pietre_n > 0 -%}{%- assign groups_with = groups_with | plus: 1 -%}{%- endif -%}
+    {%- if gioielli_n > 0 -%}{%- assign groups_with = groups_with | plus: 1 -%}{%- endif -%}
+    {%- if oggetti_n > 0 -%}{%- assign groups_with = groups_with | plus: 1 -%}{%- endif -%}
+    {%- assign row_limit = 3 -%}
+    {%- if groups_with == 1 -%}{%- assign row_limit = 5 -%}{%- endif -%}
+    <span hidden data-counts="{{ pietre_n }}|{{ gioielli_n }}|{{ oggetti_n }}"></span>
     {%- if total > 0 -%}
       <div class="ps-groups" data-n="{{ groups_with }}">
         {%- assign group_keys = 'pietre|Pietre|pietre_n,gioielli|Gioielli|gioielli_n,oggetti|Oggetti|oggetti_n' | split: ',' -%}
@@ -63,7 +41,7 @@
             {%- when 'gioielli' -%}{%- assign group_count = gioielli_n -%}
             {%- else -%}{%- assign group_count = oggetti_n -%}
           {%- endcase -%}
-          {%- if group_count > 0 or counted == false -%}
+          {%- if group_count > 0 -%}
             {%- capture group_rows -%}
               {%- assign shown = 0 -%}
               {%- for product in search.results -%}
@@ -104,7 +82,7 @@
             {%- assign group_rows = group_rows | strip -%}
             {%- if group_rows != blank -%}
               <div class="ps-group" role="group" aria-labelledby="psg-{{ group_key }}">
-                <p class="ps-label" id="psg-{{ group_key }}">{{ group_label }}{% if counted %} <span>{{ group_count }}</span>{% endif %}</p>
+                <p class="ps-label" id="psg-{{ group_key }}">{{ group_label }} <span>{{ group_count }}</span></p>
                 {{ group_rows }}
               </div>
             {%- endif -%}

@@ -8,8 +8,22 @@
   assign next_label = section.settings.next_label | default: 'Pagina successiva'
 -%}
 
-{%- paginate search.results by page_size -%}
-  <section class="bz bz-search{% if search.performed == false or search.results_count == 0 %} bz-empty{% endif %}" aria-labelledby="BzSearchTitle-{{ section.id }}">
+{%- paginate search.results by 250 -%}
+  {%- assign pietre_n = 0 -%}
+  {%- assign gioielli_n = 0 -%}
+  {%- assign oggetti_n = 0 -%}
+  {%- for product in search.results -%}
+    {%- if product.object_type != 'product' -%}{%- continue -%}{%- endif -%}
+    {%- capture tally_group -%}{% render 'bz-search-groups', type: product.type %}{%- endcapture -%}
+    {%- assign tally_group = tally_group | strip -%}
+    {%- case tally_group -%}
+      {%- when 'pietre' -%}{%- assign pietre_n = pietre_n | plus: 1 -%}
+      {%- when 'gioielli' -%}{%- assign gioielli_n = gioielli_n | plus: 1 -%}
+      {%- else -%}{%- assign oggetti_n = oggetti_n | plus: 1 -%}
+    {%- endcase -%}
+  {%- endfor -%}
+  {%- assign total = pietre_n | plus: gioielli_n | plus: oggetti_n -%}
+  <section class="bz bz-search{% if search.performed == false or total == 0 %} bz-empty{% endif %}" aria-labelledby="BzSearchTitle-{{ section.id }}">
     <form class="bz-search__form" action="{{ routes.search_url }}" method="get" role="search">
       <label class="bz-vh" for="BzSearchField-{{ section.id }}">Cerca</label>
       <input id="BzSearchField-{{ section.id }}" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Cerca…" aria-label="Cerca nel negozio" {% if search.terms == blank %}autofocus{% endif %} required>
@@ -17,9 +31,9 @@
       <input type="hidden" name="options[prefix]" value="last">
       <button type="submit">Cerca</button>
     </form>
-    {%- if search.performed and search.results_count > 0 -%}
-      <h1 id="BzSearchTitle-{{ section.id }}">{{ search.results_count }} {% if search.results_count == 1 %}risultato{% else %}risultati{% endif %} per <em>«{{ search.terms | escape }}»</em></h1>
-      {% render 'bz-search-pills' %}
+    {%- if search.performed and total > 0 -%}
+      <h1 id="BzSearchTitle-{{ section.id }}">{{ total }} {% if total == 1 %}risultato{% else %}risultati{% endif %} per <em>«{{ search.terms | escape }}»</em></h1>
+      {% render 'bz-search-pills', pietre_n: pietre_n, gioielli_n: gioielli_n, oggetti_n: oggetti_n %}
       <div class="pgrid bz-catalog-grid">
         {%- for product in search.results -%}
           {%- if product.object_type == 'product' -%}
