@@ -2128,3 +2128,7 @@ html .bz-page-home .home-hero > a.photo-card:first-of-type > img{object-position
 html .bz-page-home .home-hero > a.photo-card:first-of-type::after{
   background:linear-gradient(90deg,rgba(20,19,18,.84) 0%,rgba(20,19,18,.78) 40%,rgba(20,19,18,.62) 55%,rgba(20,19,18,0) 68%,rgba(20,19,18,0) 100%) !important;
 }
+html .bz-page-home .home-hero > a.photo-card:nth-of-type(2) > img{object-fit:cover;object-position:100% 50%}
+html .bz-page-home .home-hero > a.photo-card:nth-of-type(2)::after{
+  background:linear-gradient(90deg,rgba(20,19,18,.84) 0%,rgba(20,19,18,.78) 40%,rgba(20,19,18,.62) 55%,rgba(20,19,18,0) 68%,rgba(20,19,18,0) 100%) !important;
+}
