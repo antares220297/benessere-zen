@@ -1496,6 +1496,16 @@ html .bz-scope .bz-news form{
   display:flex;
   align-items:stretch;
   gap:var(--bz-sp-8);
+  border:0;
+  outline:none;
+  box-shadow:none;
+  background:none;
+}
+html .bz-scope .bz-news form:is(:focus,:focus-visible,:focus-within){outline:none}
+html .bz-scope .bz-news input[type=email]:focus-visible{
+  outline:2px solid var(--bz-gold);
+  outline-offset:2px;
+  border-radius:999px;
 }
 html .bz-scope section.bz-search .bz-search__form input,
 html .bz-scope .bz-news input[type=email]{flex:1;min-width:0;margin:0}
