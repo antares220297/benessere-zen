@@ -1613,6 +1613,17 @@ main.bz-page-home > .shopify-section:has(> .category-row) + .shopify-section:has
 }
 .bz-header-section .bz-mobile-tools svg { width: 24px; height: 24px; }
 .bz-header-section .phone-bottom { background: none; border: 0; padding: 24px 0 0; }
+.bz-header-section .phone-bottom.bz-shop-info{padding:20px 0 0;margin-top:4px;border-top:1px solid rgba(238,231,219,.12);background:transparent}
+.bz-header-section .bz-shop-info__link{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:10px 0;font:400 14px/1.45 Figtree,"Figtree Fallback",system-ui,sans-serif;color:#cdc4b4;text-decoration:none}
+.bz-header-section .bz-shop-info__name{color:#eee7db;font-weight:500;white-space:nowrap}
+.bz-header-section .bz-shop-info__sep{color:#958d7f;padding:0 2px}
+.bz-header-section .bz-shop-info__state{color:#cdc4b4;font-weight:400}
+.bz-header-section .bz-shop-info__icon{flex:none;width:18px;height:20px;display:flex;align-items:center;justify-content:center}
+.bz-header-section .bz-shop-info__dot{width:8px;height:8px;border-radius:50%;background:#c98a7e}
+.bz-header-section .bz-shop-info.is-open .bz-shop-info__dot{background:#7fb48a}
+.bz-header-section .bz-shop-info__addr{display:flex;align-items:center;gap:10px;margin:0;padding:0 0 4px;font:400 13px/1.45 Figtree,"Figtree Fallback",system-ui,sans-serif;color:#958d7f}
+.bz-header-section .bz-shop-info__addr .bz-shop-info__icon,.bz-header-section .bz-shop-info__addr svg{color:#958d7f;width:18px;height:18px}
+.bz-header-section .bz-shop-info__link:focus-visible{outline:2px solid #c9a96e;outline-offset:3px}
 .bz-header-section :is(button, a, summary):focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 body.menu-locked { overflow: hidden; }
 @media (max-width: 600px) {

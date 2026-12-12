@@ -190,10 +190,42 @@
       line.style.top = ((now.min - 540) / 660 * 100) + '%';
     });
   }
+  function nextOpening(now) {
+    const later = rangesFor(now).find(([start]) => now.min < start);
+    if (later) return { offset: 0, start: later[0], day: now.day };
+    for (let offset = 1; offset <= 7; offset++) {
+      const date = shiftDate(now, offset);
+      const ranges = rangesFor(date);
+      if (ranges.length) return { offset, start: ranges[0][0], day: date.day };
+    }
+    return null;
+  }
+  function reopenLabel(next) {
+    if (next.offset === 0) return 'oggi';
+    if (next.offset === 1) return 'domani';
+    return DAYS[next.day];
+  }
+  function paintShopState(now) {
+    const info = q('.bz-shop-info');
+    const state = q('[data-shop-state]');
+    if (!info || !state) return;
+    const s = status(now);
+    let text = 'chiuso';
+    if (s.open) {
+      const range = s.ranges.find(([start, end]) => start <= s.min && s.min < end);
+      text = 'aperto fino alle ' + fmt(range[1]);
+    } else {
+      const next = nextOpening(now);
+      if (next) text = 'chiuso, riapre ' + reopenLabel(next) + ' alle ' + fmt(next.start);
+    }
+    if (state.textContent !== text) state.textContent = text;
+    info.classList.toggle('is-open', s.open);
+  }
   function paintHours() {
     const now = romeNow();
     paintBadges(now);
     paintCharts(now);
+    paintShopState(now);
     qa('[data-shop-day]').forEach(row => {
       row.classList.toggle('is-today', Number(row.dataset.shopDay) === now.day);
     });
@@ -282,7 +314,9 @@
     }
   }
   toggle?.addEventListener('click', () => setMobileMenu(!isMenuOpen()));
+  window.bzSetMobileMenu = setMobileMenu;
   mobile?.addEventListener('click', event => {
+    if (event.target.closest('[data-bz-open-search]')) return;
     if (event.target.closest('a[href]')) setMobileMenu(false);
   });
   addEventListener('resize', positionMobileMenu);

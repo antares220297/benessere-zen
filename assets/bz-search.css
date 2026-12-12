@@ -71,6 +71,12 @@ section.bz-search .bz-search__form button {
   cursor: pointer;
 }
 
+section.bz-search .bz-formats{isolation:isolate}
+section.bz-search.bz-empty .bz-empty__line{margin:0;max-width:29em;color:#cdc4b4;font-size:16px;line-height:1.45}
+section.bz-search.bz-empty h1{margin-bottom:12px}
+section.bz-search.bz-empty--404 h1{font-size:clamp(36px,4vw,56px);margin-bottom:12px}
+section.bz-search.bz-empty--404 .bz-search__form{margin:22px 0 0}
+section.bz-search.bz-empty .category-row{margin-top:8px}
 section.bz-search .bz-search__suggest {
   margin: 18px 0 10px;
   color: #e3cb95;

@@ -1,0 +1,43 @@
+{{ 'bz-psearch.css' | asset_url | stylesheet_tag }}
+<div class="ps" id="ps" hidden>
+  <div class="ps-scrim" data-ps-close></div>
+  <div class="ps-panel" role="dialog" aria-modal="true" aria-label="Cerca nel negozio" data-state="idle">
+    <div class="ps-bar">
+      <form class="ps-form" id="ps-form" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="ps-field" for="ps-input">
+          <span class="bz-vh">Cerca nel negozio</span>
+          {% render 'bz-icon', name: 'magnifying-glass', icon_class: 'ps-lens' %}
+          <input id="ps-input" type="search" name="q" placeholder="Cerca…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="ps-list" aria-autocomplete="list" aria-haspopup="listbox">
+        </label>
+        <input type="hidden" name="type" value="product">
+        <input type="hidden" name="options[prefix]" value="last">
+      </form>
+    </div>
+    <p class="ps-msg ps-idle" id="ps-idle">Cerca un mala, una pietra, un ciondolo.</p>
+    <p class="ps-msg ps-error" id="ps-error" hidden>La ricerca veloce non risponde. Premi Invio per cercare.</p>
+    <div class="ps-skel" id="ps-skel" hidden aria-hidden="true">
+      <div><p class="ps-label"><span>Pietre</span></p><div class="ps-sk"><i></i><span></span><em></em></div><div class="ps-sk"><i></i><span></span><em></em></div></div>
+      <div><p class="ps-label"><span>Gioielli</span></p><div class="ps-sk"><i></i><span></span><em></em></div><div class="ps-sk"><i></i><span></span><em></em></div></div>
+      <div><p class="ps-label"><span>Oggetti</span></p><div class="ps-sk"><i></i><span></span><em></em></div></div>
+    </div>
+    <div class="ps-none" id="ps-none" hidden>
+      <p class="ps-msg"><b>Nessun risultato per <em>«<span id="ps-none-q"></span>»</em></b>Prova con un'altra parola, oppure scegli una categoria.</p>
+      <div class="ps-cats">
+        <a href="/collections/mala-tibetani">Mala</a>
+        <a href="/collections/collane-e-braccialetti">Bracciali</a>
+        <a href="/collections/gioielli-con-pietre">Ciondoli</a>
+        <a href="/collections/pietre-burattate">Pietre</a>
+        <a href="/collections/smudge-e-paolo-santo">Palo santo</a>
+        <a href="/collections/incensi-e-brucia-incensi">Incensi</a>
+        <a href="/collections/candele-e-brucia-candele">Candele</a>
+        <a href="/collections/scatole-porta-gioielli">Portagioielli</a>
+      </div>
+    </div>
+    <div id="ps-list" role="listbox" aria-label="Risultati" hidden>
+      <div class="ps-scroll" id="ps-groups"></div>
+      <div class="ps-foot" id="ps-foot"></div>
+    </div>
+    <p class="ps-live" id="ps-live" role="status" aria-live="polite"></p>
+    <button type="button" class="ps-close" data-ps-close aria-label="Chiudi la ricerca">{% render 'bz-icon', name: 'close' %}</button>
+  </div>
+</div>

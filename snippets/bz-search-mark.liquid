@@ -1,0 +1,19 @@
+{%- comment -%}
+  Nome già pronto, con la parola cercata in <mark>. Il nome arriva già visibile.
+{%- endcomment -%}
+{%- liquid
+  assign shown = name | strip | escape
+  assign query_text = query | strip
+  assign query_cap = query_text | capitalize
+  assign query_up = query_text | upcase
+  assign bits = query_text | append: '|' | append: query_cap | append: '|' | append: query_up | split: '|'
+  for bit in bits
+    assign bit_text = bit | strip
+    if bit_text != blank
+      assign bit_esc = bit_text | escape
+      assign wrapped = '<mark>' | append: bit_esc | append: '</mark>'
+      assign shown = shown | replace: bit_esc, wrapped
+    endif
+  endfor
+-%}
+{{- shown -}}

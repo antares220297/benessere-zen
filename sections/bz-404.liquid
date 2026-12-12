@@ -3,33 +3,21 @@
 {{ 'bz-search.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign picks = section.settings.collection
-  if picks == blank
-    assign picks = collections['gioielli-con-pietre']
-  endif
-  assign button_href = section.settings.button_link
-  if button_href == blank
-    assign button_href = '/collections/gioielli-con-pietre'
-  endif
-  assign available_picks = picks.products | where: 'available', true
-  assign card_limit = section.settings.limit | default: 4 | plus: 1 | divided_by: 2 | times: 2
-  assign card_count = available_picks.size | at_most: card_limit | divided_by: 2 | times: 2
   assign heading = section.settings.title | default: "Questa pagina non c'è"
-  assign text = section.settings.text | default: 'Il link non porta a un prodotto o a una collezione.'
-  assign button_label = section.settings.button_label | default: 'Vedi i gioielli'
+  assign text = section.settings.text | default: 'Il link è cambiato o non esiste più. Cerca qui, oppure scegli una categoria.'
 -%}
 
-<section class="bz bz-404" aria-labelledby="Bz404Title-{{ section.id }}">
+<section class="bz bz-search bz-404 bz-empty bz-empty--404" aria-labelledby="Bz404Title-{{ section.id }}">
   <h1 id="Bz404Title-{{ section.id }}">{{ heading | escape }}</h1>
-  <p>{{ text | escape }}</p>
-  <a class="bz-btn bz-btn--gold" href="{{ button_href | escape }}">{{ button_label | escape }} {% render 'bz-icon', name: 'arrow_forward' %}</a>
-  {%- if card_count > 0 -%}
-    <div class="pgrid bz-catalog-grid bz-404__grid">
-      {%- for product in available_picks limit: card_count -%}
-        {% render 'bz-product-card', card: product, style: 'plp' %}
-      {%- endfor -%}
-    </div>
-  {%- endif -%}
+  <p class="bz-empty__line">{{ text | escape }}</p>
+  <form class="bz-search__form" action="{{ routes.search_url }}" method="get" role="search">
+    <label class="bz-vh" for="Bz404Field-{{ section.id }}">Cerca</label>
+    <input id="Bz404Field-{{ section.id }}" type="search" name="q" value="" placeholder="Cerca…" aria-label="Cerca nel negozio">
+    <input type="hidden" name="type" value="product">
+    <input type="hidden" name="options[prefix]" value="last">
+    <button type="submit">Cerca</button>
+  </form>
+  <div class="bz-page-home">{% render 'bz-category-row' %}</div>
 </section>
 
 {% schema %}
@@ -50,7 +38,7 @@
       "type": "text",
       "id": "text",
       "label": "Testo",
-      "default": "Il link non porta a un prodotto o a una collezione."
+      "default": "Il link è cambiato o non esiste più. Cerca qui, oppure scegli una categoria."
     },
     {
       "type": "text",
@@ -66,8 +54,7 @@
     {
       "type": "collection",
       "id": "collection",
-      "label": "Collezione dei pezzi",
-      "info": "Se è vuota, mostriamo gioielli con pietre."
+      "label": "Collezione dei pezzi"
     },
     {
       "type": "select",

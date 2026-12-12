@@ -11,7 +11,7 @@
     {% render 'bz-menu', menu: section.settings.menu %}
   </nav>
   <div class="header-actions">
-    <a data-bz-header-search href="{{ routes.search_url }}" aria-label="{{ section.settings.search_label | default: 'Cerca' | escape }}">{% render 'bz-icon', name: 'magnifying-glass' %}</a>
+    <a data-bz-header-search data-bz-open-search href="{{ routes.search_url }}" aria-label="{{ section.settings.search_label | default: 'Cerca' | escape }}">{% render 'bz-icon', name: 'magnifying-glass' %}</a>
     <a class="bz-header-account" href="{{ routes.account_url }}" aria-label="{{ section.settings.account_label | default: 'Account' | escape }}">{% render 'bz-icon', name: 'user' %}</a>
     <button type="button" data-bz-header-cart="{{ section.settings.cart_label | default: 'Carrello' | escape }}" data-cart-open aria-label="{{ section.settings.cart_label | default: 'Carrello' | escape }}{% if cart.item_count > 0 %}, {{ cart.item_count }} {% if cart.item_count == 1 %}pezzo{% else %}pezzi{% endif %}{% endif %}">
       {% render 'bz-icon', name: 'bag-simple' %}
@@ -27,14 +27,17 @@
     <nav class="mobile-content" aria-label="Navigazione">
       {% render 'bz-menu', menu: section.settings.menu %}
       <div class="bz-mobile-tools">
-        <a href="{{ routes.search_url }}">{% render 'bz-icon', name: 'search', icon_class: 'bz-ico bz-ico--lg' %} {{ section.settings.search_label | default: 'Cerca' | escape }}</a>
+        <a data-bz-open-search href="{{ routes.search_url }}">{% render 'bz-icon', name: 'search', icon_class: 'bz-ico bz-ico--lg' %} {{ section.settings.search_label | default: 'Cerca' | escape }}</a>
         <a href="{{ routes.account_url }}">{% render 'bz-icon', name: 'user' %} {{ section.settings.account_label | default: 'Account' | escape }}</a>
         <button type="button" data-cart-open>{% render 'bz-icon', name: 'shopping_bag' %} {{ section.settings.cart_label | default: 'Carrello' | escape }}</button>
       </div>
-      <div class="phone-bottom">
+      <div class="phone-bottom bz-shop-info">
         {%- assign visit_url = pages['il-negozio'].url | default: '/pages/il-negozio' -%}
-        {% render 'bz-open-badge', variant: 'compact', linked: true, url: visit_url %}
-        <p>{{ settings.bz_address | default: 'Via Marcello Provenzali 1, 44042 Cento FE' | escape }}</p>
+        <a class="bz-shop-info__link" href="{{ visit_url }}">
+          <span class="bz-shop-info__icon"><span class="bz-shop-info__dot" aria-hidden="true"></span></span>
+          <span class="bz-shop-info__text"><span class="bz-shop-info__name">Negozio di Cento</span> <span class="bz-shop-info__sep" aria-hidden="true">·</span> <span class="bz-shop-info__state" data-shop-state>orari</span></span>
+        </a>
+        <p class="bz-shop-info__addr"><span class="bz-shop-info__icon">{% render 'bz-icon', name: 'location_on' %}</span><span>{{ settings.bz_address | default: 'Via Marcello Provenzali 1, 44042 Cento FE' | escape }}</span></p>
       </div>
     </nav>
   </div>

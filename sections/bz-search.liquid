@@ -4,17 +4,12 @@
 
 {%- liquid
   assign page_size = section.settings.per_page | default: 16
-  assign empty_text = section.settings.empty_text | default: 'Nessun pezzo con questo nome.'
   assign idle_text = section.settings.idle_text | default: 'Cerca un mala, una pietra, un ciondolo.'
   assign next_label = section.settings.next_label | default: 'Pagina successiva'
-  assign picks = section.settings.collection
-  if picks == blank
-    assign picks = collections['gioielli-con-pietre']
-  endif
 -%}
 
 {%- paginate search.results by page_size -%}
-  <section class="bz bz-search" aria-labelledby="BzSearchTitle-{{ section.id }}">
+  <section class="bz bz-search{% if search.performed == false or search.results_count == 0 %} bz-empty{% endif %}" aria-labelledby="BzSearchTitle-{{ section.id }}">
     <form class="bz-search__form" action="{{ routes.search_url }}" method="get" role="search">
       <label class="bz-vh" for="BzSearchField-{{ section.id }}">Cerca</label>
       <input id="BzSearchField-{{ section.id }}" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Cerca…" aria-label="Cerca nel negozio" {% if search.terms == blank %}autofocus{% endif %} required>
@@ -22,55 +17,34 @@
       <input type="hidden" name="options[prefix]" value="last">
       <button type="submit">Cerca</button>
     </form>
-    {%- if search.performed -%}
+    {%- if search.performed and search.results_count > 0 -%}
       <h1 id="BzSearchTitle-{{ section.id }}">{{ search.results_count }} {% if search.results_count == 1 %}risultato{% else %}risultati{% endif %} per <em>«{{ search.terms | escape }}»</em></h1>
-      {%- if search.results_count > 0 -%}
-        <div class="pgrid bz-catalog-grid">
-          {%- for product in search.results -%}
-            {%- if product.object_type == 'product' -%}
-              {% render 'bz-product-card', card: product, style: 'plp' %}
-            {%- endif -%}
-          {%- endfor -%}
-        </div>
-        {%- if paginate.pages > 1 -%}
-          <nav class="bz-search__pager" aria-label="Pagine dei risultati">
-            {%- if paginate.previous -%}
-              <a class="btn outline" href="{{ paginate.previous.url }}" rel="prev">Pagina precedente</a>
-            {%- endif -%}
-            <span>Pagina {{ paginate.current_page }} di {{ paginate.pages }}</span>
-            {%- if paginate.next -%}
-              <a class="btn outline" href="{{ paginate.next.url }}" rel="next">{{ next_label | escape }}</a>
-            {%- endif -%}
-          </nav>
-        {%- endif -%}
-      {%- else -%}
-        <p>{{ empty_text | escape }}</p>
-        {%- if picks != blank and picks.products_count > 0 -%}
-          <p class="bz-search__suggest">Ti proponiamo</p>
-          <div class="pgrid bz-search__suggestions">
-            {%- assign shown = 0 -%}
-            {%- for product in picks.products -%}
-              {%- if shown < 3 and product.available -%}
-                {% render 'bz-product-card', card: product, style: 'plp' %}
-                {%- assign shown = shown | plus: 1 -%}
-              {%- endif -%}
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
+      {% render 'bz-search-pills' %}
+      <div class="pgrid bz-catalog-grid">
+        {%- for product in search.results -%}
+          {%- if product.object_type == 'product' -%}
+            {% render 'bz-product-card', card: product, style: 'plp' %}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      {%- if paginate.pages > 1 -%}
+        <nav class="bz-search__pager" aria-label="Pagine dei risultati">
+          {%- if paginate.previous -%}
+            <a class="btn outline" href="{% render 'bz-search-page-url', page_url: paginate.previous.url %}" rel="prev">Pagina precedente</a>
+          {%- endif -%}
+          <span>Pagina {{ paginate.current_page }} di {{ paginate.pages }}</span>
+          {%- if paginate.next -%}
+            <a class="btn outline" href="{% render 'bz-search-page-url', page_url: paginate.next.url %}" rel="next">{{ next_label | escape }}</a>
+          {%- endif -%}
+        </nav>
       {%- endif -%}
+    {%- elsif search.performed -%}
+      <h1 id="BzSearchTitle-{{ section.id }}">Nessun risultato per <em>«{{ search.terms | escape }}»</em></h1>
+      <p class="bz-empty__line">Prova con un'altra parola, oppure scegli una categoria.</p>
+      <div class="bz-page-home">{% render 'bz-category-row' %}</div>
     {%- else -%}
       <h1 id="BzSearchTitle-{{ section.id }}" class="bz-search__none">{{ idle_text | escape }}</h1>
-      {%- if picks != blank and picks.products_count > 0 -%}
-        <div class="pgrid bz-search__suggestions">
-          {%- assign shown = 0 -%}
-          {%- for product in picks.products -%}
-            {%- if shown < 3 and product.available -%}
-              {% render 'bz-product-card', card: product, style: 'plp' %}
-              {%- assign shown = shown | plus: 1 -%}
-            {%- endif -%}
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
+      <div class="bz-page-home">{% render 'bz-category-row' %}</div>
     {%- endif -%}
   </section>
 {%- endpaginate -%}

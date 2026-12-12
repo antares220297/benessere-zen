@@ -1,0 +1,25 @@
+{%- comment -%}
+  Il pager di Shopify perde type, il prefisso e a volte i filtri. Li rimette.
+{%- endcomment -%}
+{%- liquid
+  assign next_url = page_url
+  unless next_url contains 'type=product'
+    assign next_url = next_url | append: '&type=product'
+  endunless
+  unless next_url contains 'options%5Bprefix%5D' or next_url contains 'options[prefix]'
+    assign next_url = next_url | append: '&options[prefix]=last'
+  endunless
+  for filter in search.filters
+    assign filter_key = filter.param_name | default: ''
+    assign filter_label = filter.label | downcase | strip
+    if filter_key == 'filter.p.product_type' or filter_label == 'tipo'
+      for value in filter.active_values
+        assign enc = value.value | default: value.label | url_param_escape
+        unless next_url contains enc
+          assign next_url = next_url | append: '&filter.p.product_type=' | append: enc
+        endunless
+      endfor
+    endif
+  endfor
+-%}
+{{- next_url -}}

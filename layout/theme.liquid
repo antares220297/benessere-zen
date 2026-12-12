@@ -207,6 +207,7 @@
           {% sections 'header-group' %}
       {% endcase %}
       </div>
+      {% render 'bz-psearch-panel' %}
       
       {% case settings.selected_preset %}
         {% when "breath" %}
@@ -289,6 +290,7 @@
     {%- endif -%}
     <script src="{{ 'theme.js' | asset_url }}" defer></script>
     <script src="{{ 'bz-v411c.js' | asset_url }}" defer></script>
+    <script src="{{ 'bz-psearch.js' | asset_url }}" defer></script>
     <script src="{{ 'bz-motion.js' | asset_url }}" defer></script>
     <script src="{{ 'vendors.js' | asset_url }}" defer></script>
 
