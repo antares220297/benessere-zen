@@ -6,29 +6,61 @@
         {%- capture children -%}
           {%- for child in link.links -%}
             {%- if child.type == 'blog_link' or child.type == 'article_link' or child.url contains '/blogs' -%}{%- continue -%}{%- endif -%}
-            <li>
-              {% render 'bz-menu-link', url: child.url, label: child.title %}
-              {%- if child.links.size > 0 -%}
-                {%- capture grandchildren -%}
-                  {%- for grandchild in child.links -%}
-                    {%- if grandchild.type == 'blog_link' or grandchild.type == 'article_link' or grandchild.url contains '/blogs' -%}{%- continue -%}{%- endif -%}
-                    <li>{% render 'bz-menu-link', url: grandchild.url, label: grandchild.title %}</li>
-                  {%- endfor -%}
-                {%- endcapture -%}
-                {%- if grandchildren != blank -%}
-                  <ul class="bz-menu-sub3">{{ grandchildren }}</ul>
-                {%- endif -%}
-              {%- endif -%}
-            </li>
+            {%- if child.links.size > 0 -%}
+              {%- liquid
+                assign child_handle = child.url | split: '?' | first | split: '/' | last
+                case child_handle
+                  when 'gioielli-con-pietre'
+                    assign vedi_label = 'Vedi tutti i gioielli'
+                  when 'incensi-e-brucia-incensi'
+                    assign vedi_label = 'Vedi tutti gli incensi'
+                  when 'statuette'
+                    assign vedi_label = 'Vedi tutte le statue'
+                  when 'cosmetica'
+                    assign vedi_label = 'Tutti i prodotti viso'
+                  when 'cosmesi-corpo'
+                    assign vedi_label = 'Tutto per il corpo'
+                  when 'cura-della-persona'
+                    assign vedi_label = 'Tutto per igiene e bagno'
+                  when 'ayurveda'
+                    assign vedi_label = "Tutto l'Ayurveda"
+                  when 'essenze-e-brucia-essenze'
+                    assign vedi_label = 'Tutti gli oli e profumi'
+                  else
+                    assign vedi_label = 'Vedi tutto'
+                endcase
+                assign fold_id = 'bz-sub-' | append: scope | append: '-' | append: forloop.parentloop.index | append: '-' | append: forloop.index
+              -%}
+              <li class="bz-menu-branch">
+                <button type="button" class="bz-menu-sub-toggle" aria-expanded="false" aria-controls="{{ fold_id }}">
+                  <span>{{ child.title | escape }}</span>
+                  {% render 'bz-icon', name: 'expand_more' %}
+                </button>
+                <span class="bz-menu-label">{{ child.title | escape }}</span>
+                <div class="bz-menu-fold" id="{{ fold_id }}">
+                  <ul class="bz-menu-sub3">
+                    {%- if child.url != blank and child.url != '#' -%}
+                      <li class="bz-menu-vedi"><a href="{{ child.url }}">{{ vedi_label | escape }}{% render 'bz-icon', name: 'arrow_forward' %}</a></li>
+                    {%- endif -%}
+                    {%- for grandchild in child.links -%}
+                      {%- if grandchild.type == 'blog_link' or grandchild.type == 'article_link' or grandchild.url contains '/blogs' -%}{%- continue -%}{%- endif -%}
+                      <li>{% render 'bz-menu-link', url: grandchild.url, label: grandchild.title %}</li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              </li>
+            {%- else -%}
+              <li>{% render 'bz-menu-link', url: child.url, label: child.title %}</li>
+            {%- endif -%}
           {%- endfor -%}
         {%- endcapture -%}
         {%- if children != blank -%}
           <details class="bz-menu-group">
             <summary class="bz-menu-top">{{ link.title | escape }} {% render 'bz-icon', name: 'expand_more' %}</summary>
             <ul class="bz-menu-sub">
-              {%- unless link.url == '#' -%}
-                <li class="bz-menu-all">{% render 'bz-menu-link', url: link.url, label: link.title %}</li>
-              {%- endunless -%}
+              {%- if link.url != blank and link.url != '#' -%}
+                <li class="bz-menu-vedi"><a href="{{ link.url }}">Vedi tutto{% render 'bz-icon', name: 'arrow_forward' %}</a></li>
+              {%- endif -%}
               {{ children }}
             </ul>
           </details>
@@ -62,8 +94,8 @@
             {%- for entry in entries offset: 1 -%}
               {%- assign link = entry | split: '|' -%}
               {%- assign link_path = routes.root_url | append: link.last | replace: '//', '/' -%}
-              <li{% if forloop.first %} class="bz-menu-all"{% endif %}>
-                <a href="{{ link_path }}"{% if request.path == link_path %} aria-current="page"{% endif %}>{{ link.first | escape }}</a>
+              <li{% if forloop.first %} class="bz-menu-vedi"{% endif %}>
+                <a href="{{ link_path }}"{% if request.path == link_path %} aria-current="page"{% endif %}>{% if forloop.first %}Vedi tutto{% render 'bz-icon', name: 'arrow_forward' %}{% else %}{{ link.first | escape }}{% endif %}</a>
               </li>
             {%- endfor -%}
           </ul>

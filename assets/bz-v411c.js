@@ -255,6 +255,35 @@
   const stickyChrome = q('.bz-chrome');
   let menuOpenScrollY = 0;
 
+  function closeThirds(root) {
+    if (!root) return;
+    qa('.bz-menu-sub-toggle', root).forEach(button => {
+      button.setAttribute('aria-expanded', 'false');
+      const fold = document.getElementById(button.getAttribute('aria-controls'));
+      fold?.classList.remove('is-open');
+      fold?.setAttribute('inert', '');
+    });
+  }
+  qa('#bz-mobile .bz-menu-fold').forEach(fold => fold.setAttribute('inert', ''));
+  qa('#bz-mobile .bz-menu-sub-toggle').forEach(button => {
+    const fold = document.getElementById(button.getAttribute('aria-controls'));
+    button.addEventListener('click', () => {
+      const submenu = button.closest('.bz-menu-sub');
+      const open = button.getAttribute('aria-expanded') === 'true';
+      qa('.bz-menu-sub-toggle', submenu).forEach(other => {
+        if (other === button) return;
+        other.setAttribute('aria-expanded', 'false');
+        const otherFold = document.getElementById(other.getAttribute('aria-controls'));
+        otherFold?.classList.remove('is-open');
+        otherFold?.setAttribute('inert', '');
+      });
+      button.setAttribute('aria-expanded', open ? 'false' : 'true');
+      fold?.classList.toggle('is-open', !open);
+      if (open) fold?.setAttribute('inert', '');
+      else fold?.removeAttribute('inert');
+    });
+  });
+
   function closeGroups(menu, except) {
     if (!menu) return;
     qa('.bz-menu-group[open]', menu).forEach(group => {
@@ -267,6 +296,8 @@
         if (group.open) {
           closeGroups(menu, group);
           if (menu === desktopMenu) menuOpenScrollY = scrollY;
+        } else {
+          closeThirds(group);
         }
       });
     });
@@ -277,6 +308,7 @@
 
   if (stickyChrome) {
     const syncChrome = () => {
+      document.documentElement.style.setProperty('--bz-chrome-h', stickyChrome.getBoundingClientRect().height + 'px');
       stickyChrome.classList.toggle('is-scrolled', scrollY > 12);
       if (desktopMenu && q('.bz-menu-group[open]', desktopMenu) && Math.abs(scrollY - menuOpenScrollY) > 80) {
         closeGroups(desktopMenu);
@@ -310,6 +342,7 @@
       menuSection.removeAttribute('aria-modal');
       menuSection.removeAttribute('aria-label');
       closeGroups(mobile);
+      closeThirds(mobile);
       if (restoreFocus) toggle.focus({ preventScroll: true });
     }
   }

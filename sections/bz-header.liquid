@@ -8,7 +8,7 @@
     <span>{{ section.settings.wordmark_lead | default: 'Benessere' | escape }} <em>{{ section.settings.wordmark_accent | default: 'Zen' | escape }}</em></span>
   </a>
   <nav class="main-nav" aria-label="{{ section.settings.menu_label | default: 'Menu principale' | escape }}">
-    {% render 'bz-menu', menu: section.settings.menu %}
+    {% render 'bz-menu', menu: section.settings.menu, scope: 'desk' %}
   </nav>
   <div class="header-actions">
     <a data-bz-header-search data-bz-open-search href="{{ routes.search_url }}" aria-label="{{ section.settings.search_label | default: 'Cerca' | escape }}">{% render 'bz-icon', name: 'magnifying-glass' %}</a>
@@ -25,7 +25,7 @@
 <div class="mobile-nav menu-shade" id="bz-mobile" aria-hidden="true" inert>
   <div class="menu-dialog">
     <nav class="mobile-content" aria-label="Navigazione">
-      {% render 'bz-menu', menu: section.settings.menu %}
+      {% render 'bz-menu', menu: section.settings.menu, scope: 'mob' %}
       <div class="bz-mobile-tools">
         <a data-bz-open-search href="{{ routes.search_url }}">{% render 'bz-icon', name: 'search', icon_class: 'bz-ico bz-ico--lg' %} {{ section.settings.search_label | default: 'Cerca' | escape }}</a>
         <a href="{{ routes.account_url }}">{% render 'bz-icon', name: 'user' %} {{ section.settings.account_label | default: 'Account' | escape }}</a>
