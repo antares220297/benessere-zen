@@ -15,13 +15,13 @@
         "tile-pietre": {
           "type": "tile",
           "settings": {
-            "title": "Il rituale",
-            "accent": "in tre",
-            "text": "Un set scelto per te, a prezzo scontato.",
-            "button_label": "Scegli il tuo set →",
-            "link": "#come-ti-senti",
-            "image_product": "bracciale-shungite-elastico-6mm",
-            "image_alt": "Bracciale di perle nere di shungite"
+            "title": "Pietre e",
+            "accent": "cristalli",
+            "text": "Burattate e grezze, da tenere in tasca o in casa.",
+            "button_label": "Scopri le pietre →",
+            "link": "/collections/pietre-burattate",
+            "image_asset": "bz-negozio-card-pietra-ametista.jpg",
+            "image_alt": "Ametista grezza, pietre viola scure"
           }
         },
         "tile-regali": {
