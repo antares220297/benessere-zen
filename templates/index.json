@@ -388,25 +388,11 @@
               "opale-blu"
             ]
           }
-        },
-        "tab-ultimi": {
-          "type": "list",
-          "settings": {
-            "label": "Ultimi pezzi",
-            "products": [
-              "ciondolo-quarzo-rosa-cuore",
-              "ciondolo-ala-angelo-cristallo-di-rocca",
-              "ciondolo-ala-angelo-quarzo-rosa",
-              "braccialetto-con-apatite",
-              "braccialetto-con-amazzonite"
-            ]
-          }
         }
       },
       "block_order": [
         "tab-scelti",
-        "tab-novita",
-        "tab-ultimi"
+        "tab-novita"
       ],
       "settings": {
         "heading": "I più",

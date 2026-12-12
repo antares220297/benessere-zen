@@ -83,14 +83,6 @@
             "style": "default"
           }
         },
-        "link-ultimi": {
-          "type": "link",
-          "settings": {
-            "label": "Ultimi pezzi",
-            "link": "/collections/ultimi-pezzi",
-            "style": "accent"
-          }
-        },
         "link-regali": {
           "type": "link",
           "settings": {
@@ -160,7 +152,6 @@
         "link-pietre",
         "link-casa",
         "link-pendoli",
-        "link-ultimi",
         "link-regali",
         "query-0",
         "query-1",
