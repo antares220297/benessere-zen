@@ -774,7 +774,7 @@ html .bz-page-home .home-hero>.bz-trust svg{
 }
 
 @media (max-width:767px){
-  html .bz-page-home .home-hero>.photo-card:nth-child(3){display:none}
+  html .bz-page-home .home-hero>.photo-card{display:none}
 }
 
 /* Section product groups switch by the number of products actually rendered. */
