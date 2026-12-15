@@ -46,6 +46,13 @@
   if department_pages contains department_key
     assign hide_department_copy = true
   endif
+  # Elenco dall'impostazione di sezione: handle separati da virgola o uno per riga
+  assign seo_desc_handles = section.settings.seo_desc_handles | newline_to_br | replace: '<br />', ',' | replace: '<br>', ',' | remove: ' ' | replace: ',', '|' | prepend: '|' | append: '|'
+  assign seo_desc = false
+  if collection.description != blank and seo_desc_handles contains department_key
+    assign seo_desc = true
+    assign hide_department_copy = false
+  endif
   assign departments = false
   assign hub = false
   assign generic = false
@@ -136,7 +143,41 @@
       {%- endif -%}
     </h1>
     <div class="plp-intro">
-      {%- if hide_department_copy -%}
+      {%- if seo_desc -%}
+        {%- assign desc_id = 'bz-desc-' | append: section.id -%}
+        <div class="bz-desc">
+          <div class="bz-desc__text" id="{{ desc_id }}">{{ collection.description }}</div>
+          <button class="bz-desc__btn" type="button" aria-expanded="false" aria-controls="{{ desc_id }}" hidden>
+            <span data-bz-desc-label>Leggi tutto</span>
+            {% render 'bz-icon', name: 'expand_more', icon_class: 'bz-desc__ico' %}
+          </button>
+          <script>
+            (function () {
+              var box = document.currentScript.parentNode;
+              var text = box.querySelector('.bz-desc__text');
+              var btn = box.querySelector('.bz-desc__btn');
+              var label = box.querySelector('[data-bz-desc-label]');
+              function set(open) {
+                box.classList.toggle('is-clamped', !open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                label.textContent = open ? 'Mostra meno' : 'Leggi tutto';
+              }
+              function measure() {
+                if (btn.getAttribute('aria-expanded') === 'true') return;
+                box.classList.add('is-clamped');
+                var needed = text.scrollHeight > text.clientHeight + 1;
+                if (!needed) box.classList.remove('is-clamped');
+                btn.hidden = !needed;
+              }
+              btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
+              text.addEventListener('focusin', function () { if (box.classList.contains('is-clamped')) set(true); });
+              window.addEventListener('resize', measure);
+              if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+              measure();
+            })();
+          </script>
+        </div>
+      {%- elsif hide_department_copy -%}
       {%- elsif collection.description != blank -%}
         {%- liquid
           assign collection_intro = collection.description
@@ -354,6 +395,7 @@
     { "type": "text", "id": "accent", "label": "Accento" },
     { "type": "text", "id": "accent_handle", "label": "Handle accento" },
     { "type": "textarea", "id": "intro", "label": "Intro, se la collezione non ha una descrizione" },
+    { "type": "textarea", "id": "seo_desc_handles", "label": "Collezioni con descrizione in alto", "info": "Handle delle collezioni, separati da virgola o uno per riga.", "default": "incensi-e-brucia-incensi, oggettistica-e-idee-regalo, ayurveda, cosmesi-corpo, pietre-grezze" },
     { "type": "text", "id": "parent_label", "label": "Breadcrumb", "default": "Pietre e rituali" },
     { "type": "url", "id": "parent_url", "label": "Link breadcrumb" },
     { "type": "range", "id": "per_page", "label": "Pezzi per pagina", "min": 12, "max": 48, "step": 4, "default": 24 }
