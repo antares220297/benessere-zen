@@ -45,7 +45,7 @@
     </div>
   </div>
 {%- endif -%}
-<article class="article--{{ section.id }} pt-[{{ section.settings.top_padding | times: 0.75 | round: 0 }}px] md:pt-[{{ section.settings.top_padding }}px] pb-[{{ section.settings.bottom_padding | times: 0.75 | round: 0 }}px] md:pb-[{{ section.settings.bottom_padding }}px]" itemscope itemtype="http://schema.org/BlogPosting">
+<article class="article--{{ section.id }} pt-[{{ section.settings.top_padding | times: 0.75 | round: 0 }}px] md:pt-[{{ section.settings.top_padding }}px] pb-[{{ section.settings.bottom_padding | times: 0.75 | round: 0 }}px] md:pb-[{{ section.settings.bottom_padding }}px]">
   {%- for block in section.blocks -%}
     {%- case block.type -%}
       {%- when 'featured_image'-%}
@@ -63,7 +63,7 @@
             }
           {% endstyle %}
           <div class="{% if block.settings.full_width %} md:pl-0 md:pr-0{% else %} page-width mx-auto{% endif %}{% if block.settings.full_width_mobile %} full-width-mobile{% else %} pr-5 pl-5{% endif %}" {{ block.shopify_attributes }}>
-            <div itemprop="image" class="promotion w-full overflow-hidden relative{% if block.settings.mobile_height != 'auto' %} h-[{{ block.settings.mobile_height }}] md:h-auto{% else %} mobile-{{ block.id }}-natural{% endif %}{% if block.settings.desktop_height != 'auto' %} md:promotion:h-[{{ block.settings.desktop_height }}] md:promotion:pb-0{% else %} desktop-{{ block.id }}-natural{% endif %}{% if block.settings.full_width %} md:rounded-none{% else %}{% if settings.edges_type == 'rounded_corners' %} md:rounded-[10px]{% endif %}{% endif %}{% unless block.settings.full_width_mobile %}{% if settings.edges_type == 'rounded_corners' %} rounded-[10px]{% endif %}{% endunless %}">
+            <div class="promotion w-full overflow-hidden relative{% if block.settings.mobile_height != 'auto' %} h-[{{ block.settings.mobile_height }}] md:h-auto{% else %} mobile-{{ block.id }}-natural{% endif %}{% if block.settings.desktop_height != 'auto' %} md:promotion:h-[{{ block.settings.desktop_height }}] md:promotion:pb-0{% else %} desktop-{{ block.id }}-natural{% endif %}{% if block.settings.full_width %} md:rounded-none{% else %}{% if settings.edges_type == 'rounded_corners' %} md:rounded-[10px]{% endif %}{% endif %}{% unless block.settings.full_width_mobile %}{% if settings.edges_type == 'rounded_corners' %} rounded-[10px]{% endif %}{% endunless %}">
               <img
                 srcset="{{ article.image | image_url: width: 450 }} 450w,
                 {{ article.image | image_url: width: 750 }} 750w,
@@ -85,7 +85,7 @@
         {%- endif -%}
         {%- when 'breadcrumbs'-%}
           {% if settings.advanced_show_breadcrumbs %}
-            <div class="size_breadcrumbs" itemprop="articleBody" {{ block.shopify_attributes }}>
+            <div class="size_breadcrumbs" {{ block.shopify_attributes }}>
               {% render 'breadcrumbs',
                 background_color_light: block.settings.background_color_light,
                 text_color_light: block.settings.text_color_light,
@@ -116,7 +116,7 @@
             }
           {%- endstyle -%}
           <header class="page__title page-width ml-auto mr-auto mt-6 mb-4 md:mt-12 {{ block.settings.content_alignment }}" {{ block.shopify_attributes }}>
-            <{{ block.settings.heading_tag }} class="mb-3 h2 {{ block.settings.content_alignment }} title-{{ block.id }} ltr" itemprop="headline">{{ article.title | escape }}</{{ block.settings.heading_tag }}>
+            <{{ block.settings.heading_tag }} class="mb-3 h2 {{ block.settings.content_alignment }} title-{{ block.id }} ltr">{{ article.title | escape }}</{{ block.settings.heading_tag }}>
             <div class="{{ block.settings.content_alignment }}">
               {% if block.settings.blog_show_author %}
                 <span class="w-max capitalize mr-0.5"><span>{{ 'sections.featured_blog.by_author' | t }} </span><span>{{ article.author }} </span></span>
@@ -185,7 +185,6 @@
           id="main-article" 
           x-data="xArticle"
           class="page__body-container ltr anm-fade-paragraph ml-auto mr-auto pt-4 mb-8 md:mb-10 p-break-words text-{{ block.id }} lg:flex lg:gap-10" 
-          itemprop="articleBody" 
           x-intersect.once="$store.xSideBar.setPositionSideBar()"
           {{ block.shopify_attributes }}
         >

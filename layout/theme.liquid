@@ -8,7 +8,9 @@
     <script type="speculationrules">
       {"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/cart*","/checkout*","/account*","/*?*add*"]}}]},"eagerness":"moderate"}]}
     </script>
-    {% if settings.show_canonical_url_collection and template.name == "collection" %}
+    {% if template.name == 'article' %}
+      <link rel="canonical" href="{{ shop.url }}{{ article.url }}">
+    {% elsif settings.show_canonical_url_collection and template.name == "collection" %}
       <link rel="canonical" href="{{ canonical_url | split: '?' | first }}">
     {% else %}
       <link rel="canonical" href="{{ canonical_url }}">
@@ -105,6 +107,16 @@
     
     {%- liquid
       assign bz_meta = page_description | strip
+      if template.name == 'article'
+        assign bz_article_seo = article.metafields.custom.descrizione_seo.value | strip
+        if bz_article_seo != blank
+          assign bz_meta = bz_article_seo
+        elsif article.excerpt != blank
+          assign bz_meta = article.excerpt | strip_html | strip
+        else
+          assign bz_meta = ''
+        endif
+      endif
       if bz_meta == blank and template.name == 'cart'
         assign shipping_threshold = settings.bz_free_shipping_threshold | default: 50 | at_least: 1
         assign bz_meta = 'Il carrello di Benessere Zen. Spedizione gratuita in Italia da ' | append: shipping_threshold | append: ' €, oppure ritiro in negozio a Cento (FE).'

@@ -12,6 +12,35 @@
     "stock": {
       "sold_out": "Esaurito",
       "last_one": "Ultimo pezzo"
+    },
+    "article": {
+      "breadcrumb": "Percorso",
+      "home": "Home",
+      "author_name": "Simona",
+      "by": "Di",
+      "published_on": "Pubblicato il",
+      "updated_on": "Aggiornato il",
+      "minutes": {
+        "one": "{{ count }} minuto di lettura",
+        "other": "{{ count }} minuti di lettura"
+      },
+      "brief": "In breve",
+      "toc": "Indice",
+      "products": "Le pietre dell'articolo",
+      "see_collection": "Vedi {{ name }}",
+      "add_to_cart": "Aggiungi {{ name }} al carrello",
+      "faq_title": "Domande frequenti",
+      "faq_title_html": "Domande <em>frequenti</em>",
+      "author_title_html": "Chi <em>scrive</em>",
+      "about": "Chi siamo",
+      "sources": "Per approfondire",
+      "related_title_html": "Da <em>leggere</em> anche",
+      "topics": "Argomenti",
+      "share": "Condividi",
+      "share_whatsapp": "Condividi su WhatsApp",
+      "share_facebook": "Condividi su Facebook",
+      "copy_link": "Copia il link",
+      "copied": "Link copiato"
     }
   },
   "general": {

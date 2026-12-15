@@ -1,0 +1,43 @@
+{% doc %}
+  Product row and collection link inside an article.
+  @param {collection} [collection] - Collection chosen on the article
+  @param {boolean} [show_collection] - Show the collection button
+  @param {string} kicker - Label above the row
+  @param {string} [see_label] - Button label, already shortened
+  @param {string} inline_ids - Pipe-wrapped ids of products already shown in the text
+{% enddoc %}
+{%- liquid
+  assign shown = 0
+  for item in article.metafields.custom.prodotti_articolo.value
+    if shown >= 3
+      break
+    endif
+    assign id_key = item.id | prepend: '|' | append: '|'
+    if item == blank or item.available == false or inline_ids contains id_key
+      continue
+    endif
+    assign shown = shown | plus: 1
+  endfor
+-%}
+{%- if shown > 0 or show_collection -%}
+  <aside class="art-prod"{% if shown > 0 %} aria-labelledby="art-prodotti"{% endif %}>
+    {%- if shown > 0 -%}
+      <p class="art-kicker" id="art-prodotti">{{ kicker | escape }}</p>
+      <ul class="art-row art-row--prod">
+        {%- assign shown = 0 -%}
+        {%- for item in article.metafields.custom.prodotti_articolo.value -%}
+          {%- if shown >= 3 -%}{%- break -%}{%- endif -%}
+          {%- assign id_key = item.id | prepend: '|' | append: '|' -%}
+          {%- if item == blank or item.available == false or inline_ids contains id_key -%}{%- continue -%}{%- endif -%}
+          {%- assign shown = shown | plus: 1 -%}
+          <li>{% render 'bz-card', product: item, layout: 'article' %}</li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    {%- if show_collection -%}
+      <div class="art-cta">
+        <a class="art-btn" href="{{ collection.url }}">{{ see_label | escape }}{% render 'bz-icon', name: 'arrow_forward', icon_class: 'art-ico' %}</a>
+      </div>
+    {%- endif -%}
+  </aside>
+{%- endif -%}

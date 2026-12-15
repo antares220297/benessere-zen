@@ -8,6 +8,8 @@
     assign og_type = 'product'
   elsif request.page_type == 'article'
     assign og_type = 'article'
+    assign og_url = shop.url | append: article.url
+    assign og_description = social_description | strip
   elsif request.page_type == 'password'
     assign og_url = request.origin
   endif
@@ -24,6 +26,14 @@
   <meta property="og:image:secure_url" content="https:{{ page_image | image_url }}">
   <meta property="og:image:width" content="{{ page_image.width }}">
   <meta property="og:image:height" content="{{ page_image.height }}">
+{%- endif -%}
+
+{%- if request.page_type == 'article' -%}
+  {%- capture bz_published_iso -%}{% render 'bz-article-iso', at: article.published_at %}{%- endcapture -%}
+  {%- capture bz_modified_iso -%}{% render 'bz-article-iso', at: article.updated_at %}{%- endcapture -%}
+  <meta property="article:published_time" content="{{ bz_published_iso | strip }}">
+  <meta property="article:modified_time" content="{{ bz_modified_iso | strip }}">
+  <meta property="article:author" content="{{ 'bz.article.author_name' | t | escape }}">
 {%- endif -%}
 
 {%- if request.page_type == 'product' -%}

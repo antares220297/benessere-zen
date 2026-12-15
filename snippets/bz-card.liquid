@@ -4,6 +4,7 @@
   @param {product} product - Product to render
   @param {boolean} [eager] - Load the photo immediately
   @param {boolean} [show_variant] - Show the display variant when present
+  @param {string} [layout] - catalog (default), article (row card) or inline (compact card in the text)
 {% enddoc %}
 
 {%- liquid
@@ -19,7 +20,55 @@
   if eager
     assign loading = 'eager'
   endif
+  assign card_layout = layout | default: 'catalog'
+  assign photo_alt = display_name
+  if product.featured_image.alt != blank
+    assign photo_alt = product.featured_image.alt | strip
+  endif
+  assign add_label = 'bz.article.add_to_cart' | t: name: display_name
 -%}
+{%- if card_layout == 'inline' -%}
+  <article class="art-pcard">
+    <div class="art-pcard__media">
+      {%- if product.featured_image != blank -%}
+        {{ product.featured_image | image_url: width: 300 | image_tag: alt: photo_alt, widths: '160, 300', sizes: '96px', loading: 'lazy', width: 300, height: 300 }}
+      {%- endif -%}
+    </div>
+    <div class="art-pcard__body">
+      <p class="art-pcard__title"><a href="{{ product.url }}">{{ display_name | escape }}</a></p>
+      <div class="art-pcard__foot">
+        <p class="art-price bz-price">{% render 'bz-money', cents: variant.price %}</p>
+        {%- if variant.available -%}
+          <form class="bz-card__form bz-ajax-cart" action="{{ routes.cart_add_url }}" method="post">
+            <input type="hidden" name="id" value="{{ variant.id }}">
+            <button class="bz-card__add art-plus" type="submit" aria-label="{{ add_label | escape }}">{% render 'bz-icon', name: 'add' %}</button>
+          </form>
+        {%- endif -%}
+      </div>
+    </div>
+  </article>
+{%- elsif card_layout == 'article' -%}
+  <article class="bz-card bz-product-tile art-card {{ name_class }}">
+    <div class="bz-card__photo bz-product-tile__media">
+      {%- if product.featured_image != blank -%}
+        {{ product.featured_image | image_url: width: 600 | image_tag: alt: photo_alt, class: 'bz-card__img', widths: '240, 400, 600', sizes: '(min-width: 768px) 240px, 180px', loading: 'lazy', width: 600, height: 600 }}
+      {%- else -%}
+        <span class="bz-vh">{{ display_name | escape }}</span>
+      {%- endif -%}
+    </div>
+    <h3 class="bz-product-tile__title art-card__title"><a class="bz-card__name" href="{{ product.url }}">{{ display_name | escape }}</a></h3>
+    <div class="bz-card__bottom bz-product-tile__bottom art-card__foot">
+      <p class="art-card__cat bz-category-label" style="--bz-category-dot: var(--bz-gold);">{{ category | escape }}</p>
+      <p class="bz-card__price bz-price">{% render 'bz-money', cents: variant.price %}</p>
+      {%- if variant.available -%}
+        <form class="bz-card__form bz-ajax-cart" action="{{ routes.cart_add_url }}" method="post">
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          <button class="bz-card__add art-plus" type="submit" aria-label="{{ add_label | escape }}">{% render 'bz-icon', name: 'add' %}</button>
+        </form>
+      {%- endif -%}
+    </div>
+  </article>
+{%- else -%}
 <article class="bz-card bz-product-tile {{ name_class }}{% unless template.name == 'collection' %} bz-section-product{% endunless %}{% unless product.available %} is-sold{% endunless %}">
   <a class="bz-card__photo bz-product-tile__media" href="{{ product.url }}">
     {%- if product.featured_image != blank -%}
@@ -50,3 +99,4 @@
     {%- endif -%}
   </div>
 </article>
+{%- endif -%}
