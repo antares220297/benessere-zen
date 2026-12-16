@@ -1391,9 +1391,29 @@ html .bz-scope .bz-badge:where(.bz-badge--outlined,.pcard .bz-stock--soldout){
 html .bz-scope .bz-badge__dot{display:none}
 html .bz-scope .bz-product-tile__media>.bz-badge{
   position:absolute;
-  inset-block-start:var(--bz-sp-8);
-  inset-inline-start:var(--bz-sp-8);
   z-index:2;
+  inset-block-start:0;
+  inset-inline-start:0;
+  inset-inline-end:0;
+  top:0;
+  left:0;
+  right:0;
+  width:auto;
+  max-width:none;
+  height:auto;
+  min-height:24px;
+  padding:0 4px;
+  align-items:center;
+  justify-content:center;
+  border-radius:0;
+  white-space:normal;
+  text-align:center;
+  line-height:1.4;
+  box-sizing:border-box;
+  font-size:12px;
+  border:none;
+  outline:none;
+  box-shadow:none;
 }
 html .bz-scope .bz-stage__badges{
   display:flex;
