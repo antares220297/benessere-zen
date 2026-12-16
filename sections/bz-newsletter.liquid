@@ -1,6 +1,10 @@
-<section class="bz bz-bottom bz-news" id="newsletter">
+<section class="bz bz-bottom bz-news" id="newsletter"{% if template.name == 'article' %} aria-labelledby="bz-news-heading"{% endif %}>
   <div class="bz-news__card">
-    <h2 class="bz-news__heading">{{ section.settings.heading | default: 'I nuovi arrivi,' | escape }} <em>{{ section.settings.heading_accent | default: 'nella tua email' | escape }}</em></h2>
+    {%- if template.name == 'article' -%}
+      <p id="bz-news-heading" class="bz-news__heading">{{ section.settings.heading | default: 'I nuovi arrivi,' | escape }} <em>{{ section.settings.heading_accent | default: 'nella tua email' | escape }}</em></p>
+    {%- else -%}
+      <h2 class="bz-news__heading">{{ section.settings.heading | default: 'I nuovi arrivi,' | escape }} <em>{{ section.settings.heading_accent | default: 'nella tua email' | escape }}</em></h2>
+    {%- endif -%}
     <div>
       {%- form 'customer', id: 'newsletter-form', class: 'contact-form' -%}
         <input type="hidden" name="contact[tags]" value="newsletter">

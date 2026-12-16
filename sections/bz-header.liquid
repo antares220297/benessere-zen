@@ -47,7 +47,11 @@
   <button class="backdrop" type="button" tabindex="-1" data-cart-close aria-label="Chiudi carrello"></button>
   <aside class="drawer" role="dialog" aria-modal="true" aria-label="Il tuo carrello" tabindex="-1">
     <div class="cart-head">
-      <h2>Il tuo <em>carrello</em></h2>
+      {%- if template.name == 'article' -%}
+        <p class="cart-head__title">Il tuo <em>carrello</em></p>
+      {%- else -%}
+        <h2>Il tuo <em>carrello</em></h2>
+      {%- endif -%}
       <button class="close" type="button" data-cart-close aria-label="Chiudi carrello">×</button>
     </div>
     <div class="cart-body" data-cart-content data-cart-section-id="{{ section.id }}" data-item-count="{{ cart.item_count }}" data-total-price="{{ cart.total_price }}" data-total-discount="{{ cart.total_discount }}" data-abb-seed="{{ cart.items.last.product_id }}">

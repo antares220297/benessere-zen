@@ -27,6 +27,7 @@
       "brief": "In breve",
       "toc": "Indice",
       "products": "Le pietre dell'articolo",
+      "products_title_html": "Le <em>pietre</em> dell'articolo",
       "see_collection": "Vedi {{ name }}",
       "add_to_cart": "Aggiungi {{ name }} al carrello",
       "faq_title": "Domande frequenti",

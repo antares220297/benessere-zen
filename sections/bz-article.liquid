@@ -1,3 +1,4 @@
+{{ 'bz-officina.css' | asset_url | stylesheet_tag }}
 {{ 'bz-article.css' | asset_url | stylesheet_tag }}
 {%- liquid
   assign author_name = section.settings.author_name | strip
@@ -29,23 +30,34 @@
     assign hero_alt = article.image.alt | strip
   endif
 
+  assign marker_count = article.content | default: '' | split: '[[bz-card]]' | size | minus: 1
+  if marker_count < 0
+    assign marker_count = 0
+  endif
   assign inline_seen = 0
+  assign text_stock = 0
   assign used_product_ids = '|'
+  assign mentioned_ids = '|'
   assign mentions = ''
   for item in article.metafields.custom.prodotti_nel_testo.value
-    if inline_seen >= 2
-      break
-    endif
     if item == blank or item.available == false
       continue
     endif
-    if inline_seen == 0
-      assign inline_1 = item
-    else
-      assign inline_2 = item
+    assign text_stock = text_stock | plus: 1
+    assign mentioned_ids = mentioned_ids | append: item.id | append: '|'
+    assign place_in_text = false
+    if inline_seen < marker_count and inline_seen < 2
+      assign place_in_text = true
     endif
-    assign inline_seen = inline_seen | plus: 1
-    assign used_product_ids = used_product_ids | append: item.id | append: '|'
+    if place_in_text
+      if inline_seen == 0
+        assign inline_1 = item
+      else
+        assign inline_2 = item
+      endif
+      assign inline_seen = inline_seen | plus: 1
+      assign used_product_ids = used_product_ids | append: item.id | append: '|'
+    endif
     capture item_name
       render 'bz-product-name', product: item
     endcapture
@@ -69,11 +81,11 @@
       break
     endif
     assign id_key = item.id | prepend: '|' | append: '|'
-    if item == blank or item.available == false or used_product_ids contains id_key
+    if item == blank or item.available == false or mentioned_ids contains id_key
       continue
     endif
     assign row_seen = row_seen | plus: 1
-    assign used_product_ids = used_product_ids | append: item.id | append: '|'
+    assign mentioned_ids = mentioned_ids | append: item.id | append: '|'
     capture item_name
       render 'bz-product-name', product: item
     endcapture
@@ -96,8 +108,14 @@
     assign show_collection = true
   endif
   assign product_kicker = article.metafields.custom.etichetta_prodotti.value | strip
-  if product_kicker == blank
-    assign product_kicker = 'bz.article.products' | t
+  assign kicker_mode = 'default'
+  if product_kicker != blank
+    assign kicker_mode = 'custom'
+  endif
+  assign show_row = false
+  assign leftover_count = text_stock | minus: inline_seen
+  if leftover_count > 0 or row_seen > 0
+    assign show_row = true
   endif
   assign see_label = ''
   if show_collection
@@ -111,7 +129,9 @@
   assign faq_count = 0
   if faq_items != blank
     for faq in faq_items
-      if faq.domanda != blank and faq.risposta != blank
+      assign faq_q = faq.domanda | strip_html | strip
+      assign faq_a = faq.risposta | strip_html | strip
+      if faq_q != blank and faq_a != blank
         assign faq_count = faq_count | plus: 1
       endif
     endfor
@@ -278,6 +298,7 @@
               collection: article_collection,
               show_collection: show_collection,
               kicker: product_kicker,
+              kicker_mode: kicker_mode,
               see_label: see_label,
               inline_ids: inline_ids
             -%}
@@ -293,11 +314,12 @@
       {%- endunless -%}
     {%- endfor -%}
     {%- unless placed_products -%}
-      {%- if row_seen > 0 or show_collection -%}
+      {%- if show_row or show_collection -%}
         {%- render 'bz-article-products',
           collection: article_collection,
           show_collection: show_collection,
           kicker: product_kicker,
+          kicker_mode: kicker_mode,
           see_label: see_label,
           inline_ids: inline_ids
         -%}
@@ -311,12 +333,14 @@
       <div class="art-faq__list">
         {%- assign shown_faq = 0 -%}
         {%- for faq in faq_items -%}
-          {%- if faq.domanda == blank or faq.risposta == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign faq_q = faq.domanda | strip_html | strip -%}
+          {%- assign faq_a = faq.risposta | strip_html | strip -%}
+          {%- if faq_q == blank or faq_a == blank -%}{%- continue -%}{%- endif -%}
           {%- if shown_faq >= 8 -%}{%- break -%}{%- endif -%}
           {%- assign shown_faq = shown_faq | plus: 1 -%}
           <div class="art-faq__item">
-            <h3>{{ faq.domanda | escape }}</h3>
-            <p>{{ faq.risposta | escape | newline_to_br }}</p>
+            <h3>{{ faq_q | escape }}</h3>
+            <p>{{ faq_a | escape | newline_to_br }}</p>
           </div>
         {%- endfor -%}
       </div>
@@ -425,8 +449,9 @@
       <a class="art-round" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}" aria-label="{{ 'bz.article.share_facebook' | t | escape }}">
         {% render 'bz-icon', name: 'facebook', icon_class: 'art-ico' %}
       </a>
-      <button class="art-round" type="button" aria-live="polite" aria-label="{{ 'bz.article.copy_link' | t | escape }}" data-art-copy="{{ share_url | escape }}" data-art-label="{{ 'bz.article.copy_link' | t | escape }}" data-art-copied="{{ 'bz.article.copied' | t | escape }}">
-        {% render 'bz-icon', name: 'link', icon_class: 'art-ico' %}
+      <button class="art-round art-copy" type="button" aria-live="polite" aria-label="{{ 'bz.article.copy_link' | t | escape }}" data-art-copy="{{ share_url | escape }}" data-art-label="{{ 'bz.article.copy_link' | t | escape }}" data-art-copied="{{ 'bz.article.copied' | t | escape }}">
+        <span class="art-copy__icon art-copy__icon--link">{% render 'bz-icon', name: 'link', icon_class: 'art-ico' %}</span>
+        <span class="art-copy__icon art-copy__icon--check">{% render 'bz-icon', name: 'check', icon_class: 'art-ico' %}</span>
       </button>
     </div>
   </div>
@@ -510,14 +535,16 @@
       "mainEntity": [
         {%- assign faq_json_count = 0 -%}
         {%- for faq in faq_items -%}
-          {%- if faq.domanda == blank or faq.risposta == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign faq_q = faq.domanda | strip_html | strip -%}
+          {%- assign faq_a = faq.risposta | strip_html | strip -%}
+          {%- if faq_q == blank or faq_a == blank -%}{%- continue -%}{%- endif -%}
           {%- if faq_json_count >= 8 -%}{%- break -%}{%- endif -%}
           {%- if faq_json_count > 0 -%},{%- endif -%}
           {%- assign faq_json_count = faq_json_count | plus: 1 -%}
           {
             "@type": "Question",
-            "name": {{ faq.domanda | json }},
-            "acceptedAnswer": { "@type": "Answer", "text": {{ faq.risposta | json }} }
+            "name": {{ faq_q | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ faq_a | json }} }
           }
         {%- endfor -%}
       ]
@@ -538,12 +565,50 @@
     var done = button.getAttribute('data-art-copied');
     var label = button.getAttribute('data-art-label');
     var finish = function () {
+      button.classList.add('is-copied');
       button.setAttribute('aria-label', done);
-      window.setTimeout(function () { button.setAttribute('aria-label', label); }, 2000);
+      window.setTimeout(function () {
+        button.classList.remove('is-copied');
+        button.setAttribute('aria-label', label);
+      }, 2000);
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(finish).catch(function () {});
-    }
+    var fallbackCopy = function () {
+      var field = document.createElement('textarea');
+      field.value = url;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.top = '0';
+      field.style.left = '0';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.focus();
+      field.select();
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+      if (!copied) {
+        field.style.left = '8px';
+        field.style.bottom = '8px';
+        field.style.top = 'auto';
+        field.style.opacity = '1';
+        field.style.zIndex = '80';
+        field.style.width = 'min(90vw, 420px)';
+        field.select();
+        window.setTimeout(function () { field.remove(); }, 2000);
+        return true;
+      }
+      field.remove();
+      return true;
+    };
+    var copied = function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(finish).catch(function () {
+          if (fallbackCopy()) finish();
+        });
+        return;
+      }
+      if (fallbackCopy()) finish();
+    };
+    copied();
   });
 })();
 {% endjavascript %}

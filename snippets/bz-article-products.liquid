@@ -1,38 +1,67 @@
 {% doc %}
   Product row and collection link inside an article.
+  In-stock products from the text that have no card marker are shown in the row.
   @param {collection} [collection] - Collection chosen on the article
   @param {boolean} [show_collection] - Show the collection button
-  @param {string} kicker - Label above the row
+  @param {string} [kicker] - Plain title when the article sets its own label
+  @param {string} [kicker_mode] - custom or default
   @param {string} [see_label] - Button label, already shortened
-  @param {string} inline_ids - Pipe-wrapped ids of products already shown in the text
+  @param {string} inline_ids - Pipe-wrapped ids of products already shown as cards
 {% enddoc %}
 {%- liquid
-  assign shown = 0
+  assign shown_ids = inline_ids | default: '|'
+  assign row_count = 0
+  for item in article.metafields.custom.prodotti_nel_testo.value
+    if item == blank or item.available == false
+      continue
+    endif
+    assign id_key = item.id | prepend: '|' | append: '|'
+    if shown_ids contains id_key
+      continue
+    endif
+    assign shown_ids = shown_ids | append: item.id | append: '|'
+    assign row_count = row_count | plus: 1
+  endfor
+  assign from_list = 0
   for item in article.metafields.custom.prodotti_articolo.value
-    if shown >= 3
+    if from_list >= 3
       break
     endif
     assign id_key = item.id | prepend: '|' | append: '|'
-    if item == blank or item.available == false or inline_ids contains id_key
+    if item == blank or item.available == false or shown_ids contains id_key
       continue
     endif
-    assign shown = shown | plus: 1
+    assign from_list = from_list | plus: 1
+    assign row_count = row_count | plus: 1
   endfor
 -%}
-{%- if shown > 0 or show_collection -%}
-  <aside class="art-prod"{% if shown > 0 %} aria-labelledby="art-prodotti"{% endif %}>
-    {%- if shown > 0 -%}
-      <p class="art-kicker" id="art-prodotti">{{ kicker | escape }}</p>
-      <ul class="art-row art-row--prod">
-        {%- assign shown = 0 -%}
-        {%- for item in article.metafields.custom.prodotti_articolo.value -%}
-          {%- if shown >= 3 -%}{%- break -%}{%- endif -%}
+{%- if row_count > 0 or show_collection -%}
+  <aside class="art-prod"{% if row_count > 0 %} aria-labelledby="b8"{% endif %}>
+    {%- if row_count > 0 -%}
+      {%- if kicker_mode == 'custom' -%}
+        <p class="art-prod__title" id="b8">{{ kicker | escape }}</p>
+      {%- else -%}
+        <p class="art-prod__title" id="b8">{{ 'bz.article.products_title_html' | t }}</p>
+      {%- endif -%}
+      <div class="bz-officina-prods">
+        {%- assign shown_ids = inline_ids | default: '|' -%}
+        {%- for item in article.metafields.custom.prodotti_nel_testo.value -%}
+          {%- if item == blank or item.available == false -%}{%- continue -%}{%- endif -%}
           {%- assign id_key = item.id | prepend: '|' | append: '|' -%}
-          {%- if item == blank or item.available == false or inline_ids contains id_key -%}{%- continue -%}{%- endif -%}
-          {%- assign shown = shown | plus: 1 -%}
-          <li>{% render 'bz-card', product: item, layout: 'article' %}</li>
+          {%- if shown_ids contains id_key -%}{%- continue -%}{%- endif -%}
+          {%- assign shown_ids = shown_ids | append: item.id | append: '|' -%}
+          {% render 'bz-product-card', card: item, style: 'grid', title_tag: 'p' %}
         {%- endfor -%}
-      </ul>
+        {%- assign from_list = 0 -%}
+        {%- for item in article.metafields.custom.prodotti_articolo.value -%}
+          {%- if from_list >= 3 -%}{%- break -%}{%- endif -%}
+          {%- assign id_key = item.id | prepend: '|' | append: '|' -%}
+          {%- if item == blank or item.available == false or shown_ids contains id_key -%}{%- continue -%}{%- endif -%}
+          {%- assign from_list = from_list | plus: 1 -%}
+          {%- assign shown_ids = shown_ids | append: item.id | append: '|' -%}
+          {% render 'bz-product-card', card: item, style: 'grid', title_tag: 'p' %}
+        {%- endfor -%}
+      </div>
     {%- endif -%}
     {%- if show_collection -%}
       <div class="art-cta">
