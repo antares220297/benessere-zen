@@ -82,7 +82,7 @@
         class="add"
         type="button"
         {% if card.available and variant %}data-bz-add="{{ variant.id }}"{% else %}disabled aria-disabled="true"{% endif %}
-        aria-label="{% if card.available %}Aggiungi al carrello: {{ display_name | escape }}{% else %}{{ 'bz.stock.sold_out' | t | escape }}: {{ display_name | escape }}{% endif %}"
+        aria-label="{% if card.available %}Aggiungi al carrello: {{ display_name | escape }}{% else %}Prodotto non disponibile: {{ display_name | escape }}{% endif %}"
       >{% render 'bz-icon', name: 'add' %}</button>
     {%- endif -%}
   </div>

@@ -10,7 +10,7 @@
 {
   "bz": {
     "stock": {
-      "sold_out": "Prodotto non disponibile",
+      "sold_out": "Esaurito",
       "last_one": "Ultimo pezzo"
     },
     "article": {

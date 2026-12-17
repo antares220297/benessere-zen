@@ -1382,7 +1382,7 @@ html .bz-scope .bz-badge:where(.bz-stock--low){
   border:1px solid var(--bz-gold);
   color:var(--bz-gold);
 }
-html .bz-scope .bz-badge:where(.bz-badge--outlined,.pcard .bz-stock--soldout){
+html .bz-scope .bz-badge:where(.bz-badge--outlined){
   box-sizing:border-box;
   background:rgba(20,19,18,.72);
   border:1px solid var(--bz-line-2);
