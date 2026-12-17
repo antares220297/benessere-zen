@@ -2162,3 +2162,46 @@ html .bz-page-home .home-hero > a.photo-card:nth-of-type(2) > img{object-fit:cov
 html .bz-page-home .home-hero > a.photo-card:nth-of-type(2)::after{
   background:linear-gradient(90deg,rgba(20,19,18,.84) 0%,rgba(20,19,18,.78) 40%,rgba(20,19,18,.62) 55%,rgba(20,19,18,0) 68%,rgba(20,19,18,0) 100%) !important;
 }
+
+/* Il + visibile segue la larghezza della card. --bz-plus-card-w la scrive bz-plus.js. */
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) {
+  position: relative;
+  background: transparent !important;
+  isolation: isolate;
+}
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add)::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  bottom: auto;
+  translate: 0 -50%;
+  width: min(44px, 0.25641 * var(--bz-plus-card-w, 171.6px));
+  height: min(44px, 0.25641 * var(--bz-plus-card-w, 171.6px));
+  border-radius: 50%;
+  background: rgb(201, 169, 110);
+  z-index: -1;
+  pointer-events: none;
+}
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) svg {
+  position: absolute;
+  right: calc(min(44px, 0.25641 * var(--bz-plus-card-w, 171.6px)) / 2);
+  top: 50%;
+  bottom: auto;
+  translate: 50% -50%;
+  width: min(24px, 0.13986 * var(--bz-plus-card-w, 171.6px)) !important;
+  height: min(24px, 0.13986 * var(--bz-plus-card-w, 171.6px)) !important;
+}
+html .bz-scope article.bz-product-tile {
+  padding-bottom: max(0px, calc(var(--bz-card-pad) - (44px - min(44px, 0.25641 * var(--bz-plus-card-w, 171.6px))) / 2)) !important;
+}
+html .bz-scope [id$="__bz_related"] .bz-product-tile__bottom,
+html .bz-scope [id$="__bz_related"] .bz-card__bottom {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+@media (max-width: 320px) {
+  html .bz-scope [id$="__bz_related"] :is(.price, .bz-price, .bz-card__price) {
+    font-size: 18px !important;
+  }
+}
