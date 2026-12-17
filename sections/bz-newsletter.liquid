@@ -17,7 +17,7 @@
           {%- if form.errors -%}<p role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>{%- endif -%}
         {%- endif -%}
       {%- endform -%}
-      <small>{{ section.settings.note | replace: 'arrivano pietre nuove', 'arrivano prodotti nuovi' | escape }}
+      <small>{{ section.settings.note | replace: 'arrivano pietre nuove', 'arrivano prodotti nuovi' | replace: 'quelle finite', 'quelli finiti' | escape }}
         <a class="bz-news__privacy" href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Informativa sulla privacy</a>
       </small>
     </div>
