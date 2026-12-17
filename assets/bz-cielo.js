@@ -40,8 +40,6 @@
       name: node.querySelector('.bz-pick__name'),
       price: node.querySelector('.bz-pick__price')
     }));
-    const dedication = $('.c2-check input');
-    const message = $('.c2-msg');
     const money = new Intl.NumberFormat('it-IT', { style: 'currency', currency: catalog.currency || 'EUR' });
     const price = cents => money.format(cents / 100);
     const field = name => $("[data-k='" + name + "']");
@@ -50,7 +48,6 @@
     let calendarDate = today.toDateString();
     let month = today.getMonth() + 1;
     let day = today.getDate();
-    let gift = false;
     let shown = signForDate().n;
     let wanted = shown;
     let lineTimer;
@@ -579,7 +576,6 @@
     pickRoot._extra = checked => {
       const properties = {};
       if (checked.length === rows.length) properties._corredo = months[month - 1] + ' · ' + signForDate().n;
-      if (gift && dedication.checked && message.value.trim()) properties.Dedica = message.value.trim();
       return properties;
     };
     window.bzPick.init(pickRoot, { format: price });
@@ -593,22 +589,6 @@
       hit.addEventListener('lostpointercapture', onUp);
     });
 
-    const giftPanel = $('.c3-gift');
-    const messagePanel = $('.c3-msgw');
-    const modes = [...root.querySelectorAll('.c2-pills button')];
-    modes.forEach(button => button.addEventListener('click', () => {
-      gift = button.dataset.per === 'regalo';
-      modes.forEach(mode => mode.setAttribute('aria-pressed', String(mode === button)));
-      giftPanel.classList.toggle('is-open', gift);
-      giftPanel.inert = !gift;
-      giftPanel.setAttribute('aria-hidden', String(!gift));
-      root.classList.toggle('is-gift', gift);
-      field('tit').innerHTML = gift ? 'Il corredo <em>da regalare</em>' : 'Il tuo <em>corredo</em>';
-    }));
-    dedication.addEventListener('change', () => {
-      messagePanel.classList.toggle('is-open', dedication.checked);
-      messagePanel.inert = !dedication.checked;
-    });
     if (figures[0].dataset.n !== shown) figures[0].src = catalog.figures[shown];
     drawLines(shown);
     preloadNeighbors(shown);
