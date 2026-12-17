@@ -17,7 +17,7 @@
           {%- if form.errors -%}<p role="alert">{{ form.errors.translated_fields.email | capitalize }} {{ form.errors.messages.email }}</p>{%- endif -%}
         {%- endif -%}
       {%- endform -%}
-      <small>{{ section.settings.note | escape }}
+      <small>{{ section.settings.note | replace: 'arrivano pietre nuove', 'arrivano prodotti nuovi' | escape }}
         <a class="bz-news__privacy" href="{{ shop.privacy_policy.url | default: '/policies/privacy-policy' }}">Informativa sulla privacy</a>
       </small>
     </div>
@@ -31,7 +31,7 @@
     { "type": "text", "id": "heading_accent", "label": "Corsivo", "default": "nella tua email" },
     { "type": "text", "id": "placeholder", "label": "Segnaposto", "default": "La tua email" },
     { "type": "text", "id": "button_label", "label": "Pulsante", "default": "Iscriviti" },
-    { "type": "text", "id": "note", "label": "Nota", "default": "Ti scriviamo quando arrivano pietre nuove o tornano quelle finite." }
+    { "type": "text", "id": "note", "label": "Nota", "default": "Ti scriviamo quando arrivano prodotti nuovi o tornano quelle finite." }
   ],
   "presets": [{ "name": "Newsletter" }]
 }

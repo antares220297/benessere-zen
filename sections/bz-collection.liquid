@@ -48,8 +48,15 @@
   endif
   # Elenco dall'impostazione di sezione: handle separati da virgola o uno per riga
   assign seo_desc_handles = section.settings.seo_desc_handles | newline_to_br | replace: '<br />', ',' | replace: '<br>', ',' | remove: ' ' | replace: ',', '|' | prepend: '|' | append: '|'
+  assign shown_description = collection.description
+  if collection.handle == 'ayurveda'
+    capture shown_description
+      render 'bz-ayurveda-collection-intro'
+    endcapture
+    assign shown_description = shown_description | strip
+  endif
   assign seo_desc = false
-  if collection.description != blank and seo_desc_handles contains department_key
+  if shown_description != blank and seo_desc_handles contains department_key
     assign seo_desc = true
     assign hide_department_copy = false
   endif
@@ -146,7 +153,7 @@
       {%- if seo_desc -%}
         {%- assign desc_id = 'bz-desc-' | append: section.id -%}
         <div class="bz-desc">
-          <div class="bz-desc__text" id="{{ desc_id }}">{{ collection.description }}</div>
+          <div class="bz-desc__text" id="{{ desc_id }}">{{ shown_description }}</div>
           <button class="bz-desc__btn" type="button" aria-expanded="false" aria-controls="{{ desc_id }}" hidden>
             <span data-bz-desc-label>Leggi tutto</span>
             {% render 'bz-icon', name: 'expand_more', icon_class: 'bz-desc__ico' %}
@@ -178,9 +185,9 @@
           </script>
         </div>
       {%- elsif hide_department_copy -%}
-      {%- elsif collection.description != blank -%}
+      {%- elsif shown_description != blank -%}
         {%- liquid
-          assign collection_intro = collection.description
+          assign collection_intro = shown_description
           case collection.handle
             when 'gioielli-con-pietre'
               assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».'

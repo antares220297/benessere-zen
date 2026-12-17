@@ -5,8 +5,8 @@
       "settings": {
         "cose_heading": "Il sapere",
         "cose_heading_accent": "della vita",
-        "intro": "L'Ayurveda nasce in India e, nella tradizione, si fa risalire a cinquemila anni fa. Usa erbe, oli e rituali, nelle abitudini di ogni giorno. Qui trovi le basi spiegate in breve e gli oli, i saponi e le tisane che arrivano da questa tradizione.",
-        "overview": "<p>Ayurveda è una parola sanscrita: āyus vuol dire «vita» e veda vuol dire «conoscenza», per questo si traduce «scienza della vita». Le sue radici sono nei testi sacri dell'India antica.</p><p>Nella tradizione ayurvedica tutto è fatto di cinque elementi: terra, acqua, fuoco, aria ed etere. In ognuno di noi si combinano in tre Dosha, Vata, Pitta e Kapha, in proporzioni che cambiano da persona a persona. La tradizione cerca l'equilibrio tra i tre e lo coltiva prima di tutto con le abitudini: una routine del mattino (dinacharya) fatta di gesti semplici, come pulire la lingua, massaggiarsi con l'olio e fare il bagno, e un'attenzione speciale al cibo e alle stagioni.</p>"
+        "intro": "L'Ayurveda è un'antica medicina tradizionale nata in India 5000 anni fa che mira all'armonia tra corpo, mente e spirito. Si basa sull'equilibrio dei 5 elementi e dei 3 Dosha (energie vitali), attraverso alimentazione, rimedi naturali, yoga, meditazione e sane abitudini quotidiane.",
+        "overview": "<p>Ayurveda è una parola sanscrita: āyus vuol dire «vita» e veda vuol dire «conoscenza», per questo si traduce «scienza della vita». Le sue radici sono nei testi sacri dell'India antica.</p><p>Nella tradizione ayurvedica tutto è fatto di cinque elementi: terra, acqua, fuoco, aria ed etere. In ognuno di noi si combinano in tre Dosha: Vata, Pitta e Kapha, in proporzioni che cambiano da persona a persona. La tradizione cerca l'equilibrio tra i tre e lo coltiva prima di tutto con le abitudini: una routine del mattino (dinacharya) fatta di gesti semplici, come pulire la lingua, massaggiarsi con l'olio e fare il bagno, e un'attenzione speciale al cibo e alle stagioni.</p>"
       }
     },
     "timeline": {
@@ -17,7 +17,7 @@
           "settings": {
             "date": "Tra il 100 a.C. e il 200 d.C. circa",
             "title": "La Charaka Samhita",
-            "body": "<p>È il grande trattato di medicina generale dell'Ayurveda. Il testo che leggiamo oggi è stato rivisto e completato da Dṛḍhabala, tra il IV e il VI secolo.</p>",
+            "body": "<p>È uno dei testi fondativi più antichi e autorevoli dell'Ayurveda, dedicato soprattutto alla medicina interna, alla prevenzione e alla cura delle malattie. Attribuita al saggio Charaka e redatta in sanscrito, tratta diagnosi, farmacologia, dieta, stile di vita e l'etica del medico.</p>",
             "numeral": "I",
             "painting": "tappa-2-charaka",
             "image_alt": "Dipinto evocativo in stile miniatura con margine dorato: un anziano maestro con il turbante insegna a tre allievi su un tappeto in giardino, accanto a un mortaio, ciotole di erbe e radici"
@@ -28,7 +28,7 @@
           "settings": {
             "date": "Dagli ultimi secoli a.C. al 500 d.C. circa",
             "title": "La Sushruta Samhita",
-            "body": "<p>È il trattato che si occupa anche di chirurgia. È nato in più strati: la composizione comincia negli ultimi secoli a.C. e la versione arrivata fino a noi esisteva già entro il 300-500 d.C. La data del 600 a.C., che si legge spesso, oggi gli studiosi non la accettano più.</p>",
+            "body": "<p>È uno dei testi fondanti dell'Ayurveda, celebre soprattutto per il suo ampio e dettagliato trattato sulla chirurgia antica. Attribuita al medico indiano Sushruta, integra tecniche operative, anatomia, rimedi fitoterapici e principi di prevenzione e igiene.</p>",
             "numeral": "II",
             "painting": "tappa-3-sushruta",
             "image_alt": "Dipinto evocativo in stile affresco consumato, con crepe e cadute di intonaco: un guaritore fascia il braccio di un uomo seduto, mentre una donna regge un vassoio con una ciotola e bende di cotone"
@@ -61,11 +61,11 @@
     "details": {
       "type": "bz-ayurveda-details",
       "settings": {
-        "products_intro": "In negozio abbiamo una scelta di prodotti che vengono dalla tradizione ayurvedica, per la cura di ogni giorno. Sono cosmetici, tè e accessori, non rimedi: li trovi divisi per gesto.",
+        "products_intro": "In negozio abbiamo una vasta scelta di prodotti che fanno parte della tradizione ayurvedica, per la cura quotidiana: cosmesi viso, corpo e capelli, tè e tisane, accessori e tanto altro...",
         "disclaimer": "Le informazioni di questa pagina descrivono la tradizione ayurvedica e, come i prodotti, non sostituiscono il parere del medico.",
         "vata_text": "Nella tradizione ayurvedica Vata unisce aria e spazio: è movimento e leggerezza, un ritmo che fa fatica a fermarsi. Si coltiva con gesti regolari e con oli più caldi.",
         "pitta_text": "Pitta, nella stessa tradizione, unisce fuoco e acqua: è trasformazione e determinazione, un fuoco che a volte sale troppo. Si tiene in equilibrio con pause e con ciò che è più fresco.",
-        "kapha_text": "Kapha unisce terra e acqua. Nella tradizione è stabilità e costanza, un passo che a volte si fa pesante, e si rimette in moto con il corpo e con spezie più vive."
+        "kapha_text": "Kapha unisce terra e acqua. Nella tradizione è stabilità e costanza, un passo che a volte si fa pesante, e si rimette in equilibrio con movimento quotidiano e spezie piccanti, calde e stimolanti."
       },
       "blocks": {
         "d0": {
@@ -166,7 +166,7 @@
           "settings": {
             "anchor": "oli",
             "title": "Oli per il <em>corpo</em>",
-            "body": "<p>Oli per corpo e viso, a base di sesamo e crusca di riso. In quattro c'è anche la mandorla. Accanto, un balsamo con olio di sesamo, burro di karité e 18 erbe.</p>",
+            "body": "",
             "link": "/collections/cosmesi-viso-ayurvedica",
             "products": [
               "olio-ayurvedico-corpo-viso-sandalo-himalayas-dreams",
@@ -182,7 +182,7 @@
           "settings": {
             "anchor": "te-e-tisane",
             "title": "Tè e <em>tisane</em>",
-            "body": "<p>La tradizione ayurvedica dà molto peso a quello che mangi e bevi, e le spezie hanno un posto importante. Il Tè Yogi è una miscela speziata; la Buddha Box raccoglie 11 infusi biologici di erbe, spezie e fiori. Le tisane della serie Cinque Elementi richiamano terra, acqua, fuoco, aria ed etere: Joyful Silence è quella dell'etere, con mela, limone e spezie.</p>",
+            "body": "",
             "link": "/collections/te-e-tisane-ayurvediche",
             "products": [
               "te-yogi-speziato",

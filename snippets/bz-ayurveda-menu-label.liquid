@@ -1,0 +1,17 @@
+{% doc %}
+  Short names in the Ayurveda menu. The title stored in the Shopify menu stays unchanged.
+  @param {string} handle - Last segment of the link URL
+  @param {string} title - Label to keep when this handle has no short name
+{% enddoc %}
+{%- liquid
+  assign label = title | strip
+  case handle
+    when 'cosmesi-viso-ayurvedica'
+      assign label = 'Viso'
+    when 'cosmesi-corpo-ayurvedica'
+      assign label = 'Corpo'
+    when 'prodotti-per-capelli-ayurvedici'
+      assign label = 'Capelli'
+  endcase
+  echo label
+-%}

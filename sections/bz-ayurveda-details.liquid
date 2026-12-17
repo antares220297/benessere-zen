@@ -1,7 +1,7 @@
 <div class="bz-stack ayurveda">
   <section class="dosha-section" id="tre-energie">
-    <h2>Tre <em>energie</em></h2>
-    <p class="dosha-intro">Nella tradizione si distinguono tre Dosha: Vata, Pitta e Kapha. Non è una diagnosi.</p>
+    <h2>Tre <em>energie vitali</em></h2>
+    <p class="dosha-intro">Nella tradizione si distinguono tre Dosha: Vata, Pitta e Kapha.</p>
     <article class="dosha-idea" id="dosha-cerchi">
       <div class="dosha-layout">
         <div class="venn-stage" role="group" aria-label="I tre Dosha">
@@ -23,7 +23,6 @@
         </div>
       </div>
     </article>
-    <p class="ay-disclaimer">I significati appartengono alla tradizione e non sostituiscono il parere di un medico.</p>
   </section>
 
   <section id="prodotti" aria-labelledby="ay-prod-title">
@@ -36,7 +35,9 @@
           <div class="ay-cat-head">
             <h3>{{ block.settings.title }}</h3>
           </div>
-          <div class="ay-copy">{{ block.settings.body }}</div>
+          {%- if block.settings.body != blank -%}
+            <div class="ay-copy">{{ block.settings.body }}</div>
+          {%- endif -%}
           <div class="ay-cat-grid pgrid">
             {%- for product in block.settings.products -%}
               {% render 'bz-product-card', card: product, style: 'grid' %}

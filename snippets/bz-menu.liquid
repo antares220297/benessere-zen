@@ -23,20 +23,24 @@
                   when 'cura-della-persona'
                     assign vedi_label = 'Tutto per igiene e bagno'
                   when 'ayurveda'
-                    assign vedi_label = "Tutto l'Ayurveda"
+                    assign vedi_label = 'Tutto Ayurveda'
                   when 'essenze-e-brucia-essenze'
                     assign vedi_label = 'Tutti gli oli e profumi'
                   else
                     assign vedi_label = 'Vedi tutto'
                 endcase
                 assign fold_id = 'bz-sub-' | append: scope | append: '-' | append: forloop.parentloop.index | append: '-' | append: forloop.index
+                capture child_label
+                  render 'bz-ayurveda-menu-label', handle: child_handle, title: child.title
+                endcapture
+                assign child_label = child_label | strip
               -%}
               <li class="bz-menu-branch">
                 <button type="button" class="bz-menu-sub-toggle" aria-expanded="false" aria-controls="{{ fold_id }}">
-                  <span>{{ child.title | escape }}</span>
+                  <span>{{ child_label | escape }}</span>
                   {% render 'bz-icon', name: 'expand_more' %}
                 </button>
-                <span class="bz-menu-label">{{ child.title | escape }}</span>
+                <span class="bz-menu-label">{{ child_label | escape }}</span>
                 <div class="bz-menu-fold" id="{{ fold_id }}">
                   <ul class="bz-menu-sub3">
                     {%- if child.url != blank and child.url != '#' -%}
@@ -44,13 +48,13 @@
                     {%- endif -%}
                     {%- for grandchild in child.links -%}
                       {%- if grandchild.type == 'blog_link' or grandchild.type == 'article_link' or grandchild.url contains '/blogs' -%}{%- continue -%}{%- endif -%}
-                      <li>{% render 'bz-menu-link', url: grandchild.url, label: grandchild.title %}</li>
+                      <li>{% render 'bz-menu-link', url: grandchild.url, label: grandchild.title, short_ayurveda: true %}</li>
                     {%- endfor -%}
                   </ul>
                 </div>
               </li>
             {%- else -%}
-              <li>{% render 'bz-menu-link', url: child.url, label: child.title %}</li>
+              <li>{% render 'bz-menu-link', url: child.url, label: child.title, short_ayurveda: true %}</li>
             {%- endif -%}
           {%- endfor -%}
         {%- endcapture -%}

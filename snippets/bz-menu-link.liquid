@@ -21,6 +21,12 @@
     render 'bz-collection-label', handle: link_handle, title: label
   endcapture
   assign label = label | strip
+  if short_ayurveda
+    capture label
+      render 'bz-ayurveda-menu-label', handle: link_handle, title: label
+    endcapture
+    assign label = label | strip
+  endif
   assign skip_link = false
   if url contains '/collections/'
     assign live_handle = url | split: '/collections/' | last | split: '/' | first | split: '?' | first
