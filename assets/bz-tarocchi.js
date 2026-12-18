@@ -87,6 +87,7 @@
         fn();
       }, delay);
       timers.add(id);
+      return id;
     };
     const entry_stage_visible = deck => {
       const r = deck.stage.getBoundingClientRect();
@@ -203,7 +204,24 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
           .forEach((i, slot) => { mobileSlots[i] = slot; });
       }
       const rowsArr=n%2===0?[n/2,n/2]:[Math.floor(n/2),Math.ceil(n/2)];
-      let st={open:false,active:-1,sel:-1},G={},lastPtr='mouse',downIdx=-1;
+      let st={open:false,active:-1,sel:-1,returning:-1},G={},lastPtr='mouse',downIdx=-1;
+      let returnTimer = 0;
+      const zTimers = new Array(n).fill(0);
+      function clearReturn() {
+        if (returnTimer) {
+          clearTimeout(returnTimer);
+          timers.delete(returnTimer);
+          returnTimer = 0;
+        }
+        st.returning = -1;
+      }
+      function clearZTimer(idx) {
+        const id = zTimers[idx];
+        if (!id) return;
+        clearTimeout(id);
+        timers.delete(id);
+        zTimers[idx] = 0;
+      }
 
       /* posa di una carta (serve sia al disegno sia al calcolo dell'ingombro) */
       function rowOf(i) {
@@ -243,15 +261,28 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
           else y+=row===0?grow-g.lift:-grow-g.lift;
           rot=a*.12;
           const r=rad(rot), ex=sc*(g.cw/2*Math.cos(r)+g.ch/2*Math.abs(Math.sin(r))); x=Math.max(-(g.hw-ex),Math.min(g.hw-ex,x)); }
-        // Solo sotto i 768 px: la carta scelta si alza al centro dello stage (scale 2,15). Le altre restano nel ventaglio.
+        // Solo sotto i 768 px: la carta scelta si alza al centro dello stage (scale 2,15).
+        // Le altre si scostano di 6 px (carta aperta) o accolgono il rientro di 14 px.
         if (MOB() && !g.desktop && open) {
+          const refIdx = act >= 0 ? act : (o.ret >= 0 ? o.ret : -1);
           if (isA && Number.isFinite(g.H) && Number.isFinite(g.top)) {
             x = 0;
             rot = 0;
             sc = 2.15;
             y = g.H / 2 - g.top - g.ch / 2;
-          } else if (act >= 0 && !isA) {
-            sc = 0.95;
+          } else if (refIdx >= 0 && i !== refIdx) {
+            const sameRow = rowOf(refIdx)[0] === row;
+            const push = act >= 0 ? 6 : 14;
+            if (sameRow) {
+              const ang = rad(a);
+              const scEff = act >= 0 ? 0.95 : 1;
+              const edge = scEff * (g.cw / 2 * Math.cos(ang) + g.ch / 2 * Math.abs(Math.sin(ang)));
+              const lim = Math.max(0, g.hw - edge);
+              x = Math.max(-lim, Math.min(lim, x + Math.sign(i - refIdx) * push));
+            } else if (act < 0 && o.ret >= 0) {
+              y += row < rowOf(refIdx)[0] ? -6 : 6;
+            }
+            if (act >= 0) sc = 0.95;
           }
         }
         return {rel,isA,x,y,rot,sc};
@@ -484,23 +515,50 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         if (painted) armFanMotion();
         const open=st.open||RM.matches;
         root.classList.toggle('is-open',open);
-        const act=st.active>=0?st.active:st.sel, o={open,act};
+        const mobileRaise=MOB() && !G.desktop;
+        const act=st.active>=0?st.active:st.sel;
+        const ret=(mobileRaise && !RM.matches && act<0) ? st.returning : -1;
+        const prevActive=els.findIndex(el => el.classList.contains('is-active'));
+        const isMobileSwap=mobileRaise && !RM.matches && prevActive>=0 && act>=0 && prevActive!==act;
+        const isMobileReturn=mobileRaise && !RM.matches && prevActive>=0 && act<0 && ret===prevActive;
+        const o={open,act,ret};
         els.forEach((el,i)=>{ const p=pose(i,o,G);
-          el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
+          el.style.transform=`translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
           const was=el.classList.contains('is-active');
-          const mobileRaise=MOB() && !G.desktop;
           if (mobileRaise && act >= 0 && !p.isA) el.style.opacity = '0.5';
           else el.style.opacity = '';
+          clearZTimer(i);
+          el.classList.toggle('is-active', p.isA);
+          el.classList.toggle('is-returning', mobileRaise && ((isMobileReturn && i === ret) || (isMobileSwap && was)));
+          el.classList.toggle('is-swapping-out', isMobileSwap && was);
           const zb=stackOrder(i,S1()&&open);
-          el.style.zIndex=(mobileRaise && p.isA)?60:(p.isA?50:(was?49:zb)); el.classList.toggle('is-active',p.isA);
-          // apertura e chiusura a cascata dal centro della fila; scelta: la carta esce e poi gira (flip con 140ms di ritardo);
-          // lasciata: prima si rigira, poi rientra (spostamento con 260ms di ritardo)
+          el.style.zIndex=mobileRaise
+            ? (p.isA ? 60 : (((isMobileReturn && i === ret) || (isMobileSwap && was) || ret === i) ? 55 : zb))
+            : (p.isA ? 50 : (was ? 49 : zb));
+          // Desktop: scelta con flip a 140ms, rientro a 260ms. Mobile: scambio a 90ms, rientro a 80ms.
           let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*45+rowOf(i)[0]*60), fd=0;
-          if(!RM.matches){ if(p.isA&&!was){ d=0; fd=140; } else if(was&&!p.isA){ d=260; fd=0; } }
+          if(!RM.matches){
+            if(mobileRaise){
+              if(p.isA&&!was){ d=isMobileSwap?90:0; fd=isMobileSwap?160:100; }
+              else if(was&&!p.isA){ d=isMobileSwap?0:80; fd=0; }
+              else d=0;
+            } else if(p.isA&&!was){ d=0; fd=140; }
+            else if(was&&!p.isA){ d=260; fd=0; }
+          }
           el.style.setProperty('--d',d+'ms'); el.style.setProperty('--fd',fd+'ms');
-          if(!p.isA&&was) later(()=>{ if(!el.classList.contains('is-active')) el.style.zIndex=stackOrder(i,S1()&&(st.open||RM.matches)); },900);
+          if(!p.isA&&was){
+            const zDelay=mobileRaise ? (isMobileSwap ? 260 : 340) : 900;
+            zTimers[i]=later(()=>{
+              zTimers[i]=0;
+              if(!el.classList.contains('is-active')){
+                el.classList.remove('is-returning','is-swapping-out');
+                el.style.zIndex=stackOrder(i,S1()&&(st.open||RM.matches));
+              }
+            }, zDelay);
+          }
           if(i===st.sel) links[i].setAttribute('aria-current','true'); else links[i].removeAttribute('aria-current'); });
         root.classList.toggle('has-sel',st.sel>=0&&open);
+        root.classList.toggle('is-welcoming', mobileRaise && ret>=0);
         openBtn.tabIndex = st.sel>=0&&open ? 0 : -1;
         openBtn.setAttribute('aria-hidden', String(!(st.sel>=0&&open)));
         if(st.sel>=0){ openBtn.href=deckCards[st.sel].href; openBtn.setAttribute('aria-label',`Vedi i prodotti: ${label(deckCards[st.sel].title || '')}`); }
@@ -508,11 +566,35 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       }
       function setOpen(v){ if(st.open===v) return; st.open=v; if(!v){st.active=-1;st.sel=-1;} render(); }
       function setActive(i){ if(st.active===i) return; st.active=i; render(true); }
-      function select(i){ st.sel=i; render(true); // una sola carta scelta nella sezione
+      function closeMobile(){
+        if(st.sel<0) return;
+        const closing=st.sel;
+        clearReturn();
+        st.sel=-1;
+        st.active=-1;
+        if(MOB() && !G.desktop && !RM.matches){
+          st.returning=closing;
+          render(true);
+          returnTimer=later(()=>{
+            returnTimer=0;
+            if(st.sel<0 && st.returning===closing){
+              st.returning=-1;
+              render(true);
+            }
+          }, 340);
+        } else render(true);
+      }
+      function select(i){
+        clearReturn();
+        st.sel=i;
+        render(true); // una sola carta scelta nella sezione
         decks.forEach(deck => {
           if (deck.root !== root && deck.st.sel >= 0) {
-            deck.st.sel = -1;
-            deck.render(true);
+            if (deck.closeMobile) deck.closeMobile();
+            else {
+              deck.st.sel = -1;
+              deck.render(true);
+            }
           }
         });
       }
@@ -552,26 +634,33 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       links.forEach((l,i)=>{
         listen(l, 'focus',()=>{ if(!l.matches(':focus-visible')) return; if(!st.open) st.open=true;
           if(FINE.matches||lastPtr==='mouse'){ st.active=i; render(true); } else select(i); });
-        listen(l, 'blur',()=>{ later(()=>{ if(!root.contains(document.activeElement)){ st.active=-1; render(true); } },0); });
+        listen(l, 'blur',()=>{ later(()=>{
+          if(!root.contains(document.activeElement)){
+            // Il blur mobile arriva ~10ms dopo closeMobile/select: un render azzererebbe
+            // is-returning, is-swapping-out e --d. Vale se la carta è già chiusa, in rientro, o se active è già -1.
+            if(MOB() && !G.desktop && ((st.sel<0 && st.active<0) || st.returning>=0 || st.active<0)) return;
+            st.active=-1;
+            render(true);
+          }
+        },0); });
         listen(l, 'keydown',e=>{
           if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); links[Math.max(0,Math.min(n-1,i+(e.key==='ArrowRight'?1:-1)))].focus(); }
           else if(e.key===' '||e.key==='Spacebar'){ e.preventDefault(); go(i); }
           else if(e.key==='Escape'){ e.preventDefault(); st.active=-1; st.sel=-1; st.open=false; render(); } });
       });
       listen(openBtn, 'click',e=>{ e.preventDefault(); if(st.sel>=0) go(st.sel); });
-      listen(root, 'click', e => {
-        if (!(MOB() && st.sel >= 0)) return;
-        if (e.target.closest('.tc') || e.target.closest('.deck__open')) return;
-        st.sel = -1;
-        st.active = -1;
-        render();
+      listen(document, 'click', e => {
+        if (!(MOB() && !G.desktop && st.sel >= 0)) return;
+        if (e.target.closest('.tc') && root.contains(e.target)) return;
+        if (e.target.closest('.deck__open') && root.contains(e.target)) return;
+        closeMobile();
       });
       geom();
       render(true);
       observer.observe(stage);
       const head = root.querySelector('.deck__head h2');
       if (head) headObserver.observe(head);
-      return { root, stage, st, setOpen, render, geom, get G() { return G; } };
+      return { root, stage, st, setOpen, render, geom, closeMobile, get G() { return G; } };
     }
 
     function equalize() {

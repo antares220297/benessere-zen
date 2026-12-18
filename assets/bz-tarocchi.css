@@ -444,14 +444,44 @@
   .bz-tarocchi .deck__fan .tc,.bz-tarocchi .deck__open,.bz-tarocchi .deck .tc__title,.bz-tarocchi .deck .tc__title *{transition:none!important}
 }
 @media (max-width:767.98px){
+  /* Isolamento 3D anti-clipping su iOS Safari: il preserve-3d resta confinato dentro .tc__flip */
   .bz-tarocchi .deck__fan .tc{
+    -webkit-transform-style:flat;
+    transform-style:flat;
+    isolation:isolate;
     transition-property:transform, opacity;
-    transition-duration:var(--bz-dur-large), var(--bz-dur-large);
-    transition-timing-function:var(--bz-ease-enter), var(--bz-ease-enter)}
-  .bz-tarocchi .deck.is-open .deck__fan .tc:not(.is-active){
-    transition-timing-function:var(--bz-ease-exit), var(--bz-ease-exit)}
-  .bz-tarocchi .deck__fan .tc.is-active{z-index:60}
+    transition-duration:var(--bz-dur-ui), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-standard), var(--bz-ease-standard);
+  }
+  .bz-tarocchi .deck__fan .tc.is-active{
+    z-index:60;
+    transition-duration:var(--bz-dur-large), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-enter), var(--bz-ease-enter);
+  }
+  .bz-tarocchi .deck__fan .tc.is-returning{
+    z-index:55;
+    transition-duration:var(--bz-dur-large), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-exit), var(--bz-ease-exit);
+  }
+  .bz-tarocchi .deck__fan .tc.is-swapping-out{
+    z-index:55;
+    transition-duration:var(--bz-dur-ui), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-exit), var(--bz-ease-exit);
+  }
+  .bz-tarocchi .deck.is-welcoming .deck__fan .tc:not(.is-returning){
+    transition-duration:var(--bz-dur-ui), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-enter), var(--bz-ease-enter);
+  }
+  .bz-tarocchi .deck.is-fan-motion .tc{will-change:transform, opacity}
 }
 @media (max-width:767.98px) and (prefers-reduced-motion:reduce){
-  .bz-tarocchi .deck__fan .tc{transition:opacity 150ms linear !important}
+  .bz-tarocchi .deck__fan .tc,
+  .bz-tarocchi .deck__fan .tc.is-active,
+  .bz-tarocchi .deck__fan .tc.is-returning,
+  .bz-tarocchi .deck__fan .tc.is-swapping-out,
+  .bz-tarocchi .deck.is-welcoming .deck__fan .tc:not(.is-returning){
+    transition-property:opacity;
+    transition-duration:150ms;
+    transition-timing-function:linear;
+  }
 }
