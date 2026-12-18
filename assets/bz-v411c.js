@@ -653,6 +653,199 @@
     target?.focus({ preventScroll: true });
   });
 
+  function motionMs(name, fallback) {
+    const value = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+    return Number.isFinite(value) ? value : fallback;
+  }
+  function motionEase(name, fallback) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  }
+  const cartVisual = new Map();
+  const cartNorm = value => String(value ?? '').replace(/\s+/g, ' ').trim();
+  function cartMotionKey(surface, part) {
+    return (surface.dataset.cartSectionId || 'cart') + '|' + part;
+  }
+  function cartShown(key, fallback) {
+    const entry = cartVisual.get(key);
+    if (!entry?.running) return fallback;
+    const progress = Math.min(1, (performance.now() - entry.t0) / entry.dur);
+    return progress < 0.5 ? entry.from : entry.to;
+  }
+  function lineQtyField(row) {
+    return q('input[data-cart-qty]', row);
+  }
+  function linePriceField(row) {
+    return q('.cart-line-price__now, .item-total', row);
+  }
+  function cartTotalField(surface) {
+    return q('[data-cart-total], #cart-total', surface);
+  }
+  function snapshotCartMotion(surface) {
+    const lines = new Map();
+    qa('[data-cart-line][data-key]', surface).forEach(row => {
+      const key = row.dataset.key;
+      const price = linePriceField(row);
+      lines.set(key, {
+        qty: String(cartShown(cartMotionKey(surface, 'qty:' + key), row.dataset.quantity || '')),
+        price: cartShown(cartMotionKey(surface, 'price:' + key), price ? price.textContent : ''),
+        top: row.getBoundingClientRect().top
+      });
+    });
+    const total = cartTotalField(surface);
+    const extras = [];
+    qa('[data-shipping], .shipping, .abb, .cart-foot', surface).forEach(el => {
+      const id = el.matches('[data-shipping], .shipping') ? 'ship' : el.matches('.abb') ? 'abb' : 'foot';
+      if (!extras.some(item => item.id === id)) extras.push({ id, top: el.getBoundingClientRect().top });
+    });
+    return {
+      lines,
+      total: cartShown(cartMotionKey(surface, 'total'), total ? total.textContent : ''),
+      extras
+    };
+  }
+  function finishCartVisual(key, value) {
+    cartVisual.set(key, { from: value, to: value, t0: 0, dur: 1, running: false });
+  }
+  function rollCartValue(el, from, to, dir, key) {
+    if (!el || !dir || cartNorm(from) === cartNorm(to)) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.height < 1) return;
+    const dur = motionMs('--bz-dur-ui', 260);
+    const ease = motionEase('--bz-ease-standard', 'cubic-bezier(.2,0,0,1)');
+    const cs = getComputedStyle(el);
+    const isInput = el instanceof HTMLInputElement;
+    const view = document.createElement('span');
+    view.dataset.bzRoll = '';
+    view.setAttribute('aria-hidden', 'true');
+    view.style.display = 'block';
+    view.style.overflow = 'hidden';
+    view.style.pointerEvents = 'none';
+    view.style.height = rect.height + 'px';
+    const track = document.createElement('span');
+    track.style.display = 'block';
+    const makeLine = text => {
+      const line = document.createElement('span');
+      line.textContent = text;
+      line.style.display = 'flex';
+      line.style.alignItems = 'center';
+      line.style.justifyContent = cs.textAlign === 'center' || isInput ? 'center' : 'flex-start';
+      line.style.height = rect.height + 'px';
+      line.style.font = cs.font;
+      line.style.letterSpacing = cs.letterSpacing;
+      line.style.color = cs.color;
+      line.style.whiteSpace = 'nowrap';
+      return line;
+    };
+    const rising = dir > 0;
+    const oldLine = makeLine(from);
+    const newLine = makeLine(to);
+    track.append(rising ? oldLine : newLine, rising ? newLine : oldLine);
+    view.append(track);
+    const fromY = rising ? 0 : -rect.height;
+    const toY = rising ? -rect.height : 0;
+    if (isInput) {
+      const host = el.parentElement;
+      if (!host) return;
+      const hostRect = host.getBoundingClientRect();
+      const borderLeft = el.offsetParent === host ? el.offsetLeft : rect.left - hostRect.left;
+      const borderTop = el.offsetParent === host ? el.offsetTop : rect.top - hostRect.top;
+      view.style.position = 'absolute';
+      view.style.left = borderLeft + 'px';
+      view.style.top = borderTop + 'px';
+      view.style.width = (el.offsetParent === host ? el.offsetWidth : rect.width) + 'px';
+      view.style.height = (el.offsetParent === host ? el.offsetHeight : rect.height) + 'px';
+      el.style.color = 'transparent';
+      el.style.webkitTextFillColor = 'transparent';
+      host.append(view);
+    } else {
+      const previousLabel = el.getAttribute('aria-label');
+      el.dataset.bzRollLabel = previousLabel == null ? '' : previousLabel;
+      el.setAttribute('aria-label', cartNorm(to));
+      el.style.overflow = 'hidden';
+      el.style.height = rect.height + 'px';
+      el.style.width = rect.width + 'px';
+      el.replaceChildren(view);
+    }
+    cartVisual.set(key, { from, to, t0: performance.now(), dur, running: true });
+    const anim = track.animate(
+      [{ transform: `translateY(${fromY}px)` }, { transform: `translateY(${toY}px)` }],
+      { duration: dur, easing: ease, fill: 'forwards' }
+    );
+    oldLine.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: ease, fill: 'forwards' });
+    newLine.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, easing: ease, fill: 'forwards' });
+    anim.onfinish = () => {
+      finishCartVisual(key, to);
+      if (!el.isConnected) return;
+      if (isInput) {
+        view.remove();
+        el.style.color = '';
+        el.style.webkitTextFillColor = '';
+      } else {
+        el.style.overflow = '';
+        el.style.height = '';
+        el.style.width = '';
+        el.textContent = to;
+        if (el.dataset.bzRollLabel) el.setAttribute('aria-label', el.dataset.bzRollLabel);
+        else el.removeAttribute('aria-label');
+        delete el.dataset.bzRollLabel;
+      }
+    };
+  }
+  function flipCartNode(el, dy) {
+    if (!el || Math.abs(dy) < 0.5) return;
+    el.getAnimations().forEach(animation => animation.cancel());
+    el.animate(
+      [{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }],
+      { duration: motionMs('--bz-dur-ui', 260), easing: motionEase('--bz-ease-standard', 'cubic-bezier(.2,0,0,1)') }
+    );
+  }
+  function playCartMotion(surface, snap) {
+    if (reduced.matches || !snap) return;
+    const nextLines = new Map();
+    qa('[data-cart-line][data-key]', surface).forEach(row => {
+      const price = linePriceField(row);
+      nextLines.set(row.dataset.key, {
+        row,
+        qty: String(row.dataset.quantity || ''),
+        price: price ? price.textContent : ''
+      });
+    });
+    let delta = 0;
+    snap.lines.forEach((prev, key) => {
+      const next = nextLines.get(key);
+      delta += next ? Number(next.qty) - Number(prev.qty) : -Number(prev.qty);
+    });
+    nextLines.forEach((next, key) => {
+      if (!snap.lines.has(key)) delta += Number(next.qty);
+    });
+    const dir = delta > 0 ? 1 : delta < 0 ? -1 : 0;
+    nextLines.forEach((next, key) => {
+      const prev = snap.lines.get(key);
+      if (!prev) return;
+      const rowDir = Number(next.qty) > Number(prev.qty) ? 1 : Number(next.qty) < Number(prev.qty) ? -1 : dir;
+      const qtyEl = lineQtyField(next.row);
+      if (qtyEl && cartNorm(prev.qty) !== cartNorm(next.qty)) {
+        rollCartValue(qtyEl, prev.qty, next.qty, rowDir || (Number(next.qty) > Number(prev.qty) ? 1 : -1), cartMotionKey(surface, 'qty:' + key));
+      }
+      const priceEl = linePriceField(next.row);
+      if (priceEl && cartNorm(prev.price) !== cartNorm(next.price)) {
+        rollCartValue(priceEl, prev.price, next.price, rowDir || dir || 1, cartMotionKey(surface, 'price:' + key));
+      }
+      flipCartNode(next.row, prev.top - next.row.getBoundingClientRect().top);
+    });
+    const total = cartTotalField(surface);
+    const nextTotal = total ? total.textContent : '';
+    if (total && snap.total && cartNorm(snap.total) !== cartNorm(nextTotal) && dir) {
+      rollCartValue(total, snap.total, nextTotal, dir, cartMotionKey(surface, 'total'));
+    }
+    snap.extras.forEach(item => {
+      const el = item.id === 'ship' ? q('[data-shipping], .shipping', surface)
+        : item.id === 'abb' ? q('.abb', surface)
+        : q('.cart-foot', surface);
+      if (el) flipCartNode(el, item.top - el.getBoundingClientRect().top);
+    });
+  }
+
   async function refreshCart() {
     const surfaces = qa('[data-cart-section-id]');
     if (!surfaces.length) return;
@@ -677,13 +870,12 @@
       const oldRows = restoreFocus ? qa('[data-cart-line]', surface) : [];
       const scroll = q('.cart-scroll', surface) || surface.closest('.drawer') || q('.bz-drawer__scroll', surface);
       const top = scroll?.scrollTop;
+      const motion = snapshotCartMotion(surface);
       surface.replaceChildren(...update.childNodes);
-      if (surface.matches('#CartDrawer')) {
-        const nextScroll = q('.bz-drawer__scroll', surface);
-        if (nextScroll && top != null) nextScroll.scrollTop = top;
-      } else if (scroll) {
-        scroll.scrollTop = top;
-      }
+      const nextScroll = surface.matches('#CartDrawer')
+        ? q('.bz-drawer__scroll', surface)
+        : q('.cart-scroll', surface) || q('.bz-drawer__scroll', surface);
+      if (nextScroll && top != null) nextScroll.scrollTop = top;
       if (restoreFocus) {
         const rows = qa('[data-cart-line]', surface);
         const nextRow = findCartLine(surface, row.dataset.key) || rows[Math.min(oldRows.indexOf(row), rows.length - 1)];
@@ -692,6 +884,7 @@
         const next = nextRow ? q(selector, nextRow) || q('[data-cart-delta="1"]', nextRow) : q('a', surface);
         next?.focus({ preventScroll: true });
       }
+      playCartMotion(surface, motion);
     });
 
     const updated = updates.find(update => update.matches('[data-cart-content]'));
@@ -736,6 +929,20 @@
   function scheduleToastDismiss() {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => hideCartToast(), 3600);
+  }
+
+  function announceCartAdd(message) {
+    let live = q('[data-bz-add-live]');
+    if (!live) {
+      live = document.createElement('span');
+      live.className = 'bz-vh';
+      live.setAttribute('data-bz-add-live', '');
+      live.setAttribute('role', 'status');
+      live.setAttribute('aria-live', 'polite');
+      document.body.append(live);
+    }
+    live.textContent = '';
+    setTimeout(() => { live.textContent = message; }, 50);
   }
 
   function showCartToast(message = 'Aggiunto al carrello') {
@@ -915,7 +1122,7 @@
         status.textContent = 'Impossibile aggiungere al carrello. Verifica la disponibilità e riprova.';
         status.hidden = false;
       } else if (!openDrawer) {
-        showCartToast('Aggiunto al carrello');
+        announceCartAdd('Aggiunto al carrello');
       }
     } catch {
       status.textContent = 'Impossibile confermare l’aggiunta. Controlla il carrello prima di riprovare.';
@@ -1567,6 +1774,13 @@
     const delta = Number(button.dataset.cartDelta);
     const stockError = 'Quantità non disponibile per questo prodotto.';
     const updateError = 'Impossibile aggiornare il carrello. Riprova.';
+    if (removing && row && !reduced.matches) {
+      row.getAnimations().forEach(animation => animation.cancel());
+      row.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.98)' }],
+        { duration: motionMs('--bz-dur-hover', 150), easing: motionEase('--bz-ease-exit', 'cubic-bezier(.3,0,.8,.15)'), fill: 'forwards' }
+      );
+    }
     queueCartLine(async () => {
       const current = findCartLine(surface, key);
       if (!current) return;
@@ -1585,6 +1799,7 @@
         message = updateError;
       }
       await refreshCart().catch(() => { message ||= updateError; });
+      if (removing && message && row?.isConnected) row.getAnimations().forEach(animation => animation.cancel());
       if (message) {
         qa('[data-cart-section-id]').forEach(node => {
           const rows = qa('[data-cart-line]', node);

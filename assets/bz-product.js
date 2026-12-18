@@ -36,6 +36,7 @@
     const errors = root.querySelectorAll('[data-bz-buy-status]');
     const thumbs = [...root.querySelectorAll('[data-bz-thumb]')];
     const stage = root.querySelector('#BzStage');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const frame = root.querySelector('[data-bz-frame]');
     const galleryVariant = root.querySelector('[data-bz-gallery-variant]');
     const lastPiece = root.querySelector('[data-bz-last-piece]');
@@ -275,18 +276,57 @@
       return { available, variant, quantity, ariaLabel };
     }
 
+    function crossfadeStage(nextSrc, nextAlt) {
+      const frame = stage.closest('.bz-stage');
+      let nextUrl = nextSrc;
+      try { nextUrl = new URL(nextSrc, location.href).href; } catch {}
+      const same = !stage.getAttribute('srcset') && stage.src === nextUrl;
+      if (reducedMotion.matches || !frame || same) {
+        stage.removeAttribute('srcset');
+        stage.removeAttribute('sizes');
+        stage.src = nextSrc;
+        stage.alt = nextAlt;
+        return;
+      }
+      const previous = frame.querySelector('.bz-stage__fade');
+      const visibleSrc = previous && !stage.complete
+        ? (previous.currentSrc || previous.src)
+        : (stage.currentSrc || stage.src);
+      previous?.remove();
+      const ghost = document.createElement('img');
+      ghost.className = 'bz-stage__fade';
+      ghost.alt = '';
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.src = visibleSrc;
+      stage.after(ghost);
+      const drop = () => {
+        if (!ghost.isConnected) return;
+        const dur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bz-dur-ui')) || 260;
+        const ease = getComputedStyle(document.documentElement).getPropertyValue('--bz-ease-standard').trim() || 'cubic-bezier(.2,0,0,1)';
+        const anim = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: ease, fill: 'forwards' });
+        const done = () => ghost.remove();
+        anim.onfinish = done;
+        anim.oncancel = done;
+      };
+      stage.removeAttribute('srcset');
+      stage.removeAttribute('sizes');
+      stage.src = nextSrc;
+      stage.alt = nextAlt;
+      if (stage.decode) stage.decode().then(drop, drop);
+      else if (stage.complete && stage.naturalWidth) drop();
+      else {
+        stage.addEventListener('load', drop, { once: true });
+        stage.addEventListener('error', drop, { once: true });
+      }
+    }
+
     thumbs.forEach(thumb => {
       thumb.addEventListener('click', () => {
         thumbs.forEach(button => {
           button.classList.toggle('is-on', button === thumb);
           button.setAttribute('aria-pressed', String(button === thumb));
         });
-        if (stage && thumb.dataset.full) {
-          stage.removeAttribute('srcset');
-          stage.removeAttribute('sizes');
-          stage.src = thumb.dataset.full;
-          stage.alt = thumb.getAttribute('aria-label') || '';
-        }
+        if (stage && thumb.dataset.full) crossfadeStage(thumb.dataset.full, thumb.getAttribute('aria-label') || '');
         if (frame) frame.textContent = thumb.dataset.bzThumb + ' / ' + thumbs.length;
       });
     });

@@ -94,6 +94,12 @@
   background: none;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .bz-thumbs button {
+    transition: background-color var(--bz-dur-hover) var(--bz-ease-standard), border-color var(--bz-dur-hover) var(--bz-ease-standard), color var(--bz-dur-hover) var(--bz-ease-standard);
+  }
+}
+
 .bz-thumbs button.is-on {
   border: 2px solid #c9a96e;
 }
@@ -112,6 +118,13 @@
   overflow: hidden;
   aspect-ratio: 1;
   background: #0d0c0b;
+}
+
+.bz-stage__fade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .bz-stage__badges {
@@ -133,6 +146,7 @@
 
 .bz-stage__note {
   position: absolute;
+  z-index: 2;
   left: 0;
   right: 0;
   bottom: 0;
@@ -239,6 +253,12 @@
   border-radius: var(--bz-r-pill);
   color: var(--bz-text);
   cursor: pointer;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bz-variants label span {
+    transition: background-color var(--bz-dur-hover) var(--bz-ease-standard), border-color var(--bz-dur-hover) var(--bz-ease-standard), color var(--bz-dur-hover) var(--bz-ease-standard);
+  }
 }
 
 .bz-variants input:checked + span {

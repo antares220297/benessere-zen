@@ -1,14 +1,14 @@
 :root {
-  --bz-dur-reveal: 780ms;
-  --bz-dur-visual: 860ms;
+  --bz-dur-reveal: var(--bz-dur-large);
+  --bz-dur-visual: var(--bz-dur-large);
   --bz-stagger: 80ms;
   --bz-ease-reveal: cubic-bezier(.16, 1, .3, 1);
 }
 
 @media (min-width: 1024px) {
   :root {
-    --bz-dur-reveal: 840ms;
-    --bz-dur-visual: 920ms;
+    --bz-dur-reveal: var(--bz-dur-large);
+    --bz-dur-visual: var(--bz-dur-large);
     --bz-stagger: 90ms;
   }
 }
@@ -60,21 +60,71 @@ html .bz-scope .bz-ds-reveal.bz-ds-reveal:not([data-bz-motion]) {
 html .bz-scope .btn:hover { transform: none; }
 html .bz-page-il-negozio .tour-card:is(:hover, :focus-visible) { transform: rotate(var(--tilt)); }
 
-.bz-add-confirmed.bz-add-confirmed {
-  position: relative;
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) > svg:not(.bz-add-mark) {
+  opacity: 1;
+  scale: 1;
 }
 
-.bz-add-confirmed::after {
-  content: "✓" / "Aggiunto";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  z-index: 1;
-  border-radius: inherit;
-  background: var(--bz-gold);
-  color: var(--bz-bg);
-  pointer-events: none;
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-confirmed > svg:not(.bz-add-mark) {
+  opacity: 0;
+  scale: .85;
+}
+
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) > svg.bz-add-mark {
+  opacity: 0;
+  scale: .85;
+  fill: none;
+  stroke: currentColor;
+}
+
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-confirmed > svg.bz-add-mark {
+  opacity: 1;
+  scale: 1;
+}
+
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) svg.bz-add-mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-confirmed svg.bz-add-mark path {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) > svg {
+    transition: opacity var(--bz-dur-ui) var(--bz-ease-exit), scale var(--bz-dur-ui) var(--bz-ease-exit);
+  }
+
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-confirmed > svg {
+    transition-timing-function: var(--bz-ease-enter);
+  }
+
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) svg.bz-add-mark path {
+    transition: stroke-dashoffset var(--bz-dur-ui) var(--bz-ease-exit);
+  }
+
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-confirmed svg.bz-add-mark path {
+    transition-timing-function: var(--bz-ease-enter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) > svg,
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-confirmed > svg:not(.bz-add-mark),
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) > svg.bz-add-mark {
+    scale: 1;
+  }
+
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add) svg.bz-add-mark path,
+  html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-confirmed svg.bz-add-mark path {
+    stroke-dashoffset: 0;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -117,34 +167,6 @@ html .bz-page-il-negozio .tour-card:is(:hover, :focus-visible) { transform: rota
     html.bz-motion [data-bz-motion="section"]:not(.bz-motion-in, :target, :focus-within) { translate: 0 40px; }
     html.bz-motion [data-bz-motion="pop"]:not(.bz-motion-in, :target, :focus-within) { translate: 0 30px; }
     html.bz-motion :is([data-bz-motion="image"], [data-bz-motion="zoom"]):not(.bz-motion-in, :target, :focus-within) { translate: 0 36px; }
-  }
-
-  html.bz-motion .bz-cart-pulse {
-    animation: bz-cart-pulse 450ms var(--bz-ease-standard);
-  }
-
-  .bz-cart-pulse :is(.bz-cart-count, [data-cart-count]) {
-    animation: bz-cart-pulse 450ms var(--bz-ease-standard);
-  }
-
-  .bz-cart-pulse::after {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    border-radius: var(--bz-r-pill);
-    box-shadow: 0 0 10px 2px var(--bz-gold);
-    pointer-events: none;
-    animation: bz-cart-glow 450ms var(--bz-ease-exit) both;
-  }
-
-  @keyframes bz-cart-pulse {
-    0%, 100% { scale: 1; }
-    45% { scale: 1.18; }
-  }
-
-  @keyframes bz-cart-glow {
-    0%, 100% { opacity: 0; }
-    40% { opacity: .65; }
   }
 
   html .bz-scope :is(.btn, .bz-btn, .add, .bz-card__add, .tool-btn, .bz-pills button, .bz-variants button, .filter-group-option):active {
@@ -213,18 +235,18 @@ html .bz-page-home .category-row{overflow-y:hidden}
 
 @media (prefers-reduced-motion: no-preference) {
   .bz-header-section .main-nav .bz-menu-group[open] > .bz-menu-sub {
-    animation: bz-drop-in 180ms var(--bz-ease-reveal) both;
+    animation: bz-drop-in var(--bz-dur-menu) var(--bz-ease-enter) both;
     transform-origin: top center;
   }
 
   .bz-header-section #bz-mobile {
     background: rgba(8, 7, 6, 0);
-    transition: visibility 0s 320ms, background-color 280ms var(--bz-ease-standard);
+    transition: visibility 0s var(--bz-dur-ui), background-color var(--bz-dur-ui) var(--bz-ease-standard);
   }
 
   .bz-header-section.is-menu-open #bz-mobile {
     background: rgba(8, 7, 6, .58);
-    transition: visibility 0s 0s, background-color 280ms var(--bz-ease-standard);
+    transition: visibility 0s 0s, background-color var(--bz-dur-ui) var(--bz-ease-standard);
   }
 }
 
@@ -237,7 +259,7 @@ html .bz-page-home .category-row{overflow-y:hidden}
 @media (prefers-reduced-motion: no-preference) {
   html .bz-scope .cart-overlay:not([hidden]) > .backdrop {
     opacity: 0;
-    transition: opacity 240ms var(--bz-ease-standard);
+    transition: opacity var(--bz-dur-ui) var(--bz-ease-standard);
   }
 
   html .bz-scope .cart-overlay.is-open > .backdrop {
@@ -246,31 +268,20 @@ html .bz-page-home .category-row{overflow-y:hidden}
 
   html .bz-scope .cart-overlay:not([hidden]) > .drawer {
     transform: translateX(100%);
-    transition: transform 220ms var(--bz-ease-exit);
+    transition: transform var(--bz-dur-menu) var(--bz-ease-exit);
   }
 
   html .bz-scope .cart-overlay.is-open > .drawer {
     transform: translateX(0);
-    transition: transform 340ms var(--bz-ease-reveal);
+    transition: transform var(--bz-dur-large) var(--bz-ease-enter);
   }
 }
 
-/* ===== Add-to-cart rapido: stato pending immediato + micro-toast ===== */
+/* ===== Add-to-cart rapido: attesa ferma, il + resta leggibile dagli screen reader ===== */
 html .bz-scope [data-bz-add][aria-busy="true"] {
   position: relative;
   pointer-events: none;
   border-color: var(--bz-gold);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  html .bz-scope [data-bz-add][aria-busy="true"] {
-    animation: bz-add-pending 900ms var(--bz-ease-standard) infinite;
-  }
-}
-
-@keyframes bz-add-pending {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(201, 169, 110, .42); }
-  50% { box-shadow: 0 0 0 5px rgba(201, 169, 110, .08); }
 }
 
 .bz-cart-toast {
@@ -295,7 +306,7 @@ html .bz-scope [data-bz-add][aria-busy="true"] {
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   pointer-events: none;
-  transition: opacity 220ms var(--bz-ease-standard), transform 260ms var(--bz-ease-reveal);
+  transition: opacity var(--bz-dur-toast) var(--bz-ease-standard), transform var(--bz-dur-ui) var(--bz-ease-enter);
 }
 
 .bz-cart-toast.is-open {
@@ -401,5 +412,25 @@ html .bz-scope .bz-news button {
   .bz-cart-toast {
     transition: none;
     transform: translate(-50%, 0);
+  }
+}
+
+.bz-cart-line-quantity {
+  position: relative;
+}
+
+@keyframes bz-field-shake {
+  0% { transform: translateX(0); }
+  15% { transform: translateX(-6px); }
+  30% { transform: translateX(5px); }
+  45% { transform: translateX(-3px); }
+  60% { transform: translateX(2px); }
+  75% { transform: translateX(-1px); }
+  100% { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bz-shake {
+    animation: bz-field-shake var(--bz-dur-ui) var(--bz-ease-standard);
   }
 }

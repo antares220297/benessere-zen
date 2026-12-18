@@ -14,11 +14,12 @@
   background:#141312;
   color:#cdc4b4;
   opacity:0;
-  transform:translateY(-8px);
+  transform:scale(.97);
 }
 .ps.is-open .ps-panel{opacity:1;transform:none}
-.ps-scrim,.ps-panel{transition:opacity 200ms linear}
-.ps-panel{transition:opacity 220ms cubic-bezier(.2,.7,.2,1),transform 220ms cubic-bezier(.2,.7,.2,1)}
+.ps-scrim{transition:opacity var(--bz-dur-ui) var(--bz-ease-standard)}
+.ps-panel{transition:opacity var(--bz-dur-hover) var(--bz-ease-exit),transform var(--bz-dur-hover) var(--bz-ease-exit)}
+.ps.is-open .ps-panel{transition:opacity var(--bz-dur-ui) var(--bz-ease-enter),transform var(--bz-dur-ui) var(--bz-ease-enter)}
 @media (prefers-reduced-motion:reduce){
   .ps-scrim,.ps-panel{transition:none}
   .ps-sk i{animation:none;opacity:.6}

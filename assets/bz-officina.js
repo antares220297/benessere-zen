@@ -79,6 +79,7 @@
     function selectChapter(index, focusTab = false) {
       const selected = (index + tabs.length) % tabs.length;
       const tab = tabs[selected];
+      const direction = selected === active ? 0 : index >= active ? 1 : -1;
       if (selected !== active) {
         active = selected;
         tabs.forEach((item, i) => {
@@ -99,25 +100,29 @@
           if (ctaLabel) ctaLabel.textContent = tab.dataset.cta;
         }
         products.dataset.officinaSwapped = 'true';
+        capWrap?.getAnimations().forEach((a) => a.cancel());
+        [...products.children].forEach((tile) => tile.getAnimations().forEach((a) => a.cancel()));
         products.replaceChildren(templates[active].content.cloneNode(true));
         products.scrollLeft = 0;
         if (!reducedMotion.matches) {
+          const dur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bz-dur-ui')) || 260;
+          const ease = getComputedStyle(document.documentElement).getPropertyValue('--bz-ease-enter').trim() || 'cubic-bezier(.2,.75,.2,1)';
+          const shift = 16 * direction;
           if (capWrap?.animate) {
-            capWrap.getAnimations().forEach((a) => a.cancel());
             capWrap.animate([
-              { opacity: 0, transform: 'translateY(6px)' },
-              { opacity: 1, transform: 'none' }
-            ], { duration: 240, easing: 'cubic-bezier(.22,1,.36,1)' });
+              { opacity: 0, transform: `translateX(${shift}px)` },
+              { opacity: 1, transform: 'translateX(0)' }
+            ], { duration: dur, easing: ease });
           }
           [...products.children].forEach((tile, i) => {
             if (!tile.animate) return;
             tile.animate([
-              { opacity: 0, transform: 'translateY(10px)' },
-              { opacity: 1, transform: 'none' }
+              { opacity: 0, transform: `translateX(${shift}px)` },
+              { opacity: 1, transform: 'translateX(0)' }
             ], {
-              duration: 240,
+              duration: dur,
               delay: Math.min(i, 5) * 32,
-              easing: 'cubic-bezier(.22,1,.36,1)',
+              easing: ease,
               fill: 'backwards'
             });
           });

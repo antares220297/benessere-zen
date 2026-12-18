@@ -15,6 +15,9 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const cache = new Map();
   let opener = null;
+  let searchGen = 0;
+  let searchCloseTimer = 0;
+  let searchCloseFinish = null;
   let timer = 0;
   let request = null;
   let active = -1;
@@ -138,6 +141,12 @@
     timer = setTimeout(() => fetchQuery(query), 200);
   }
 
+  function cancelSearchClose() {
+    clearTimeout(searchCloseTimer);
+    if (searchCloseFinish) panel.removeEventListener('transitionend', searchCloseFinish);
+    searchCloseFinish = null;
+  }
+
   function openSearch(source) {
     opener = source || document.querySelector('[data-bz-header-search]');
     if (window.bzSetMobileMenu && document.querySelector('.bz-header-section.is-menu-open')) {
@@ -146,10 +155,15 @@
     const onSearch = location.pathname === '/search' || location.pathname.endsWith('/search');
     const current = onSearch ? (new URLSearchParams(location.search).get('q') || '') : '';
     input.value = current;
+    const gen = ++searchGen;
+    cancelSearchClose();
     root.hidden = false;
-    root.classList.add('is-open');
     document.documentElement.classList.add('ps-lock');
     setInert(true);
+    if (reduced.matches) root.classList.add('is-open');
+    else requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (gen === searchGen) root.classList.add('is-open');
+    }));
     input.focus();
     if (current.trim().length >= 2) schedule();
     else show('idle');
@@ -157,8 +171,9 @@
 
   function closeSearch() {
     if (root.hidden) return;
+    searchGen++;
+    cancelSearchClose();
     root.classList.remove('is-open');
-    root.hidden = true;
     document.documentElement.classList.remove('ps-lock');
     setInert(false);
     input.setAttribute('aria-expanded', 'false');
@@ -166,6 +181,21 @@
     const back = opener;
     opener = null;
     back?.focus();
+    if (reduced.matches) {
+      root.hidden = true;
+      return;
+    }
+    const finish = event => {
+      if (event && event.target !== panel) return;
+      if (root.classList.contains('is-open')) return;
+      root.hidden = true;
+      clearTimeout(searchCloseTimer);
+      panel.removeEventListener('transitionend', finish);
+      if (searchCloseFinish === finish) searchCloseFinish = null;
+    };
+    searchCloseFinish = finish;
+    panel.addEventListener('transitionend', finish);
+    searchCloseTimer = setTimeout(() => finish(), 220);
   }
 
   document.addEventListener('click', event => {

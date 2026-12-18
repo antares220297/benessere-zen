@@ -233,7 +233,28 @@
     root.querySelectorAll(candidates).forEach(prepare);
   }
 
+  function armAdd(button) {
+    if (!button || button.querySelector('.bz-add-mark')) return;
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    mark.setAttribute('viewBox', '0 0 256 256');
+    mark.setAttribute('class', 'bz-add-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.setAttribute('focusable', 'false');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('pathLength', '1');
+    path.setAttribute('d', 'M43 128 L96 181 L213 64');
+    mark.append(path);
+    button.append(mark);
+  }
+
+  function armAdds(root) {
+    if (!root?.querySelectorAll) return;
+    if (root.nodeType === 1 && root.matches?.('[data-bz-add]')) armAdd(root);
+    root.querySelectorAll('[data-bz-add]').forEach(armAdd);
+  }
+
   document.documentElement.classList.add('bz-motion');
+  armAdds(document);
   if (reduced.matches) {
     document.querySelectorAll('[data-bz-motion]').forEach(el => el.removeAttribute('data-bz-motion'));
   } else if (observer) {
@@ -244,7 +265,10 @@
     new MutationObserver(records => {
       for (const { target, addedNodes, type } of records) {
         if (type === 'attributes') scan(target);
-        for (const node of addedNodes) if (node.nodeType === 1) scan(node);
+        for (const node of addedNodes) if (node.nodeType === 1) {
+          scan(node);
+          armAdds(node);
+        }
       }
     }).observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
   }
@@ -301,16 +325,55 @@
   };
 
   document.addEventListener('bz:cart:added', ({ detail }) => {
-    const cart = document.querySelector('[data-bz-header-cart], #cart-icon');
-    if (cart && !reduced.matches) {
-      cart.classList.remove('bz-cart-pulse');
-      void cart.offsetWidth;
-      cart.classList.add('bz-cart-pulse');
-    }
     const button = detail?.button;
-    if (!button?.isConnected) return;
+    if (!button?.isConnected || !button.matches('[data-bz-add]')) return;
+    const fresh = !button.querySelector('.bz-add-mark');
+    armAdd(button);
     clearTimeout(timers.get(button));
+    if (fresh) void button.offsetWidth;
     button.classList.add('bz-add-confirmed');
     timers.set(button, setTimeout(() => button.classList.remove('bz-add-confirmed'), 1600));
   });
+
+  const shaken = new WeakSet();
+  function shakeField(field) {
+    if (!field) return;
+    field.classList.remove('bz-shake');
+    void field.offsetWidth;
+    field.classList.add('bz-shake');
+    field.addEventListener('animationend', () => field.classList.remove('bz-shake'), { once: true });
+  }
+
+  document.addEventListener('invalid', event => {
+    const field = event.target;
+    if (!(field instanceof HTMLElement)) return;
+    const form = field.closest('#newsletter-form, #contact_form, .contatti form.contact-form');
+    if (!form || shaken.has(form)) return;
+    shaken.add(form);
+    shakeField(field);
+    setTimeout(() => shaken.delete(form), 0);
+  }, true);
+
+  function contactField(form, name) {
+    const map = {
+      email: 'input[type="email"]',
+      name: 'input[name="contact[name]"]',
+      author: 'input[name="contact[name]"]',
+      body: 'textarea[name="contact[body]"]',
+      phone: 'input[type="tel"]'
+    };
+    return form.querySelector(map[name] || `[name="contact[${name}]"]`);
+  }
+
+  const newsletter = document.getElementById('newsletter-form');
+  if (newsletter?.querySelector('[role="alert"]')) shakeField(newsletter.querySelector('input[type="email"]'));
+  const contact = document.querySelector('#contact_form, .contatti form.contact-form');
+  const contactAlert = contact?.querySelector('[role="alert"]');
+  if (contact && contactAlert) {
+    const names = (contactAlert.dataset.bzErrorFields || '').split(',').map(name => name.trim()).filter(Boolean);
+    const fields = names.length
+      ? names.map(name => contactField(contact, name)).filter(Boolean)
+      : [...contact.querySelectorAll('input[required], textarea[required]')];
+    fields.forEach(shakeField);
+  }
 })();

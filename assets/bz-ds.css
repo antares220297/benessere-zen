@@ -471,8 +471,6 @@ html .bz-scope :is(.add,.bz-card__add) svg{
   }
   html .bz-scope .bz-product-tile:hover .bz-product-tile__media img{transform:scale(1.03)}
 }
-html .bz-scope :is(.add,.bz-card__add):active{transform:scale(.94)}
-
 /* Reassurance panel in the product buy column. */
 html .bz-scope .bz-buy .bz-trust{
   display:grid;
