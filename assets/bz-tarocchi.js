@@ -123,20 +123,23 @@
       section.classList.toggle('tar-1col', MOB());
     }
 
+    function categoryMarkup(value) {
+      const items = String(value || '').split('·').map(item => item.trim()).filter(Boolean);
+      if (!items.length) return '';
+      return `<span class="tc__cats">${items.map(item => `<span>${escape(item)}</span>`).join('')}</span>`;
+    }
     function face(card, deck) {
       const art = card.art
         ? `<img class="tc__art-image--${escape(card.slug)}" src="${escape(card.art)}" alt="" loading="lazy" decoding="async">`
         : '';
-      const motto = card.motto
-        ? `<span class="tc__brule tc__brule--plain"></span><span class="tc__bmotto">${escape(card.motto)}</span>`
-        : '';
+      const motto = card.motto ? `<span class="tc__bmotto">${escape(card.motto)}</span>` : '';
+      const count = card.countLabel ? `<span class="tc__count">${escape(card.countLabel)}</span>` : '';
       return `<span class="tc__glow" aria-hidden="true"></span><span class="tc__flip" aria-hidden="true">
 <span class="tc__face tc__front"><span class="tc__num"><i class="tc__bz"></i></span><span class="tc__art"><span class="tc__sym tc__sym--art">${art}</span></span>
 <span class="tc__cart"><span class="tc__title">${escape(card.title)}</span></span></span>
 <span class="tc__face tc__back"><span class="tc__seal"><img src="${escape(backs[deck])}" width="320" height="279" alt="" decoding="async"></span>
 <span class="tc__bgroup"><span class="tc__bname">${escape(plainTitle(card.title))}</span><span class="tc__brule"></span>
-<span class="tc__stones">${card.stones.filter(Boolean).map(stone => `<span>${escape(stone)}</span>`).join('')}</span>${motto}</span>
-<span class="tc__brand">Benessere Zen</span></span></span>`;
+${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
     }
 
     /* Il fitting del retro conserva la tipografia del nome e del motto a carta girata. */
@@ -161,18 +164,24 @@
     function fitBacks(root){
       root.querySelectorAll('.tc').forEach(li=>{
         const cw=li.offsetWidth; if(!cw) return;
-        const b=li.querySelector('.tc__back'), g=b.querySelector('.tc__bgroup'), nm=b.querySelector('.tc__bname'), mo=b.querySelector('.tc__bmotto');
-        b.style.removeProperty('--mk'); b.style.removeProperty('--g');
-        fitBackLine(nm,g.clientWidth-1,1);
-        const cs=getComputedStyle(b), u=parseFloat(cs.getPropertyValue('--u'))||.036*cw;
-        const need=()=>{ const k=[...g.children]; const gap=parseFloat(getComputedStyle(g).rowGap)||0; return k.reduce((a,e)=>a+e.offsetHeight,0)+gap*(k.length+1); };
-        // spazio per il gruppo: alto della carta − padding − sigillo − firma (il gruppo ha anche un passo libero sopra e sotto)
-        const room=()=>b.clientHeight-2*parseFloat(cs.paddingTop)-b.querySelector('.tc__seal').offsetHeight-b.querySelector('.tc__brand').offsetHeight;
-        let mk=1; while(mo&&need()>room()&&mk>.76){ mk-=.04; b.style.setProperty('--mk',mk.toFixed(2)); }
-        let gk=parseFloat(getComputedStyle(g).rowGap)/u; while(need()>room()&&gk>.28){ gk-=.05; b.style.setProperty('--g',`calc(var(--u) * ${gk.toFixed(2)})`); }
-        if (need() > room()) {
-          const cur = parseFloat(getComputedStyle(nm).fontSize);
-          if (cur > 8) nm.style.fontSize = (cur * .92).toFixed(2) + 'px';
+        const b=li.querySelector('.tc__back'), group=b&&b.querySelector('.tc__bgroup'), nm=b&&b.querySelector('.tc__bname');
+        if(!b||!group||!nm) return;
+        nm.style.fontSize=nm.style.letterSpacing=nm.style.whiteSpace='';
+        const mo=b.querySelector('.tc__bmotto');
+        if(mo) mo.style.fontSize='';
+        const avail=Math.max(0, group.clientWidth-1);
+        if(avail && natW(nm)>avail) fitBackLine(nm, avail, 8);
+        const need=()=>[...group.children].reduce((sum,el)=>{
+          const s=getComputedStyle(el);
+          return sum+el.offsetHeight+parseFloat(s.marginTop)+parseFloat(s.marginBottom);
+        },0);
+        let guard=0;
+        while(group.clientHeight>0 && need()>group.clientHeight+1 && guard<8){
+          const target=mo && parseFloat(getComputedStyle(mo).fontSize)>8 ? mo : nm;
+          const cur=parseFloat(getComputedStyle(target).fontSize);
+          if(!(cur>8)) break;
+          target.style.fontSize=(cur*.94).toFixed(2)+'px';
+          guard++;
         }
       }); }
     function Deck(root){
@@ -234,14 +243,29 @@
           else y+=row===0?grow-g.lift:-grow-g.lift;
           rot=a*.12;
           const r=rad(rot), ex=sc*(g.cw/2*Math.cos(r)+g.ch/2*Math.abs(Math.sin(r))); x=Math.max(-(g.hw-ex),Math.min(g.hw-ex,x)); }
+        // Solo sotto i 768 px: la carta scelta si alza al centro dello stage (scale 2,15). Le altre restano nel ventaglio.
+        if (MOB() && !g.desktop && open) {
+          if (isA && Number.isFinite(g.H) && Number.isFinite(g.top)) {
+            x = 0;
+            rot = 0;
+            sc = 2.15;
+            y = g.H / 2 - g.top - g.ch / 2;
+          } else if (act >= 0 && !isA) {
+            sc = 0.95;
+          }
+        }
         return {rel,isA,x,y,rot,sc};
       }
       const states=()=>{ const S=[{open:false,act:-1},{open:true,act:-1}]; for(let j=0;j<n;j++) S.push({open:true,act:j}); return S; };
       /* ingombro su tutti gli stati raggiungibili. Coordinate: x dal centro dello stage, y dal top delle carte */
       function extent(g){ let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
-        for(const o of states()) for(let i=0;i<n;i++){ const p=pose(i,o,g), r=rad(p.rot), c=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r));
-          const ex=p.sc*(g.cw/2*c+g.ch/2*sn), ey=p.sc*(g.cw/2*sn+g.ch/2*c), cy=p.y+g.ch/2;
-          minX=Math.min(minX,p.x-ex); maxX=Math.max(maxX,p.x+ex); minY=Math.min(minY,cy-ey); maxY=Math.max(maxY,cy+ey); }
+        for(const o of states()){
+          // La carta alzata non entra nell'ingombro mobile: lo stage resta quello del ventaglio e non salta al tap.
+          if (MOB() && !g.desktop && o.act >= 0) continue;
+          for(let i=0;i<n;i++){ const p=pose(i,o,g), r=rad(p.rot), c=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r));
+            const ex=p.sc*(g.cw/2*c+g.ch/2*sn), ey=p.sc*(g.cw/2*sn+g.ch/2*c), cy=p.y+g.ch/2;
+            minX=Math.min(minX,p.x-ex); maxX=Math.max(maxX,p.x+ex); minY=Math.min(minY,cy-ey); maxY=Math.max(maxY,cy+ey); }
+        }
         return {minX,maxX,minY,maxY,w:Math.max(-minX,maxX)}; }
       function desktopGeometry(g, reservePush = true) {
         const bodyStyle = getComputedStyle(stage.parentElement);
@@ -334,11 +358,11 @@
       function finishGeometry(g, width) {
         fitBacks(root);
         const bounds = extent(g);
-        const top = -bounds.minY + 2;
-        const height = Math.ceil(bounds.maxY - bounds.minY + 4);
-        G = { W: width, top, H: height, H0: height, ...g, ext: bounds };
-        stage.style.setProperty('--top', top + 'px');
-        stage.style.height = height + 'px';
+        g.top = -bounds.minY + 2;
+        g.H = Math.ceil(bounds.maxY - bounds.minY + 4);
+        G = { W: width, top: g.top, H: g.H, H0: g.H, ...g, ext: bounds };
+        stage.style.setProperty('--top', g.top + 'px');
+        stage.style.height = g.H + 'px';
       }
 
       function geom(){
@@ -360,7 +384,7 @@
           scale:desktop || fine ? 1.1 : (MOB() ? 1.3 : 1.15), hw:W / 2 - (MOB() ? P.edgeMobile : P.edge)
         };
         root.style.setProperty('--cw', cw + 'px');
-        root.style.setProperty('--sa', g.scale);
+        root.style.setProperty('--sa', desktop ? g.scale : 2.15);
         titles.forEach((title, i) => {
           const original = originalTitles[i];
           const text = desktop ? (s1 ? label(original) : original)
@@ -464,8 +488,11 @@
         els.forEach((el,i)=>{ const p=pose(i,o,G);
           el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
           const was=el.classList.contains('is-active');
+          const mobileRaise=MOB() && !G.desktop;
+          if (mobileRaise && act >= 0 && !p.isA) el.style.opacity = '0.5';
+          else el.style.opacity = '';
           const zb=stackOrder(i,S1()&&open);
-          el.style.zIndex=p.isA?50:(was?49:zb); el.classList.toggle('is-active',p.isA);
+          el.style.zIndex=(mobileRaise && p.isA)?60:(p.isA?50:(was?49:zb)); el.classList.toggle('is-active',p.isA);
           // apertura e chiusura a cascata dal centro della fila; scelta: la carta esce e poi gira (flip con 140ms di ritardo);
           // lasciata: prima si rigira, poi rientra (spostamento con 260ms di ritardo)
           let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*45+rowOf(i)[0]*60), fd=0;
@@ -476,7 +503,7 @@
         root.classList.toggle('has-sel',st.sel>=0&&open);
         openBtn.tabIndex = st.sel>=0&&open ? 0 : -1;
         openBtn.setAttribute('aria-hidden', String(!(st.sel>=0&&open)));
-        if(st.sel>=0){ openBtn.href=deckCards[st.sel].href; openBtn.setAttribute('aria-label',`Apri la carta ${label(deckCards[st.sel].title || '')}`); }
+        if(st.sel>=0){ openBtn.href=deckCards[st.sel].href; openBtn.setAttribute('aria-label',`Vedi i prodotti: ${label(deckCards[st.sel].title || '')}`); }
         painted = true;
       }
       function setOpen(v){ if(st.open===v) return; st.open=v; if(!v){st.active=-1;st.sel=-1;} render(); }
@@ -532,6 +559,13 @@
           else if(e.key==='Escape'){ e.preventDefault(); st.active=-1; st.sel=-1; st.open=false; render(); } });
       });
       listen(openBtn, 'click',e=>{ e.preventDefault(); if(st.sel>=0) go(st.sel); });
+      listen(root, 'click', e => {
+        if (!(MOB() && st.sel >= 0)) return;
+        if (e.target.closest('.tc') || e.target.closest('.deck__open')) return;
+        st.sel = -1;
+        st.active = -1;
+        render();
+      });
       geom();
       render(true);
       observer.observe(stage);
