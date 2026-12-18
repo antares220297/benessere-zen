@@ -43,14 +43,17 @@
       ],
       "settings": {
         "heading": "Un rituale",
-        "heading_accent": "da portare addosso",
-        "text": "Ciondoli, pietre, candele e creme naturali.",
+        "heading_accent": "per il tuo benessere quotidiano",
+        "text": "Bracciali, ciondoli, pietre, candele, cosmesi naturale e molto altro.",
         "primary_label": "Tutti i gioielli",
         "primary_link": "/collections/gioielli-con-pietre",
         "secondary_label": "Ayurveda",
         "secondary_link": "/collections/ayurveda",
         "featured_product": "mala-diaspro-rosso-108-perle",
         "rotation_collection": "gioielli-con-pietre",
+        "slide_2_heading": "Nuovi arrivi",
+        "slide_2_accent": "online",
+        "slide_2_text": "",
         "slide_2_link": "/collections/all?sort_by=created-descending",
         "slide_3_link": "/pages/cura-di-se"
       }
@@ -69,14 +72,16 @@
           "type": "sphere",
           "settings": {
             "label": "Bracciali",
-            "collection": "collane-e-braccialetti"
+            "collection": "bracciali",
+            "image_collection": "gioielli-con-pietre"
           }
         },
         "s2": {
           "type": "sphere",
           "settings": {
             "label": "Ciondoli",
-            "collection": "gioielli-con-pietre"
+            "collection": "ciondoli",
+            "image_collection": "ciondoli"
           }
         },
         "s3": {
@@ -89,7 +94,7 @@
         "s4": {
           "type": "sphere",
           "settings": {
-            "label": "Palo santo",
+            "label": "Palo santo e smudge",
             "collection": "smudge-e-paolo-santo"
           }
         },
@@ -97,7 +102,8 @@
           "type": "sphere",
           "settings": {
             "label": "Incensi",
-            "collection": "incensi-e-brucia-incensi"
+            "collection": "incensi-e-brucia-incensi-1",
+            "image": "shopify://shop_images/FullSizeRender_96290843-b2c5-4e10-a693-057b92d4b174.jpg"
           }
         },
         "s6": {
@@ -110,7 +116,7 @@
         "s7": {
           "type": "sphere",
           "settings": {
-            "label": "Portagioielli",
+            "label": "Porta oggetti",
             "collection": "scatole-porta-gioielli"
           }
         }
@@ -135,7 +141,7 @@
           "settings": {
             "deck": "senti",
             "slug": "agitazione",
-            "title": "Agitazione\ne rabbia",
+            "title": "Agita­zione\ne rabbia",
             "stone_1": "Ametista",
             "stone_2": "Howlite",
             "stone_3": "Rodonite",
@@ -174,7 +180,7 @@
           "settings": {
             "deck": "senti",
             "slug": "confusione",
-            "title": "Confusione",
+            "title": "Confu­sione",
             "stone_1": "Cristallo di rocca",
             "stone_2": "Cianite blu",
             "stone_3": "Calcite blu",
@@ -187,7 +193,7 @@
           "settings": {
             "deck": "senti",
             "slug": "insicurezza",
-            "title": "Insicurezza",
+            "title": "Insicu­rezza",
             "stone_1": "Diaspro giallo",
             "stone_2": "Calcite miele",
             "stone_3": "Septaria",
@@ -226,7 +232,7 @@
           "settings": {
             "deck": "desideri",
             "slug": "abbondanza",
-            "title": "Abbondanza",
+            "title": "Abbon­danza",
             "stone_1": "Pirite",
             "stone_2": "Avventurina verde",
             "stone_3": "Giada",
@@ -252,7 +258,7 @@
           "settings": {
             "deck": "desideri",
             "slug": "protezione",
-            "title": "Protezione",
+            "title": "Prote­zione",
             "stone_1": "Tormalina nera",
             "stone_2": "Ossidiana nera",
             "stone_3": "Onice nero",
@@ -265,7 +271,7 @@
           "settings": {
             "deck": "desideri",
             "slug": "serenita",
-            "title": "Serenità",
+            "title": "Sere­nità",
             "stone_1": "Amazzonite",
             "stone_2": "Angelite",
             "stone_3": "Crisocolla",
@@ -278,7 +284,7 @@
           "settings": {
             "deck": "desideri",
             "slug": "concentrazione",
-            "title": "Concentrazione",
+            "title": "Concen­trazione",
             "stone_1": "Fluorite",
             "stone_2": "Sodalite",
             "stone_3": "Occhio di falco",
@@ -304,7 +310,7 @@
           "settings": {
             "deck": "desideri",
             "slug": "comunicazione",
-            "title": "Comunicazione",
+            "title": "Comuni­cazione",
             "stone_1": "Lapislazzuli",
             "stone_2": "Acquamarina",
             "stone_3": "Calcedonio",
@@ -317,7 +323,7 @@
           "settings": {
             "deck": "desideri",
             "slug": "intuizione",
-            "title": "Intuizione",
+            "title": "Intui­zione",
             "stone_1": "Labradorite",
             "stone_2": "Pietra di luna",
             "stone_3": "Ametista",
@@ -330,7 +336,7 @@
           "settings": {
             "deck": "desideri",
             "slug": "purificazione",
-            "title": "Purificazione",
+            "title": "Purifi­cazione",
             "stone_1": "Selenite",
             "stone_2": "Cristallo di rocca",
             "stone_3": "Quarzo latteo",
@@ -359,48 +365,6 @@
       ],
       "settings": {}
     },
-    "bz_picked": {
-      "type": "bz-picked",
-      "blocks": {
-        "tab-scelti": {
-          "type": "list",
-          "settings": {
-            "label": "Più scelti",
-            "products": [
-              "lumini-luna-crescente-set-da-5",
-              "acquamarina",
-              "pietre-burattate-amazzonite",
-              "amazzonite",
-              "pietre-burattate-ametista-1"
-            ]
-          }
-        },
-        "tab-novita": {
-          "type": "list",
-          "settings": {
-            "label": "Novità",
-            "products": [
-              "epidoto-4-varianti",
-              "pietra-di-luna-arcobaleno-4-varianti-1",
-              "giada",
-              "kunzite",
-              "opale-blu"
-            ]
-          }
-        }
-      },
-      "block_order": [
-        "tab-scelti",
-        "tab-novita"
-      ],
-      "settings": {
-        "heading": "I più",
-        "heading_accent": "scelti",
-        "link_label": "Vedi tutto",
-        "link": "/collections/all",
-        "limit": 5
-      }
-    },
     "bz_ritual": {
       "type": "bz-home-ritual",
       "blocks": {
@@ -408,12 +372,13 @@
           "type": "set",
           "settings": {
             "label": "Intuizione",
-            "caption": "Ametista da tenere vicino o portare addosso.",
+            "caption": "",
             "set_id": "intuizione",
             "bundle_product": "set-rituale-serenita",
             "product_1": "ametista",
-            "product_2": "braccialetto-ametista-avventurina-cristallo-di-rocca-om",
-            "product_3": "ciondolo-ametista-cuore"
+            "product_2": "braccialetto-in-labradorite-ohm",
+            "product_3": "ciondolo-in-pietra-di-luna-bianca-grezza",
+            "image_asset": "bz-rituale-serenita.jpg"
           }
         },
         "set-1": {
@@ -421,12 +386,12 @@
           "settings": {
             "label": "Coraggio",
             "set_id": "coraggio",
-            "caption": "Le venature calde dell’occhio di tigre.",
+            "caption": "",
             "image_asset": "bz-rituale-coraggio.jpg",
             "bundle_product": "set-rituale-coraggio",
             "product_1": "pietre-burattate-corniola",
-            "product_2": "occhio-di-tigre",
-            "product_3": "mala-braccialetto-elastico-con-pietra-occhio-di-tigre-coraggio-iniziativa"
+            "product_2": "mala-braccialetto-elastico-con-pietra-occhio-di-tigre-coraggio-iniziativa",
+            "product_3": "ciondolo-in-pietra-diaspro-rosso"
           }
         },
         "set-2": {
@@ -434,11 +399,11 @@
           "settings": {
             "label": "Protezione",
             "set_id": "protezione",
-            "caption": "Pietre scure, da mettere insieme.",
+            "caption": "",
             "image_asset": "bz-rituale-protezione.jpg",
             "bundle_product": "set-rituale-protezione",
             "product_1": "tormalina-nera-grezza",
-            "product_2": "bracciale-tormalina-nera-elastico",
+            "product_2": "braccialetto-con-hematite",
             "product_2_alt": "bracciale-shungite-elastico-6mm",
             "product_3": "ciondolo-larme-obsideinne-noire"
           }
@@ -448,13 +413,13 @@
           "settings": {
             "label": "Amore",
             "set_id": "amore",
-            "caption": "Il quarzo rosa, in tre forme.",
+            "caption": "",
             "image_asset": "bz-rituale-affetti.jpg",
             "bundle_product": "set-rituale-affetti",
             "product_1": "quarzo-rosa",
-            "product_2": "braccialetto-gold-quarzo-rosa-e-rodonite",
+            "product_2": "braccialetto-con-kunzite",
             "product_2_alt": "braccialetto-quarzo-rosa-e-quarzo-fragola-cuore",
-            "product_3": "ciondolo-in-quarzo-rosa-con-gancio"
+            "product_3": "ciondolo-cuore-rodonite"
           }
         },
         "set-4": {
@@ -462,26 +427,26 @@
           "settings": {
             "label": "Comunicazione",
             "set_id": "comunicazione",
-            "caption": "Il blu del lapislazzuli, al collo e al polso.",
+            "caption": "",
             "image_asset": "bz-rituale-concentrazione.jpg",
             "bundle_product": "set-rituale-concentrazione",
             "product_1": "lapislazzuli",
-            "product_2": "braccialetto-lapis-lazuli",
-            "product_3": "ciondolo-a-cuore-in-lapislazzuli"
+            "product_2": "mala-braccialetto-elastico-con-sodalite-verita-pensieri-chiari",
+            "product_3": "ciondolo-pietra-calcedonio"
           }
         },
         "set-5": {
           "type": "set",
           "settings": {
-            "label": "Sera",
+            "label": "Serenità",
             "set_id": "serenita",
-            "caption": "Ametista e una candela alla lavanda.",
+            "caption": "",
             "image_asset": "bz-rituale-sera.jpg",
             "bundle_product": "set-rituale-sera",
             "product_1": "pietre-burattate-ametista-1",
-            "product_2": "bracciale-ametista-naturale",
+            "product_2": "braccialetto-pierre-de-lune-blanche",
             "product_2_alt": "bracciale-cristallo-rocca-ametista-fiore-della-vita",
-            "product_3": "candela-profumata-in-cera-di-soia-chakra-ajna-lavanda-tierra",
+            "product_3": "acquamarina",
             "product_3_alt": "candela-profumata-in-cera-di-soia-chakra-ajna-lavanda"
           }
         }
@@ -730,81 +695,99 @@
         "olio": {
           "type": "chapter",
           "settings": {
-            "label": "Olio",
+            "label": "Oli",
             "collection": "profumi-in-olio",
             "products": [
               "olio-profumato-ayurveda-ambra",
               "olio-profumato-ayurveda-vaniglia",
-              "olio-profumato-naturale-sandalwood-10-ml"
+              "olio-profumato-naturale-sandalwood-10-ml",
+              "olio-profumato-naturale-oudh-10-ml",
+              "olio-profumato-naturale-opium-10-ml",
+              "roll-on-mix-oli-essenziali-hop-hare-la-luna"
             ],
             "veil": "#3a281c",
-            "caption": "Si lascia sui polsi, e resta sulla pelle per tutta la sera.",
+            "caption": "Si mettono sui polsi, sul collo e dietro le orecchie, e restano sulla pelle per tutto il giorno.",
             "alt": "Un contagocce lascia cadere una goccia d'olio sul palmo di una mano",
-            "scene": "officina-scena-olio.webp"
+            "scene": "officina-scena-olio.webp",
+            "cta": "Vedi tutti gli oli"
           }
         },
         "bagno": {
           "type": "chapter",
           "settings": {
-            "label": "Bagno",
+            "label": "Sali da bagno",
             "collection": "sali-da-bagno",
             "products": [
               "mix-sali-himalayani-500g-relax",
               "mix-sali-himalayani-500g-detox",
-              "sali-da-bagno-raffreddore-influenza-350g"
+              "sali-da-bagno-eucalipto-zenzero-e-pepe-nero-350-gr",
+              "mix-sali-himalayani-500g-rivitalizzante"
             ],
             "veil": "#1e272c",
-            "caption": "I sali si sciolgono nell'acqua calda, quando si chiude la porta.",
+            "caption": "Si sciolgono nell'acqua calda per un rituale di benessere",
             "alt": "Una mano versa i sali da una ciotola nell'acqua di una vasca di pietra",
-            "scene": "officina-scena-bagno.webp"
+            "scene": "officina-scena-bagno.webp",
+            "cta": "Vedi tutti i sali da bagno"
           }
         },
         "candela": {
           "type": "chapter",
           "settings": {
-            "label": "Candela",
+            "label": "Candele",
             "collection": "candele-e-brucia-candele",
             "products": [
-              "candela-di-soia-profumata-song-of-india-sleep-in-vetro-1",
-              "candela-organic-goodness-rosa-geranio",
-              "candela-profumata-in-cera-di-soia-chakra-sahasrara-oud-e-ambra"
+              "candela-ayurvedica-vata-tuberosa-gelsomino-200g",
+              "pitta-aqua-oud-candela-ayurveda",
+              "candela-ayurvedica-kapha-salvia-menta-200g",
+              "candela-ayurvedica-tridosha-lavanda-citronella-200g",
+              "candela-di-soia-profumata-song-of-india-sleep-in-vetro",
+              "candela-di-soia-profumata-song-of-india-relax-in-vetro"
             ],
             "veil": "#3d2a16",
-            "caption": "Si accende e la stanza cambia odore.",
+            "caption": "Si accendono e la stanza cambia profumo.",
             "alt": "Candela accesa in un bicchiere scuro accanto a due pietre viola",
-            "scene": "officina-scena-candela.webp"
+            "scene": "officina-scena-candela.webp",
+            "cta": "Vedi tutte le candele"
           }
         },
         "sapone": {
           "type": "chapter",
           "settings": {
-            "label": "Sapone",
+            "label": "Saponi",
             "collection": "saponi-naturali-ayurvedici",
             "products": [
               "sapone-curcuma-holy-lama",
               "sapone-yogi-di-holy-lama-alla-rosa",
-              "sapone-yogi-di-holy-lama-alla-lavanda"
+              "sapone-yogi-di-holy-lama-alla-lavanda",
+              "holy-lama-sapone-yogi-neem-tulsi",
+              "holy-lama-noce-di-cocco-sapone-kewra",
+              "holy-lama-sapone-vetiver-rainforest"
             ],
             "veil": "#332415",
-            "caption": "Il gesto di ogni mattina, con oli e spezie.",
+            "caption": "Il gesto di ogni giorno, con oli e spezie.",
             "alt": "Una saponetta bagnata su un portasapone in un lavabo di pietra",
-            "scene": "officina-scena-sapone.webp"
+            "scene": "officina-scena-sapone.webp",
+            "cta": "Vedi tutti i saponi"
           }
         },
         "tisana": {
           "type": "chapter",
           "settings": {
-            "label": "Tisana",
+            "label": "Tè e tisane",
             "collection": "te-e-tisane-ayurvediche",
             "products": [
               "te-yogi-speziato",
               "te-verde-marrakech-e-petali-50gr",
-              "te-nero-pakistano-supremo-50gr"
+              "te-nero-pakistano-supremo-50gr",
+              "te-total-relax-50gr",
+              "te-rooibos-relax-50gr",
+              "shoti-maa-magic-box-12-tisane"
             ],
             "veil": "#2e3121",
-            "caption": "Una tazza calda, quando si ha un momento solo per sé.",
+            "caption": "Fai spazio a tè e tisane calde e lascia fuori il resto",
             "alt": "Tazza fumante accanto a bastoncini di cannella",
-            "scene": "officina-scena-tisana.webp"
+            "scene": "officina-scena-tisana.webp",
+            "cta": "Vedi tè, tisane e tazze"
           }
         }
       },
@@ -816,7 +799,7 @@
         "tisana"
       ],
       "settings": {
-        "heading": "L'officina del",
+        "heading": "Rituali del",
         "heading_accent": "corpo"
       }
     },
@@ -852,7 +835,7 @@
           "settings": {
             "tab": "0",
             "question": "Posso restituire un acquisto?",
-            "answer": "<p>Sì, entro 14 giorni dalla ricezione, con il pezzo non usato e nel suo imballo originale. Scrivi a <a href=\"mailto:info@benesserezen.shop\">info@benesserezen.shop</a>: se il reso è accettato ti mandiamo le istruzioni. La spedizione del reso è a carico tuo, e il rimborso arriva entro 10 giorni lavorativi dall'approvazione.</p>"
+            "answer": "<p>Hai 14 giorni dalla ricezione per recedere. Scrivi a <a href=\"mailto:info@benesserezen.shop\">info@benesserezen.shop</a> con il numero d'ordine: ti rispondiamo con le istruzioni per il reso. Il prodotto deve essere integro, non usato e nella confezione originale. Cosmetici e prodotti per l'igiene che hai aperto non si possono rendere; se sono ancora sigillati, sì. La spedizione del reso è a carico tuo. Ti rimborsiamo il prezzo e anche la spedizione di andata, quella standard, entro 14 giorni da quando ci comunichi il recesso.</p>"
           }
         },
         "faq-4": {
@@ -884,7 +867,15 @@
           "settings": {
             "tab": "1",
             "question": "In cosa posso regalare un gioiello?",
-            "answer": "<p>Nelle nostre <a href=\"/collections/scatole-porta-gioielli\">scatole porta gioielli</a>: in velluto a 18,50&nbsp;€, in legno e pietra a 29,90&nbsp;€.</p>"
+            "answer": "<p>Nelle nostre <a href=\"/collections/scatole-porta-gioielli\">scatole porta oggetti</a>: in velluto a 18,50&nbsp;€, in legno e pietra a 29,90&nbsp;€.</p>"
+          }
+        },
+        "faq-8": {
+          "type": "faq",
+          "settings": {
+            "tab": "2",
+            "question": "Ricevo la pietra della foto?",
+            "answer": "<p>Ricevi la stessa pietra, nella misura indicata in scheda.</p>"
           }
         },
         "faq-9": {
@@ -929,6 +920,7 @@
         "faq-5",
         "faq-6",
         "faq-7",
+        "faq-8",
         "faq-9",
         "faq-10",
         "faq-11",
@@ -943,7 +935,6 @@
     "bz_hero",
     "bz_spheres",
     "bz_tarocchi",
-    "bz_picked",
     "bz_ritual",
     "bz_cielo",
     "bz_officina",
