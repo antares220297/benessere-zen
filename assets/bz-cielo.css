@@ -59,6 +59,7 @@
 #cielo .vv-sweep.go{animation:vv-sweep 1.4s cubic-bezier(.3,.6,.2,1)}
 @keyframes vv-sweep{0%{opacity:0;transform:rotate(-40deg)}25%{opacity:1}100%{opacity:0;transform:rotate(320deg)}}
 #cielo .vv-gl{position:absolute;left:var(--x);top:var(--y);width:14px;height:14px;margin:-7px;border-radius:0;background:radial-gradient(circle,rgba(255,244,214,.95) 0 1.2px,transparent 2.4px),linear-gradient(90deg,transparent 45%,rgba(255,236,190,.7) 50%,transparent 55%),linear-gradient(0deg,transparent 45%,rgba(255,236,190,.7) 50%,transparent 55%);opacity:.15;transform:scale(var(--s));animation:vv-tw 5.5s ease-in-out var(--t) infinite}
+#cielo.is-sparkle-paused .vv-gl{animation-play-state:paused}
 @keyframes vv-tw{0%,100%{opacity:.12;transform:scale(calc(var(--s)*.6)) rotate(0)}50%{opacity:.95;transform:scale(var(--s)) rotate(45deg)}}
 /* ---------- almanacco centrato ---------- */
 #cielo .c2-alm{margin:26px auto 0;max-width:520px;min-height:224px;text-align:center}

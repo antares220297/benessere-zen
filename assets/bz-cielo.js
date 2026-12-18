@@ -598,7 +598,16 @@
     setAngle('a', -292.5);
     setAngle('b', 0);
     showDate();
+    function bindSparkles() {
+      if (motion.matches || typeof IntersectionObserver !== 'function') return;
+      const sparkles = new IntersectionObserver(entries => {
+        root.classList.toggle('is-sparkle-paused', !entries.some(entry => entry.isIntersecting));
+      }, { rootMargin: '120px 0px', threshold: 0 });
+      sparkles.observe(root);
+    }
+
     prepareEntrance();
+    bindSparkles();
 
     motion.addEventListener('change', () => {
       if (!motion.matches) return;

@@ -88,34 +88,34 @@
       }, delay);
       timers.add(id);
     };
-    const headUp = deck => {
-      const h = deck.root.querySelector('.deck__head h2');
-      if (!h) return false;
-      const r = h.getBoundingClientRect();
-      return r.top < innerHeight * .3 && entry_stage_visible(deck);
-    };
     const entry_stage_visible = deck => {
       const r = deck.stage.getBoundingClientRect();
       return r.bottom > 0 && r.top < innerHeight;
     };
+    // Allo scroll ogni ventaglio si apre una volta e resta aperto: chiuderlo e riaprirlo
+    // a ogni passaggio tiene will-change acceso e costa un frame lungo.
+    const revealed = new WeakSet();
+    function revealOnce(deck) {
+      if (!deck || revealed.has(deck)) return;
+      revealed.add(deck);
+      observer.unobserve(deck.stage);
+      const head = deck.root.querySelector('.deck__head h2');
+      if (head) headObserver.unobserve(head);
+      deck.setOpen(true);
+    }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        const deck = decks.find(item => item.stage === entry.target);
-        deck.root.classList.toggle('is-live', entry.isIntersecting);
-        if (entry.intersectionRatio >= .32) deck.setOpen(true);
-        else if (entry.intersectionRatio < .08 && !headUp(deck) &&
-          !(deck.root.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) {
-          deck.setOpen(false);
-        }
+        if (entry.intersectionRatio < .32) continue;
+        revealOnce(decks.find(item => item.stage === entry.target));
       }
     }, { threshold: [0, .08, .32, .55, .8, 1], rootMargin: '0px 0px -8% 0px' });
     // Il ventaglio si apre quando il titolo entra in alto e lo stage è già visibile.
     const headObserver = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const deck = decks.find(item => item.root.contains(entry.target));
-        if (!deck) continue;
+        if (!deck || revealed.has(deck)) continue;
         const above = entry.boundingClientRect.top < (entry.rootBounds ? entry.rootBounds.top : 0);
-        if ((entry.isIntersecting || above) && entry_stage_visible(deck)) deck.setOpen(true);
+        if ((entry.isIntersecting || above) && entry_stage_visible(deck)) revealOnce(deck);
       }
     }, { threshold: 0, rootMargin: '0px 0px -60% 0px' });
 
@@ -125,7 +125,7 @@
 
     function face(card, deck) {
       const art = card.art
-        ? `<img class="tc__art-image--${escape(card.slug)}" src="${escape(card.art)}" alt="" decoding="async">`
+        ? `<img class="tc__art-image--${escape(card.slug)}" src="${escape(card.art)}" alt="" loading="lazy" decoding="async">`
         : '';
       const motto = card.motto
         ? `<span class="tc__brule tc__brule--plain"></span><span class="tc__bmotto">${escape(card.motto)}</span>`
@@ -437,7 +437,27 @@
         });
         finishGeometry(g, W);
       }
+      let painted = false;
+      let motionTimer = 0;
+      function armFanMotion() {
+        if (RM.matches) {
+          root.classList.remove('is-fan-motion');
+          return;
+        }
+        root.classList.add('is-fan-motion');
+        if (motionTimer) {
+          clearTimeout(motionTimer);
+          timers.delete(motionTimer);
+        }
+        motionTimer = setTimeout(() => {
+          timers.delete(motionTimer);
+          motionTimer = 0;
+          root.classList.remove('is-fan-motion');
+        }, 1000);
+        timers.add(motionTimer);
+      }
       function render(instant){
+        if (painted) armFanMotion();
         const open=st.open||RM.matches;
         root.classList.toggle('is-open',open);
         const act=st.active>=0?st.active:st.sel, o={open,act};
@@ -457,6 +477,7 @@
         openBtn.tabIndex = st.sel>=0&&open ? 0 : -1;
         openBtn.setAttribute('aria-hidden', String(!(st.sel>=0&&open)));
         if(st.sel>=0){ openBtn.href=deckCards[st.sel].href; openBtn.setAttribute('aria-label',`Apri la carta ${label(deckCards[st.sel].title || '')}`); }
+        painted = true;
       }
       function setOpen(v){ if(st.open===v) return; st.open=v; if(!v){st.active=-1;st.sel=-1;} render(); }
       function setActive(i){ if(st.active===i) return; st.active=i; render(true); }
