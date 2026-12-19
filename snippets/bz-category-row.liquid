@@ -1,5 +1,5 @@
 {%- comment -%}
-  Gli 8 cerchi della home. Con blocks usa le sfere della sezione; senza, lo stesso elenco.
+  Sfere categoria. Con blocks usa le sfere della sezione; senza, le 6 collezioni della home.
 {%- endcomment -%}
 <div class="category-row" aria-label="{{ label | default: 'Categorie' | escape }}">
   {%- if blocks != blank -%}
@@ -14,13 +14,13 @@
       {%- assign sphere_image = block.settings.image | default: image_coll.image | default: image_coll.products.first.featured_image -%}
       <a href="{{ coll.url | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
         {%- if sphere_image != blank -%}
-          {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '106px', width: 106, height: 106 }}
+          {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '(min-width: 768px) 120px, 30vw', width: 106, height: 106 }}
         {%- endif -%}
         <span>{{ block.settings.label | escape }}</span>
       </a>
     {%- endfor -%}
   {%- else -%}
-    {%- assign sphere_items = 'Mala|mala-tibetani~Bracciali|collane-e-braccialetti~Ciondoli|gioielli-con-pietre~Pietre|pietre-burattate~Palo santo|smudge-e-paolo-santo~Incensi|incensi-e-brucia-incensi~Candele|candele-e-brucia-candele~Portagioielli|scatole-porta-gioielli' | split: '~' -%}
+    {%- assign sphere_items = 'Bracciali|bracciali~Ciondoli|ciondoli~Incensi|incensi-e-brucia-incensi~Pietre|pietre-burattate~Ayurveda|ayurveda~Porta oggetti|scatole-porta-gioielli' | split: '~' -%}
     {%- for item in sphere_items -%}
       {%- assign parts = item | split: '|' -%}
       {%- assign coll = collections[parts.last] -%}
@@ -29,7 +29,7 @@
       {%- assign sphere_image = coll.image | default: coll.products.first.featured_image -%}
       <a href="{{ coll.url | default: routes.all_products_collection_url }}">
         {%- if sphere_image != blank -%}
-          {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '106px', width: 106, height: 106 }}
+          {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '(min-width: 768px) 120px, 30vw', width: 106, height: 106 }}
         {%- endif -%}
         <span>{{ parts.first | escape }}</span>
       </a>

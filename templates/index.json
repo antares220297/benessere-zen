@@ -61,13 +61,6 @@
     "bz_spheres": {
       "type": "bz-spheres",
       "blocks": {
-        "s0": {
-          "type": "sphere",
-          "settings": {
-            "label": "Mala",
-            "collection": "mala-tibetani"
-          }
-        },
         "s1": {
           "type": "sphere",
           "settings": {
@@ -87,33 +80,26 @@
         "s3": {
           "type": "sphere",
           "settings": {
-            "label": "Pietre",
-            "collection": "pietre-burattate"
+            "label": "Incensi",
+            "collection": "incensi-e-brucia-incensi",
+            "image": "shopify://shop_images/FullSizeRender_96290843-b2c5-4e10-a693-057b92d4b174.jpg"
           }
         },
         "s4": {
           "type": "sphere",
           "settings": {
-            "label": "Palo santo e smudge",
-            "collection": "smudge-e-paolo-santo"
+            "label": "Pietre",
+            "collection": "pietre-burattate"
           }
         },
         "s5": {
           "type": "sphere",
           "settings": {
-            "label": "Incensi",
-            "collection": "incensi-e-brucia-incensi-1",
-            "image": "shopify://shop_images/FullSizeRender_96290843-b2c5-4e10-a693-057b92d4b174.jpg"
+            "label": "Ayurveda",
+            "collection": "ayurveda"
           }
         },
         "s6": {
-          "type": "sphere",
-          "settings": {
-            "label": "Candele",
-            "collection": "candele-e-brucia-candele"
-          }
-        },
-        "s7": {
           "type": "sphere",
           "settings": {
             "label": "Porta oggetti",
@@ -122,14 +108,12 @@
         }
       },
       "block_order": [
-        "s0",
         "s1",
         "s2",
         "s3",
         "s4",
         "s5",
-        "s6",
-        "s7"
+        "s6"
       ],
       "settings": {}
     },

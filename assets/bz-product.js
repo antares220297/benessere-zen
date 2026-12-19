@@ -40,6 +40,10 @@
     const frame = root.querySelector('[data-bz-frame]');
     const galleryVariant = root.querySelector('[data-bz-gallery-variant]');
     const lastPiece = root.querySelector('[data-bz-last-piece]');
+    const scarcity = form.querySelector('[data-bz-scarcity]');
+    const scarcityText = scarcity?.querySelector('[data-bz-scarcity-text]');
+    const inventoryNode = form.querySelector('[data-bz-variant-inventory]');
+    const variantInventory = inventoryNode ? JSON.parse(inventoryNode.textContent) : [];
     const price = root.querySelector('[data-bz-price]');
     const productName = form.dataset.name;
     const threshold = Number(ship?.dataset.threshold);
@@ -61,6 +65,37 @@
 
     function announce(message) {
       if (status) status.textContent = message;
+    }
+
+    function inventoryFor(control) {
+      const fromList = variantInventory.find(item => String(item.id) === String(control?.value));
+      if (fromList) return fromList;
+      return {
+        inventory_management: control?.dataset.inventoryManagement || '',
+        inventory_quantity: Number(control?.dataset.inventoryQuantity || 0)
+      };
+    }
+
+    function renderScarcity(control) {
+      if (!scarcity || !scarcityText) return;
+      const info = inventoryFor(control);
+      const managed = info.inventory_management != null && String(info.inventory_management).trim() !== '';
+      const qty = Number(info.inventory_quantity);
+      const show = managed && qty >= 1 && qty <= 10;
+      scarcity.hidden = !show;
+      if (!show) {
+        scarcityText.textContent = '';
+        return;
+      }
+      if (qty === 1) {
+        scarcityText.textContent = 'Ultimo pezzo disponibile';
+        return;
+      }
+      scarcityText.replaceChildren(
+        document.createTextNode('Ultimi '),
+        Object.assign(document.createElement('span'), { className: 'bz-scarcity__n', textContent: String(qty) }),
+        document.createTextNode(' pezzi disponibili')
+      );
     }
 
     function showError(message) {
@@ -355,6 +390,7 @@
         galleryVariant.hidden = !variantTitle || variantTitle === 'default title' || productName.includes(variantTitle);
       }
       if (lastPiece) lastPiece.hidden = radio.dataset.lastPiece !== 'true';
+      renderScarcity(radio);
       showError('');
       render();
       renderRitual();
@@ -409,6 +445,7 @@
     }
     observeBottom();
     resolveCareLinks();
+    renderScarcity(root.querySelector(variantSelector));
     render();
     renderRitual();
   }

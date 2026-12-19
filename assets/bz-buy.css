@@ -48,6 +48,10 @@ output.bb-qty__n{display:grid!important;place-items:center}
 .bb-buy{margin:var(--bz-sp-20) 0 var(--bz-sp-24)}
 .bb-row{display:flex;gap:var(--bz-sp-12);align-items:center}
 .bb-row .bb-atc{flex:1 1 auto}
+html .bz-scope .bb-buy .bz-scarcity{display:flex;align-items:center;justify-content:center;gap:8px;margin:var(--bz-sp-8) 0 0;max-width:none;font:400 var(--bz-fs-sm)/1.4 var(--bz-font-sans);font-size:var(--bz-fs-sm);color:var(--bz-text-2);text-align:center}
+html .bz-scope .bb-buy .bz-scarcity[hidden]{display:none!important}
+.bz-scarcity__dot{width:7px;height:7px;border-radius:var(--bz-r-round);background:var(--bz-gold);flex:none}
+.bz-scarcity__n{color:var(--bz-text);font-variant-numeric:tabular-nums}
 .bb-ship{margin-top:var(--bz-sp-16)}
 .bb-ship__t{display:flex;align-items:center;gap:var(--bz-sp-8);margin:0;font:400 14px/1.5 var(--bz-font-sans);color:var(--bz-text-2)}
 .bb-ship__t b{font-weight:600;color:var(--bz-text);white-space:nowrap}

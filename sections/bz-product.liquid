@@ -121,7 +121,7 @@
         <div class="bz-variants" role="group" aria-label="{% render 'bz-product-texts', id: 'variant.group' %}">
           {%- for variant in product.variants -%}
             <label>
-              <input type="radio" name="id" form="{{ main_form_id }}" value="{{ variant.id }}"{% if variant.id == current.id %} checked{% endif %} data-bz-variant="{{ variant.price }}" data-available="{{ variant.available }}" data-variant-title="{{ variant.title | escape }}" data-image-id="{{ variant.featured_image.id }}"{% if variant.inventory_management != blank and variant.inventory_quantity == 1 and variant.available %} data-last-piece="true"{% endif %}>
+              <input type="radio" name="id" form="{{ main_form_id }}" value="{{ variant.id }}"{% if variant.id == current.id %} checked{% endif %} data-bz-variant="{{ variant.price }}" data-available="{{ variant.available }}" data-variant-title="{{ variant.title | escape }}" data-image-id="{{ variant.featured_image.id }}" data-inventory-management="{{ variant.inventory_management | escape }}" data-inventory-quantity="{{ variant.inventory_quantity | default: 0 }}"{% if variant.inventory_management != blank and variant.inventory_quantity == 1 and variant.available %} data-last-piece="true"{% endif %}>
               <span>{{ variant.title | escape }}</span>
             </label>
           {%- endfor -%}
@@ -129,13 +129,35 @@
       {%- endif -%}
       {%- form 'product', product, id: main_form_id, class: 'bb-buy', data-name: display_name, data-unit: current.price -%}
         {%- if product.variants.size == 1 -%}
-          <input type="hidden" name="id" value="{{ current.id }}" data-bz-variant="{{ current.price }}" data-available="{{ current.available }}">
+          <input type="hidden" name="id" value="{{ current.id }}" data-bz-variant="{{ current.price }}" data-available="{{ current.available }}" data-inventory-management="{{ current.inventory_management | escape }}" data-inventory-quantity="{{ current.inventory_quantity | default: 0 }}">
         {%- endif -%}
         {%- if product.available -%}
         <div class="bb-row" id="bbRow">
           {% render 'bb-stepper', kind: 'main' %}
           {% render 'bb-atc', available: current.available, name: display_name %}
         </div>
+        {%- liquid
+          assign scarcity_qty = current.inventory_quantity | default: 0
+          assign scarcity_show = false
+          if current.inventory_management != blank and scarcity_qty >= 1 and scarcity_qty <= 10
+            assign scarcity_show = true
+          endif
+        -%}
+        <p class="bz-scarcity" data-bz-scarcity{% unless scarcity_show %} hidden{% endunless %}>
+          <span class="bz-scarcity__dot" aria-hidden="true"></span>
+          <span data-bz-scarcity-text>
+            {%- if scarcity_qty == 1 -%}
+              Ultimo pezzo disponibile
+            {%- elsif scarcity_show -%}
+              Ultimi <span class="bz-scarcity__n">{{ scarcity_qty }}</span> pezzi disponibili
+            {%- endif -%}
+          </span>
+        </p>
+        <script type="application/json" data-bz-variant-inventory>
+          [{%- for variant in product.variants -%}
+            {"id":{{ variant.id | json }},"inventory_management":{{ variant.inventory_management | json }},"inventory_quantity":{{ variant.inventory_quantity | default: 0 | json }}}{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}]
+        </script>
         <p class="bz-upsell__status" data-bz-buy-status hidden></p>
         <div class="bb-ship{% if projected_total >= threshold %} is-free{% endif %}" data-ship data-threshold="{{ threshold }}">
           <p class="bb-ship__t">

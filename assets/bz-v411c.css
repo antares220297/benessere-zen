@@ -1393,14 +1393,15 @@ main.bz-main>.shopify-section{margin-left:0;margin-right:0}
 .bz-stack>section+section,.bz-stack>section+.visit,.bz-stack>.visit+.categories{margin-top:var(--sp)}
 
 /* Home: una distanza di sezione fra i bordi visibili di badge, sfere e tarocchi. */
-main.bz-page-home > .shopify-section:has(> .home-hero) + .shopify-section:has(> .category-row){
+main.bz-page-home > .shopify-section:has(> .home-hero) + .shopify-section:has(.bz-spheres){
   margin-top:0;
 }
-main.bz-page-home > .shopify-section > .category-row{
-  padding-top:var(--bz-section-gap);
+main.bz-page-home > .shopify-section > .bz-spheres{
+  padding-top:32px;
+  padding-bottom:8px;
+  padding-inline:0;
 }
-/* Il margine finale della strip compensa già il suo padding inferiore. */
-main.bz-page-home > .shopify-section:has(> .category-row) + .shopify-section:has(> .bz-tarocchi){
+main.bz-page-home > .shopify-section:has(.bz-spheres) + .shopify-section:has(> .bz-tarocchi){
   margin-top:var(--bz-section-gap);
 }
 
