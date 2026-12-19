@@ -1,0 +1,73 @@
+{% doc %}
+  Short names in the Ayurveda menu. The title stored in the Shopify menu stays unchanged.
+  Viso, Corpo and Capelli were already short. Saponi, Gel doccia, Igiene and Roll-on drop the ayurvedic adjective.
+  Exact handles cover the live collections and the aliases in templates/collection.*ayurved*.
+  A title is shortened only when, once the adjective is removed, it is one of these category names.
+  @param {string} handle - Last segment of the link URL
+  @param {string} title - Label to keep when this handle has no short name
+{% enddoc %}
+{%- liquid
+  assign label = title | strip
+  assign handle_key = handle | downcase | strip
+  case handle_key
+    when 'cosmesi-viso-ayurvedica'
+      assign label = 'Viso'
+    when 'cosmesi-corpo-ayurvedica', 'cosmesi-corspo-ayurvedica'
+      assign label = 'Corpo'
+    when 'prodotti-per-capelli-ayurvedici', 'prodotti-per-capelli-ayur', 'prodotti-per-capelli-ayur-2'
+      assign label = 'Capelli'
+    when 'saponi-naturali-ayurvedici', 'saponi-naturali-ayur', 'saponi-ayurvedici'
+      assign label = 'Saponi'
+    when 'gel-doccia-ayurvedici'
+      assign label = 'Gel doccia'
+    when 'igiene-ayurvedica', 'cura-persona-ayurvedica', 'igiene-e-cura-della-persona-ayurvedica'
+      assign label = 'Igiene'
+    when 'roll-on-ayurvedici'
+      assign label = 'Roll-on'
+  endcase
+
+  assign label_key = label | downcase
+  if label_key contains 'ayurved'
+    if handle_key contains 'ayurved'
+      assign handle_head = handle_key | slice: 0, 18
+      if handle_key contains 'saponi' and handle_head contains 'saponi'
+        assign label = 'Saponi'
+      elsif handle_head contains 'gel-doccia'
+        assign label = 'Gel doccia'
+      elsif handle_head contains 'igiene' or handle_head contains 'cura-persona' or handle_key contains 'cura-della-persona-ayurved'
+        assign label = 'Igiene'
+      elsif handle_head contains 'roll-on-ayurved'
+        assign label = 'Roll-on'
+      elsif handle_head contains 'prodotti-per-capel'
+        assign label = 'Capelli'
+      elsif handle_head contains 'cosmesi-viso'
+        assign label = 'Viso'
+      elsif handle_head contains 'cosmesi-corpo' or handle_head contains 'cosmesi-corspo'
+        assign label = 'Corpo'
+      endif
+    endif
+  endif
+
+  assign label_key = label | downcase
+  if label_key contains 'ayurved'
+    assign bare = label | replace: ' Ayurvedici', '' | replace: ' ayurvedici', '' | replace: ' Ayurvediche', '' | replace: ' ayurvediche', '' | replace: ' Ayurvedica', '' | replace: ' ayurvedica', '' | replace: ' Ayurvedico', '' | replace: ' ayurvedico', '' | strip
+    assign bare_key = bare | downcase
+    case bare_key
+      when 'saponi', 'saponi naturali'
+        assign label = 'Saponi'
+      when 'gel doccia'
+        assign label = 'Gel doccia'
+      when 'igiene', 'igiene e cura della persona'
+        assign label = 'Igiene'
+      when 'roll-on'
+        assign label = 'Roll-on'
+      when 'viso', 'cosmesi viso', 'cosmesi viso/corpo', 'cosmesi viso / corpo'
+        assign label = 'Viso'
+      when 'corpo', 'cosmesi corpo'
+        assign label = 'Corpo'
+      when 'capelli', 'prodotti per capelli'
+        assign label = 'Capelli'
+    endcase
+  endif
+  echo label
+-%}

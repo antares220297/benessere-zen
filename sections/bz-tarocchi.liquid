@@ -17,22 +17,22 @@
     assign desideri_url = desideri_collection.url
   endif
 -%}
-<section class="bz-tarocchi" data-bz-tarocchi aria-label="Le carte di Benessere Zen">
+<section id="come-ti-senti" class="bz-tarocchi" data-bz-tarocchi aria-label="Le carte di Benessere Zen">
   <div class="tar-table">
     <div class="deck deck--senti" data-deck="senti" data-name="Come ti senti">
       <div class="deck__head">
         <h2 id="deck-senti-{{ section.id }}-t">Come ti <em>senti</em></h2>
-        <p class="deck__intro">Scegli la carta che somiglia a oggi</p>
+        <p class="deck__intro">Scegli la carta che somiglia al tuo stato d'animo di oggi</p>
         <p>Ci sono giornate agitate, altre stanche o confuse. Sfoglia le sei carte e fermati su quella più vicina alla tua.</p>
         <p>Dietro ogni carta trovi le pietre che, nella tradizione, si tengono vicine in quei momenti, con incensi e candele per un piccolo rituale.</p>
-        <a class="deck__more" href="{{ senti_url | escape }}">Vedi tutte le emozioni <span aria-hidden="true">→</span></a>
+        <a class="deck__more" href="{{ senti_url | escape }}">{% render 'bz-nav-label', label: 'Vedi tutte le emozioni' %}</a>
       </div>
       <div class="deck__body">
         <div class="deck__stage"><ul class="deck__fan" aria-describedby="deck-senti-{{ section.id }}-help"></ul>
         </div>
-        <p class="sr-only" id="deck-senti-{{ section.id }}-help">Scegli una carta per vedere i prodotti: tocca per sceglierla, tocca di nuovo o «Apri la carta» per aprirla.</p>
+        <p class="sr-only" id="deck-senti-{{ section.id }}-help">Scegli una carta per vedere i prodotti: tocca per girarla, poi tocca di nuovo o premi «Vedi i prodotti» per aprire la collezione.</p>
         <div class="deck__actions">
-          <a class="deck__open" href="{{ fallback_url | escape }}" tabindex="-1" aria-hidden="true">Apri la carta</a>
+          <a class="deck__open" href="{{ fallback_url | escape }}" tabindex="-1" aria-hidden="true">{% render 'bz-nav-label', label: 'Vedi i prodotti' %}</a>
         </div>
       </div>
     </div>
@@ -42,14 +42,14 @@
         <p class="deck__intro">Scegli la carta di ciò che vuoi coltivare</p>
         <p>Amore, protezione, un po' di fortuna, una casa da purificare: dieci carte, una per ogni intenzione. Gira quella che ti chiama.</p>
         <p>Dentro trovi le pietre che la tradizione lega a quel desiderio, con gli incensi, le candele e gli amuleti per dargli forma ogni giorno.</p>
-        <a class="deck__more" href="{{ desideri_url | escape }}">Vedi tutte le intenzioni <span aria-hidden="true">→</span></a>
+        <a class="deck__more" href="{{ desideri_url | escape }}">{% render 'bz-nav-label', label: 'Vedi tutte le intenzioni' %}</a>
       </div>
       <div class="deck__body">
         <div class="deck__stage"><ul class="deck__fan" aria-describedby="deck-desideri-{{ section.id }}-help"></ul>
         </div>
-        <p class="sr-only" id="deck-desideri-{{ section.id }}-help">Scegli una carta per vedere i prodotti: tocca per sceglierla, tocca di nuovo o «Apri la carta» per aprirla.</p>
+        <p class="sr-only" id="deck-desideri-{{ section.id }}-help">Scegli una carta per vedere i prodotti: tocca per girarla, poi tocca di nuovo o premi «Vedi i prodotti» per aprire la collezione.</p>
         <div class="deck__actions">
-          <a class="deck__open" href="{{ fallback_url | escape }}" tabindex="-1" aria-hidden="true">Apri la carta</a>
+          <a class="deck__open" href="{{ fallback_url | escape }}" tabindex="-1" aria-hidden="true">{% render 'bz-nav-label', label: 'Vedi i prodotti' %}</a>
         </div>
       </div>
     </div>
@@ -73,7 +73,7 @@
         if slug == 'blocco'
           assign art_slug = 'senso-di-blocco'
         endif
-        assign art_file = 'bz-tarot-' | append: art_slug | append: '.webp'
+        assign art_file = 'bz-tarot-' | append: art_slug | append: '-rws.webp'
         assign handle = block.settings.collection_handle | strip
         if handle == blank
           assign prefix = 'senti-'
@@ -84,8 +84,14 @@
         endif
         assign card_collection = collections[handle]
         assign card_url = fallback_url
+        assign count_label = ''
         if card_collection.url != blank
           assign card_url = card_collection.url
+          if card_collection.products_count == 1
+            assign count_label = '1 prodotto'
+          elsif card_collection.products_count > 1
+            assign count_label = card_collection.products_count | append: ' prodotti'
+          endif
         endif
       -%}
       {
@@ -94,6 +100,8 @@
         "title": {{ block.settings.title | json }},
         "stones": [{{ block.settings.stone_1 | json }}, {{ block.settings.stone_2 | json }}, {{ block.settings.stone_3 | json }}],
         "motto": {{ block.settings.motto | json }},
+        "categories": {{ block.settings.categories | json }},
+        "countLabel": {{ count_label | json }},
         "href": {{ card_url | json }},
         "art": {% if art_slugs contains art_slug %}{{ art_file | asset_url | json }}{% else %}null{% endif %}
       }{% unless forloop.last %},{% endunless %}
@@ -178,8 +186,14 @@
         {
           "type": "text",
           "id": "motto",
-          "label": "Motto",
-          "info": "Salvato con la carta e nascosto nel disegno approvato."
+          "label": "Micro-frase",
+          "info": "Quattro o sei parole, in tondo sotto il filetto."
+        },
+        {
+          "type": "text",
+          "id": "categories",
+          "label": "Categorie",
+          "info": "Voci separate da « · ». Se vuoto, la riga non compare."
         },
         {
           "type": "text",
@@ -198,8 +212,9 @@
           "settings": {
             "deck": "senti",
             "slug": "agitazione",
-            "title": "Agitazione\ne rabbia",
-            "motto": "Quando tutto corre troppo",
+            "title": "Agita­zione\ne rabbia",
+            "motto": "Per rallentare e ritrovare calma",
+            "categories": "Gioielli · Pietre · Incensi",
             "stone_1": "Ametista",
             "stone_2": "Howlite",
             "stone_3": "Rodonite",
@@ -212,7 +227,8 @@
             "deck": "senti",
             "slug": "tristezza",
             "title": "Tristezza e\npoco slancio",
-            "motto": "Quando la luce sembra poca",
+            "motto": "Per i giorni un po' giù",
+            "categories": "Gioielli · Pietre",
             "stone_1": "Citrino",
             "stone_2": "Ambra",
             "stone_3": "Calcite arancione",
@@ -225,7 +241,8 @@
             "deck": "senti",
             "slug": "paura",
             "title": "Paura",
-            "motto": "Terra sotto i piedi",
+            "motto": "Per sentirti al sicuro",
+            "categories": "Gioielli · Pietre",
             "stone_1": "Quarzo fumé",
             "stone_2": "Ematite",
             "stone_3": "Malachite",
@@ -237,8 +254,9 @@
           "settings": {
             "deck": "senti",
             "slug": "confusione",
-            "title": "Confusione",
-            "motto": "Pensieri da mettere in fila",
+            "title": "Confu­sione",
+            "motto": "Per fare ordine nei pensieri",
+            "categories": "Gioielli · Pietre · Oli",
             "stone_1": "Cristallo di rocca",
             "stone_2": "Cianite blu",
             "stone_3": "Calcite blu",
@@ -250,8 +268,9 @@
           "settings": {
             "deck": "senti",
             "slug": "insicurezza",
-            "title": "Insicurezza",
-            "motto": "Quando dubiti di te",
+            "title": "Insicu­rezza",
+            "motto": "Per avere più fiducia in te",
+            "categories": "Gioielli · Pietre · Incensi",
             "stone_1": "Diaspro giallo",
             "stone_2": "Calcite miele",
             "stone_3": "Septaria",
@@ -264,7 +283,8 @@
             "deck": "senti",
             "slug": "blocco",
             "title": "Senso\ndi blocco",
-            "motto": "Quando tutto sembra fermo",
+            "motto": "Per rimettere in moto le cose",
+            "categories": "Gioielli · Pietre · Incensi",
             "stone_1": "Ossidiana neve",
             "stone_2": "Unakite",
             "stone_3": "Avventurina arancione",
@@ -277,7 +297,8 @@
             "deck": "desideri",
             "slug": "amore",
             "title": "Amore",
-            "motto": "La carta del cuore",
+            "motto": "Per gli affetti e la coppia",
+            "categories": "Gioielli · Pietre · Oli",
             "stone_1": "Quarzo rosa",
             "stone_2": "Kunzite",
             "stone_3": "Smeraldo",
@@ -289,8 +310,9 @@
           "settings": {
             "deck": "desideri",
             "slug": "abbondanza",
-            "title": "Abbondanza",
-            "motto": "Un gesto di buon auspicio",
+            "title": "Abbon­danza",
+            "motto": "Per nuovi progetti e fortuna",
+            "categories": "Gioielli · Pietre · Oli",
             "stone_1": "Pirite",
             "stone_2": "Avventurina verde",
             "stone_3": "Giada",
@@ -303,7 +325,8 @@
             "deck": "desideri",
             "slug": "gioia",
             "title": "Gioia",
-            "motto": "Il colore del sole",
+            "motto": "Per giornate più leggere",
+            "categories": "Gioielli · Pietre",
             "stone_1": "Pietra del sole",
             "stone_2": "Opale giallo",
             "stone_3": "Calcite gialla",
@@ -315,8 +338,9 @@
           "settings": {
             "deck": "desideri",
             "slug": "protezione",
-            "title": "Protezione",
-            "motto": "Amuleti antichi da portare",
+            "title": "Prote­zione",
+            "motto": "Per te e per la casa",
+            "categories": "Gioielli · Pietre · Incensi",
             "stone_1": "Tormalina nera",
             "stone_2": "Ossidiana nera",
             "stone_3": "Onice nero",
@@ -328,8 +352,9 @@
           "settings": {
             "deck": "desideri",
             "slug": "serenita",
-            "title": "Serenità",
-            "motto": "Un angolo di pace",
+            "title": "Sere­nità",
+            "motto": "Per rilassarti a fine giornata",
+            "categories": "Gioielli · Pietre · Incensi",
             "stone_1": "Amazzonite",
             "stone_2": "Angelite",
             "stone_3": "Crisocolla",
@@ -341,8 +366,9 @@
           "settings": {
             "deck": "desideri",
             "slug": "concentrazione",
-            "title": "Concentrazione",
-            "motto": "A mente lucida",
+            "title": "Concen­trazione",
+            "motto": "Per studio e lavoro",
+            "categories": "Gioielli · Pietre · Oli",
             "stone_1": "Fluorite",
             "stone_2": "Sodalite",
             "stone_3": "Occhio di falco",
@@ -355,7 +381,8 @@
             "deck": "desideri",
             "slug": "coraggio",
             "title": "Coraggio",
-            "motto": "Il passo che rimandi",
+            "motto": "Per affrontare un cambiamento",
+            "categories": "Gioielli · Pietre",
             "stone_1": "Occhio di tigre",
             "stone_2": "Corniola",
             "stone_3": "Diaspro rosso",
@@ -367,8 +394,9 @@
           "settings": {
             "deck": "desideri",
             "slug": "comunicazione",
-            "title": "Comunicazione",
-            "motto": "Le pietre della parola",
+            "title": "Comuni­cazione",
+            "motto": "Per esprimerti con chiarezza",
+            "categories": "Gioielli · Pietre",
             "stone_1": "Lapislazzuli",
             "stone_2": "Acquamarina",
             "stone_3": "Calcedonio",
@@ -380,8 +408,9 @@
           "settings": {
             "deck": "desideri",
             "slug": "intuizione",
-            "title": "Intuizione",
-            "motto": "La voce dell'anima",
+            "title": "Intui­zione",
+            "motto": "Per ascoltare l'istinto",
+            "categories": "Gioielli · Pietre · Oli",
             "stone_1": "Labradorite",
             "stone_2": "Pietra di luna",
             "stone_3": "Ametista",
@@ -393,8 +422,9 @@
           "settings": {
             "deck": "desideri",
             "slug": "purificazione",
-            "title": "Purificazione",
-            "motto": "Per fare spazio in casa",
+            "title": "Purifi­cazione",
+            "motto": "Per la casa e le pietre",
+            "categories": "Incensi · Gioielli · Candele",
             "stone_1": "Selenite",
             "stone_2": "Cristallo di rocca",
             "stone_3": "Quarzo latteo",

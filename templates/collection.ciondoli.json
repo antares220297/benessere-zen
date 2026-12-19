@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "bz_collection": {
+      "type": "bz-collection",
+      "settings": {
+        "intro": "",
+        "per_page": 16,
+        "parent_label": "Pietre e rituali",
+        "parent_url": "/pages/pietre-e-rituali"
+      }
+    }
+  },
+  "order": [
+    "bz_collection"
+  ]
+}

@@ -33,6 +33,13 @@
   .gap-mobile-{{ section.id }} {
     gap: {{ section.settings.spacing_mobile }}px;
   }
+  @media (width < 768px) {
+    #shopify-section-{{ section.id }} .bundler-content .overflow-x-auto {
+      overflow-y: hidden;
+      touch-action: pan-x pan-y;
+      overscroll-behavior-x: contain;
+    }
+  }
   @media screen and (min-width: 768px) {
     .heading-{{ section.id }}{ font-size: {{ size_heading }}rem; } 
     .heading-bundler--{{ section.id }}{ font-size: {{ size_heading | times: 0.65 }}rem; } 

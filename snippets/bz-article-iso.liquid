@@ -1,0 +1,10 @@
+{% doc %}
+  ISO 8601 timestamp with a numeric offset, for example 2026-12-15T10:00:00+01:00.
+  @param {string} at - Article timestamp
+{% enddoc %}
+{%- liquid
+  assign bz_off = at | date: '%z'
+  assign bz_hh = bz_off | slice: 0, 3
+  assign bz_mm = bz_off | slice: 3, 2
+  echo at | date: '%Y-%m-%dT%H:%M:%S' | append: bz_hh | append: ':' | append: bz_mm
+-%}

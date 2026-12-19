@@ -1,37 +1,72 @@
-{%- assign keys = 'product_1,product_2,product_3' | split: ',' -%}
+{%- assign keys = '1,2,3' | split: ',' -%}
+{%- assign composable = 0 -%}
+{%- assign first_live = '' -%}
 {%- capture panels -%}
   {%- for block in blocks -%}
     {%- liquid
       assign panel_id = section.id | append: '-ritual-' | append: forloop.index
-      assign first = forloop.first
+      assign set_id = block.settings.set_id
+      if set_id == blank
+        case block.settings.label
+          when 'Intuizione'
+            assign set_id = 'intuizione'
+          when 'Coraggio'
+            assign set_id = 'coraggio'
+          when 'Protezione'
+            assign set_id = 'protezione'
+          when 'Amore'
+            assign set_id = 'amore'
+          when 'Comunicazione'
+            assign set_id = 'comunicazione'
+          when 'Serenità', 'Sera'
+            assign set_id = 'serenita'
+        endcase
+      endif
+      assign missing = false
       assign count = 0
       assign total = 0
+      assign tagged = 0
       assign piece_count = 0
       assign shot = block.settings.image
       assign asset = block.settings.image_asset
+      if home and block.settings.label == 'Intuizione'
+        assign shot = blank
+        assign asset = blank
+      endif
       assign caption_title = block.settings.caption_title
       assign caption_accent = block.settings.caption_accent
-      assign bundle = blank
       if home
         assign caption_title = 'Il set'
         assign caption_accent = block.settings.label
       endif
-      if section.settings.bundle_discount
-        assign bundle = block.settings.bundle_product
-      endif
     -%}
     {%- capture rows -%}
-      {%- for key in keys -%}
-        {%- assign rec = block.settings[key] -%}
-        {%- if rec != blank and rec.title != blank -%}
+      {%- for n in keys -%}
+        {%- liquid
+          assign main_key = 'product_' | append: n
+          assign alt_key = main_key | append: '_alt'
+          assign rec = block.settings[main_key]
+          if rec == blank or rec.available == false
+            assign alt = block.settings[alt_key]
+            if alt != blank and alt.available
+              assign rec = alt
+            else
+              assign rec = blank
+            endif
+          endif
+        -%}
+        {%- if rec == blank or rec.available == false -%}
+          {%- assign missing = true -%}
+        {%- else -%}
           {%- liquid
             assign piece_count = piece_count | plus: 1
             assign variant = rec.selected_or_first_available_variant
-            if variant.available
-              assign count = count | plus: 1
-              assign total = total | plus: variant.price
+            assign count = count | plus: 1
+            assign total = total | plus: variant.price
+            if rec.tags contains 'rituale-sconto'
+              assign tagged = tagged | plus: 1
             endif
-            if shot == blank and asset == blank
+            if shot == blank and asset == blank and piece_count == 1
               assign shot = rec.featured_image
             endif
           -%}
@@ -39,18 +74,34 @@
         {%- endif -%}
       {%- endfor -%}
     {%- endcapture -%}
-    {%- if home -%}{%- assign piece_count = 3 -%}{%- endif -%}
-    {% render 'bz-ritual-panel', panel_id: panel_id, first: first, rows: rows, count: count, total: total, piece_count: piece_count, bundle: bundle, block: block, shot: shot, asset: asset, shot_alt: block.settings.label, caption_title: caption_title, caption_accent: caption_accent, caption: block.settings.caption %}
+    {%- if missing == false and count == 3 -%}
+      {%- assign composable = composable | plus: 1 -%}
+      {%- if first_live == blank -%}{%- assign first_live = panel_id -%}{%- endif -%}
+      {%- assign is_first = false -%}
+      {%- if panel_id == first_live -%}{%- assign is_first = true -%}{%- endif -%}
+      {% render 'bz-ritual-panel', panel_id: panel_id, home: home, bundle_discount: section.settings.bundle_discount, first: is_first, rows: rows, count: count, total: total, piece_count: 3, tagged: tagged, set_id: set_id, bundle: block.settings.bundle_product, block: block, shot: shot, asset: asset, caption_title: caption_title, caption_accent: caption_accent, caption: block.settings.caption %}
+    {%- endif -%}
   {%- endfor -%}
 {%- endcapture -%}
-<section class="ritual-section{% if home %} ritual-section--home{% endif %}" id="{% if home %}ritual{% else %}ritual-{{ section.id }}{% endif %}" data-bz-ritual data-bz-warm-images>
+{%- if composable > 0 -%}
+<section class="ritual-section{% if home %} ritual-section--home{% endif %}" id="{% if home %}ritual{% else %}ritual-{{ section.id }}{% endif %}" data-bz-ritual{% if home %} data-home{% endif %} data-bundle-discount="{% if section.settings.bundle_discount %}on{% else %}off{% endif %}" data-bz-warm-images>
+  {%- if home -%}
+    {%- for block in blocks -%}
+      {%- assign panel_id = section.id | append: '-ritual-' | append: forloop.index -%}
+      {%- if panels contains panel_id -%}
+        <div class="ritual-bg{% if panel_id == first_live %} on{% endif %}" data-ritual-background="{{ panel_id }}" data-tone="{{ block.id | escape }}" aria-hidden="true"></div>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
   <div class="bz-sh">
     <h2>{{ section.settings.heading | escape }} <em>{{ section.settings.heading_accent | escape }}</em></h2>
     {%- if section.settings.intro != blank -%}<p class="bz-sh-sub">{{ section.settings.intro | escape }}</p>{%- endif -%}
     <div class="bz-pills" role="group" aria-label="Scegli un set">
       {%- for block in blocks -%}
         {%- assign panel_id = section.id | append: '-ritual-' | append: forloop.index -%}
-        <button type="button" data-set="{{ panel_id }}" aria-controls="{{ panel_id }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ block.settings.label | escape }}</button>
+        {%- if panels contains panel_id -%}
+          <button type="button" data-set="{{ panel_id }}" aria-controls="{{ panel_id }}" aria-pressed="{% if panel_id == first_live %}true{% else %}false{% endif %}">{{ block.settings.label | escape }}</button>
+        {%- endif -%}
       {%- endfor -%}
     </div>
   </div>
@@ -59,3 +110,4 @@
     <a class="bz-row-link" href="{{ section.settings.link }}">{% render 'bz-nav-label', label: section.settings.link_label %}</a>
   {%- endif -%}
 </section>
+{%- endif -%}

@@ -1,0 +1,36 @@
+{% doc %}
+  Italian calendar date, for example "15 dicembre 2026".
+  @param {string} at - Article timestamp
+{% enddoc %}
+{%- liquid
+  assign bz_day = at | date: '%d' | plus: 0
+  assign bz_month = at | date: '%m'
+  assign bz_year = at | date: '%Y'
+  case bz_month
+    when '01'
+      assign bz_month_name = 'gennaio'
+    when '02'
+      assign bz_month_name = 'febbraio'
+    when '03'
+      assign bz_month_name = 'marzo'
+    when '04'
+      assign bz_month_name = 'aprile'
+    when '05'
+      assign bz_month_name = 'maggio'
+    when '06'
+      assign bz_month_name = 'giugno'
+    when '07'
+      assign bz_month_name = 'luglio'
+    when '08'
+      assign bz_month_name = 'agosto'
+    when '09'
+      assign bz_month_name = 'settembre'
+    when '10'
+      assign bz_month_name = 'ottobre'
+    when '11'
+      assign bz_month_name = 'novembre'
+    else
+      assign bz_month_name = 'dicembre'
+  endcase
+  echo bz_day | append: ' ' | append: bz_month_name | append: ' ' | append: bz_year
+-%}

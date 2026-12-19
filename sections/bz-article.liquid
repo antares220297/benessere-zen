@@ -1,0 +1,657 @@
+{{ 'bz-officina.css' | asset_url | stylesheet_tag }}
+{{ 'bz-article.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign author_name = section.settings.author_name | strip
+  if author_name == blank
+    assign author_name = 'bz.article.author_name' | t
+  endif
+  assign author_url = section.settings.author_page | default: '/pages/chi-siamo'
+  assign share_url = shop.url | append: article.url
+  assign published_day = article.published_at | date: '%Y-%m-%d'
+  assign updated_day = article.updated_at | date: '%Y-%m-%d'
+  assign same_day = false
+  if published_day == updated_day
+    assign same_day = true
+  endif
+  assign minutes = 1
+  if article.content != blank
+    assign word_count = article.content | strip_html | split: ' ' | size
+    assign minutes = word_count | plus: 199 | divided_by: 200
+    if minutes < 1
+      assign minutes = 1
+    endif
+  endif
+  assign seo_description = article.metafields.custom.descrizione_seo.value | strip
+  if seo_description == blank and article.excerpt != blank
+    assign seo_description = article.excerpt | strip_html | strip
+  endif
+  assign hero_alt = article.title
+  if article.image.alt != blank
+    assign hero_alt = article.image.alt | strip
+  endif
+
+  assign marker_count = article.content | default: '' | split: '[[bz-card]]' | size | minus: 1
+  if marker_count < 0
+    assign marker_count = 0
+  endif
+  assign inline_seen = 0
+  assign text_stock = 0
+  assign used_product_ids = '|'
+  assign mentioned_ids = '|'
+  assign mentions = ''
+  for item in article.metafields.custom.prodotti_nel_testo.value
+    if item == blank or item.available == false
+      continue
+    endif
+    assign text_stock = text_stock | plus: 1
+    assign mentioned_ids = mentioned_ids | append: item.id | append: '|'
+    assign place_in_text = false
+    if inline_seen < marker_count and inline_seen < 2
+      assign place_in_text = true
+    endif
+    if place_in_text
+      if inline_seen == 0
+        assign inline_1 = item
+      else
+        assign inline_2 = item
+      endif
+      assign inline_seen = inline_seen | plus: 1
+      assign used_product_ids = used_product_ids | append: item.id | append: '|'
+    endif
+    capture item_name
+      render 'bz-product-name', product: item
+    endcapture
+    capture mention
+      echo '{"@type":"Thing","name":'
+      echo item_name | strip | json
+      echo ',"url":'
+      echo shop.url | append: item.url | json
+      echo '}'
+    endcapture
+    if mentions != blank
+      assign mentions = mentions | append: ','
+    endif
+    assign mentions = mentions | append: mention | strip
+  endfor
+  assign inline_ids = used_product_ids
+
+  assign row_seen = 0
+  for item in article.metafields.custom.prodotti_articolo.value
+    if row_seen >= 3
+      break
+    endif
+    assign id_key = item.id | prepend: '|' | append: '|'
+    if item == blank or item.available == false or mentioned_ids contains id_key
+      continue
+    endif
+    assign row_seen = row_seen | plus: 1
+    assign mentioned_ids = mentioned_ids | append: item.id | append: '|'
+    capture item_name
+      render 'bz-product-name', product: item
+    endcapture
+    capture mention
+      echo '{"@type":"Thing","name":'
+      echo item_name | strip | json
+      echo ',"url":'
+      echo shop.url | append: item.url | json
+      echo '}'
+    endcapture
+    if mentions != blank
+      assign mentions = mentions | append: ','
+    endif
+    assign mentions = mentions | append: mention | strip
+  endfor
+
+  assign article_collection = article.metafields.custom.collezione.value
+  assign show_collection = false
+  if article_collection != blank and article_collection.products_count > 0
+    assign show_collection = true
+  endif
+  assign product_kicker = article.metafields.custom.etichetta_prodotti.value | strip
+  assign kicker_mode = 'default'
+  if product_kicker != blank
+    assign kicker_mode = 'custom'
+  endif
+  assign show_row = false
+  assign leftover_count = text_stock | minus: inline_seen
+  if leftover_count > 0 or row_seen > 0
+    assign show_row = true
+  endif
+  assign see_label = ''
+  if show_collection
+    assign see_label = 'bz.article.see_collection' | t: name: article_collection.title
+    if see_label.size > 26
+      assign see_label = see_label | truncate: 26, '…'
+    endif
+  endif
+
+  assign faq_items = article.metafields.custom.faq.value
+  assign faq_count = 0
+  if faq_items != blank
+    for faq in faq_items
+      assign faq_q = faq.domanda | strip_html | strip
+      assign faq_a = faq.risposta | strip_html | strip
+      if faq_q != blank and faq_a != blank
+        assign faq_count = faq_count | plus: 1
+      endif
+    endfor
+  endif
+  assign has_faq = false
+  if faq_count > 0
+    assign has_faq = true
+  endif
+
+  assign source_items = article.metafields.custom.fonti.value
+  assign source_count = 0
+  if source_items != blank
+    for fonte in source_items
+      if fonte.titolo != blank and fonte.url != blank
+        assign source_count = source_count | plus: 1
+      endif
+    endfor
+  endif
+
+  assign related_items = article.metafields.custom.correlati.value
+  assign related_count = 0
+  if related_items != blank
+    for related in related_items
+      if related != blank and related.id != article.id
+        assign related_count = related_count | plus: 1
+      endif
+    endfor
+  endif
+  if related_count > 2
+    assign related_count = 2
+  endif
+
+  assign source = article.content | default: '' | replace: '</h1>', '</h2>' | replace: '<h1', '<h2'
+  assign source = source | replace: '<p>[[bz-card]]</p>', '[[bz-card]]' | replace: '<p>[[bz-prodotti]]</p>', '[[bz-prodotti]]'
+  assign chunks = source | split: '<h2'
+  assign body_html = chunks.first | default: ''
+  assign used_heading_ids = '|'
+  if has_faq
+    assign used_heading_ids = '|faq|'
+  endif
+  assign toc_items = ''
+  assign toc_count = 0
+  assign faq_toc = 'bz.article.faq_title' | t
+  for chunk in chunks offset: 1
+    unless chunk contains '</h2>'
+      assign body_html = body_html | append: '<h2' | append: chunk
+      continue
+    endunless
+    assign open_tag = chunk | split: '>' | first
+    assign after_open = chunk | remove_first: open_tag | remove_first: '>'
+    assign inner = after_open | split: '</h2>' | first
+    assign after_h2 = after_open | remove_first: inner | remove_first: '</h2>'
+    assign heading_text = inner | strip_html | strip
+    assign heading_id = heading_text | handleize
+    if heading_id == blank
+      assign heading_id = 'sezione-' | append: forloop.index
+    endif
+    assign id_key = heading_id | prepend: '|' | append: '|'
+    if used_heading_ids contains id_key
+      assign heading_id = heading_id | append: '-' | append: forloop.index
+    endif
+    assign used_heading_ids = used_heading_ids | append: heading_id | append: '|'
+    assign body_html = body_html | append: '<h2 id="' | append: heading_id | append: '">' | append: inner | append: '</h2>' | append: after_h2
+    if heading_text != blank
+      assign toc_items = toc_items | append: heading_id | append: '|||' | append: heading_text | append: '^^^'
+      assign toc_count = toc_count | plus: 1
+    endif
+  endfor
+  if has_faq
+    assign toc_items = toc_items | append: 'faq|||' | append: faq_toc | append: '^^^'
+    assign toc_count = toc_count | plus: 1
+  endif
+  assign body_html = body_html | replace: '<img ', '<img loading="lazy" '
+  assign show_toc = false
+  if toc_count >= 4
+    assign show_toc = true
+  endif
+  assign in_breve = article.metafields.custom.in_breve.value | strip
+  assign introduzione = article.metafields.custom.introduzione.value | strip
+  assign placed_products = false
+  assign products_once = false
+  if body_html contains '[[bz-prodotti]]'
+    assign placed_products = true
+  endif
+-%}
+<article class="art">
+  <nav class="art-crumb" aria-label="{{ 'bz.article.breadcrumb' | t | escape }}">
+    <ol>
+      <li>
+        <a href="{{ routes.root_url }}">{{ 'bz.article.home' | t }}</a>
+        {% render 'bz-icon', name: 'chevron_right', icon_class: 'art-ico' %}
+      </li>
+      <li>
+        <a href="{{ blog.url }}">{{ blog.title | escape }}</a>
+        {% render 'bz-icon', name: 'chevron_right', icon_class: 'art-ico' %}
+      </li>
+      <li aria-current="page"><span>{{ article.title | escape }}</span></li>
+    </ol>
+  </nav>
+
+  <header class="art-head">
+    <h1 class="art-h1">{{ article.title | escape }}</h1>
+    <div class="art-by">
+      {% render 'bz-article-avatar', photo: section.settings.author_photo %}
+      <div>
+        <p class="art-by__name">{{ 'bz.article.by' | t }} <a href="{{ author_url }}" rel="author">{{ author_name | escape }}</a></p>
+        <ul class="art-by__meta">
+          <li>{{ 'bz.article.published_on' | t }} <time datetime="{{ published_day }}">{% render 'bz-article-date', at: article.published_at %}</time></li>
+          {%- unless same_day -%}
+            <li>{{ 'bz.article.updated_on' | t }} <time datetime="{{ updated_day }}">{% render 'bz-article-date', at: article.updated_at %}</time></li>
+          {%- endunless -%}
+          <li>{{ 'bz.article.minutes' | t: count: minutes }}</li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  {%- if article.image -%}
+    <figure class="art-hero">
+      {{ article.image | image_url: width: 1200 | image_tag: widths: '600, 900, 1200', sizes: '(min-width: 768px) 720px, calc(100vw - 40px)', loading: 'eager', fetchpriority: 'high', preload: true, alt: hero_alt }}
+    </figure>
+  {%- endif -%}
+
+  {%- if in_breve != blank -%}
+    <section class="art-brief art-light" aria-labelledby="art-breve">
+      <p class="art-kicker" id="art-breve">{{ 'bz.article.brief' | t }}</p>
+      <p class="art-brief__t">{{ in_breve | escape | newline_to_br }}</p>
+    </section>
+  {%- endif -%}
+
+  {%- if show_toc -%}
+    <details class="art-toc">
+      <summary>
+        <span>{{ 'bz.article.toc' | t }}</span>
+        <span class="art-ico art-ico--plus">{% render 'bz-icon', name: 'add', icon_class: 'art-ico' %}</span>
+        <span class="art-ico art-ico--minus">{% render 'bz-icon', name: 'minus', icon_class: 'art-ico' %}</span>
+      </summary>
+      <ol>
+        {%- assign toc_rows = toc_items | split: '^^^' -%}
+        {%- for row in toc_rows -%}
+          {%- if row == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign toc_id = row | split: '|||' | first -%}
+          {%- assign toc_label = row | split: '|||' | last -%}
+          <li><a href="#{{ toc_id }}">{{ toc_label | escape }}</a></li>
+        {%- endfor -%}
+      </ol>
+    </details>
+  {%- endif -%}
+
+  {%- if introduzione != blank -%}
+    <p class="art-lead">{{ introduzione | escape | newline_to_br }}</p>
+  {%- endif -%}
+
+  <div class="art-body">
+    {%- assign card_segments = body_html | split: '[[bz-card]]' -%}
+    {%- for segment in card_segments -%}
+      {%- assign prod_bits = segment | split: '[[bz-prodotti]]' -%}
+      {%- for bit in prod_bits -%}
+        {{ bit }}
+        {%- unless forloop.last -%}
+          {%- unless products_once -%}
+            {%- assign products_once = true -%}
+            {%- render 'bz-article-products',
+              collection: article_collection,
+              show_collection: show_collection,
+              kicker: product_kicker,
+              kicker_mode: kicker_mode,
+              see_label: see_label,
+              inline_ids: inline_ids
+            -%}
+          {%- endunless -%}
+        {%- endunless -%}
+      {%- endfor -%}
+      {%- unless forloop.last -%}
+        {%- if forloop.index == 1 and inline_1 != blank -%}
+          {% render 'bz-card', product: inline_1, layout: 'inline' %}
+        {%- elsif forloop.index == 2 and inline_2 != blank -%}
+          {% render 'bz-card', product: inline_2, layout: 'inline' %}
+        {%- endif -%}
+      {%- endunless -%}
+    {%- endfor -%}
+    {%- unless placed_products -%}
+      {%- if show_row or show_collection -%}
+        {%- render 'bz-article-products',
+          collection: article_collection,
+          show_collection: show_collection,
+          kicker: product_kicker,
+          kicker_mode: kicker_mode,
+          see_label: see_label,
+          inline_ids: inline_ids
+        -%}
+      {%- endif -%}
+    {%- endunless -%}
+  </div>
+
+  {%- if has_faq -%}
+    <section class="art-block art-faq" id="faq" aria-labelledby="art-faq">
+      <h2 id="art-faq">{{ 'bz.article.faq_title_html' | t }}</h2>
+      <div class="art-faq__list">
+        {%- assign shown_faq = 0 -%}
+        {%- for faq in faq_items -%}
+          {%- assign faq_q = faq.domanda | strip_html | strip -%}
+          {%- assign faq_a = faq.risposta | strip_html | strip -%}
+          {%- if faq_q == blank or faq_a == blank -%}{%- continue -%}{%- endif -%}
+          {%- if shown_faq >= 8 -%}{%- break -%}{%- endif -%}
+          {%- assign shown_faq = shown_faq | plus: 1 -%}
+          <div class="art-faq__item">
+            <h3>{{ faq_q | escape }}</h3>
+            <p>{{ faq_a | escape | newline_to_br }}</p>
+          </div>
+        {%- endfor -%}
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- if section.settings.disclaimer != blank -%}
+    <aside class="art-note" role="note">
+      {% render 'bz-icon', name: 'info', icon_class: 'art-ico' %}
+      <p>{{ section.settings.disclaimer | escape | newline_to_br }}</p>
+    </aside>
+  {%- endif -%}
+
+  <section class="art-block" aria-labelledby="art-author">
+    <h2 id="art-author">{{ 'bz.article.author_title_html' | t }}</h2>
+    <div class="art-author">
+      <div class="art-author__top">
+        {% render 'bz-article-avatar', photo: section.settings.author_photo, large: true %}
+        <p class="art-author__name">{{ author_name | escape }}</p>
+      </div>
+      {%- if section.settings.author_bio != blank -%}
+        <p class="art-author__bio">{{ section.settings.author_bio | escape | newline_to_br }}</p>
+      {%- endif -%}
+      <ul class="art-author__dates">
+        <li>{{ 'bz.article.published_on' | t }} <time datetime="{{ published_day }}">{% render 'bz-article-date', at: article.published_at %}</time></li>
+        {%- unless same_day -%}
+          <li>{{ 'bz.article.updated_on' | t }} <time datetime="{{ updated_day }}">{% render 'bz-article-date', at: article.updated_at %}</time></li>
+        {%- endunless -%}
+      </ul>
+      <a class="art-btn" href="{{ author_url }}" rel="author">{{ 'bz.article.about' | t }}{% render 'bz-icon', name: 'arrow_forward', icon_class: 'art-ico' %}</a>
+    </div>
+  </section>
+
+  {%- if source_count > 0 -%}
+    <section class="art-block art-src art-block--h4" aria-labelledby="art-sources">
+      <h2 id="art-sources">{{ 'bz.article.sources' | t }}</h2>
+      <ul>
+        {%- assign shown_sources = 0 -%}
+        {%- for fonte in source_items -%}
+          {%- if fonte.titolo == blank or fonte.url == blank -%}{%- continue -%}{%- endif -%}
+          {%- if shown_sources >= 3 -%}{%- break -%}{%- endif -%}
+          {%- assign shown_sources = shown_sources | plus: 1 -%}
+          {%- assign source_host = fonte.url | split: '//' | last | split: '/' | first | remove: 'www.' -%}
+          <li>
+            <a href="{{ fonte.url | escape }}" rel="noopener noreferrer" target="_blank">
+              <span>{{ fonte.titolo | escape }}<small>{{ source_host | escape }}</small></span>
+              {% render 'bz-icon', name: 'arrow_up_right', icon_class: 'art-ico' %}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </section>
+  {%- endif -%}
+
+  {%- if related_count > 0 -%}
+    <section class="art-block" aria-labelledby="art-related">
+      <h2 id="art-related">{{ 'bz.article.related_title_html' | t }}</h2>
+      <ul class="art-row art-row--news{% if related_count == 1 %} is-single{% endif %}">
+        {%- assign shown_related = 0 -%}
+        {%- for related in related_items -%}
+          {%- if related == blank or related.id == article.id -%}{%- continue -%}{%- endif -%}
+          {%- if shown_related >= 2 -%}{%- break -%}{%- endif -%}
+          {%- assign shown_related = shown_related | plus: 1 -%}
+          {%- assign related_minutes = 1 -%}
+          {%- if related.content != blank -%}
+            {%- assign related_words = related.content | strip_html | split: ' ' | size -%}
+            {%- assign related_minutes = related_words | plus: 199 | divided_by: 200 -%}
+            {%- if related_minutes < 1 -%}{%- assign related_minutes = 1 -%}{%- endif -%}
+          {%- endif -%}
+          {%- assign related_alt = related.title -%}
+          {%- if related.image.alt != blank -%}{%- assign related_alt = related.image.alt | strip -%}{%- endif -%}
+          <li>
+            <article class="bz-card art-card art-news">
+              <div class="art-news__media">
+                {%- if related.image -%}
+                  {{ related.image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '400, 600, 800', sizes: '(min-width: 768px) 320px, 80vw', alt: related_alt, width: 800, height: 450 }}
+                {%- endif -%}
+              </div>
+              <div class="art-news__body">
+                {%- if related.tags.first != blank -%}
+                  <p class="art-kicker">{{ related.tags.first | escape }}</p>
+                {%- endif -%}
+                <h3 class="art-news__title"><a href="{{ related.url }}">{{ related.title | escape }}</a></h3>
+                <p class="art-news__meta">{{ 'bz.article.minutes' | t: count: related_minutes }}</p>
+              </div>
+            </article>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </section>
+  {%- endif -%}
+
+  <div class="art-share">
+    {%- if article.tags.size > 0 -%}
+      <ul class="art-tags" aria-label="{{ 'bz.article.topics' | t | escape }}">
+        {%- for tag in article.tags -%}
+          <li><a class="art-chip" href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag | escape }}</a></li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+    <div class="art-share__row">
+      <p class="art-share__lbl">{{ 'bz.article.share' | t }}</p>
+      <a class="art-round" href="https://wa.me/?text={{ article.title | append: ' ' | append: share_url | url_encode }}" aria-label="{{ 'bz.article.share_whatsapp' | t | escape }}">
+        {% render 'bz-icon', name: 'whatsapp', icon_class: 'art-ico' %}
+      </a>
+      <a class="art-round" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}" aria-label="{{ 'bz.article.share_facebook' | t | escape }}">
+        {% render 'bz-icon', name: 'facebook', icon_class: 'art-ico' %}
+      </a>
+      <button class="art-round art-copy" type="button" aria-live="polite" aria-label="{{ 'bz.article.copy_link' | t | escape }}" data-art-copy="{{ share_url | escape }}" data-art-label="{{ 'bz.article.copy_link' | t | escape }}" data-art-copied="{{ 'bz.article.copied' | t | escape }}">
+        <span class="art-copy__icon art-copy__icon--link">{% render 'bz-icon', name: 'link', icon_class: 'art-ico' %}</span>
+        <span class="art-copy__icon art-copy__icon--check">{% render 'bz-icon', name: 'check', icon_class: 'art-ico' %}</span>
+      </button>
+    </div>
+  </div>
+</article>
+
+{%- capture published_iso -%}{% render 'bz-article-iso', at: article.published_at %}{%- endcapture -%}
+{%- capture modified_iso -%}{% render 'bz-article-iso', at: article.updated_at %}{%- endcapture -%}
+{%- liquid
+  assign logo_url = 'simbolo-negozio.png' | asset_url
+  unless logo_url contains 'http'
+    assign logo_url = logo_url | prepend: 'https:'
+  endunless
+  if author_url contains '://'
+    assign author_abs = author_url
+  else
+    assign author_abs = shop.url | append: author_url
+  endif
+  if article.image
+    assign image_16 = article.image | image_url: width: 1200, height: 675, crop: 'center'
+    assign image_43 = article.image | image_url: width: 1200, height: 900, crop: 'center'
+    assign image_11 = article.image | image_url: width: 1200, height: 1200, crop: 'center'
+    unless image_16 contains 'http'
+      assign image_16 = image_16 | prepend: 'https:'
+      assign image_43 = image_43 | prepend: 'https:'
+      assign image_11 = image_11 | prepend: 'https:'
+    endunless
+  endif
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BlogPosting",
+      "headline": {{ article.title | json }},
+      {%- if seo_description != blank -%}
+      "description": {{ seo_description | json }},
+      {%- endif -%}
+      {%- if article.image -%}
+      "image": [
+        {{ image_16 | json }},
+        {{ image_43 | json }},
+        {{ image_11 | json }}
+      ],
+      {%- endif -%}
+      "datePublished": {{ published_iso | strip | json }},
+      "dateModified": {{ modified_iso | strip | json }},
+      "author": {
+        "@type": "Person",
+        "name": {{ author_name | json }},
+        "url": {{ author_abs | json }}
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": {{ shop.name | json }},
+        "logo": {
+          "@type": "ImageObject",
+          "url": {{ logo_url | json }}
+        }
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": {{ share_url | json }}
+      },
+      "inLanguage": "it-IT"
+      {%- if mentions != blank -%}
+      ,"mentions": [{{ mentions | strip }}]
+      {%- endif -%}
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": {{ 'bz.article.home' | t | json }}, "item": {{ shop.url | json }} },
+        { "@type": "ListItem", "position": 2, "name": {{ blog.title | json }}, "item": {{ shop.url | append: blog.url | json }} },
+        { "@type": "ListItem", "position": 3, "name": {{ article.title | json }}, "item": {{ share_url | json }} }
+      ]
+    }
+    {%- if has_faq -%}
+    ,{
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- assign faq_json_count = 0 -%}
+        {%- for faq in faq_items -%}
+          {%- assign faq_q = faq.domanda | strip_html | strip -%}
+          {%- assign faq_a = faq.risposta | strip_html | strip -%}
+          {%- if faq_q == blank or faq_a == blank -%}{%- continue -%}{%- endif -%}
+          {%- if faq_json_count >= 8 -%}{%- break -%}{%- endif -%}
+          {%- if faq_json_count > 0 -%},{%- endif -%}
+          {%- assign faq_json_count = faq_json_count | plus: 1 -%}
+          {
+            "@type": "Question",
+            "name": {{ faq_q | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ faq_a | json }} }
+          }
+        {%- endfor -%}
+      ]
+    }
+    {%- endif -%}
+  ]
+}
+</script>
+
+{% javascript %}
+(function () {
+  if (window.__bzArticleCopy) return;
+  window.__bzArticleCopy = true;
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-art-copy]');
+    if (!button) return;
+    var url = button.getAttribute('data-art-copy');
+    var done = button.getAttribute('data-art-copied');
+    var label = button.getAttribute('data-art-label');
+    var finish = function () {
+      button.classList.add('is-copied');
+      button.setAttribute('aria-label', done);
+      window.setTimeout(function () {
+        button.classList.remove('is-copied');
+        button.setAttribute('aria-label', label);
+      }, 2000);
+    };
+    var fallbackCopy = function () {
+      var field = document.createElement('textarea');
+      field.value = url;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.top = '0';
+      field.style.left = '0';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.focus();
+      field.select();
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (error) { copied = false; }
+      if (!copied) {
+        field.style.left = '8px';
+        field.style.bottom = '8px';
+        field.style.top = 'auto';
+        field.style.opacity = '1';
+        field.style.zIndex = '80';
+        field.style.width = 'min(90vw, 420px)';
+        field.select();
+        window.setTimeout(function () { field.remove(); }, 2000);
+        return true;
+      }
+      field.remove();
+      return true;
+    };
+    var copied = function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(finish).catch(function () {
+          if (fallbackCopy()) finish();
+        });
+        return;
+      }
+      if (fallbackCopy()) finish();
+    };
+    copied();
+  });
+})();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Articolo",
+  "tag": "div",
+  "class": "bz-article-section",
+  "enabled_on": { "templates": ["article"] },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "I prodotti e la collezione si scelgono sull'articolo, non qui. Nel testo, un paragrafo [[bz-card]] inserisce la card compatta e [[bz-prodotti]] il riquadro. Senza segnalino, il riquadro sta in fondo al corpo."
+    },
+    {
+      "type": "image_picker",
+      "id": "author_photo",
+      "label": "Foto autrice"
+    },
+    {
+      "type": "text",
+      "id": "author_name",
+      "label": "Nome autrice",
+      "default": "Simona"
+    },
+    {
+      "type": "textarea",
+      "id": "author_bio",
+      "label": "Bio autrice",
+      "default": "Simona sceglie le pietre e i prodotti che trovi sul sito. Per più di trent’anni ha fatto massaggi e Reiki, e oggi dà consigli su Dosha e chakra a chi vuole conoscerli."
+    },
+    {
+      "type": "url",
+      "id": "author_page",
+      "label": "Pagina autrice"
+    },
+    {
+      "type": "textarea",
+      "id": "disclaimer",
+      "label": "Disclaimer",
+      "default": "Quello che trovi qui sulle pietre viene dalla tradizione e non sostituisce le cure mediche. Se hai un problema di salute, parlane con il tuo medico."
+    }
+  ]
+}
+{% endschema %}

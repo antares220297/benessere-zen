@@ -1,0 +1,20 @@
+{%- liquid
+  assign group_id = 'qty.group_main'
+  assign minus_id = 'qty.minus_main'
+  assign plus_id = 'qty.plus_main'
+  if kind == 'pair'
+    assign group_id = 'qty.group_pair'
+    assign minus_id = 'qty.minus_pair'
+    assign plus_id = 'qty.plus_pair'
+  endif
+-%}
+<div class="bb-qty" role="group" aria-label="{% render 'bz-product-texts', id: group_id, nome: name %}">
+  <button type="button" class="bb-qty__b" {% if kind == 'pair' %}data-pstep="-1"{% else %}data-step="-1"{% endif %} aria-label="{% render 'bz-product-texts', id: minus_id, nome: name %}" aria-disabled="true">{% render 'bb-icon', name: 'remove' %}</button>
+  {%- case kind -%}
+    {%- when 'main' -%}
+      <input class="bb-qty__n" type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric" aria-label="{% render 'bz-product-texts', id: group_id %}" data-main-qty>
+    {%- when 'pair' -%}
+      <output class="bb-qty__n" aria-live="polite"><span data-pair-qty aria-hidden="true">0</span><span class="bb-sr" data-pair-pieces>{% render 'bz-product-texts', id: 'qty.piece_many', n: 0 %}</span></output>
+  {%- endcase -%}
+  <button type="button" class="bb-qty__b" {% if kind == 'pair' %}data-pstep="1"{% else %}data-step="1"{% endif %} aria-label="{% render 'bz-product-texts', id: plus_id, nome: name %}"{% if available == false %} disabled aria-disabled="true"{% endif %}>{% render 'bb-icon', name: 'add' %}</button>
+</div>

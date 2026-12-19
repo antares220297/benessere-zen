@@ -1,0 +1,185 @@
+.ps{position:fixed;inset:0;z-index:2000;width:auto;max-width:none;height:100dvh;margin:0}
+.ps[hidden]{display:none}
+.ps-scrim{position:absolute;inset:0;background:rgba(14,13,12,.72);opacity:0}
+.ps.is-open .ps-scrim{opacity:1}
+.ps-panel{
+  position:relative;
+  z-index:1;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  max-width:none;
+  height:100dvh;
+  background:#141312;
+  color:#cdc4b4;
+  opacity:0;
+  transform:scale(.97);
+}
+.ps.is-open .ps-panel{opacity:1;transform:none}
+.ps-scrim{transition:opacity var(--bz-dur-ui) var(--bz-ease-standard)}
+.ps-panel{transition:opacity var(--bz-dur-hover) var(--bz-ease-exit),transform var(--bz-dur-hover) var(--bz-ease-exit)}
+.ps.is-open .ps-panel{transition:opacity var(--bz-dur-ui) var(--bz-ease-enter),transform var(--bz-dur-ui) var(--bz-ease-enter)}
+@media (prefers-reduced-motion:reduce){
+  .ps-scrim,.ps-panel{transition:none}
+  .ps-sk i{animation:none;opacity:.6}
+}
+html.ps-lock{overflow:hidden}
+.ps-bar{display:flex;align-items:center;gap:4px;width:100%;box-sizing:border-box;padding:12px 12px 12px 20px}
+.ps-form{flex:1 1 auto;min-width:0;width:auto}
+.ps-field{position:relative;display:block}
+.ps-field .bz-vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.ps-lens{position:absolute;left:16px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:#cdc4b4}
+.ps-field input{
+  width:100%;
+  height:48px;
+  margin:0;
+  padding:0 16px 0 44px;
+  border:1px solid rgba(238,231,219,.24);
+  border-radius:999px;
+  background:#1c1b19;
+  color:#eee7db;
+  font:400 16px/1.2 Figtree,"Figtree Fallback",system-ui,sans-serif;
+  appearance:none;
+}
+.ps-field input:focus{outline:none;border-color:#c9a96e}
+.ps-field input::-webkit-search-decoration,.ps-field input::-webkit-search-cancel-button{appearance:none}
+.ps-close{
+  flex:none;
+  width:44px;
+  height:44px;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#eee7db;
+  display:grid;
+  place-items:center;
+}
+.ps-close svg{width:24px;height:24px}
+.ps-idle,.ps-error,.ps-skel,.ps-none,.ps-list{width:100%;max-width:none;align-self:stretch}
+.ps-msg{margin:8px 20px 0;font:400 16px/1.45 Figtree,"Figtree Fallback",system-ui,sans-serif;color:#cdc4b4}
+.ps-none .ps-msg b{display:block;margin-bottom:6px;font-weight:500;color:#eee7db}
+.ps-none .ps-msg em{font-family:Baskervville,"Baskervville Fallback",Georgia,serif;font-style:italic;font-weight:400;color:#c9a96e}
+.ps-list{min-height:0;display:flex;flex-direction:column;align-items:stretch}
+.ps-scroll{flex:1;min-height:0;width:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:8px 20px 12px}
+.ps-label{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  margin:14px 0 6px;
+  font:600 12px/1 Figtree,"Figtree Fallback",system-ui,sans-serif;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#c9a96e;
+}
+.ps-label span{font-weight:400;letter-spacing:0;text-transform:none;color:#958d7f}
+.ps-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:64px;
+  margin:0;
+  padding:8px 0;
+  border-radius:14px;
+  color:inherit;
+  text-decoration:none;
+}
+.ps-row img,.ps-photo{width:48px;height:48px;flex:none;border-radius:10px;object-fit:cover;background:#1c1b19}
+.ps-name{
+  flex:1;
+  min-width:0;
+  font:500 15px/1.3 Figtree,"Figtree Fallback",system-ui,sans-serif;
+  color:#cdc4b4;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.ps-name mark{background:none;color:#eee7db;font-weight:600}
+.ps-price{flex:none;font:400 17px/1 Baskervville,"Baskervville Fallback",Georgia,serif;color:#eee7db;white-space:nowrap}
+.ps-sold{flex:none;font:400 13px/1 Figtree,"Figtree Fallback",system-ui,sans-serif;color:#958d7f}
+.ps-row.is-sold img,.ps-row.is-sold .ps-name{opacity:.55}
+.ps-row[aria-selected="true"]{background:#201e1b;outline:2px solid #e3cb95}
+.ps-foot{flex:none;align-self:stretch;width:100%;box-sizing:border-box;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(238,231,219,.11)}
+.ps-all{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  max-width:none;
+  box-sizing:border-box;
+  height:48px;
+  border-radius:999px;
+  background:#c9a96e;
+  color:#17140f;
+  font:600 15px/1 Figtree,"Figtree Fallback",system-ui,sans-serif;
+  text-decoration:none;
+}
+.ps-all svg,.ps-all-icon{width:20px;height:20px}
+.ps-all[aria-selected="true"]{outline:2px solid #e3cb95;outline-offset:2px}
+.ps-cats{display:flex;flex-wrap:wrap;gap:8px;margin:16px 20px 0}
+.ps-cats a{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  height:40px;
+  padding:0 16px;
+  border:1px solid rgba(238,231,219,.24);
+  border-radius:999px;
+  color:#cdc4b4;
+  font:500 14px/1 Figtree,"Figtree Fallback",system-ui,sans-serif;
+  text-decoration:none;
+}
+.ps-cats a::before{content:"";position:absolute;inset:-2px 0}
+.ps-sk{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 10px}
+.ps-sk i{width:48px;height:48px;border-radius:10px;background:#2a2826;animation:ps-pulse 1.2s ease-in-out infinite}
+.ps-sk span,.ps-sk em{display:block;height:12px;border-radius:6px;background:#2a2826;animation:ps-pulse 1.2s ease-in-out infinite}
+.ps-sk span{flex:1}
+.ps-sk em{width:52px}
+.ps-list.is-dim{opacity:.6}
+@keyframes ps-pulse{50%{opacity:.4}}
+.ps-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ps :focus-visible{outline:2px solid #c9a96e;outline-offset:3px}
+@media (max-width:1023px){
+  .ps,.ps-panel{width:100%;max-width:none;margin:0}
+  .ps-scrim{display:none}
+}
+@media (min-width:1024px){
+  .ps-panel{
+    height:100dvh;
+    max-height:100dvh;
+    overflow:hidden;
+    box-shadow:none;
+  }
+  .ps-bar{padding:28px 0 8px 0}
+  .ps-form{width:min(720px,calc(100% - 120px));margin-inline:auto}
+  .ps-close{position:absolute;top:24px;right:40px;margin:0}
+  .ps-groups{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:40px;max-width:1200px;margin:0 auto;padding:8px 40px 20px}
+  .ps-groups[data-n="1"]{max-width:560px}
+  .ps-scroll{padding:0}
+  .ps-foot{border-top:0;padding:0 40px 28px;max-width:1200px;margin:0 auto;width:100%}
+  .ps-all{width:auto;min-width:300px;justify-content:center}
+  /* Content column. The panel background stays full width. */
+  .ps-bar,
+  #ps-list,
+  .ps-idle,
+  .ps-error,
+  .ps-skel,
+  .ps-none{
+    width:min(760px,calc(100% - 56px));
+    max-width:760px;
+    margin-left:auto;
+    margin-right:auto;
+    box-sizing:border-box;
+  }
+  #ps-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .ps-bar{padding:28px 0 12px}
+  .ps-form{flex:1 1 auto;width:auto;min-width:0;max-width:none;margin:0}
+  .ps-close{position:static;top:auto;right:auto}
+  #ps-groups.ps-scroll{flex:1 1 auto;min-height:0;padding:8px 0 12px;overflow-x:hidden;overflow-y:auto}
+  .ps-foot{width:100%;max-width:none;margin:0;padding:12px 0 28px}
+  .ps-all{width:100%;min-width:0;max-width:none}
+  .ps-msg,.ps-cats{margin-left:0;margin-right:0}
+}
