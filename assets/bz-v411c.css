@@ -244,6 +244,22 @@ html .bz-scope.plp .plp-guide h2:first-child{margin-top:0}
 html .bz-scope.plp section.plp-controls{display:flex;flex-direction:row;align-items:center;padding:0 0 12px;border-bottom:1px solid var(--line)}
 html .bz-scope.plp section.plp-controls>.toolbar{display:flex;flex:1 1 auto;min-width:0;align-items:center;justify-content:space-between;gap:12px}
 html .bz-scope.plp .toolbar .tool-btn{display:inline-flex;flex:none;align-items:center;gap:8px;min-height:0;height:40px;padding:0 18px;border:1px solid var(--gold);border-radius:999px;font-size:14px;color:var(--ivory);background:transparent;white-space:nowrap}
+/* Badge contatore filtri attivi (60-30-10 + tabular-nums, fondamenta §5) */
+.plp .toolbar .tool-btn__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--bz-r-pill);
+  background: rgba(201, 169, 110, .18);
+  border: 1px solid rgba(201, 169, 110, .55);
+  color: var(--bz-text);
+  font: 600 var(--bz-fs-xs)/1 var(--bz-font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.plp .toolbar .tool-btn__badge[hidden] { display: none; }
 .plp .tool-btn .ico-tune,
 .plp .filters-top .icon-btn > svg,
 .plp .filters-top .icon-btn > .ico-close {
@@ -312,7 +328,27 @@ body.locked{overflow:hidden}
 .plp dialog.filters::backdrop{background:rgba(8,7,6,.62)}
 .plp .filter-price{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:center;gap:var(--bz-sp-8);margin-block-end:var(--bz-sp-8)}
 .plp .filter-price input{width:100%;min-width:0}
-.plp .filter-option{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:var(--bz-sp-12);min-height:var(--bz-control-h);cursor:pointer}
+/* Righe opzioni drawer: 44px (--bz-control-h) e contatori a destra in tabular-nums (libreria.md §7) */
+.plp .filter-option {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--bz-sp-12);
+  min-height: var(--bz-control-h);
+  padding: var(--bz-sp-4) 0;
+  cursor: pointer;
+}
+.plp .filter-option__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bz-sp-12);
+  min-width: 0;
+}
+.plp .filter-option__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .plp .filter-option input[type=checkbox] {
   position: static;
   -webkit-appearance: none;
@@ -341,9 +377,16 @@ body.locked{overflow:hidden}
   outline-offset: 3px;
 }
 .plp .filter-option input[type=checkbox]:disabled { opacity: 0.5; }
-.plp .filter-option small{color:var(--bz-text-3)}
+.plp .filter-option small,
+.plp .filter-option__count,
+.plp .filter-group-option small {
+  flex: none;
+  color: var(--bz-text-3);
+  font-size: var(--bz-fs-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
 .plp .filter-group-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;height:auto;min-height:var(--bz-control-h);padding:8px 10px;border-radius:4px;text-align:start;color:inherit;white-space:normal;overflow-wrap:anywhere}
-.plp .filter-group-option small{color:var(--bz-text-3)}
 .plp .filter-group-option:hover,.plp .filter-group-option[aria-pressed=true]{background:var(--card2)}
 .plp .filter-group-option[aria-pressed=true]{color:var(--ivory);box-shadow:inset 2px 0 var(--gold)}
 .plp .filter-option:has(input:disabled){color:var(--bz-text-3);cursor:default}
@@ -2604,6 +2647,7 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
 /* Rail orizzontale 1 riga su pattern .bz-formats (fondamenta §2, §6, §7) */
 .plp .plp-head--has-subnav { padding-bottom: var(--bz-sp-12); }
 .plp .plp-head.plp-head--no-copy.plp-head--has-subnav { padding-bottom: var(--bz-sp-12); }
+/* Fade destro condizionale: visibile SOLO con .has-fade (fondamenta §7 — zero decorazioni superflue) */
 .bz-ayur-rail--pills,
 .bz-subnav {
   margin: 0 calc(var(--bz-margin) * -1) var(--bz-sp-12);
@@ -2612,6 +2656,11 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
   overflow-y: hidden;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: none;
+          mask-image: none;
+}
+.bz-ayur-rail--pills.has-fade,
+.bz-subnav.has-fade {
   -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent 100%);
           mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent 100%);
 }
@@ -2626,43 +2675,119 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
   width: max-content;
   padding-right: var(--bz-sp-24);
 }
+.bz-ayur-rail--pills:not(.is-scrollable) .bz-ayur-rail__track,
+.bz-subnav:not(.is-scrollable) .bz-ayur-rail__track {
+  padding-right: 0;
+}
+
+/* Pillola base: <a> e <button> identici, 36px visivi + hit-area 44px (--bz-control-h, Fitts / fondamenta §6) */
 .bz-ayur-rail--pills a,
-.bz-subnav a {
+.bz-ayur-rail--pills button,
+.bz-subnav a,
+.bz-subnav button,
+.plp .bz-subnav .filter-group-option {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: var(--bz-sp-8);
+  width: auto;
   height: 36px;
+  min-height: 36px;
   padding: 0 var(--bz-sp-16);
   border-radius: var(--bz-r-pill);
   border: 1px solid var(--bz-line);
-  background: rgba(32, 30, 27, .55);
+  background: rgba(32, 30, 27, .55); /* --bz-surface 55% */
   color: var(--bz-text-2);
   font: 500 var(--bz-fs-sm)/1 var(--bz-font-sans);
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
   transition: border-color var(--bz-dur-hover) var(--bz-ease-standard),
               color var(--bz-dur-hover) var(--bz-ease-standard),
-              background-color var(--bz-dur-hover) var(--bz-ease-standard);
+              background-color var(--bz-dur-hover) var(--bz-ease-standard),
+              transform var(--bz-dur-press) var(--bz-ease-standard);
 }
 .bz-ayur-rail--pills a::before,
-.bz-subnav a::before {
+.bz-ayur-rail--pills button::before,
+.bz-subnav a::before,
+.bz-subnav button::before {
   content: "";
   position: absolute;
-  inset: -4px 0; /* hit-area 36 + 8 = 44px (--bz-control-h) */
+  inset: -4px 0; /* 36px + 8px = 44px (--bz-control-h) */
+}
+.bz-ayur-rail--pills a:active,
+.bz-ayur-rail--pills button:active,
+.bz-subnav a:active,
+.bz-subnav button:active {
+  transform: scale(0.97); /* press feedback approvato (libreria.md §4-§5, --bz-dur-press: 100ms) */
 }
 .bz-ayur-rail--pills a:hover,
 .bz-ayur-rail--pills a:focus-visible,
+.bz-ayur-rail--pills button:hover,
+.bz-ayur-rail--pills button:focus-visible,
 .bz-subnav a:hover,
-.bz-subnav a:focus-visible {
+.bz-subnav a:focus-visible,
+.bz-subnav button:hover,
+.bz-subnav button:focus-visible,
+.plp .bz-subnav .filter-group-option:hover,
+.plp .bz-subnav .filter-group-option:focus-visible {
   border-color: var(--bz-gold);
   color: var(--bz-text);
   background: var(--bz-surface);
 }
 .bz-ayur-rail--pills a:focus-visible,
-.bz-subnav a:focus-visible {
+.bz-ayur-rail--pills button:focus-visible,
+.bz-subnav a:focus-visible,
+.bz-subnav button:focus-visible {
   outline: var(--bz-focus-width) solid var(--bz-focus-color);
   outline-offset: var(--bz-focus-offset);
 }
+
+/* Stato attivo 60-30-10: MAI oro pieno (riservato ai '+' delle card).
+   Tint 14% + bordo 1.5px --bz-gold (8.29:1 non-testuale) + testo --bz-text (12.2:1 AAA) + pallino oro 6px
+   (fondamenta §1, §5; libreria.md: 60-30-10, Signal Color, Von Restorff §7) */
+.bz-ayur-rail--pills a.is-active,
+.bz-ayur-rail--pills a[aria-current="page"],
+.bz-ayur-rail--pills a[aria-current="true"],
+.bz-ayur-rail--pills button.is-active,
+.bz-ayur-rail--pills button[aria-pressed="true"],
+.bz-subnav a.is-active,
+.bz-subnav a[aria-current="page"],
+.bz-subnav a[aria-current="true"],
+.bz-subnav button.is-active,
+.bz-subnav button[aria-pressed="true"],
+.plp .bz-subnav .filter-group-option[aria-pressed="true"] {
+  background: rgba(201, 169, 110, .14);
+  border: 1.5px solid var(--bz-gold);
+  color: var(--bz-text);
+  font-weight: 600;
+  box-shadow: none;
+}
+.bz-ayur-rail--pills a.is-active::after,
+.bz-ayur-rail--pills a[aria-current="page"]::after,
+.bz-ayur-rail--pills a[aria-current="true"]::after,
+.bz-ayur-rail--pills button.is-active::after,
+.bz-ayur-rail--pills button[aria-pressed="true"]::after,
+.bz-subnav a.is-active::after,
+.bz-subnav a[aria-current="page"]::after,
+.bz-subnav a[aria-current="true"]::after,
+.bz-subnav button.is-active::after,
+.bz-subnav button[aria-pressed="true"]::after {
+  content: "";
+  order: -1; /* pallino a sinistra, lasciando ::before libero per la hit-area 44px */
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--bz-r-round);
+  background: var(--bz-gold);
+}
+
+/* Nessun contatore dentro le pillole del rail (fondamenta §7, libreria.md) */
+.bz-subnav small,
+.bz-ayur-rail--pills small { display: none; }
+
 @media (min-width: 1024px) {
   .plp .plp-head--has-subnav { padding-bottom: var(--bz-sp-16); }
   .plp .plp-head.plp-head--no-copy.plp-head--has-subnav { padding-bottom: var(--bz-sp-16); }
@@ -2684,5 +2809,7 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
 }
 @media (prefers-reduced-motion: reduce) {
   .bz-ayur-rail--pills a,
-  .bz-subnav a { transition: none; }
+  .bz-ayur-rail--pills button,
+  .bz-subnav a,
+  .bz-subnav button { transition: none; transform: none; }
 }

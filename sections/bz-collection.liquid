@@ -47,11 +47,6 @@
     assign is_no_copy = true
   endif
   assign shown_description = collection.description
-  assign subnav_handles = '|ayurveda|gioielli-con-pietre|pietre-burattate|incensi-e-brucia-incensi|cosmetica|cosmesi-corpo|cura-della-persona|essenze-e-brucia-essenze|all|'
-  assign has_subnav = false
-  if subnav_handles contains department_key
-    assign has_subnav = true
-  endif
   assign stone_jewelry_handles = '|pietre-burattate|pietre-grezze|promo|pendoli|gioielli-con-pietre|bracciali|ciondoli|collane-e-braccialetti|mala-tibetani|gemese|ambra-baltica|cosa-desideri|come-ti-senti|all|'
   assign show_stone_filters = false
   if stone_jewelry_handles contains department_key
@@ -135,6 +130,86 @@
   {%- endif -%}
 {%- endpaginate -%}
 {%- endunless -%}
+{%- liquid
+  assign nav_subnav_handles = '|ayurveda|gioielli-con-pietre|pietre-burattate|incensi-e-brucia-incensi|cosmetica|cosmesi-corpo|cura-della-persona|essenze-e-brucia-essenze|all|cosa-desideri|come-ti-senti|'
+  assign intent_rail_handles = '|bracciali|ciondoli|'
+  assign group_rail_handles = '|candele-e-brucia-candele|promo|ultimi-pezzi|pezzi-set-sconto|'
+  assign subnav_mode = ''
+  if nav_subnav_handles contains department_key
+    assign subnav_mode = 'nav'
+  elsif intent_rail_handles contains department_key
+    assign subnav_mode = 'intent'
+  elsif grouped
+    if group_rail_handles contains department_key or collection.handle contains 'desiderio-' or collection.handle contains 'senti-' or collection.handle contains 'intenzione-'
+      assign subnav_mode = 'group'
+    endif
+  endif
+  assign has_subnav = false
+  if subnav_mode != blank
+    assign has_subnav = true
+  endif
+  assign availability_filter = nil
+  assign price_filter = nil
+  assign type_filter = nil
+  assign stone_filter = nil
+  assign intent_filter = nil
+  for filter in collection.filters
+    assign label_down = filter.label | downcase | strip
+    if filter.param_name == 'filter.v.availability' or label_down == 'disponibilità'
+      assign availability_filter = filter
+    elsif filter.type == 'price_range'
+      assign price_filter = filter
+    elsif filter.param_name == 'filter.p.product_type'
+      assign type_filter = filter
+    elsif filter.param_name == 'filter.p.m.custom.pietre'
+      assign stone_filter = filter
+    elsif stone_filter == nil and filter.param_name == 'filter.p.m.custom.pietra'
+      assign stone_filter = filter
+    elsif stone_filter == nil and label_down == 'pietra'
+      assign stone_filter = filter
+    elsif stone_filter == nil and label_down == 'pietre'
+      assign stone_filter = filter
+    elsif filter.param_name contains 'intenzion' or label_down == 'intenzione'
+      assign intent_filter = filter
+    endif
+  endfor
+  assign type_value_count = 0
+  if type_filter
+    for value in type_filter.values
+      if value.count > 0
+        assign type_value_count = type_value_count | plus: 1
+      endif
+    endfor
+  endif
+  assign stone_value_count = 0
+  if stone_filter
+    for value in stone_filter.values
+      if value.count > 0
+        assign stone_value_count = stone_value_count | plus: 1
+      endif
+    endfor
+  endif
+  assign intent_value_count = 0
+  if intent_filter
+    for value in intent_filter.values
+      if value.count > 0
+        assign intent_value_count = intent_value_count | plus: 1
+      endif
+    endfor
+  endif
+  assign active_filter_count = 0
+  for filter in collection.filters
+    assign active_filter_count = active_filter_count | plus: filter.active_values.size
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_filter_count = active_filter_count | plus: 1
+      endif
+    endif
+  endfor
+  if subnav_mode == 'intent' and intent_filter == nil and current_tags.size > 0
+    assign active_filter_count = active_filter_count | plus: current_tags.size
+  endif
+-%}
 {%- if grouped or hub -%}<div class="bz-grouped-plp"{% if grouped %} data-bz-grouped-plp{% endif %}>{%- endif -%}
 {%- liquid
   assign show_top_desc = false
@@ -226,12 +301,23 @@
     {%- if grouped -%}
       <input type="hidden" name="tipo" disabled>
     {%- endif -%}
-    {% render 'bz-collection-subnav', collection: collection %}
+    {%- if has_subnav -%}
+      {% render 'bz-collection-subnav',
+        collection: collection,
+        mode: subnav_mode,
+        grouped: grouped,
+        group_chips_html: group_output[2],
+        visible_total: visible_total,
+        intent_filter: intent_filter,
+        current_tags: current_tags
+      %}
+    {%- endif -%}
     <section class="plp-controls" aria-label="Filtra e ordina">
       <div class="toolbar">
         <button class="tool-btn" type="button" data-filters-open aria-haspopup="dialog" aria-controls="filters-{{ section.id }}" aria-expanded="false">
           <span class="ico ico-tune" aria-hidden="true"></span>
           <span data-filters-label>Filtri</span>
+          <span class="tool-btn__badge" data-filters-badge data-base-filter-count="{{ active_filter_count }}"{% if active_filter_count == 0 %} hidden{% endif %}>{{ active_filter_count }}</span>
         </button>
         <label class="sort">
           <span aria-hidden="true">Ordina: <span class="sort-value">{{ collection.sort_options | where: 'value', sort_by | map: 'name' | first | escape }}</span></span>
@@ -258,59 +344,18 @@
     <dialog class="filters" id="filters-{{ section.id }}" aria-labelledby="filters-title-{{ section.id }}">
       <div class="filters-top"><h2 id="filters-title-{{ section.id }}">Filtri</h2><button class="icon-btn" type="button" data-filters-close aria-label="Chiudi filtri">{% render 'bz-icon', name: 'close' %}</button></div>
       <div class="filters-body">
-      {%- liquid
-        assign availability_filter = nil
-        assign price_filter = nil
-        assign type_filter = nil
-        assign stone_filter = nil
-        assign intent_filter = nil
-        for filter in collection.filters
-          assign label_down = filter.label | downcase | strip
-          if filter.param_name == 'filter.v.availability' or label_down == 'disponibilità'
-            assign availability_filter = filter
-          elsif filter.type == 'price_range'
-            assign price_filter = filter
-          elsif filter.param_name == 'filter.p.product_type'
-            assign type_filter = filter
-          elsif filter.param_name == 'filter.p.m.custom.pietra' or label_down == 'pietra'
-            assign stone_filter = filter
-          elsif filter.param_name contains 'intenzion' or label_down == 'intenzione'
-            assign intent_filter = filter
-          endif
-        endfor
-        assign type_value_count = 0
-        if type_filter
-          for value in type_filter.values
-            if value.count > 0
-              assign type_value_count = type_value_count | plus: 1
-            endif
-          endfor
-        endif
-        assign stone_value_count = 0
-        if stone_filter
-          for value in stone_filter.values
-            if value.count > 0
-              assign stone_value_count = stone_value_count | plus: 1
-            endif
-          endfor
-        endif
-        assign intent_value_count = 0
-        if intent_filter
-          for value in intent_filter.values
-            if value.count > 0
-              assign intent_value_count = intent_value_count | plus: 1
-            endif
-          endfor
-        endif
-      -%}
       {%- if availability_filter -%}
         <fieldset class="fgroup">
           <legend>{{ availability_filter.label | escape }}</legend>
           <div class="filter-options">
           {%- for value in availability_filter.values -%}
-            <label class="filter-option">
-              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
-              <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
+            {%- if value.count == 0 and value.active == false -%}{%- continue -%}{%- endif -%}
+            <label class="filter-option" data-count="{{ value.count }}" data-label="{{ value.label | escape }}">
+              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %}>
+              <span class="filter-option__row">
+                <span class="filter-option__label">{{ value.label | escape }}</span>
+                <small class="filter-option__count">{{ value.count }}</small>
+              </span>
             </label>
           {%- endfor -%}
           </div>
@@ -338,11 +383,15 @@
       {%- elsif type_filter and type_value_count >= 2 -%}
         <fieldset class="fgroup">
           <legend>Tipologia</legend>
-          <div class="filter-options">
+          <div class="filter-options" data-sort-by-count>
           {%- for value in type_filter.values -%}
-            <label class="filter-option">
-              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
-              <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
+            {%- if value.count == 0 and value.active == false -%}{%- continue -%}{%- endif -%}
+            <label class="filter-option" data-count="{{ value.count }}" data-label="{{ value.label | escape }}">
+              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %}>
+              <span class="filter-option__row">
+                <span class="filter-option__label">{{ value.label | escape }}</span>
+                <small class="filter-option__count">{{ value.count }}</small>
+              </span>
             </label>
           {%- endfor -%}
           </div>
@@ -351,11 +400,15 @@
       {%- if show_stone_filters and stone_filter and stone_value_count >= 1 -%}
         <fieldset class="fgroup">
           <legend>{{ stone_filter.label | escape }}</legend>
-          <div class="filter-options">
+          <div class="filter-options" data-sort-by-count>
           {%- for value in stone_filter.values -%}
-            <label class="filter-option">
-              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
-              <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
+            {%- if value.count == 0 and value.active == false -%}{%- continue -%}{%- endif -%}
+            <label class="filter-option" data-count="{{ value.count }}" data-label="{{ value.label | escape }}">
+              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %}>
+              <span class="filter-option__row">
+                <span class="filter-option__label">{{ value.label | escape }}</span>
+                <small class="filter-option__count">{{ value.count }}</small>
+              </span>
             </label>
           {%- endfor -%}
           </div>
@@ -364,11 +417,15 @@
       {%- if show_stone_filters and intent_filter and intent_value_count >= 1 -%}
         <fieldset class="fgroup">
           <legend>{{ intent_filter.label | escape }}</legend>
-          <div class="filter-options">
+          <div class="filter-options" data-sort-by-count>
           {%- for value in intent_filter.values -%}
-            <label class="filter-option">
-              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
-              <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
+            {%- if value.count == 0 and value.active == false -%}{%- continue -%}{%- endif -%}
+            <label class="filter-option" data-count="{{ value.count }}" data-label="{{ value.label | escape }}">
+              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %}>
+              <span class="filter-option__row">
+                <span class="filter-option__label">{{ value.label | escape }}</span>
+                <small class="filter-option__count">{{ value.count }}</small>
+              </span>
             </label>
           {%- endfor -%}
           </div>
@@ -446,6 +503,27 @@
   (function () {
     var root = document.getElementById('shopify-section-{{ section.id }}');
     if (!root) return;
+    root.querySelectorAll('[data-sort-by-count]').forEach(function (list) {
+      var items = Array.prototype.slice.call(list.children);
+      items.sort(function (a, b) {
+        var diff = (Number(b.dataset.count) || 0) - (Number(a.dataset.count) || 0);
+        if (diff !== 0) return diff;
+        return (a.dataset.label || '').localeCompare(b.dataset.label || '', 'it');
+      });
+      items.forEach(function (el) { list.appendChild(el); });
+    });
+    root.querySelectorAll('.bz-subnav').forEach(function (rail) {
+      function updateFade() {
+        var canScroll = rail.scrollWidth > rail.clientWidth + 2;
+        var atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2;
+        rail.classList.toggle('is-scrollable', canScroll);
+        rail.classList.toggle('has-fade', canScroll && !atEnd);
+      }
+      rail.addEventListener('scroll', updateFade, { passive: true });
+      window.addEventListener('resize', updateFade, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateFade);
+      updateFade();
+    });
     var dialog = root.querySelector('.filters');
     var opener = root.querySelector('[data-filters-open]');
     if (!dialog || !opener) return;
