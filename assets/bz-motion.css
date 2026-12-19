@@ -13,43 +13,6 @@
   }
 }
 
-.bz-scope .bz-book-entry {
-  display: flex;
-  align-items: center;
-  gap: var(--bz-sp-12, 12px);
-  min-height: 44px;
-  margin-block: 12px;
-  padding: 8px 12px;
-  border: 1px solid color-mix(in srgb, var(--bz-gold) 38%, transparent);
-  border-radius: var(--bz-r-card);
-  background: var(--bz-surface);
-  color: var(--bz-text);
-  font-family: var(--bz-font-sans);
-}
-
-.bz-book-entry img {
-  flex: none;
-  width: 42px;
-  height: 56px;
-  border-radius: 4px;
-}
-
-.bz-book-entry__kicker,
-.bz-book-entry__title,
-.bz-book-entry__action {
-  display: block;
-}
-
-.bz-book-entry__kicker,
-.bz-book-entry__action {
-  color: var(--bz-gold);
-  font-size: 12px;
-}
-
-.bz-book-entry__title {
-  font: 400 19px/1.15 var(--bz-font-serif);
-}
-
 /* Neutralizza il reveal preesistente, compresi i titoli interni a cielo, carte e libro. */
 html .bz-scope .bz-ds-reveal.bz-ds-reveal:not([data-bz-motion]) {
   opacity: 1;
@@ -128,8 +91,6 @@ html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-con
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.bz-book-entry) { scroll-behavior: smooth; }
-
   html.bz-motion .bz-scope .bz-ds-reveal[data-bz-motion] { opacity: 1; transform: none; }
 
   html.bz-motion [data-bz-motion]:is([data-bz-motion="head"], [data-bz-motion="card"], [data-bz-motion="soft"], [data-bz-motion="section"], [data-bz-motion="pop"]),
@@ -199,7 +160,7 @@ html .bz-scope article.bz-product-tile :is(button.add, .bz-card__add).bz-add-con
 
   html .bz-scope :is(.bz-product-tile, .compare-card):hover::after { opacity: .7; }
 
-  html .bz-scope :is(.btn, .bz-btn, .add, .bz-card__add, .bz-book-entry, .afchip, .tool-btn,
+  html .bz-scope :is(.btn, .bz-btn, .add, .bz-card__add, .afchip, .tool-btn,
     .filter-option, .filter-group-option, .bz-pills button, .bz-variants button, [role="tab"]) {
     transition: color var(--bz-dur-hover) var(--bz-ease-standard),
       border-color var(--bz-dur-hover) var(--bz-ease-standard),

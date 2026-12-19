@@ -227,23 +227,6 @@
       {{ ritual }}
       {%- endunless -%}
       {%- endif -%}
-      {%- if famiglia_libro != blank -%}
-        {%- capture titolo_libro -%}{%- render 'bz-libro-famiglia', product: product, dato: 'titolo' -%}{%- endcapture -%}
-        {%- liquid
-          assign copertina_libro = 'libro-copertina-comune.webp'
-          if famiglia_libro == 'ametista'
-            assign copertina_libro = 'libro-copertina.webp'
-          endif
-        -%}
-        <a class="bz-book-entry" href="#libro">
-          <img src="{{ copertina_libro | asset_url }}" alt="" width="768" height="1024" loading="lazy" decoding="async">
-          <span>
-            <span class="bz-book-entry__kicker">Dal grimorio</span>
-            <span class="bz-book-entry__title">{{ titolo_libro | escape }}</span>
-            <span class="bz-book-entry__action">Sfoglia il libro <span aria-hidden="true">↓</span></span>
-          </span>
-        </a>
-      {%- endif -%}
     </div>
   </section>
 

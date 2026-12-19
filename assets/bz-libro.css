@@ -134,6 +134,19 @@ section.lb .lb-x{color:#3b1f3f}
 
 /* [g9d] a 430 la sezione resta in uno schermo: aria sopra la sezione 50px (tema 56) */
 @media (max-width:767px){.lb{padding-top:50px}.lb::before{top:110px}}
+/* PDP: il Grimorio segue la scheda. Via il padding e il margine di sezione doppi. */
+body:has(.bz-product):has(#libro) .bz-product .bz-pdp{padding-bottom:0}
+body:has(.bz-product):has(#libro) .bz-product .bz-dbento{padding-bottom:0}
+main.bz-main>.shopify-section:has(.bz-product)+.shopify-section:has(#libro){margin-top:0}
+body:has(.bz-product) #libro.lb{padding-top:36px}
+body:has(.bz-product) #libro.lb::before{top:96px}
+@media (min-width:768px){
+  body:has(.bz-product) #libro.lb{padding-top:40px}
+  body:has(.bz-product) #libro.lb::before{top:100px}
+}
+@media (min-width:1024px){
+  body:has(.bz-product):has(#libro) .bz-product .bz-pdp{padding-bottom:0!important}
+}
 
 @font-face{font-family:"EB Garamond";src:url(libro-eb-garamond-latin-400-normal.woff2?v=1) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"EB Garamond";src:url(libro-eb-garamond-latin-400-italic.woff2?v=1) format("woff2");font-weight:400;font-style:italic;font-display:swap}
