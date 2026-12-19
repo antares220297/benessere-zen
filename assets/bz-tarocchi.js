@@ -11,7 +11,6 @@
   const plainTitle = title => title.replace(/\u00ad/g, '');
   const label = title => plainTitle(title).replace(/\s+/g, ' ').trim();
   const mobileTitles = new Map([
-    ['concentrazione', 'Focus'], ['comunicazione', 'Dialogo'], ['purificazione', 'Purezza'],
     ['agitazione', 'Rabbia'], ['tristezza', 'Tristezza'], ['blocco', 'Blocco']
   ]);
   const clamp01 = value => Math.max(0, Math.min(1, value));
@@ -434,12 +433,11 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         }
 
         // V3.1: misura la larghezza reale di ogni titolo (senza soft-hyphen e immune alla rotazione della carta)
-        // e adatta il corpo solo se supera la luce interna sicura (>= 5.5px per lato a 430px, >= 6.2% di cw).
-        const sideAir = Math.max(cw >= 82 ? 5.5 : 4.2, cw * 0.064);
-        const maxTitleW = Math.max(24, cw - sideAir * 2);
+        // e adatta il corpo solo se supera la luce interna sicura. Parole singole lunghe: aria laterale ridotta.
         const probe = document.createElement('span');
         probe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;visibility:hidden;pointer-events:none;white-space:pre;display:inline-block;padding:0;margin:0;border:0;';
         document.body.appendChild(probe);
+        const minFs = 7.4;
 
         titles.forEach((title, i) => {
           const original = originalTitles[i];
@@ -459,6 +457,11 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
           probe.style.fontSize = baseFs + 'px';
 
           const lines = text.split('\n');
+          const longSingle = lines.length === 1 && !/\s/.test(lines[0]) && lines[0].length >= 12;
+          const sideAir = longSingle
+            ? Math.max(2.6, cw * 0.042)
+            : Math.max(cw >= 82 ? 5.5 : 4.2, cw * 0.064);
+          const maxTitleW = Math.max(24, cw - sideAir * 2);
           let maxLineW = 0;
           for (const ln of lines) {
             probe.textContent = ln;
@@ -467,7 +470,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
           }
 
           if (maxLineW > maxTitleW) {
-            let fitted = Math.max(7.2, Math.floor((baseFs * (maxTitleW / maxLineW)) * 100) / 100);
+            let fitted = Math.max(minFs, Math.floor((baseFs * (maxTitleW / maxLineW)) * 100) / 100);
             probe.style.fontSize = fitted + 'px';
             let recheck = 0;
             for (const ln of lines) {
@@ -476,9 +479,12 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
               if (w > recheck) recheck = w;
             }
             if (recheck > maxTitleW) {
-              fitted = Math.max(7.0, Math.floor((fitted * (maxTitleW / recheck) - 0.05) * 100) / 100);
+              fitted = Math.max(minFs, Math.floor((fitted * (maxTitleW / recheck) - 0.05) * 100) / 100);
             }
             title.style.fontSize = fitted.toFixed(2) + 'px';
+            if (fitted <= 8.5) {
+              title.style.letterSpacing = '-0.03em';
+            }
           }
         });
         probe.remove();

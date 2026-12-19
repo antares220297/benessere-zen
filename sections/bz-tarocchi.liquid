@@ -39,9 +39,9 @@
     <div class="deck deck--des" data-deck="desideri" data-name="Cosa desideri">
       <div class="deck__head">
         <h2 id="deck-desideri-{{ section.id }}-t">Cosa <em>desideri</em></h2>
-        <p class="deck__intro">Scegli la carta di ciò che vuoi coltivare</p>
-        <p>Amore, protezione, un po' di fortuna, una casa da purificare: dieci carte, una per ogni intenzione. Gira quella che ti chiama.</p>
-        <p>Dentro trovi le pietre che la tradizione lega a quel desiderio, con gli incensi, le candele e gli amuleti per dargli forma ogni giorno.</p>
+        <p class="deck__intro">Scegli la carta di ciò che vuoi coltivare.</p>
+        <p>Amore, coraggio, un po’ di fortuna: dieci carte, una per ogni intenzione. Parti da quello che vuoi coltivare.</p>
+        <p>Nella tradizione ogni intenzione ha le sue pietre naturali, affiancate in alcune carte da simboli e rituali legati a quel desiderio.</p>
         <a class="deck__more" href="{{ desideri_url | escape }}">{% render 'bz-nav-label', label: 'Vedi tutte le intenzioni' %}</a>
       </div>
       <div class="deck__body">
@@ -214,7 +214,7 @@
             "slug": "agitazione",
             "title": "Agita­zione\ne rabbia",
             "motto": "Per rallentare e ritrovare calma",
-            "categories": "Gioielli · Pietre · Incensi",
+            "categories": "Gioielli · Pietre",
             "stone_1": "Ametista",
             "stone_2": "Howlite",
             "stone_3": "Rodonite",
@@ -231,7 +231,7 @@
             "categories": "Gioielli · Pietre",
             "stone_1": "Citrino",
             "stone_2": "Ambra",
-            "stone_3": "Calcite arancione",
+            "stone_3": "Calcite Arancione",
             "collection_handle": "senti-tristezza"
           }
         },
@@ -242,10 +242,10 @@
             "slug": "blocco",
             "title": "Senso\ndi blocco",
             "motto": "Per rimettere in moto le cose",
-            "categories": "Gioielli · Pietre · Incensi",
-            "stone_1": "Ossidiana neve",
+            "categories": "Gioielli · Pietre",
+            "stone_1": "Ossidiana Neve",
             "stone_2": "Unakite",
-            "stone_3": "Avventurina arancione",
+            "stone_3": "Avventurina Arancione",
             "collection_handle": "senti-blocco"
           }
         },
@@ -256,10 +256,10 @@
             "slug": "confusione",
             "title": "Confu­sione",
             "motto": "Per fare ordine nei pensieri",
-            "categories": "Gioielli · Pietre · Oli",
-            "stone_1": "Cristallo di rocca",
-            "stone_2": "Cianite blu",
-            "stone_3": "Calcite blu",
+            "categories": "Gioielli · Pietre",
+            "stone_1": "Cristallo di Rocca",
+            "stone_2": "Cianite Blu",
+            "stone_3": "Calcite Blu",
             "collection_handle": "senti-confusione"
           }
         },
@@ -269,10 +269,10 @@
             "deck": "senti",
             "slug": "insicurezza",
             "title": "Insicu­rezza",
-            "motto": "Per avere più fiducia in te",
-            "categories": "Gioielli · Pietre · Incensi",
-            "stone_1": "Diaspro giallo",
-            "stone_2": "Calcite miele",
+            "motto": "Per avere più fiducia in te stesso/a",
+            "categories": "Gioielli · Pietre",
+            "stone_1": "Diaspro Giallo",
+            "stone_2": "Calcite Miele",
             "stone_3": "Septaria",
             "collection_handle": "senti-insicurezza"
           }
@@ -285,7 +285,7 @@
             "title": "Paura",
             "motto": "Per sentirti al sicuro",
             "categories": "Gioielli · Pietre",
-            "stone_1": "Quarzo fumé",
+            "stone_1": "Quarzo Fumé",
             "stone_2": "Ematite",
             "stone_3": "Malachite",
             "collection_handle": "senti-paura"
@@ -299,7 +299,7 @@
             "title": "Amore",
             "motto": "Per gli affetti e la coppia",
             "categories": "Gioielli · Pietre · Oli",
-            "stone_1": "Quarzo rosa",
+            "stone_1": "Quarzo Rosa",
             "stone_2": "Kunzite",
             "stone_3": "Smeraldo",
             "collection_handle": "desiderio-amore"
@@ -314,7 +314,7 @@
             "motto": "Per nuovi progetti e fortuna",
             "categories": "Gioielli · Pietre · Oli",
             "stone_1": "Pirite",
-            "stone_2": "Avventurina verde",
+            "stone_2": "Avventurina Verde",
             "stone_3": "Giada",
             "collection_handle": "desiderio-abbondanza"
           }
@@ -327,9 +327,9 @@
             "title": "Gioia",
             "motto": "Per giornate più leggere",
             "categories": "Gioielli · Pietre",
-            "stone_1": "Pietra del sole",
-            "stone_2": "Opale giallo",
-            "stone_3": "Calcite gialla",
+            "stone_1": "Pietra del Sole",
+            "stone_2": "Opale Giallo",
+            "stone_3": "Calcite Gialla",
             "collection_handle": "desiderio-gioia"
           }
         },
@@ -341,9 +341,9 @@
             "title": "Prote­zione",
             "motto": "Per te e per la casa",
             "categories": "Gioielli · Pietre · Incensi",
-            "stone_1": "Tormalina nera",
-            "stone_2": "Ossidiana nera",
-            "stone_3": "Onice nero",
+            "stone_1": "Tormalina Nera",
+            "stone_2": "Ossidiana Nera",
+            "stone_3": "Onice Nero",
             "collection_handle": "desiderio-protezione"
           }
         },
@@ -366,12 +366,12 @@
           "settings": {
             "deck": "desideri",
             "slug": "concentrazione",
-            "title": "Concen­trazione",
+            "title": "Concentrazione",
             "motto": "Per studio e lavoro",
             "categories": "Gioielli · Pietre · Oli",
             "stone_1": "Fluorite",
             "stone_2": "Sodalite",
-            "stone_3": "Occhio di falco",
+            "stone_3": "Occhio di Falco",
             "collection_handle": "desiderio-concentrazione"
           }
         },
@@ -383,9 +383,9 @@
             "title": "Coraggio",
             "motto": "Per affrontare un cambiamento",
             "categories": "Gioielli · Pietre",
-            "stone_1": "Occhio di tigre",
+            "stone_1": "Occhio di Tigre",
             "stone_2": "Corniola",
-            "stone_3": "Diaspro rosso",
+            "stone_3": "Diaspro Rosso",
             "collection_handle": "desiderio-coraggio"
           }
         },
@@ -394,7 +394,7 @@
           "settings": {
             "deck": "desideri",
             "slug": "comunicazione",
-            "title": "Comuni­cazione",
+            "title": "Comunicazione",
             "motto": "Per esprimerti con chiarezza",
             "categories": "Gioielli · Pietre",
             "stone_1": "Lapislazzuli",
@@ -412,7 +412,7 @@
             "motto": "Per ascoltare l'istinto",
             "categories": "Gioielli · Pietre · Oli",
             "stone_1": "Labradorite",
-            "stone_2": "Pietra di luna",
+            "stone_2": "Pietra di Luna",
             "stone_3": "Ametista",
             "collection_handle": "desiderio-intuizione"
           }
@@ -422,12 +422,12 @@
           "settings": {
             "deck": "desideri",
             "slug": "purificazione",
-            "title": "Purifi­cazione",
+            "title": "Purificazione",
             "motto": "Per la casa e le pietre",
             "categories": "Incensi · Gioielli · Candele",
             "stone_1": "Selenite",
-            "stone_2": "Cristallo di rocca",
-            "stone_3": "Quarzo latteo",
+            "stone_2": "Tormalina Nera",
+            "stone_3": "Ossidiana Nera",
             "collection_handle": "desiderio-purificazione"
           }
         }
