@@ -1,0 +1,55 @@
+{% doc %}
+  Rail orizzontale delle sottocategorie per le 9 collezioni ampie.
+  Non stampa nulla se la collezione corrente non è in mappa o se nessun figlio ha prodotti.
+  @param {collection} collection - Collezione corrente
+{% enddoc %}
+{%- liquid
+  assign subnav_map = ''
+  case collection.handle
+    when 'ayurveda'
+      assign subnav_map = 'Saponi ayurvedici|saponi-naturali-ayurvedici;Capelli|prodotti-per-capelli-ayurvedici;Oli viso e corpo|oli-viso-e-corpo-ayurvedici;Gel doccia e bagnoschiuma|gel-doccia-ayurvedici;Oil Pulling|oil-pulling;Profumi in olio|profumi-ayurvedici-in-olio;Tè e tisane|te-e-tisane-ayurvediche'
+    when 'gioielli-con-pietre'
+      assign subnav_map = 'Bracciali|bracciali;Ciondoli|ciondoli;Collane e amuleti|collane-e-braccialetti;Collane Genesa|gemese;Mala tibetani|mala-tibetani;Ambra baltica|ambra-baltica'
+    when 'pietre-burattate'
+      assign subnav_map = 'Pietre grezze|pietre-grezze;Pendoli|pendoli'
+    when 'incensi-e-brucia-incensi'
+      assign subnav_map = "Incensi e porta incensi|incensi-e-brucia-incensi-1;Smudge e Palo Santo|smudge-e-paolo-santo;Coni a riflusso|brucia-incensi-a-riflusso-e-coni-a-riflusso;Incensi a mattoncino|brucia-incensi-e-incensi-a-mattoncino;Carta d'Eritrea|carta-deritrea"
+    when 'cosmetica'
+      assign subnav_map = 'Detergenti e scrub|latte-detergente;Tonici|tonico;Sieri|siero-viso;Creme giorno e notte|crema-giorno;Contorno occhi|contorno-occhi;Maschere|maschera'
+    when 'cosmesi-corpo'
+      assign subnav_map = 'Oli e creme corpo|creme-e-latti-corpo;Scrub corpo|scrub-corpo;Balsami corpo|balsami-corpo;Mani e piedi|creme-mani-e-piedi;Solari|solari;Capelli|prodotti-per-capelli'
+    when 'cura-della-persona'
+      assign subnav_map = 'Saponi naturali|saponi-naturali;Doccia e intimo|bagnoschiuma;Sali da bagno|sali-da-bagno;Balsami labbra|balsamo-labbra;Oil pulling|oil-pulling'
+    when 'essenze-e-brucia-essenze'
+      assign subnav_map = 'Profumi in olio|profumi-in-olio;Diffusori per ambienti|diffusori-per-ambienti;Roll-on viso e corpo|roll-on-viso-e-corpo;Fiori di Bach|roll-on-ai-fiori-di-bach'
+    when 'all'
+      assign subnav_map = 'Pietre e cristalli|pietre-burattate;Gioielli con pietre|gioielli-con-pietre;Incensi|incensi-e-brucia-incensi;Candele|candele-e-brucia-candele;Ayurveda|ayurveda;Cosmesi viso|cosmetica;Cosmesi corpo|cosmesi-corpo'
+  endcase
+-%}
+{%- if subnav_map != blank -%}
+  {%- assign subnav_rows = subnav_map | split: ';' -%}
+  {%- assign subnav_count = 0 -%}
+  {%- for row in subnav_rows -%}
+    {%- assign fields = row | split: '|' -%}
+    {%- assign h = fields[1] -%}
+    {%- assign target = collections[h] -%}
+    {%- if target != blank and target.products_count > 0 -%}
+      {%- assign subnav_count = subnav_count | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if subnav_count > 0 -%}
+    <nav class="bz-subnav bz-ayur-rail--pills" aria-label="Sottocategorie">
+      <div class="bz-ayur-rail__track">
+        {%- for row in subnav_rows -%}
+          {%- assign fields = row | split: '|' -%}
+          {%- assign label = fields[0] -%}
+          {%- assign h = fields[1] -%}
+          {%- assign target = collections[h] -%}
+          {%- if target != blank and target.products_count > 0 -%}
+            <a href="{{ target.url }}">{{ label | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </nav>
+  {%- endif -%}
+{%- endif -%}
