@@ -348,10 +348,10 @@
       "block_order": [
         "senti-agitazione",
         "senti-tristezza",
-        "senti-paura",
+        "senti-blocco",
         "senti-confusione",
         "senti-insicurezza",
-        "senti-blocco",
+        "senti-paura",
         "desideri-amore",
         "desideri-abbondanza",
         "desideri-gioia",

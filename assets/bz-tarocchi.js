@@ -94,7 +94,8 @@
   function init(section) {
     if (instances.has(section)) return;
 
-    const { cards, backs } = JSON.parse(section.querySelector('[data-deck-data]').textContent);
+    const deckData = JSON.parse(section.querySelector('[data-deck-data]').textContent);
+    const { cards, backs } = deckData;
     const controller = new AbortController();
     const { signal } = controller;
     const decks = [];
@@ -108,36 +109,34 @@
       timers.add(id);
       return id;
     };
-    const entry_stage_visible = deck => {
-      const r = deck.stage.getBoundingClientRect();
-      return r.bottom > 0 && r.top < innerHeight;
-    };
-    // Allo scroll ogni ventaglio si apre una volta e resta aperto: chiuderlo e riaprirlo
-    // a ogni passaggio tiene will-change acceso e costa un frame lungo.
+    // V3.2: opzione variante invito al tap ('B' = solo anello + micro-peek 3D raccomandata, 'A' = Lucide pointer + anello + micro-peek, 'OFF' = spento)
+    const tapHintVariant = String(section.dataset.tapHint || deckData.tapHintVariant || 'B').toUpperCase();
+    // Icona reale da libreria gratuita Lucide (lucide-static v1.94.0, pointer.svg), stroke 1.25px oro
+    const LUCIDE_POINTER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
+    const FAN_OPEN_DUR = 820;
+
+    // Allo scroll ogni ventaglio si apre una volta sola, SOLO quando lo stage è davvero nel viewport
+    // (mobile >= 0.68, desktop >= 0.55, con guardia dinamica per schermi bassi così non resta mai chiuso).
     const revealed = new WeakSet();
     function revealOnce(deck) {
       if (!deck || revealed.has(deck)) return;
       revealed.add(deck);
       observer.unobserve(deck.stage);
-      const head = deck.root.querySelector('.deck__head h2');
-      if (head) headObserver.unobserve(head);
       deck.setOpen(true);
+    }
+    function neededRatio(stageEl) {
+      const base = MOB() ? 0.46 : 0.40;
+      const h = stageEl.getBoundingClientRect().height || stageEl.offsetHeight || 1;
+      return Math.min(base, Math.max(0.28, (window.innerHeight * 0.45) / h));
     }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.intersectionRatio < .32) continue;
-        revealOnce(decks.find(item => item.stage === entry.target));
-      }
-    }, { threshold: [0, .08, .32, .55, .8, 1], rootMargin: '0px 0px -8% 0px' });
-    // Il ventaglio si apre quando il titolo entra in alto e lo stage è già visibile.
-    const headObserver = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        const deck = decks.find(item => item.root.contains(entry.target));
+        const deck = decks.find(item => item.stage === entry.target);
         if (!deck || revealed.has(deck)) continue;
-        const above = entry.boundingClientRect.top < (entry.rootBounds ? entry.rootBounds.top : 0);
-        if ((entry.isIntersecting || above) && entry_stage_visible(deck)) revealOnce(deck);
+        if (entry.intersectionRatio < neededRatio(deck.stage)) continue;
+        revealOnce(deck);
       }
-    }, { threshold: 0, rootMargin: '0px 0px -60% 0px' });
+    }, { threshold: [0, 0.2, 0.28, 0.35, 0.4, 0.46, 0.55, 0.68, 0.85, 1], rootMargin: '0px 0px -2% 0px' });
 
     function columns() {
       section.classList.toggle('tar-1col', !TWOCOL());
@@ -426,14 +425,6 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         root.style.setProperty('--cw', cw + 'px');
         root.style.setProperty('--sa', String(sa));
         const useShort = MOB() && cw < 72;
-        titles.forEach((title, i) => {
-          const original = originalTitles[i];
-          const text = useShort ? (mobileTitles.get(deckCards[i].slug) ?? label(original)) : original;
-          if (title.textContent !== text) title.textContent = text;
-          title.style.removeProperty('font-size');
-          elTxReset(i);
-        });
-
         if (!desktop) {
           const maxFs = useShort ? Math.min(10.2, (cw * 0.82) / 5.1) : Math.min(12.2, (cw * 0.84) / 6.75);
           const titleSize = Math.min(12.2, Math.max(8.4, maxFs));
@@ -441,6 +432,56 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         } else {
           root.style.removeProperty('--bz-mobile-title-size');
         }
+
+        // V3.1: misura la larghezza reale di ogni titolo (senza soft-hyphen e immune alla rotazione della carta)
+        // e adatta il corpo solo se supera la luce interna sicura (>= 5.5px per lato a 430px, >= 6.2% di cw).
+        const sideAir = Math.max(cw >= 82 ? 5.5 : 4.2, cw * 0.064);
+        const maxTitleW = Math.max(24, cw - sideAir * 2);
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;visibility:hidden;pointer-events:none;white-space:pre;display:inline-block;padding:0;margin:0;border:0;';
+        document.body.appendChild(probe);
+
+        titles.forEach((title, i) => {
+          const original = originalTitles[i];
+          const cleanOrig = plainTitle(original);
+          const text = useShort ? (mobileTitles.get(deckCards[i].slug) ?? label(cleanOrig)) : cleanOrig;
+          if (title.textContent !== text) title.textContent = text;
+          title.style.removeProperty('font-size');
+          title.style.removeProperty('letter-spacing');
+          elTxReset(i);
+
+          const cs = getComputedStyle(title);
+          const baseFs = parseFloat(cs.fontSize) || 10.5;
+          probe.style.fontFamily = cs.fontFamily;
+          probe.style.fontWeight = cs.fontWeight;
+          probe.style.fontStyle = cs.fontStyle;
+          probe.style.letterSpacing = cs.letterSpacing;
+          probe.style.fontSize = baseFs + 'px';
+
+          const lines = text.split('\n');
+          let maxLineW = 0;
+          for (const ln of lines) {
+            probe.textContent = ln;
+            const w = probe.getBoundingClientRect().width;
+            if (w > maxLineW) maxLineW = w;
+          }
+
+          if (maxLineW > maxTitleW) {
+            let fitted = Math.max(7.2, Math.floor((baseFs * (maxTitleW / maxLineW)) * 100) / 100);
+            probe.style.fontSize = fitted + 'px';
+            let recheck = 0;
+            for (const ln of lines) {
+              probe.textContent = ln;
+              const w = probe.getBoundingClientRect().width;
+              if (w > recheck) recheck = w;
+            }
+            if (recheck > maxTitleW) {
+              fitted = Math.max(7.0, Math.floor((fitted * (maxTitleW / recheck) - 0.05) * 100) / 100);
+            }
+            title.style.fontSize = fitted.toFixed(2) + 'px';
+          }
+        });
+        probe.remove();
         finishGeometry(g, W);
       }
       function elTxReset(i) {
@@ -448,25 +489,99 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       }
       let painted = false;
       let motionTimer = 0;
-      function armFanMotion() {
+      let openingTimer = 0;
+      let hintPlayed = false;
+      const hintTimers = [];
+      let hintTargetEl = null;
+
+      function cancelTapHint() {
+        while (hintTimers.length) {
+          const id = hintTimers.pop();
+          clearTimeout(id);
+          timers.delete(id);
+        }
+        if (hintTargetEl) {
+          hintTargetEl.classList.remove('is-hint-enter', 'is-hint-peak', 'is-hint-out', 'is-hint-peek', 'is-hint-play');
+          const overlay = hintTargetEl.querySelector('.tc__hint');
+          if (overlay) overlay.remove();
+          hintTargetEl = null;
+        }
+      }
+
+      function scheduleTapHint(lastCardEndMs) {
+        if (hintPlayed || RM.matches || tapHintVariant === 'OFF') return;
+        if (window.__bzTarotFlippedOnce || st.sel >= 0 || st.active >= 0) return;
+        hintPlayed = true;
+        const preferredSlug = key === 'senti' ? 'tristezza' : 'serenita';
+        let idx = deckCards.findIndex(c => c.slug === preferredSlug);
+        if (idx < 0) idx = Math.floor(deckCards.length / 2);
+        const targetEl = els[idx];
+        if (!targetEl) return;
+
+        const startDelay = lastCardEndMs + 280;
+        const peakOffset = 340; // t = +620ms dalla posa (280 + 340)
+        const outOffset = tapHintVariant === 'A' ? 820 : 1350; // t = +1100ms (A) / +950ms (B)
+        const cleanupOffset = outOffset + 320;
+
+        hintTimers.push(later(() => {
+          if (RM.matches || window.__bzTarotFlippedOnce || st.sel >= 0 || st.active >= 0) return;
+          hintTargetEl = targetEl;
+          const overlay = document.createElement('span');
+          overlay.className = 'tc__hint';
+          overlay.setAttribute('aria-hidden', 'true');
+          overlay.innerHTML = '<span class="tc__hint-ring"></span>' + (tapHintVariant === 'A' ? '' : '<span class="tc__hint-ring tc__hint-ring--2"></span>')
+            + (tapHintVariant === 'A' ? `<span class="tc__hint-hand">${LUCIDE_POINTER_SVG}</span>` : '');
+          targetEl.appendChild(overlay);
+          // forza reflow prima di attivare le transizioni
+          void overlay.offsetWidth;
+          if (tapHintVariant === 'A') targetEl.classList.add('is-hint-enter'); else targetEl.classList.add('is-hint-play');
+
+          hintTimers.push(later(() => {
+            if (!hintTargetEl || window.__bzTarotFlippedOnce || st.sel >= 0 || tapHintVariant !== 'A') return;
+            targetEl.classList.remove('is-hint-enter');
+            targetEl.classList.add('is-hint-peak', 'is-hint-peek');
+          }, peakOffset));
+
+          hintTimers.push(later(() => {
+            if (!hintTargetEl) return;
+            targetEl.classList.remove('is-hint-peak', 'is-hint-peek');
+            targetEl.classList.add('is-hint-out');
+          }, outOffset));
+
+          hintTimers.push(later(() => {
+            cancelTapHint();
+          }, cleanupOffset));
+        }, startDelay));
+      }
+
+      function armFanMotion(durationMs = 1000, isOpening = false) {
         if (RM.matches) {
-          root.classList.remove('is-fan-motion');
+          root.classList.remove('is-fan-motion', 'is-fan-opening');
           return;
         }
         root.classList.add('is-fan-motion');
+        if (isOpening) {
+          root.classList.add('is-fan-opening');
+          if (openingTimer) {
+            clearTimeout(openingTimer);
+            timers.delete(openingTimer);
+          }
+          openingTimer = later(() => {
+            openingTimer = 0;
+            root.classList.remove('is-fan-opening');
+          }, Math.max(200, durationMs - 80));
+        }
         if (motionTimer) {
           clearTimeout(motionTimer);
           timers.delete(motionTimer);
         }
-        motionTimer = setTimeout(() => {
-          timers.delete(motionTimer);
+        motionTimer = later(() => {
           motionTimer = 0;
           root.classList.remove('is-fan-motion');
-        }, 1000);
-        timers.add(motionTimer);
+        }, durationMs);
       }
-      function render(instant){
-        if (painted) armFanMotion();
+
+      function render(instant, isOpening = false){
         const open=st.open||RM.matches;
         root.classList.toggle('is-open',open);
         const mobileRaise=MOB() && !G.desktop;
@@ -476,6 +591,19 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         const isMobileSwap=mobileRaise && !RM.matches && prevActive>=0 && act>=0 && prevActive!==act;
         const isMobileReturn=mobileRaise && !RM.matches && prevActive>=0 && act<0 && ret===prevActive;
         const o={open,act,ret};
+        let maxStagger = 0;
+        if (isOpening && !instant && !RM.matches) {
+          els.forEach((_, i) => {
+            const p0 = pose(i, o, G);
+            const stg = Math.round(Math.abs(p0.rel) * 75 + rowOf(i)[0] * 110);
+            if (stg > maxStagger) maxStagger = stg;
+          });
+          const lastCardEndMs = maxStagger + FAN_OPEN_DUR;
+          armFanMotion(lastCardEndMs + 140, true);
+          scheduleTapHint(lastCardEndMs);
+        } else if (painted) {
+          armFanMotion(700, false);
+        }
         els.forEach((el,i)=>{ const p=pose(i,o,G);
           el.style.transform=`translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
           const was=el.classList.contains('is-active');
@@ -488,8 +616,9 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
           el.style.zIndex=mobileRaise
             ? (p.isA ? 60 : (((isMobileReturn && i === ret) || (isMobileSwap && was) || ret === i) ? 55 : zb))
             : (p.isA ? 50 : (was ? 49 : zb));
+          // Apertura cerimoniale: stagger 75ms centro->lati + 110ms per fila.
           // Desktop: scelta con flip a 140ms, rientro a 260ms. Mobile: scambio a 90ms, rientro a 80ms.
-          let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*45+rowOf(i)[0]*60), fd=0;
+          let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*75+rowOf(i)[0]*110), fd=0;
           if(!RM.matches){
             if(mobileRaise){
               if(p.isA&&!was){ d=isMobileSwap?90:0; fd=isMobileSwap?160:100; }
@@ -525,7 +654,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         if(st.sel>=0){ openBtn.href=deckCards[st.sel].href; openBtn.setAttribute('aria-label',`Vedi i prodotti: ${label(deckCards[st.sel].title || '')}`); }
         painted = true;
       }
-      function setOpen(v){ if(st.open===v) return; st.open=v; if(!v){st.active=-1;st.sel=-1;} render(); }
+      function setOpen(v){ if(st.open===v) return; const opening = v && !st.open; st.open=v; if(!v){st.active=-1;st.sel=-1;cancelTapHint();} render(false, opening); }
       function setActive(i){ if(st.active===i) return; st.active=i; render(true); }
       function closeOpen(){
         if(st.sel<0) return;
@@ -546,6 +675,9 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         } else render(true);
       }
       function select(i){
+        window.__bzTarotFlippedOnce = true;
+        decks.forEach(deck => deck.cancelTapHint && deck.cancelTapHint());
+        cancelTapHint();
         clearReturn();
         st.sel=i;
         render(true); // una sola carta scelta nella sezione
@@ -579,8 +711,10 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       listen(stage, 'pointermove',e=>{ if(e.pointerType!=='mouse'&&e.pointerType!=='pen') return; lastPtr='mouse';
         if(!st.open) setOpen(true); setActive(pickFromPointer(e)); stage.style.cursor=st.active>=0?'pointer':''; });
       listen(stage, 'pointerleave',e=>{ if(e.pointerType==='mouse'||e.pointerType==='pen') setActive(-1); });
-      listen(stage, 'pointerenter',e=>{ if(e.pointerType==='mouse') setOpen(true); });
-      listen(stage, 'pointerdown',e=>{ if(e.pointerType==='mouse') return; lastPtr='touch';
+      listen(stage, 'pointerenter',e=>{ cancelTapHint(); if(e.pointerType==='mouse') setOpen(true); });
+      listen(stage, 'mouseenter', () => { cancelTapHint(); });
+      listen(stage, 'focusin', () => { cancelTapHint(); });
+      listen(stage, 'pointerdown',e=>{ cancelTapHint(); if(e.pointerType==='mouse') return; lastPtr='touch';
         // il touch di Chrome «aggiusta» il bersaglio verso la carta vicina: prendo quella che sta davvero sotto il dito
         const h=document.elementFromPoint(e.clientX,e.clientY), tc=h&&h.closest('.tc'); downIdx=tc&&fan.contains(tc)?+tc.dataset.i:-1; });
       listen(stage, 'click',e=>{
@@ -631,9 +765,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       geom();
       render(true);
       observer.observe(stage);
-      const head = root.querySelector('.deck__head h2');
-      if (head) headObserver.observe(head);
-      return { root, stage, st, setOpen, render, geom, closeMobile: closeOpen, closeOpen, get G() { return G; } };
+      return { root, stage, st, setOpen, render, geom, cancelTapHint, closeMobile: closeOpen, closeOpen, get G() { return G; } };
     }
 
     function equalize() {
@@ -680,7 +812,6 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
     instances.set(section, () => {
       controller.abort();
       observer.disconnect();
-      headObserver.disconnect();
       clearTimeout(resizeTimer);
       timers.forEach(id => clearTimeout(id));
       instances.delete(section);

@@ -488,15 +488,15 @@
   }
 }
 
-/* ---------- Variante B: fronte chiaro a 2 cornici, geometria cross-breakpoint, stato aperto ---------- */
+/* ---------- Variante B (V3.1): fronte chiaro a 2 cornici, arte +80%, simmetria e leggibilità titoli ---------- */
 .bz-tarocchi .tc__front {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 7.5cqw 6.5cqw 7.5cqw;
+  padding: 6.2cqw 4.8cqw 5.8cqw;
   background: radial-gradient(120% 100% at 50% 18%, #F5EBD6 0%, #EFE3C8 68%, #E5D4B0 100%);
-  color: #261E18;
+  color: var(--bz-on-gold, #17140f);
   border: 1px solid rgba(58, 42, 24, 0.48);
   transform: translateZ(0.1px);
   -webkit-backface-visibility: hidden;
@@ -510,18 +510,18 @@
 .bz-tarocchi .tc__front::before {
   content: "";
   position: absolute;
-  inset: 4.5cqw;
+  inset: 3.6cqw;
   border: 1px solid rgba(154, 118, 66, 0.58);
-  border-radius: max(4px, 3cqw);
+  border-radius: max(4px, 2.8cqw);
   pointer-events: none;
 }
 .bz-tarocchi .tc__front::after { display: none; }
-.bz-tarocchi .tc__front .tc__num { margin-top: 0; }
+.bz-tarocchi .tc__front .tc__num { margin-top: 0; flex-shrink: 0; }
 .bz-tarocchi .tc__front .tc__num::before,
 .bz-tarocchi .tc__front .tc__num::after { display: none; }
 .bz-tarocchi .tc__bz {
-  width: 13cqw;
-  height: 11.5cqw;
+  width: 12cqw;
+  height: 10.6cqw;
   background-color: #7D5E34;
   opacity: 0.92;
   flex-shrink: 0;
@@ -530,11 +530,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 68cqw;
+  width: 82cqw;
   aspect-ratio: 4 / 5;
-  margin: 0;
-  flex: 0 0 auto;
-  flex-shrink: 0;
+  margin: 0.8cqw 0 0.6cqw;
+  flex: 0 1 auto;
   min-height: 0;
   background: transparent;
   border: none;
@@ -567,7 +566,7 @@
 }
 .bz-tarocchi .tc__cart,
 .bz-tarocchi .tc__front .tc__cart {
-  --cpad: 1cqw;
+  --cpad: 0;
   position: relative;
   display: flex;
   align-items: center;
@@ -575,50 +574,62 @@
   width: 100%;
   margin-inline: 0;
   min-height: 0;
-  padding: 0 1.5cqw;
+  padding: 0;
   border: none;
   flex-shrink: 0;
+  overflow: visible;
 }
 .bz-tarocchi .tc__cart::before,
 .bz-tarocchi .tc__cart::after { display: none; }
 .bz-tarocchi .tc__title {
-  display: block;
-  width: 100%;
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
   height: auto;
-  margin-inline: 0;
-  font-family: var(--bz-font-serif);
-  font-weight: 400;
-  color: #261E18;
+  margin-inline: auto;
+  font-family: var(--bz-font-serif, Baskervville, Georgia, serif);
+  font-weight: 500;
+  color: var(--bz-on-gold, #17140f);
   text-shadow: none;
   line-height: 1.12;
   letter-spacing: -0.015em;
   text-align: center;
   white-space: pre-line;
   text-wrap: balance;
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  -webkit-font-smoothing: antialiased;
 }
 @media (min-width: 768px) {
   .bz-tarocchi .deck .tc__title,
   .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
-    font-size: clamp(11px, 8.6cqw, 12.5px);
+    font-size: clamp(11px, 8.8cqw, 12.8px);
+    font-weight: 500;
     letter-spacing: -0.015em;
     white-space: pre-line;
     text-wrap: balance;
+    hyphens: none;
     height: auto;
-    width: 100%;
-    margin-inline: 0;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
     transform: none;
   }
 }
 @media (max-width: 767.98px) {
   .bz-tarocchi .deck .tc__title,
   .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
-    width: 100%;
+    width: auto;
     max-width: 100%;
+    margin-inline: auto;
     font-size: var(--bz-mobile-title-size, 10.5px);
+    font-weight: 500;
     line-height: 1.12;
     letter-spacing: -0.015em;
     white-space: pre-line;
     text-wrap: balance;
+    hyphens: none;
     overflow: visible;
     transform: none;
   }
@@ -695,7 +706,8 @@
   transform: rotateY(180deg) translateZ(0.1px);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
-  border: 1.5px solid rgba(227, 203, 149, 0.88);
+  /* Blink arrotonda sempre border-width 1.5px a 1px (floor intero a DPR 1x/2x/3x): 2px garantisce bordo nitido e costante */
+  border: 2px solid rgba(227, 203, 149, 0.85);
   box-shadow:
     0 1px 0 rgba(255, 246, 218, 0.22) inset,
     0 18px 36px -10px rgba(0, 0, 0, 0.84),
@@ -703,4 +715,125 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .bz-tarocchi .tc__back { transform: none; }
+}
+
+/* ---------- V3.2: apertura cerimoniale del ventaglio + invito elegante al tap (Variante A / B) ---------- */
+.bz-tarocchi .deck.is-fan-opening .deck__fan .tc {
+  transition-property: transform, opacity;
+  transition-duration: 820ms, 520ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+/* Micro-peek 3D interrompibile sulla carta centrale (solo transform, CLS = 0) */
+.bz-tarocchi .tc.is-hint-peek:not(.is-active) .tc__flip {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: perspective(calc(var(--cw, 140px) * 6)) translate3d(0, -4px, 0) rotateY(12deg);
+}
+
+/* Overlay invito al tap: pointer-events: none, CLS = 0, solo transform e opacity */
+.bz-tarocchi .tc__hint {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.bz-tarocchi .tc__hint-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 169, 110, 0.85);
+  background: transparent;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.45);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.bz-tarocchi .tc.is-hint-enter .tc__hint-ring {
+  opacity: 0.75;
+  transform: translate3d(0, 0, 0) scale(0.85);
+}
+.bz-tarocchi .tc.is-hint-peak .tc__hint-ring {
+  opacity: 0.92;
+  transform: translate3d(0, 0, 0) scale(1.62);
+}
+.bz-tarocchi .tc.is-hint-out .tc__hint-ring {
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(1.95);
+  transition-duration: 280ms, 260ms;
+}
+
+/* Variante A: icona reale Lucide pointer (stroke 1.25px oro #C9A96E, fill none) */
+.bz-tarocchi .tc__hint-hand {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  color: var(--bz-gold, #c9a96e);
+  opacity: 0;
+  transform: translate3d(16px, 22px, 0) scale(0.92);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(20, 19, 18, 0.45));
+}
+.bz-tarocchi .tc__hint-hand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bz-tarocchi .tc.is-hint-enter .tc__hint-hand {
+  opacity: 0.96;
+  transform: translate3d(7px, 11px, 0) scale(1);
+}
+.bz-tarocchi .tc.is-hint-peak .tc__hint-hand {
+  opacity: 1;
+  transform: translate3d(5px, 8px, 0) scale(0.93);
+  transition-duration: 220ms, 180ms;
+}
+.bz-tarocchi .tc.is-hint-out .tc__hint-hand {
+  opacity: 0;
+  transform: translate3d(12px, 18px, 0) scale(0.94);
+  transition-duration: 280ms, 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bz-tarocchi .deck.is-fan-opening .deck__fan .tc {
+    transition-property: opacity;
+    transition-duration: 150ms;
+    transition-timing-function: linear;
+    transition-delay: 0ms;
+  }
+  .bz-tarocchi .tc.is-hint-peek:not(.is-active) .tc__flip {
+    transform: none;
+    transition: none;
+  }
+  .bz-tarocchi .tc__hint {
+    display: none;
+  }
+}
+
+/* ---------- V3.2b (Variante B scelta da Michael): anello oro più visibile a doppia onda + doppio impulso tattile con micro-peek 3D ---------- */
+.bz-tarocchi .tc__hint-ring{border:2px solid #9E7428;width:36px;height:36px}
+.bz-tarocchi .tc__hint-ring--2{border-width:1.5px}
+.bz-tarocchi .tc.is-hint-play .tc__hint-ring{transition:none;animation:bz-hint-wave 620ms cubic-bezier(0.22,1,0.36,1) both}
+.bz-tarocchi .tc.is-hint-play .tc__hint-ring--2{animation-delay:480ms}
+.bz-tarocchi .tc.is-hint-play:not(.is-active) .tc__flip{transition:none;animation:bz-hint-hop 1350ms cubic-bezier(0.22,1,0.36,1) both}
+@keyframes bz-hint-wave{0%{opacity:0;transform:scale(.5)}25%{opacity:.95}100%{opacity:0;transform:scale(2)}}
+@keyframes bz-hint-hop{
+  0%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,0,0) rotateY(0deg)}
+  13%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,-6px,0) rotateY(14deg)}
+  26%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,0,0) rotateY(2deg)}
+  36%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,0,0) rotateY(2deg)}
+  49%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,-4.5px,0) rotateY(11deg)}
+  100%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,0,0) rotateY(0deg)}
+}
+@media (prefers-reduced-motion:reduce){.bz-tarocchi .tc.is-hint-play .tc__flip,.bz-tarocchi .tc.is-hint-play .tc__hint-ring{animation:none}}
+
+/* ---------- V3.3: illustrazioni +10% lineare (~+21% area) solo sotto 768 px. Da 768 in su resta V3.2: con +10% i titoli su 2 righe toccherebbero l'arte ---------- */
+@media (max-width: 767.98px) {
+  .bz-tarocchi .tc__front { padding: 5.4cqw 4.2cqw 5cqw; }
+  .bz-tarocchi .tc__art { width: 90.2cqw; margin: 0; }
 }
