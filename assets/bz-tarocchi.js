@@ -44,20 +44,53 @@
   const MOB=()=>innerWidth<768;
   const S1=()=>!MOB() && innerWidth<1024;
   const TWOCOL=()=>innerWidth>=1024;
+  const DISMISS=()=>innerWidth<1024;
   const vwNow=()=>document.documentElement.clientWidth;
-  const mobileT=vw=>clamp01((vw - 320) / 110);
-  const mobileCw=vw=>56 + mobileT(vw) * 22;
-  const mobileSa=cw=>Math.min(2.58, Math.max(2.15, 146 / cw));
-  const cap2col=vw=>vw >= 1400 ? 152 : vw >= 1280 ? 142 : 122;
+  const mobileSa=cw=>Math.min(2.35, Math.max(1.58, 178 / cw));
   const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
-  const rotNow=()=>MOB()?P.rotMobile:P.rot, curveNow=()=>MOB()?P.curveMobile:P.curve, wideNow=()=>MOB()?P.wideMobile:P.wide, stagNow=()=>MOB()?P.stagMobile:0;
-  function fit10(W,spk){
-    const sp=spk||P.sp, avail=P.fw*W;
-    for(let cw=P.cap;cw>=50;cw-=.5){ const ch=cw*RAT(); let a=0;
-      for(let i=0;i<10;i++){ const row=i<5?0:1,rel=i%5-2,x=rel*sp*cw*(row?P.wide:1),r=rad(rel*P.rot);
-        a=Math.max(a,Math.abs(x)+cw/2*Math.cos(r)+ch/2*Math.abs(Math.sin(r))); }
-      if(2*a<=avail) return cw; }
-    return 50; }
+  function rowsFor(key) {
+    if (key === 'senti') return [3, 3];
+    return MOB() ? [3, 4, 3] : [5, 5];
+  }
+  function layoutParams(key, vw) {
+    if (vw < 768) {
+      return key === 'senti'
+        ? { side: 10, gap: vw <= 340 ? 5 : 8, rotStep: 2.8, dropFrac: 0.052, rowGapFrac: 1.08, cap: 118, minCw: 74, padTop: 12, padBot: 16 }
+        : { side: 8, gap: vw <= 340 ? 3 : 6, rotStep: 2.2, dropFrac: 0.048, rowGapFrac: 1.06, cap: 92, minCw: 56, padTop: 12, padBot: 16 };
+    }
+    if (vw < 1024) {
+      return key === 'senti'
+        ? { side: 18, gap: 18, rotStep: 3.2, dropFrac: 0.055, rowGapFrac: 1.08, cap: 150, minCw: 100, padTop: 16, padBot: 20 }
+        : { side: 14, gap: 10, rotStep: 2.6, dropFrac: 0.06, rowGapFrac: 1.08, cap: 126, minCw: 90, padTop: 16, padBot: 20 };
+    }
+    const capSenti = vw >= 1360 ? 162 : vw >= 1200 ? 148 : 132;
+    const capDes = vw >= 1360 ? 146 : vw >= 1200 ? 132 : 114;
+    return key === 'senti'
+      ? { side: 18, gap: vw >= 1280 ? 18 : 12, rotStep: 3.4, dropFrac: 0.055, rowGapFrac: 1.08, cap: capSenti, minCw: 96, padTop: 18, padBot: 22 }
+      : { side: 12, gap: vw >= 1280 ? 9 : 4, rotStep: 2.6, dropFrac: 0.065, rowGapFrac: 1.08, cap: capDes, minCw: 86, padTop: 18, padBot: 22 };
+  }
+  function solveLayout(W, rows, params) {
+    const maxRel = Math.max(...rows.map(count => (count - 1) / 2));
+    const rOuter = rad(maxRel * params.rotStep);
+    const fits = cw => {
+      const ch = cw * RAT();
+      const step = cw + params.gap;
+      const halfSpan = maxRel * step + (cw / 2) * Math.cos(rOuter) + (ch / 2) * Math.sin(rOuter);
+      return 2 * halfSpan <= W - 2 * params.side;
+    };
+    let cw = params.cap;
+    while (cw > params.minCw && !fits(cw)) cw -= 0.5;
+    cw = Math.max(params.minCw, Math.round(cw * 2) / 2);
+    const ch = cw * RAT();
+    let step = cw + params.gap;
+    if (cw >= params.cap - 0.01) {
+      const halfAvail = (W - 2 * params.side) / 2;
+      const edge = (cw / 2) * Math.cos(rOuter) + (ch / 2) * Math.sin(rOuter);
+      const maxStepAvail = maxRel > 0 ? (halfAvail - edge) / maxRel : step;
+      step = Math.min(cw + Math.max(params.gap, cw * 0.14), Math.max(cw + params.gap, maxStepAvail));
+    }
+    return { cw, ch, step, maxRel };
+  }
   function init(section) {
     if (instances.has(section)) return;
 
@@ -182,7 +215,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       const els=[...fan.children],links=els.map(e=>e.firstElementChild);
       const titles = els.map(el => el.querySelector('.tc__title'));
       const originalTitles = titles.map(title => title.textContent);
-      const rowsArr=n%2===0?[n/2,n/2]:[Math.floor(n/2),Math.ceil(n/2)];
+      let rowsArr = rowsFor(key);
       let st={open:false,active:-1,sel:-1,returning:-1},G={},lastPtr='mouse',downIdx=-1;
       let returnTimer = 0;
       const zTimers = new Array(n).fill(0);
@@ -219,13 +252,11 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         const open=o.open, act=open?o.act:-1, [row,col]=rowOf(i), cnt=rowsArr[row], rel=col-(cnt-1)/2;
         // riposo: pila ordinata a fronte in su al centro, a metà tra le due file (ogni carta 0,6px sopra la precedente)
         if(!open) return {rel,isA:false,x:(g.ox||0),y:g.rowGap/2-i*.6+(g.oy||0),rot:0,sc:1};
-        const k=open?1:g.ck, wf=row===rowsArr.length-1?g.wide:1, st=rowsArr.length>1?(row===0?1:-1)*g.stag/2:0;
-        let x=(rel*wf*Math.min(1,4/Math.max(1,cnt-1))+st)*(cnt<=3?g.sp3:g.sp)*k, a=rel*g.rot*(open?1:.45), y=row*g.rowGap+g.curve*rel*rel*(open?1:.45)+(open?0:g.ch*.03);
-        if(g.arc){ const edge = (cnt-1)/2;
-          const index = cnt > 5 ? Math.abs(rel)*2/edge : Math.abs(rel);
-          const t=g.arc[Math.round(index)], sg=Math.sign(rel);
-          const offset = index % 1 === 0 ? t : g.arc[Math.floor(index)].map((value,j) => value+(g.arc[Math.ceil(index)][j]-value)*(index%1));
-          x=sg*offset[0]*g.cw; a=sg*offset[2]; y=row*g.rowGap+offset[1]*g.ch; }
+        const rowMaxRel = (cnt - 1) / 2;
+        const norm = rowMaxRel > 0 ? rel / rowMaxRel : 0;
+        let x = rel * (g.step || g.sp);
+        let a = rel * (g.rotStep || g.rot);
+        let y = row * (g.ch * (g.rowGapFrac || 1.08)) + (g.ch * (g.dropFrac || 0.055)) * (norm * norm);
         const isA=i===act;
         if (act >= 0 && !isA && rowOf(act)[0] === row && g.pushX) {
           const angle = rad(a);
@@ -240,7 +271,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
           else y+=row===0?grow-g.lift:-grow-g.lift;
           rot=a*.12;
           const r=rad(rot), ex=sc*(g.cw/2*Math.cos(r)+g.ch/2*Math.abs(Math.sin(r))); x=Math.max(-(g.hw-ex),Math.min(g.hw-ex,x)); }
-        // Solo sotto i 768 px: la carta scelta si alza 8 px sopra il centro dello stage.
+        // Solo sotto i 768 px: la carta scelta si centra nello stage.
         // Le altre si scostano di 6 px (carta aperta) o accolgono il rientro di 14 px.
         if (MOB() && !g.desktop && open) {
           const refIdx = act >= 0 ? act : (o.ret >= 0 ? o.ret : -1);
@@ -248,7 +279,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
             x = 0;
             rot = 0;
             sc = g.scale;
-            y = g.H / 2 - 8 - g.ch / 2;
+            y = (g.H - g.ch) / 2;
           } else if (refIdx >= 0 && i !== refIdx) {
             const sameRow = rowOf(refIdx)[0] === row;
             const push = act >= 0 ? 6 : 14;
@@ -364,119 +395,56 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         g.top = 0;
         let bounds = extent(g);
         g.ox = -((bounds.minX + bounds.maxX) / 2);
-        g.oy = 10 - bounds.minY;
+        g.oy = g.padTop - bounds.minY;
         bounds = extent(g);
-        g.H = Math.ceil((bounds.maxY - bounds.minY) + 22);
+        g.H = Math.ceil((bounds.maxY - bounds.minY) + g.padTop + g.padBot);
         G = { W: width, top: 0, H: g.H, H0: g.H, ...g, ext: bounds };
         stage.style.setProperty('--top', '0px');
         stage.style.height = g.H + 'px';
       }
 
-      function geom(forcedCw){
+      function geom(){
+        rowsArr = rowsFor(key);
         const W = stage.clientWidth;
         const desktop = !MOB();
         const viewportWidth = vwNow();
-        const s1 = S1() ? s1Geometry(W, forcedCw) : null;
-        let spk = P.sp;
-        let cw;
-        if (Number.isFinite(forcedCw)) cw = forcedCw;
-        else if (s1) cw = s1.cw;
-        else if (desktop) {
-          const cap = cap2col(viewportWidth);
-          cw = Math.min(cap, (function(){ let next=fit10(W,spk); if(next>=cap) while(spk+.01<=P.spMax&&fit10(W,spk+.01)>=cap) spk+=.01; return Math.min(cap, next); })());
-        } else cw = mobileCw(viewportWidth);
-        const ch = cw * RAT();
+        const params = layoutParams(key, viewportWidth);
+        const solved = solveLayout(W, rowsArr, params);
+        const cw = solved.cw;
+        const ch = solved.ch;
         const fine = FINE.matches;
-        const openDesktop = desktop && !s1;
-        const sa = MOB() ? mobileSa(cw) : (desktop || fine ? 1.1 : 1.15);
+        const sa = MOB() ? mobileSa(cw) : 1.12;
         const g = {
-          cw, ch, sp: s1 ? s1.sp : (openDesktop ? cw * spk : cw * P.spMobile), sp3: s1 ? s1.sp3 : (openDesktop ? cw * Math.max(P.sp3,spk) : cw * P.sp3Mobile), desktop, s1: !!s1,
-          rot: s1 ? s1.rot : (openDesktop ? rotNow() : (desktop ? 3 : rotNow())), wide:wideNow(), stag:stagNow(),
-          rowGap: s1 ? s1.rowGap : ch * (MOB() ? P.rowGapRef : P.rowGap), arc:MOB() ? P.arcMobile : null,
-          curve: s1 ? s1.curve : ch * (openDesktop ? curveNow() : (desktop ? .01 : curveNow())), ck:.34,
-          pushX:MOB() ? 0 : cw * .05, lift:ch * (fine ? .05 : .07),
-          scale: sa, hw:W / 2 - (MOB() ? P.edgeMobile : P.edge), ox: 0, oy: 0
+          cw, ch, step: solved.step, sp: solved.step, sp3: solved.step, desktop, s1: S1(),
+          rot: params.rotStep, rotStep: params.rotStep, wide: 1, stag: 0,
+          rowGap: ch * params.rowGapFrac, rowGapFrac: params.rowGapFrac, dropFrac: params.dropFrac,
+          curve: ch * params.dropFrac, ck: .34,
+          pushX: MOB() ? 0 : cw * .05, lift: ch * (fine ? .05 : .07),
+          scale: sa, hw: W / 2 - params.side, ox: 0, oy: 0,
+          padTop: params.padTop, padBot: params.padBot
         };
         root.style.setProperty('--cw', cw + 'px');
         root.style.setProperty('--sa', String(sa));
+        const useShort = MOB() && cw < 72;
         titles.forEach((title, i) => {
           const original = originalTitles[i];
-          const text = desktop ? original
-            : (mobileTitles.get(deckCards[i].slug) ?? label(original));
+          const text = useShort ? (mobileTitles.get(deckCards[i].slug) ?? label(original)) : original;
           if (title.textContent !== text) title.textContent = text;
           title.style.removeProperty('font-size');
+          elTxReset(i);
         });
 
         if (!desktop) {
-          const t = mobileT(viewportWidth);
-          const titleSize = key === 'desideri' ? (8.8 + t * 1.7) : (9.8 + t * 1.2);
+          const maxFs = useShort ? Math.min(10.2, (cw * 0.82) / 5.1) : Math.min(12.2, (cw * 0.84) / 6.75);
+          const titleSize = Math.min(12.2, Math.max(8.4, maxFs));
           root.style.setProperty('--bz-mobile-title-size', titleSize.toFixed(2) + 'px');
-          mobileGeometry(g, W, viewportWidth);
-          els.forEach((el, i) => {
-            const [row, col] = rowOf(i);
-            const rel = col - (rowsArr[row] - 1) / 2;
-            let tx = 0;
-            if (rel !== 0 && g.step < 0.95 * cw) {
-              tx = Math.sign(rel) * Math.min(4, (cw - g.step) * 0.35);
-            }
-            el.style.setProperty('--tx', tx.toFixed(2) + 'px');
-          });
-          finishGeometry(g, W);
-          return;
+        } else {
+          root.style.removeProperty('--bz-mobile-title-size');
         }
-        root.style.removeProperty('--bz-mobile-title-size');
-
-        if (s1) {
-          finishGeometry(g, W);
-          G.s1 = true;
-          return;
-        }
-
-        const metrics = titles.map(titleMetrics);
-        const clipX=(pts,y0,y1)=>{ const cut=(P,f,k)=>{ const o=[]; for(let q=0;q<P.length;q++){ const A=P[q],B=P[(q+1)%P.length],ia=f(A),ib=f(B);
-            if(ia) o.push(A); if(ia!==ib){ const t=(k-A[1])/(B[1]-A[1]); o.push([A[0]+t*(B[0]-A[0]),k]); } } return o; };
-          let P=cut(pts,v=>v[1]>=y0,y0); if(P.length) P=cut(P,v=>v[1]<=y1,y1); return P.length?[Math.min(...P.map(v=>v[0])),Math.max(...P.map(v=>v[0]))]:null; };
-        function visibleBands() {
-          const poses = els.map((_, i) => pose(i, { open: true, act: -1 }, g));
-          const order = els.map((_, i) => stackOrder(i, false));
-          return titles.map((title, i) => {
-            const front = title.parentElement.parentElement;
-            const inset = .036 * cw;
-            const center = title.parentElement.offsetTop + title.offsetTop + front.clientTop +
-              metrics[i].height / 2 - ch / 2;
-            const half = metrics[i].height / 2 + 1;
-            let segments = [[inset, cw - inset]];
-            for (let j = 0; j < n; j++) {
-              if (order[j] < order[i] || (order[j] === order[i] && j <= i)) continue;
-              const a = rad(poses[i].rot), b = rad(poses[j].rot);
-              const dx = poses[j].x - poses[i].x, dy = poses[j].y - poses[i].y;
-              const corners = [[-cw/2,-ch/2],[cw/2,-ch/2],[cw/2,ch/2],[-cw/2,ch/2]].map(([u, v]) => {
-                const x = dx + u * Math.cos(b) - v * Math.sin(b);
-                const y = dy + u * Math.sin(b) + v * Math.cos(b);
-                return [x * Math.cos(a) + y * Math.sin(a) + cw / 2, -x * Math.sin(a) + y * Math.cos(a)];
-              });
-              const covered = clipX(corners, center - half, center + half);
-              if (!covered) continue;
-              const [left, right] = covered;
-              segments = segments.flatMap(([start, end]) => [
-                [start, Math.min(end, left - 1)], [Math.max(start, right + 1), end]
-              ].filter(([from, to]) => to > from));
-            }
-            segments.sort(([a, b], [c, d]) => (d - c) - (b - a));
-            return segments[0] || [cw / 2, cw / 2];
-          });
-        }
-
-        const bands = visibleBands();
-
-        els.forEach((el, i) => {
-          const [left, right] = bands[i];
-          const width = Math.floor(right - left);
-          el.style.setProperty('--title-min-width', metrics[i].width + 'px');
-          el.style.setProperty('--title-width', Math.max(metrics[i].width, width) + 'px');
-          el.style.setProperty('--tx', ((left + right - cw) / 2).toFixed(2) + 'px');
-        });
         finishGeometry(g, W);
+      }
+      function elTxReset(i) {
+        els[i].style.setProperty('--tx', '0px');
       }
       let painted = false;
       let motionTimer = 0;
@@ -559,7 +527,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       }
       function setOpen(v){ if(st.open===v) return; st.open=v; if(!v){st.active=-1;st.sel=-1;} render(); }
       function setActive(i){ if(st.active===i) return; st.active=i; render(true); }
-      function closeMobile(){
+      function closeOpen(){
         if(st.sel<0) return;
         const closing=st.sel;
         clearReturn();
@@ -583,7 +551,8 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         render(true); // una sola carta scelta nella sezione
         decks.forEach(deck => {
           if (deck.root !== root && deck.st.sel >= 0) {
-            if (deck.closeMobile) deck.closeMobile();
+            if (deck.closeOpen) deck.closeOpen();
+            else if (deck.closeMobile) deck.closeMobile();
             else {
               deck.st.sel = -1;
               deck.render(true);
@@ -622,7 +591,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         const i=(lastPtr==='touch'&&downIdx>=0&&e.detail>0)?downIdx:+a.dataset.i;
         if(e.detail===0){ go(i); return; } // tastiera: Invio
         if(!st.open) setOpen(true);
-        if (MOB() && !G.desktop && st.sel >= 0 && st.sel !== i) { closeMobile(); return; }
+        if (DISMISS() && st.sel >= 0 && st.sel !== i) { closeOpen(); return; }
         if(st.sel===i) go(i); else select(i);
       });
       links.forEach((l,i)=>{
@@ -641,18 +610,18 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
           if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); links[Math.max(0,Math.min(n-1,i+(e.key==='ArrowRight'?1:-1)))].focus(); }
           else if(e.key===' '||e.key==='Spacebar'){ e.preventDefault(); go(i); }
           else if(e.key==='Escape'){ e.preventDefault();
-            if (MOB() && !G.desktop) { closeMobile(); return; }
+            if (DISMISS()) { closeOpen(); return; }
             st.active=-1; st.sel=-1; st.open=false; render(); } });
       });
       listen(openBtn, 'click',e=>{ e.preventDefault(); if(st.sel>=0) go(st.sel); });
       listen(document, 'click', e => {
         if (e.target.closest('.deck__open') && root.contains(e.target)) return;
-        if (MOB() && !G.desktop && st.sel >= 0) {
+        if (DISMISS() && st.sel >= 0) {
           if (e.target.closest('.tc.is-active') && root.contains(e.target)) return;
-          closeMobile();
+          closeOpen();
           return;
         }
-        if (!FINE.matches && innerWidth >= 768 && innerWidth < 1280 && st.sel >= 0) {
+        if (!FINE.matches && innerWidth >= 1024 && innerWidth < 1280 && st.sel >= 0) {
           if (e.target.closest('.tc') && root.contains(e.target)) return;
           st.sel = -1;
           st.active = -1;
@@ -664,23 +633,17 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       observer.observe(stage);
       const head = root.querySelector('.deck__head h2');
       if (head) headObserver.observe(head);
-      return { root, stage, st, setOpen, render, geom, closeMobile, get G() { return G; } };
+      return { root, stage, st, setOpen, render, geom, closeMobile: closeOpen, closeOpen, get G() { return G; } };
     }
 
     function equalize() {
-      if (decks.length < 2) return;
-      const cw = Math.min(...decks.map(deck => deck.G.cw));
-      if (decks.some(deck => deck.G.cw !== cw)) {
-        for (const deck of decks) deck.geom(cw);
-      }
-      if (!TWOCOL()) return;
-      const height = Math.max(...decks.map(deck => deck.G.H0));
+      if (decks.length < 2 || !TWOCOL()) return;
+      const maxH = Math.max(...decks.map(deck => deck.G.H));
       for (const deck of decks) {
         const g = deck.G;
-        const extra = (height - g.H) / 2;
-        g.oy = (g.oy || 0) + extra;
-        g.H = height;
-        deck.stage.style.height = height + 'px';
+        g.oy = (g.oy || 0) + (maxH - g.H) / 2;
+        g.H = maxH;
+        deck.stage.style.height = maxH + 'px';
         deck.stage.style.setProperty('--top', '0px');
       }
     }

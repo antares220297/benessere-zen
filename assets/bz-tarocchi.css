@@ -2,7 +2,8 @@
 .bz-tarocchi .tc,.bz-tarocchi .tc *{box-sizing:border-box}
 .bz-tarocchi .tc{--acc:#c9a96e;--gold:#c9a96e;--goldl:#e3cb95;--ink:#14110e;
   width:var(--cw,140px);aspect-ratio:2/3;}
-.bz-tarocchi .tc__flip{position:relative;display:block;width:100%;height:100%;container-type:size;transform-style:preserve-3d;
+.bz-tarocchi .tc__flip{position:relative;display:block;width:100%;height:100%;container-type:size;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform;
   transform:perspective(calc(var(--cw,140px) * 6)) rotateY(0deg);transition:transform var(--bz-dur-flip) var(--bz-ease-flip);transition-delay:var(--fd,0ms)}
 /* carta scelta (hover col mouse, fuoco da tastiera, tocco): esce dal mazzo e gira sull'asse Y mostrando il retro con le pietre */
 .bz-tarocchi .tc.is-active .tc__flip{transform:perspective(calc(var(--cw,140px) * 6)) rotateY(180deg)}
@@ -92,10 +93,11 @@
 }
 
 /* ---------- stati: alone della carta attiva ---------- */
-.bz-tarocchi .tc__glow{position:absolute;inset:-1px;border-radius:7px;pointer-events:none;opacity:0;transition:opacity var(--glow-duration) ease;
-  box-shadow:0 0 0 1px rgba(227,203,149,.9),0 0 26px 2px color-mix(in srgb,var(--acc) 55%,rgba(201,169,110,.5)),0 24px 44px -14px rgba(0,0,0,.9)}
-/* l'alone non gira con la carta: si accende a metà flip e si spegne subito quando la carta viene lasciata */
-.bz-tarocchi .tc.is-active .tc__glow{opacity:1;transition:opacity var(--glow-duration) ease calc(var(--fd,0ms) + var(--bz-dur-flip) * .36)}
+.bz-tarocchi .tc__glow{position:absolute;inset:-18%;border-radius:50%;border:none;pointer-events:none;opacity:0;
+  box-shadow:none;transition:opacity 280ms ease;
+  background:radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--acc) 36%, rgba(201, 169, 110, 0.24)) 0%, rgba(201, 169, 110, 0.08) 42%, transparent 70%)}
+/* aura radiale senza spigoli: si accende dopo il flip, così il rettangolo 2D non compare durante la rotazione */
+.bz-tarocchi .tc.is-active .tc__glow{opacity:0.9;transition:opacity 320ms ease calc(var(--fd, 0ms) + var(--bz-dur-flip) * 0.55)}
 /* reduced motion: niente flip, il retro compare in dissolvenza sopra il fronte */
 @media (prefers-reduced-motion:reduce){
   .bz-tarocchi .tc__flip,.bz-tarocchi .tc.is-active .tc__flip{transform:none!important;transition:none!important}
@@ -165,7 +167,7 @@
    1) backface nascosto anche sui figli (WebKit non lo eredita sugli strati composti come img con filter) e preserve-3d col prefisso;
    2) rete di sicurezza: a metà rotazione (90°: con la curva cubic-bezier(.3,.7,.2,1) da la faccia cambia a circa il 19,3% della durata, dopo il ritardo --fd) il fronte sparisce a scatto e il retro compare, al ritorno l'inverso.
    Solo opacity/visibility a scatto, nessuna nuova animazione. */
-.bz-tarocchi .tc__flip{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+.bz-tarocchi .tc__flip{-webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform}
 .bz-tarocchi .tc__face,.bz-tarocchi .tc__face *{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .bz-tarocchi .tc__front{transition:opacity 0s linear var(--face-swap),visibility 0s linear var(--face-swap)}
 .bz-tarocchi .tc__back{opacity:0;visibility:hidden;transition:opacity 0s linear var(--face-swap),visibility 0s linear var(--face-swap)}
@@ -492,15 +494,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 8.5cqw 7cqw 8.5cqw;
+  padding: 7.5cqw 6.5cqw 7.5cqw;
   background: radial-gradient(120% 100% at 50% 18%, #F5EBD6 0%, #EFE3C8 68%, #E5D4B0 100%);
   color: #261E18;
-  border: 1px solid rgba(58, 42, 24, 0.44);
+  border: 1px solid rgba(58, 42, 24, 0.48);
+  transform: translateZ(0.1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   box-shadow:
-    0 2px 6px rgba(16, 11, 6, 0.42),
-    0 12px 26px -4px rgba(8, 6, 4, 0.52),
-    inset 0 1px 0 rgba(255, 250, 238, 0.72),
-    inset 0 0 0 1px rgba(154, 118, 66, 0.20);
+    0 2px 5px rgba(10, 7, 4, 0.45),
+    0 10px 22px -6px rgba(6, 4, 2, 0.58),
+    inset 0 1px 0 rgba(255, 252, 242, 0.78),
+    inset 0 0 0 1px rgba(154, 118, 66, 0.22);
 }
 .bz-tarocchi .tc__front::before {
   content: "";
@@ -570,7 +575,7 @@
   width: 100%;
   margin-inline: 0;
   min-height: 0;
-  padding: 0 1cqw;
+  padding: 0 1.5cqw;
   border: none;
   flex-shrink: 0;
 }
@@ -607,11 +612,15 @@
 @media (max-width: 767.98px) {
   .bz-tarocchi .deck .tc__title,
   .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
-    font-size: var(--bz-mobile-title-size);
-    letter-spacing: -0.03em;
-    white-space: nowrap;
-    text-wrap: nowrap;
-    transform: translateX(var(--tx, 0px));
+    width: 100%;
+    max-width: 100%;
+    font-size: var(--bz-mobile-title-size, 10.5px);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    white-space: pre-line;
+    text-wrap: balance;
+    overflow: visible;
+    transform: none;
   }
 }
 
@@ -663,7 +672,7 @@
     pointer-events: none;
   }
   .bz-tarocchi .deck.has-sel .tc.is-active {
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(227, 203, 149, 0.58);
+    box-shadow: none;
   }
   .bz-tarocchi .deck.has-sel .deck__actions {
     margin-top: 16px;
@@ -675,4 +684,23 @@
     opacity: 0.72;
     filter: saturate(0.86);
   }
+}
+
+.bz-tarocchi .tc__flip {
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.bz-tarocchi .tc__back {
+  transform: rotateY(180deg) translateZ(0.1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border: 1.5px solid rgba(227, 203, 149, 0.88);
+  box-shadow:
+    0 1px 0 rgba(255, 246, 218, 0.22) inset,
+    0 18px 36px -10px rgba(0, 0, 0, 0.84),
+    0 4px 12px rgba(0, 0, 0, 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-tarocchi .tc__back { transform: none; }
 }
