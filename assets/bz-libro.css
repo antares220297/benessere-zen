@@ -209,6 +209,7 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 #libro.is-3d .lb-stack{display:block}
 #libro.is-3d .lb-fore{display:none}
 #libro .lb-poster{overflow:visible;box-shadow:none}
+#libro.is-3d .lb-poster{opacity:0;visibility:hidden;transition:none!important}
 #libro .lb-cta{position:absolute;z-index:6;left:calc(var(--cx) + var(--cw) * .16);width:calc(var(--cw) * .68);top:calc(var(--cy) + var(--ch) * .84);min-height:44px;margin:0;padding:0 16px;border:0;border-radius:999px;background:#c9a96e;color:#17140f;font:600 15px/1 var(--bz-font-sans,Figtree,sans-serif);letter-spacing:.01em;cursor:pointer;box-shadow:0 1px 0 rgba(255,236,190,.35)}
 #libro .lb-cta[hidden],#libro:not([data-state="closed"]) .lb-cta{display:none}
 #libro .lb-cta:focus-visible{outline:2px solid #eee7db;outline-offset:3px}
