@@ -40,10 +40,11 @@
     render 'bz-collection-label', handle: collection.handle, title: title
   endcapture
   assign title = title | strip
-  assign department_pages = '|oggettistica-e-idee-regalo|statuette|lampade-di-sale|candele-e-brucia-candele|portacandele|essenze-e-brucia-essenze|diffusori-per-ambienti|carta-deritrea|incensi-e-brucia-incensi|incensi-e-brucia-incensi-1|incensi-e-brucia-incensi-2|brucia-incensi-a-riflusso-e-coni-a-riflusso|brucia-incensi-e-incensi-a-mattoncino|smudge-e-paolo-santo|cuscini-per-il-benessere|mala-tibetani|'
+  assign department_pages = '|oggettistica-e-idee-regalo|statuette|lampade-di-sale|candele-e-brucia-candele|portacandele|essenze-e-brucia-essenze|diffusori-per-ambienti|carta-deritrea|incensi-e-brucia-incensi|incensi-e-brucia-incensi-1|incensi-e-brucia-incensi-2|brucia-incensi-a-riflusso-e-coni-a-riflusso|brucia-incensi-e-incensi-a-mattoncino|smudge-e-paolo-santo|cuscini-per-il-benessere|mala-tibetani|bracciali|ciondoli|saponi-naturali-ayurvedici|'
+  assign no_intro_handles = department_pages
   assign department_key = collection.handle | prepend: '|' | append: '|'
   assign hide_department_copy = false
-  if department_pages contains department_key
+  if department_pages contains department_key or no_intro_handles contains department_key
     assign hide_department_copy = true
   endif
   # Elenco dall'impostazione di sezione: handle separati da virgola o uno per riga
@@ -137,7 +138,18 @@
 {%- endpaginate -%}
 {%- endunless -%}
 {%- if grouped or hub -%}<div class="bz-grouped-plp"{% if grouped %} data-bz-grouped-plp{% endif %}>{%- endif -%}
-<section class="plp-head" aria-labelledby="plp-title">
+{%- liquid
+  assign has_visible_intro = false
+  if seo_desc
+    assign has_visible_intro = true
+  elsif hide_department_copy
+  elsif shown_description != blank
+    assign has_visible_intro = true
+  elsif intro != blank
+    assign has_visible_intro = true
+  endif
+-%}
+<section class="plp-head{% unless has_visible_intro %} plp-head--no-copy{% endunless %}" aria-labelledby="plp-title">
   {% render 'bz-breadcrumb', parent_label: parent_label, parent_url: parent_url, current_label: title %}
   <div class="plp-head-row">
     <h1 id="plp-title">

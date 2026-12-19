@@ -834,6 +834,12 @@
 
 /* ---------- V3.3: illustrazioni +10% lineare (~+21% area) solo sotto 768 px. Da 768 in su resta V3.2: con +10% i titoli su 2 righe toccherebbero l'arte ---------- */
 @media (max-width: 767.98px) {
-  .bz-tarocchi .tc__front { padding: 5.4cqw 4.2cqw 5cqw; }
-  .bz-tarocchi .tc__art { width: 90.2cqw; margin: 0; }
+  .bz-tarocchi .tc__front { padding: 4.8cqw 3.0cqw 4.6cqw; }
+  .bz-tarocchi .tc__art { width: 88.5cqw; margin: 0; }
+  .bz-tarocchi .deck .tc__title,
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    font-size: var(--bz-mobile-title-size, 10.2px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
 }

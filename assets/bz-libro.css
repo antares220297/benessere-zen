@@ -196,7 +196,7 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 #libro .lb-chap{display:none}
 #libro .lb-lead{max-width:36em}
 #libro .cv-t{display:flex;flex-direction:column;align-items:center;gap:.28em;top:11%}
-#libro .cv-k{display:block;font:600 .42em/1 var(--bz-font-sans,Figtree,sans-serif);letter-spacing:.2em;text-transform:uppercase;color:#e7d3a1;background:none;-webkit-text-fill-color:#e7d3a1;filter:none}
+#libro .cv-k{display:block;font:600 .62em/1 var(--bz-font-sans,Figtree,sans-serif);letter-spacing:.22em;text-transform:uppercase;color:#f3e2b0;background:none;-webkit-text-fill-color:#f3e2b0;filter:none}
 #libro .cv-n{display:block;filter:none}
 #libro .lb-poster .cv-t{top:10.5%;width:72%;inset-inline:14%;font-size:1.28em}
 #libro .cv-med{position:absolute;left:50%;top:54%;width:40%;height:46%;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:2px solid #c9a96e;background:#f3ead6;box-shadow:0 1px 0 rgba(255,236,190,.35),0 8px 16px rgba(20,10,8,.28);z-index:1}
@@ -236,3 +236,14 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 @keyframes lb-peek{0%,100%{transform:none}45%{transform:translate(7px,3px)}}
 @keyframes lb-peek-knot{0%,100%{transform:none}45%{transform:translate(7px,6px)}}
 @media (prefers-reduced-motion:reduce){#libro.is-peek .lb-poster,#libro.is-peek .rb-knot{animation:none;transform:none}}
+.lb .fr-eyebrow {
+  margin: 0 0 .45em;
+  font: 600 .64em/1.1 var(--bz-font-sans);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #7a4f2d;
+}
+.lb .fr-t--full {
+  font-size: 2.05em;
+  line-height: 1.04;
+}
