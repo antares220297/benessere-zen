@@ -132,8 +132,8 @@
   --disc-comunicazione:  oklch(0.38 0.055 258); /* lapislazzuli, acquamarina */
   --disc-intuizione:     oklch(0.38 0.045 308); /* labradorite, pietra di luna */
   --disc-purificazione:  oklch(0.39 0.016  85); /* selenite, quarzo latteo: perla */
-  --disc-insicurezza:    #543e1f;               /* diaspro giallo, calcite miele, septaria: miele (disco dell'asset) */
-  --disc-blocco:         #314a32;               /* unakite, ossidiana neve, avventurina arancione: verde unakite (disco dell'asset) */
+  --disc-insicurezza:    oklch(.38 .048 92);    /* diaspro giallo, calcite miele, septaria */
+  --disc-blocco:         oklch(.38 .045 152);   /* unakite, ossidiana neve, avventurina arancione */
 }
 .bz-tarocchi .tc--agitazione{--acc:var(--disc-agitazione)}.bz-tarocchi .tc--tristezza{--acc:var(--disc-tristezza)}.bz-tarocchi .tc--paura{--acc:var(--disc-paura)}
 .bz-tarocchi .tc--confusione{--acc:var(--disc-confusione)}.bz-tarocchi .tc--amore{--acc:var(--disc-amore)}.bz-tarocchi .tc--abbondanza{--acc:var(--disc-abbondanza)}
@@ -319,16 +319,16 @@
   padding:0;
 }
 .bz-tarocchi .tar-table{display:flex;flex-direction:column;gap:6vw}
-.bz-tarocchi .deck{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);min-width:0;min-height:330px;
+.bz-tarocchi .deck{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;min-height:330px;
   border-radius:28px;border:1px solid rgba(238,231,219,.11);overflow:hidden;isolation:isolate;background:var(--tint)}
-.bz-tarocchi .deck--des{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.bz-tarocchi .deck--des{grid-template-columns:minmax(0,1fr)}
 /* tinte: stessa luminosità di .history e .stones di Chi siamo, virate sui dorsi (bordeaux #3a1621→#1d0a10, blu notte #18233d→#0b111f) */
 .bz-tarocchi .deck--senti{--tint:linear-gradient(120deg,#26141a 0%,#2e171d 60%,#1f1115 100%);--tint-end:#2e171d;--sky:linear-gradient(120deg,#3a1621,#1d0a10)}
 .bz-tarocchi .deck--des{--tint:linear-gradient(120deg,#171b24 0%,#1b202d 55%,#14161e 100%);--tint-end:#1b202d;--sky:linear-gradient(120deg,#18233d,#0b111f)}
 /* testo */
 .bz-tarocchi .deck__head{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:0;
-  padding:32px 4vw;text-align:left;background:linear-gradient(90deg,transparent 60%,var(--tint-end)),var(--tint)}
-.bz-tarocchi .deck--des .deck__head{grid-column:2;background:linear-gradient(270deg,transparent 60%,var(--tint-end)),var(--tint)}
+  padding:26px 24px 30px;text-align:left;background:linear-gradient(0deg,var(--tint-end),transparent 40%),var(--tint)}
+.bz-tarocchi .deck--des .deck__head{grid-column:1;background:linear-gradient(0deg,var(--tint-end),transparent 40%),var(--tint)}
 .bz-tarocchi .deck__head h2{margin:0;font:400 clamp(30px,3vw,44px)/1.1 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);color:var(--ivory,#eee7db)}
 .bz-tarocchi .deck__head h2 em{color:var(--gold,#c9a96e);font-style:italic}
 .bz-tarocchi .deck__head p{margin:16px 0 0;max-width:48em;font:400 clamp(16px,1.25vw,18px)/1.55 var(--sans,Figtree,"Figtree Fallback",Arial,sans-serif);color:var(--ivory2,#cdc4b4)}
@@ -338,12 +338,12 @@
 .bz-tarocchi .deck__more:hover{color:var(--ivory,#eee7db)}
 .bz-tarocchi .deck__more:focus-visible{outline:2px solid #f3e2b6;outline-offset:4px;border-radius:4px}
 /* mazzo: il cielo a puntini prende il posto della foto */
-.bz-tarocchi .deck__body{grid-column:2;grid-row:1;position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:18px 0;
+.bz-tarocchi .deck__body{grid-column:1;grid-row:2;position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:24px 12px 28px;
   background:url(bz-tarot-cielo-punti-a.svg) 0 0/523px 467px repeat,url(bz-tarot-cielo-punti-b.svg) 137px 211px/811px 613px repeat,var(--sky)}
-.bz-tarocchi .deck--des .deck__body{grid-column:1}
+.bz-tarocchi .deck--des .deck__body{grid-column:1;grid-row:2}
 .bz-tarocchi .deck__body::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(13,12,11,.18)}
-.bz-tarocchi .deck__body::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,var(--tint-end),transparent 35%)}
-.bz-tarocchi .deck--des .deck__body::after{background:linear-gradient(270deg,var(--tint-end),transparent 35%)}
+.bz-tarocchi .deck__body::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,var(--tint-end),transparent 35%)}
+.bz-tarocchi .deck--des .deck__body::after{background:linear-gradient(180deg,var(--tint-end),transparent 35%)}
 .bz-tarocchi .deck__stage,.bz-tarocchi .deck__actions{position:relative;z-index:1}
 .bz-tarocchi .deck__stage{height:var(--stage-h,330px);touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .bz-tarocchi .deck__fan{position:absolute;inset:0;margin:0;padding:0;list-style:none}
@@ -367,7 +367,7 @@
 .bz-tarocchi .deck.has-sel .deck__open{opacity:1;transform:none;pointer-events:auto}
 .bz-tarocchi .deck__open:focus-visible{outline:2px solid #f3e2b6;outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.bz-tarocchi .deck__actions{display:none}}
-@media (768px <= width < 1280px) {
+@media (768px <= width < 1024px) {
   .bz-tarocchi .deck {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -383,7 +383,7 @@
   .bz-tarocchi :is(.deck--des, .deck--senti) .deck__body {
     grid-column: 1;
     grid-row: 2;
-    padding: 20px 20px 28px;
+    padding: 24px 12px 28px;
   }
   .bz-tarocchi :is(.deck--des, .deck--senti) .deck__body::after {
     background: linear-gradient(180deg, var(--tint-end), transparent 28%);
@@ -405,7 +405,7 @@
 /* una colonna: testo sopra e mazzo sotto, padding e sfumature come Chi siamo sotto i 600px (girate: qui il mazzo sta sotto) */
 .bz-tarocchi.tar-1col .deck,.bz-tarocchi.tar-1col .deck--des{grid-template-columns:minmax(0,1fr)}
 .bz-tarocchi.tar-1col .deck__head,.bz-tarocchi.tar-1col .deck--des .deck__head{grid-column:1;grid-row:1;padding:26px 24px 30px;background:linear-gradient(0deg,var(--tint-end),transparent 40%),var(--tint)}
-.bz-tarocchi.tar-1col .deck__body,.bz-tarocchi.tar-1col .deck--des .deck__body{grid-column:1;grid-row:2;padding:10px 0 22px}
+.bz-tarocchi.tar-1col .deck__body,.bz-tarocchi.tar-1col .deck--des .deck__body{grid-column:1;grid-row:2;padding:24px 12px 28px}
 .bz-tarocchi.tar-1col .deck__body::after,.bz-tarocchi.tar-1col .deck--des .deck__body::after{background:linear-gradient(180deg,var(--tint-end),transparent 35%)}
 @media (max-width:767.98px){
   .bz-tarocchi .tar-table{gap:54px}
@@ -483,5 +483,196 @@
     transition-property:opacity;
     transition-duration:150ms;
     transition-timing-function:linear;
+  }
+}
+
+/* ---------- Variante B: fronte chiaro a 2 cornici, geometria cross-breakpoint, stato aperto ---------- */
+.bz-tarocchi .tc__front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8.5cqw 7cqw 8.5cqw;
+  background: radial-gradient(120% 100% at 50% 18%, #F5EBD6 0%, #EFE3C8 68%, #E5D4B0 100%);
+  color: #261E18;
+  border: 1px solid rgba(58, 42, 24, 0.44);
+  box-shadow:
+    0 2px 6px rgba(16, 11, 6, 0.42),
+    0 12px 26px -4px rgba(8, 6, 4, 0.52),
+    inset 0 1px 0 rgba(255, 250, 238, 0.72),
+    inset 0 0 0 1px rgba(154, 118, 66, 0.20);
+}
+.bz-tarocchi .tc__front::before {
+  content: "";
+  position: absolute;
+  inset: 4.5cqw;
+  border: 1px solid rgba(154, 118, 66, 0.58);
+  border-radius: max(4px, 3cqw);
+  pointer-events: none;
+}
+.bz-tarocchi .tc__front::after { display: none; }
+.bz-tarocchi .tc__front .tc__num { margin-top: 0; }
+.bz-tarocchi .tc__front .tc__num::before,
+.bz-tarocchi .tc__front .tc__num::after { display: none; }
+.bz-tarocchi .tc__bz {
+  width: 13cqw;
+  height: 11.5cqw;
+  background-color: #7D5E34;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+.bz-tarocchi .tc__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68cqw;
+  aspect-ratio: 4 / 5;
+  margin: 0;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  container-type: size;
+}
+.bz-tarocchi .tc__art::before,
+.bz-tarocchi .tc__art::after { display: none; }
+.bz-tarocchi .tc__sym,
+.bz-tarocchi .tc__sym--art {
+  position: relative;
+  z-index: auto;
+  width: 100%;
+  height: 100%;
+  filter: none;
+  clip-path: none;
+}
+.bz-tarocchi .tc__sym svg,
+.bz-tarocchi .tc__sym img,
+.bz-tarocchi .tc__sym--art img,
+.bz-tarocchi .tc .tc__sym--art img,
+.bz-tarocchi .tc .tc__sym--art img:is(.tc__art-image--amore,.tc__art-image--comunicazione,.tc__art-image--purificazione,.tc__art-image--confusione,.tc__art-image--serenita),
+.bz-tarocchi .tc__sym--art img.tc__art-image--concentrazione {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
+  transform: none;
+}
+.bz-tarocchi .tc__cart,
+.bz-tarocchi .tc__front .tc__cart {
+  --cpad: 1cqw;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-inline: 0;
+  min-height: 0;
+  padding: 0 1cqw;
+  border: none;
+  flex-shrink: 0;
+}
+.bz-tarocchi .tc__cart::before,
+.bz-tarocchi .tc__cart::after { display: none; }
+.bz-tarocchi .tc__title {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: 0;
+  font-family: var(--bz-font-serif);
+  font-weight: 400;
+  color: #261E18;
+  text-shadow: none;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-align: center;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+@media (min-width: 768px) {
+  .bz-tarocchi .deck .tc__title,
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    font-size: clamp(11px, 8.6cqw, 12.5px);
+    letter-spacing: -0.015em;
+    white-space: pre-line;
+    text-wrap: balance;
+    height: auto;
+    width: 100%;
+    margin-inline: 0;
+    transform: none;
+  }
+}
+@media (max-width: 767.98px) {
+  .bz-tarocchi .deck .tc__title,
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    font-size: var(--bz-mobile-title-size);
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    text-wrap: nowrap;
+    transform: translateX(var(--tx, 0px));
+  }
+}
+
+.bz-tarocchi .deck__body,
+.bz-tarocchi .deck--des .deck__body,
+.bz-tarocchi.tar-1col .deck__body,
+.bz-tarocchi.tar-1col .deck--des .deck__body {
+  padding: 24px 12px 28px;
+}
+
+@media (min-width: 1024px) {
+  .bz-tarocchi .deck {
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  }
+  .bz-tarocchi .deck--des {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  }
+  .bz-tarocchi .deck__head {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 32px clamp(24px, 3.2vw, 48px);
+    background: linear-gradient(90deg, transparent 60%, var(--tint-end)), var(--tint);
+  }
+  .bz-tarocchi .deck--des .deck__head {
+    grid-column: 2;
+    background: linear-gradient(270deg, transparent 60%, var(--tint-end)), var(--tint);
+  }
+  .bz-tarocchi .deck__body {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 24px 12px 28px;
+  }
+  .bz-tarocchi .deck--des .deck__body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .bz-tarocchi .deck__body::after {
+    background: linear-gradient(90deg, var(--tint-end), transparent 35%);
+  }
+  .bz-tarocchi .deck--des .deck__body::after {
+    background: linear-gradient(270deg, var(--tint-end), transparent 35%);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .bz-tarocchi .deck.has-sel .deck__fan .tc:not(.is-active) {
+    opacity: 0.34;
+    filter: saturate(0.75) brightness(0.80);
+    pointer-events: none;
+  }
+  .bz-tarocchi .deck.has-sel .tc.is-active {
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(227, 203, 149, 0.58);
+  }
+  .bz-tarocchi .deck.has-sel .deck__actions {
+    margin-top: 16px;
+    padding-bottom: 12px;
+  }
+}
+@media (min-width: 768px) {
+  .bz-tarocchi .deck.has-sel .deck__fan .tc:not(.is-active) {
+    opacity: 0.72;
+    filter: saturate(0.86);
   }
 }

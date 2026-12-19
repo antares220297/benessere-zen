@@ -10,11 +10,6 @@
   const rad = degrees => degrees * Math.PI / 180;
   const plainTitle = title => title.replace(/\u00ad/g, '');
   const label = title => plainTitle(title).replace(/\s+/g, ' ').trim();
-  const mobileDesOrder = [
-    'intuizione', 'gioia', 'abbondanza', 'concentrazione', 'comunicazione',
-    'coraggio', 'amore', 'protezione', 'purificazione', 'serenita'
-  ];
-  const mobileDesSlots = new Map(mobileDesOrder.map((slug, slot) => [slug, slot]));
   const mobileTitles = new Map([
     ['concentrazione', 'Focus'], ['comunicazione', 'Dialogo'], ['purificazione', 'Purezza'],
     ['agitazione', 'Rabbia'], ['tristezza', 'Tristezza'], ['blocco', 'Blocco']
@@ -47,11 +42,15 @@
        carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
     ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965, cwBoostFrom: 414, cwBoost: 1.05, cwBoostCap: 78, sideWideMobile: 12};
   const MOB=()=>innerWidth<768;
-  const S1=()=>!MOB() && innerWidth<1280;
+  const S1=()=>!MOB() && innerWidth<1024;
+  const TWOCOL=()=>innerWidth>=1024;
+  const vwNow=()=>document.documentElement.clientWidth;
+  const mobileT=vw=>clamp01((vw - 320) / 110);
+  const mobileCw=vw=>56 + mobileT(vw) * 22;
+  const mobileSa=cw=>Math.min(2.58, Math.max(2.15, 146 / cw));
+  const cap2col=vw=>vw >= 1400 ? 152 : vw >= 1280 ? 142 : 122;
   const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
   const rotNow=()=>MOB()?P.rotMobile:P.rot, curveNow=()=>MOB()?P.curveMobile:P.curve, wideNow=()=>MOB()?P.wideMobile:P.wide, stagNow=()=>MOB()?P.stagMobile:0;
-  /* 20/11 00:12 (Michael): mantieni il margine laterale del ventaglio mobile. */
-  const sideMob=W=>Math.max(7,Math.min(11,7+(W-318)/70*4));
   function fit10(W,spk){
     const sp=spk||P.sp, avail=P.fw*W;
     for(let cw=P.cap;cw>=50;cw-=.5){ const ch=cw*RAT(); let a=0;
@@ -59,19 +58,6 @@
         a=Math.max(a,Math.abs(x)+cw/2*Math.cos(r)+ch/2*Math.abs(Math.sin(r))); }
       if(2*a<=avail) return cw; }
     return 50; }
-  function fitMobile(width) {
-    const [offset, , rotation] = P.arcMobile[2];
-    const angle = rad(rotation);
-    const extent = offset + .5 * Math.cos(angle) + RAT() / 2 * Math.sin(angle);
-    const referenceWidth = Math.max(P.cwMinRef, (width - 2 * P.sideRef) / (2 * extent));
-    const targetWidth = (width - 2 * sideMob(width)) / (2 * extent);
-    let cw = Math.max(targetWidth, referenceWidth * P.cwShrink);
-    const vw = document.documentElement.clientWidth;
-    if (vw >= P.cwBoostFrom && vw < 768) {
-      cw = Math.max(cw, Math.min(cw * P.cwBoost, P.cwBoostCap));
-    }
-    return Math.floor(cw * 10) / 10;
-  }
   function init(section) {
     if (instances.has(section)) return;
 
@@ -121,7 +107,7 @@
     }, { threshold: 0, rootMargin: '0px 0px -60% 0px' });
 
     function columns() {
-      section.classList.toggle('tar-1col', MOB());
+      section.classList.toggle('tar-1col', !TWOCOL());
     }
 
     function categoryMarkup(value) {
@@ -196,13 +182,6 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       const els=[...fan.children],links=els.map(e=>e.firstElementChild);
       const titles = els.map(el => el.querySelector('.tc__title'));
       const originalTitles = titles.map(title => title.textContent);
-      const mobileSlots = [];
-      if (key === 'desideri') {
-        const rank = card => mobileDesSlots.get(card.slug) ?? mobileDesSlots.size;
-        deckCards.map((_, i) => i)
-          .sort((a, b) => rank(deckCards[a]) - rank(deckCards[b]))
-          .forEach((i, slot) => { mobileSlots[i] = slot; });
-      }
       const rowsArr=n%2===0?[n/2,n/2]:[Math.floor(n/2),Math.ceil(n/2)];
       let st={open:false,active:-1,sel:-1,returning:-1},G={},lastPtr='mouse',downIdx=-1;
       let returnTimer = 0;
@@ -225,7 +204,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
 
       /* posa di una carta (serve sia al disegno sia al calcolo dell'ingombro) */
       function rowOf(i) {
-        let col = MOB() ? (mobileSlots[i] ?? i) : i;
+        let col = i;
         let row = 0;
         while (col >= rowsArr[row]) col -= rowsArr[row++];
         return [row, col];
@@ -239,7 +218,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       function pose(i,o,g){
         const open=o.open, act=open?o.act:-1, [row,col]=rowOf(i), cnt=rowsArr[row], rel=col-(cnt-1)/2;
         // riposo: pila ordinata a fronte in su al centro, a metà tra le due file (ogni carta 0,6px sopra la precedente)
-        if(!open) return {rel,isA:false,x:0,y:g.rowGap/2-i*.6,rot:0,sc:1};
+        if(!open) return {rel,isA:false,x:(g.ox||0),y:g.rowGap/2-i*.6+(g.oy||0),rot:0,sc:1};
         const k=open?1:g.ck, wf=row===rowsArr.length-1?g.wide:1, st=rowsArr.length>1?(row===0?1:-1)*g.stag/2:0;
         let x=(rel*wf*Math.min(1,4/Math.max(1,cnt-1))+st)*(cnt<=3?g.sp3:g.sp)*k, a=rel*g.rot*(open?1:.45), y=row*g.rowGap+g.curve*rel*rel*(open?1:.45)+(open?0:g.ch*.03);
         if(g.arc){ const edge = (cnt-1)/2;
@@ -261,15 +240,15 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
           else y+=row===0?grow-g.lift:-grow-g.lift;
           rot=a*.12;
           const r=rad(rot), ex=sc*(g.cw/2*Math.cos(r)+g.ch/2*Math.abs(Math.sin(r))); x=Math.max(-(g.hw-ex),Math.min(g.hw-ex,x)); }
-        // Solo sotto i 768 px: la carta scelta si alza al centro dello stage (scale 2,15).
+        // Solo sotto i 768 px: la carta scelta si alza 8 px sopra il centro dello stage.
         // Le altre si scostano di 6 px (carta aperta) o accolgono il rientro di 14 px.
         if (MOB() && !g.desktop && open) {
           const refIdx = act >= 0 ? act : (o.ret >= 0 ? o.ret : -1);
-          if (isA && Number.isFinite(g.H) && Number.isFinite(g.top)) {
+          if (isA && Number.isFinite(g.H)) {
             x = 0;
             rot = 0;
-            sc = 2.15;
-            y = g.H / 2 - g.top - g.ch / 2;
+            sc = g.scale;
+            y = g.H / 2 - 8 - g.ch / 2;
           } else if (refIdx >= 0 && i !== refIdx) {
             const sameRow = rowOf(refIdx)[0] === row;
             const push = act >= 0 ? 6 : 14;
@@ -284,6 +263,10 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
             }
             if (act >= 0) sc = 0.95;
           }
+        }
+        if (!(MOB() && !g.desktop && open && isA)) {
+          x += g.ox || 0;
+          y += g.oy || 0;
         }
         return {rel,isA,x,y,rot,sc};
       }
@@ -319,31 +302,19 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         }
       }
 
-      function s1Geometry(width) {
-        const maxRel = (Math.ceil(n / 2) - 1) / 2;
-        const spacedRows = key === 'senti' && n === 6;
-        const widthMaxRel = maxRel;
-        const angle = rad(2 * widthMaxRel);
-        let cw = spacedRows ? 154 : Math.min(154, Math.floor((width - 8) / (1 + 1.925 * widthMaxRel)));
-        const availableStep = () => {
-          if (spacedRows) return cw + 12;
-          const extra = cw * .75 * Math.sin(angle) + 2;
-          return (width - cw - 2 * extra) / Math.max(1, 2 * widthMaxRel);
-        };
-        let step = availableStep();
-        while (step < 120 && cw > 128) {
-          cw -= 2;
-          step = availableStep();
-        }
+      function s1Geometry(width, forcedCw) {
+        const minStageW = Number.isFinite(forcedCw) ? null : width;
+        const cw = Number.isFinite(forcedCw)
+          ? forcedCw
+          : Math.min(148, Math.floor((width - 24) / 4.78));
         const ch = cw * 1.5;
-        const sp = spacedRows ? step : Math.min(step, cw * .88);
-        const curve = 6;
-        const rowGap = spacedRows
-          ? Math.ceil(ch * Math.cos(angle) + cw * Math.sin(angle) + curve * maxRel ** 2)
-          : Math.round(ch * .94);
-        const top = 8;
-        const height = top + rowGap + ch + curve * maxRel ** 2 + 10;
-        return { cw, ch, sp, sp3: sp, rot: 2, rowGap, curve, top, height };
+        const maxRel = (Math.ceil(n / 2) - 1) / 2;
+        const rot = 2;
+        const angle = rad(maxRel * rot);
+        const edge = cw / 2 * Math.cos(angle) + ch / 2 * Math.sin(angle);
+        const maxOffset = Math.max(0, width / 2 - 12 - edge);
+        const step = Math.min(cw * .96, maxOffset / Math.max(1, maxRel));
+        return { cw, ch, sp: step, sp3: step, rot, rowGap: Math.round(ch * 1.06), curve: 6, minStageW };
       }
 
       // Misura il fronte con il font corrente, usando gli stessi punti di a capo del cartiglio.
@@ -371,78 +342,93 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
 
       function mobileGeometry(g, width, viewportWidth) {
         const maxRel = (Math.ceil(n / 2) - 1) / 2;
-        const angleT = key === 'desideri' ? clamp01((390 - viewportWidth) / 15) : 0;
-        const reductions = [0, 1.5, 2.5];
-        const angles = P.arcMobile.map(([, , angle], index) => angle * .75 - reductions[index] * angleT);
-        const r = rad(angles[maxRel >= 2 ? 2 : 1]);
+        const t = mobileT(viewportWidth);
+        const rotStep = 4.5 + t * 1.0;
+        const side = 4 + t * 4;
+        const outerIndex = maxRel >= 2 ? 2 : 1;
+        const r = rad(outerIndex * rotStep);
         const edge = g.cw / 2 * Math.cos(r) + g.ch / 2 * Math.sin(r);
-        const side = viewportWidth >= P.cwBoostFrom
-          ? Math.max(sideMob(width), P.sideWideMobile)
-          : sideMob(width);
-        const maxOffset = width / 2 - side - edge;
-        const step = Math.min(g.cw * .98, Math.max(0, maxOffset / Math.max(1, Math.min(2, maxRel))));
+        const maxOff = width / 2 - side - edge;
+        const step = Math.min(g.cw * .96, Math.max(0, maxOff / Math.max(1, maxRel)));
+        g.step = step;
+        g.rot = rotStep;
         g.arc = P.arcMobile.map(([, drop], index) => [
-          step * index / g.cw, drop, angles[index]
+          step * index / g.cw, drop, index * rotStep
         ]);
       }
 
       function finishGeometry(g, width) {
         fitBacks(root);
-        const bounds = extent(g);
-        g.top = -bounds.minY + 2;
-        g.H = Math.ceil(bounds.maxY - bounds.minY + 4);
-        G = { W: width, top: g.top, H: g.H, H0: g.H, ...g, ext: bounds };
-        stage.style.setProperty('--top', g.top + 'px');
+        g.ox = 0;
+        g.oy = 0;
+        g.top = 0;
+        let bounds = extent(g);
+        g.ox = -((bounds.minX + bounds.maxX) / 2);
+        g.oy = 10 - bounds.minY;
+        bounds = extent(g);
+        g.H = Math.ceil((bounds.maxY - bounds.minY) + 22);
+        G = { W: width, top: 0, H: g.H, H0: g.H, ...g, ext: bounds };
+        stage.style.setProperty('--top', '0px');
         stage.style.height = g.H + 'px';
       }
 
-      function geom(){
+      function geom(forcedCw){
         const W = stage.clientWidth;
         const desktop = !MOB();
-        const s1 = S1() ? s1Geometry(W) : null;
+        const viewportWidth = vwNow();
+        const s1 = S1() ? s1Geometry(W, forcedCw) : null;
         let spk = P.sp;
-        const cw = s1 ? s1.cw : desktop
-          ? (function(){ let cw=fit10(W,spk); if(cw>=P.cap) while(spk+.01<=P.spMax&&fit10(W,spk+.01)>=P.cap) spk+=.01; return cw; })()
-          : fitMobile(W);
+        let cw;
+        if (Number.isFinite(forcedCw)) cw = forcedCw;
+        else if (s1) cw = s1.cw;
+        else if (desktop) {
+          const cap = cap2col(viewportWidth);
+          cw = Math.min(cap, (function(){ let next=fit10(W,spk); if(next>=cap) while(spk+.01<=P.spMax&&fit10(W,spk+.01)>=cap) spk+=.01; return Math.min(cap, next); })());
+        } else cw = mobileCw(viewportWidth);
         const ch = cw * RAT();
         const fine = FINE.matches;
         const openDesktop = desktop && !s1;
+        const sa = MOB() ? mobileSa(cw) : (desktop || fine ? 1.1 : 1.15);
         const g = {
-          cw, ch, sp: openDesktop ? cw * spk : cw * P.spMobile, sp3: openDesktop ? cw * Math.max(P.sp3,spk) : cw * P.sp3Mobile, desktop, rot:openDesktop ? rotNow() : (desktop ? 3 : rotNow()), wide:wideNow(), stag:stagNow(),
-          rowGap:ch * (MOB() ? P.rowGapRef : P.rowGap), arc:MOB() ? P.arcMobile : null,
-          curve:ch * (openDesktop ? curveNow() : (desktop ? .01 : curveNow())), ck:.34,
+          cw, ch, sp: s1 ? s1.sp : (openDesktop ? cw * spk : cw * P.spMobile), sp3: s1 ? s1.sp3 : (openDesktop ? cw * Math.max(P.sp3,spk) : cw * P.sp3Mobile), desktop, s1: !!s1,
+          rot: s1 ? s1.rot : (openDesktop ? rotNow() : (desktop ? 3 : rotNow())), wide:wideNow(), stag:stagNow(),
+          rowGap: s1 ? s1.rowGap : ch * (MOB() ? P.rowGapRef : P.rowGap), arc:MOB() ? P.arcMobile : null,
+          curve: s1 ? s1.curve : ch * (openDesktop ? curveNow() : (desktop ? .01 : curveNow())), ck:.34,
           pushX:MOB() ? 0 : cw * .05, lift:ch * (fine ? .05 : .07),
-          scale:desktop || fine ? 1.1 : (MOB() ? 1.3 : 1.15), hw:W / 2 - (MOB() ? P.edgeMobile : P.edge)
+          scale: sa, hw:W / 2 - (MOB() ? P.edgeMobile : P.edge), ox: 0, oy: 0
         };
         root.style.setProperty('--cw', cw + 'px');
-        root.style.setProperty('--sa', desktop ? g.scale : 2.15);
+        root.style.setProperty('--sa', String(sa));
         titles.forEach((title, i) => {
           const original = originalTitles[i];
-          const text = desktop ? (s1 ? label(original) : original)
+          const text = desktop ? original
             : (mobileTitles.get(deckCards[i].slug) ?? label(original));
           if (title.textContent !== text) title.textContent = text;
-          if (key === 'senti') title.style.removeProperty('font-size');
+          title.style.removeProperty('font-size');
         });
 
         if (!desktop) {
-          const viewportWidth = document.documentElement.clientWidth;
-          if (key === 'desideri') {
-            const fontT = clamp01((430 - viewportWidth) / 55);
-            root.style.setProperty('--bz-mobile-title-size', (11 - .5 * fontT).toFixed(2) + 'px');
-          }
+          const t = mobileT(viewportWidth);
+          const titleSize = key === 'desideri' ? (8.8 + t * 1.7) : (9.8 + t * 1.2);
+          root.style.setProperty('--bz-mobile-title-size', titleSize.toFixed(2) + 'px');
           mobileGeometry(g, W, viewportWidth);
+          els.forEach((el, i) => {
+            const [row, col] = rowOf(i);
+            const rel = col - (rowsArr[row] - 1) / 2;
+            let tx = 0;
+            if (rel !== 0 && g.step < 0.95 * cw) {
+              tx = Math.sign(rel) * Math.min(4, (cw - g.step) * 0.35);
+            }
+            el.style.setProperty('--tx', tx.toFixed(2) + 'px');
+          });
           finishGeometry(g, W);
           return;
         }
         root.style.removeProperty('--bz-mobile-title-size');
 
         if (s1) {
-          if (key === 'senti') titles.forEach(title => { title.style.fontSize = '12.5px'; });
-          fitBacks(root);
-          const { top, height } = s1;
-          G = { ...g, ...s1, s1: true, W, H: height, H0: height };
-          stage.style.setProperty('--top', top + 'px');
-          stage.style.height = height + 'px';
+          finishGeometry(g, W);
+          G.s1 = true;
           return;
         }
 
@@ -525,8 +511,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         els.forEach((el,i)=>{ const p=pose(i,o,G);
           el.style.transform=`translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
           const was=el.classList.contains('is-active');
-          if (mobileRaise && act >= 0 && !p.isA) el.style.opacity = '0.5';
-          else el.style.opacity = '';
+          el.style.opacity = '';
           clearZTimer(i);
           el.classList.toggle('is-active', p.isA);
           el.classList.toggle('is-returning', mobileRaise && ((isMobileReturn && i === ret) || (isMobileSwap && was)));
@@ -556,7 +541,15 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
               }
             }, zDelay);
           }
-          if(i===st.sel) links[i].setAttribute('aria-current','true'); else links[i].removeAttribute('aria-current'); });
+          if(i===st.sel) links[i].setAttribute('aria-current','true'); else links[i].removeAttribute('aria-current');
+          if (mobileRaise && st.sel >= 0 && i !== st.sel) {
+            links[i].tabIndex = -1;
+            el.setAttribute('aria-hidden', 'true');
+          } else {
+            links[i].tabIndex = 0;
+            el.removeAttribute('aria-hidden');
+          }
+        });
         root.classList.toggle('has-sel',st.sel>=0&&open);
         root.classList.toggle('is-welcoming', mobileRaise && ret>=0);
         openBtn.tabIndex = st.sel>=0&&open ? 0 : -1;
@@ -629,6 +622,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         const i=(lastPtr==='touch'&&downIdx>=0&&e.detail>0)?downIdx:+a.dataset.i;
         if(e.detail===0){ go(i); return; } // tastiera: Invio
         if(!st.open) setOpen(true);
+        if (MOB() && !G.desktop && st.sel >= 0 && st.sel !== i) { closeMobile(); return; }
         if(st.sel===i) go(i); else select(i);
       });
       links.forEach((l,i)=>{
@@ -646,14 +640,24 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
         listen(l, 'keydown',e=>{
           if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); links[Math.max(0,Math.min(n-1,i+(e.key==='ArrowRight'?1:-1)))].focus(); }
           else if(e.key===' '||e.key==='Spacebar'){ e.preventDefault(); go(i); }
-          else if(e.key==='Escape'){ e.preventDefault(); st.active=-1; st.sel=-1; st.open=false; render(); } });
+          else if(e.key==='Escape'){ e.preventDefault();
+            if (MOB() && !G.desktop) { closeMobile(); return; }
+            st.active=-1; st.sel=-1; st.open=false; render(); } });
       });
       listen(openBtn, 'click',e=>{ e.preventDefault(); if(st.sel>=0) go(st.sel); });
       listen(document, 'click', e => {
-        if (!(MOB() && !G.desktop && st.sel >= 0)) return;
-        if (e.target.closest('.tc') && root.contains(e.target)) return;
         if (e.target.closest('.deck__open') && root.contains(e.target)) return;
-        closeMobile();
+        if (MOB() && !G.desktop && st.sel >= 0) {
+          if (e.target.closest('.tc.is-active') && root.contains(e.target)) return;
+          closeMobile();
+          return;
+        }
+        if (!FINE.matches && innerWidth >= 768 && innerWidth < 1280 && st.sel >= 0) {
+          if (e.target.closest('.tc') && root.contains(e.target)) return;
+          st.sel = -1;
+          st.active = -1;
+          render(true);
+        }
       });
       geom();
       render(true);
@@ -664,24 +668,28 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
     }
 
     function equalize() {
-      if (decks.length < 2 || S1() || section.classList.contains('tar-1col')) return;
+      if (decks.length < 2) return;
+      const cw = Math.min(...decks.map(deck => deck.G.cw));
+      if (decks.some(deck => deck.G.cw !== cw)) {
+        for (const deck of decks) deck.geom(cw);
+      }
+      if (!TWOCOL()) return;
       const height = Math.max(...decks.map(deck => deck.G.H0));
       for (const deck of decks) {
         const g = deck.G;
-        g.top += (height - g.H) / 2;
+        const extra = (height - g.H) / 2;
+        g.oy = (g.oy || 0) + extra;
         g.H = height;
         deck.stage.style.height = height + 'px';
-        deck.stage.style.setProperty('--top', g.top + 'px');
+        deck.stage.style.setProperty('--top', '0px');
       }
     }
 
     function relayout() {
       columns();
-      for (const deck of decks) {
-        deck.geom();
-        deck.render(true);
-      }
+      for (const deck of decks) deck.geom();
       equalize();
+      for (const deck of decks) deck.render(true);
     }
 
     let resizeTimer;
@@ -696,6 +704,7 @@ ${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
       if (deck) decks.push(deck);
     }
     equalize();
+    for (const deck of decks) deck.render(true);
     listen(window, 'resize', onResize);
     listen(window, 'orientationchange', onResize);
     listen(RM, 'change', relayout);
