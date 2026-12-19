@@ -40,20 +40,24 @@
     render 'bz-collection-label', handle: collection.handle, title: title
   endcapture
   assign title = title | strip
-  assign department_pages = '|oggettistica-e-idee-regalo|statuette|lampade-di-sale|candele-e-brucia-candele|portacandele|essenze-e-brucia-essenze|diffusori-per-ambienti|carta-deritrea|incensi-e-brucia-incensi|incensi-e-brucia-incensi-1|incensi-e-brucia-incensi-2|brucia-incensi-a-riflusso-e-coni-a-riflusso|brucia-incensi-e-incensi-a-mattoncino|smudge-e-paolo-santo|cuscini-per-il-benessere|mala-tibetani|bracciali|ciondoli|saponi-naturali-ayurvedici|'
-  assign no_intro_handles = department_pages
   assign department_key = collection.handle | prepend: '|' | append: '|'
-  assign hide_department_copy = false
-  if department_pages contains department_key or no_intro_handles contains department_key
-    assign hide_department_copy = true
+  assign no_copy_handles = '|bracciali|ciondoli|incensi-e-brucia-incensi|saponi-naturali-ayurvedici|'
+  assign is_no_copy = false
+  if no_copy_handles contains department_key
+    assign is_no_copy = true
   endif
-  # Elenco dall'impostazione di sezione: handle separati da virgola o uno per riga
-  assign seo_desc_handles = section.settings.seo_desc_handles | newline_to_br | replace: '<br />', ',' | replace: '<br>', ',' | remove: ' ' | replace: ',', '|' | prepend: '|' | append: '|'
   assign shown_description = collection.description
-  assign seo_desc = false
-  if shown_description != blank and seo_desc_handles contains department_key
-    assign seo_desc = true
-    assign hide_department_copy = false
+  assign subnav_handles = '|ayurveda|gioielli-con-pietre|pietre-burattate|incensi-e-brucia-incensi|cosmetica|cosmesi-corpo|cura-della-persona|essenze-e-brucia-essenze|all|'
+  assign has_subnav = false
+  if subnav_handles contains department_key
+    assign has_subnav = true
+  endif
+  assign stone_jewelry_handles = '|pietre-burattate|pietre-grezze|promo|pendoli|gioielli-con-pietre|bracciali|ciondoli|collane-e-braccialetti|mala-tibetani|gemese|ambra-baltica|cosa-desideri|come-ti-senti|all|'
+  assign show_stone_filters = false
+  if stone_jewelry_handles contains department_key
+    assign show_stone_filters = true
+  elsif collection.handle contains 'desiderio-' or collection.handle contains 'intenzione-' or collection.handle contains 'senti-'
+    assign show_stone_filters = true
   endif
   assign departments = false
   assign hub = false
@@ -133,17 +137,26 @@
 {%- endunless -%}
 {%- if grouped or hub -%}<div class="bz-grouped-plp"{% if grouped %} data-bz-grouped-plp{% endif %}>{%- endif -%}
 {%- liquid
-  assign has_visible_intro = false
-  if seo_desc
-    assign has_visible_intro = true
-  elsif hide_department_copy
-  elsif shown_description != blank
-    assign has_visible_intro = true
-  elsif intro != blank
-    assign has_visible_intro = true
+  assign show_top_desc = false
+  unless is_no_copy
+    if shown_description != blank or intro != blank
+      assign show_top_desc = true
+    endif
+  endunless
+  assign collection_intro = shown_description
+  if shown_description != blank
+    case collection.handle
+      when 'gioielli-con-pietre'
+        assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».'
+      when 'mala-tibetani'
+        assign collection_intro = collection_intro | replace: ', tutti da 108 grani', ''
+      when 'collane-e-braccialetti'
+        assign collection_intro = collection_intro | replace: 'Collane, bracciali e amuleti, anche con pietre,', 'Collane, bracciali, amuleti e porta oggetti,'
+    endcase
+    assign collection_intro = collection_intro | strip
   endif
 -%}
-<section class="plp-head{% unless has_visible_intro %} plp-head--no-copy{% endunless %}{% if collection.handle == 'ayurveda' %} plp-head--has-subnav{% endif %}" aria-labelledby="plp-title">
+<section class="plp-head{% unless show_top_desc %} plp-head--no-copy{% endunless %}{% if has_subnav %} plp-head--has-subnav{% endif %}" aria-labelledby="plp-title">
   {% render 'bz-breadcrumb', parent_label: parent_label, parent_url: parent_url, current_label: title %}
   <div class="plp-head-row">
     <h1 id="plp-title">
@@ -156,10 +169,16 @@
       {%- endif -%}
     </h1>
     <div class="plp-intro">
-      {%- if seo_desc -%}
+      {%- if show_top_desc -%}
         {%- assign desc_id = 'bz-desc-' | append: section.id -%}
         <div class="bz-desc">
-          <div class="bz-desc__text" id="{{ desc_id }}">{{ shown_description }}</div>
+          <div class="bz-desc__text" id="{{ desc_id }}">
+            {%- if shown_description != blank -%}
+              {{ collection_intro }}
+            {%- else -%}
+              <p>{{ intro | escape }}</p>
+            {%- endif -%}
+          </div>
           <button class="bz-desc__btn" type="button" aria-expanded="false" aria-controls="{{ desc_id }}" hidden>
             <span data-bz-desc-label>Leggi tutto</span>
             {% render 'bz-icon', name: 'expand_more', icon_class: 'bz-desc__ico' %}
@@ -190,29 +209,6 @@
             })();
           </script>
         </div>
-      {%- elsif hide_department_copy -%}
-      {%- elsif shown_description != blank -%}
-        {%- liquid
-          assign collection_intro = shown_description
-          case collection.handle
-            when 'gioielli-con-pietre'
-              assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».'
-            when 'mala-tibetani'
-              assign collection_intro = collection_intro | replace: ', tutti da 108 grani', ''
-            when 'collane-e-braccialetti'
-              assign collection_intro = collection_intro | replace: 'Collane, bracciali e amuleti, anche con pietre,', 'Collane, bracciali, amuleti e porta oggetti,'
-          endcase
-          assign collection_intro = collection_intro | strip
-        -%}
-        {%- assign intro_first = collection_intro -%}
-        {%- assign intro_rest = '' -%}
-        {%- if collection_intro contains '</p>' -%}
-          {%- assign intro_first = collection_intro | split: '</p>' | first | append: '</p>' -%}
-          {%- assign intro_rest = collection_intro | remove_first: intro_first | strip -%}
-        {%- endif -%}
-        <div class="plp-intro-copy">{{ intro_first }}</div>
-      {%- elsif intro != blank -%}
-        <p>{{ intro | escape }}</p>
       {%- endif -%}
       {%- unless bz_nuovi_arrivi -%}<p class="plp-count"><span data-total{% if grouped %} aria-live="polite" aria-atomic="true"{% endif %}>{{ visible_total }}</span> {% if visible_total == 1 %}pezzo{% else %}pezzi{% endif %}</p>{%- endunless -%}
     </div>
@@ -230,12 +226,7 @@
     {%- if grouped -%}
       <input type="hidden" name="tipo" disabled>
     {%- endif -%}
-    {%- unless grouped -%}
-      {% render 'bz-format-pills', collection: collection %}
-    {%- endunless -%}
-    {%- if collection.handle == 'ayurveda' -%}
-      {% render 'bz-ayurveda-collection-intro' %}
-    {%- endif -%}
+    {% render 'bz-collection-subnav', collection: collection %}
     <section class="plp-controls" aria-label="Filtra e ordina">
       <div class="toolbar">
         <button class="tool-btn" type="button" data-filters-open aria-haspopup="dialog" aria-controls="filters-{{ section.id }}" aria-expanded="false">
@@ -267,6 +258,75 @@
     <dialog class="filters" id="filters-{{ section.id }}" aria-labelledby="filters-title-{{ section.id }}">
       <div class="filters-top"><h2 id="filters-title-{{ section.id }}">Filtri</h2><button class="icon-btn" type="button" data-filters-close aria-label="Chiudi filtri">{% render 'bz-icon', name: 'close' %}</button></div>
       <div class="filters-body">
+      {%- liquid
+        assign availability_filter = nil
+        assign price_filter = nil
+        assign type_filter = nil
+        assign stone_filter = nil
+        assign intent_filter = nil
+        for filter in collection.filters
+          assign label_down = filter.label | downcase | strip
+          if filter.param_name == 'filter.v.availability' or label_down == 'disponibilità'
+            assign availability_filter = filter
+          elsif filter.type == 'price_range'
+            assign price_filter = filter
+          elsif filter.param_name == 'filter.p.product_type'
+            assign type_filter = filter
+          elsif filter.param_name == 'filter.p.m.custom.pietra' or label_down == 'pietra'
+            assign stone_filter = filter
+          elsif filter.param_name contains 'intenzion' or label_down == 'intenzione'
+            assign intent_filter = filter
+          endif
+        endfor
+        assign type_value_count = 0
+        if type_filter
+          for value in type_filter.values
+            if value.count > 0
+              assign type_value_count = type_value_count | plus: 1
+            endif
+          endfor
+        endif
+        assign stone_value_count = 0
+        if stone_filter
+          for value in stone_filter.values
+            if value.count > 0
+              assign stone_value_count = stone_value_count | plus: 1
+            endif
+          endfor
+        endif
+        assign intent_value_count = 0
+        if intent_filter
+          for value in intent_filter.values
+            if value.count > 0
+              assign intent_value_count = intent_value_count | plus: 1
+            endif
+          endfor
+        endif
+      -%}
+      {%- if availability_filter -%}
+        <fieldset class="fgroup">
+          <legend>{{ availability_filter.label | escape }}</legend>
+          <div class="filter-options">
+          {%- for value in availability_filter.values -%}
+            <label class="filter-option">
+              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+              <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
+            </label>
+          {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endif -%}
+      {%- if price_filter -%}
+        {%- liquid
+          assign price_min = price_filter.min_value.value | divided_by: 100.0
+          assign price_max = price_filter.max_value.value | divided_by: 100.0
+        -%}
+        <fieldset class="fgroup">
+          <legend>{{ price_filter.label | escape }}</legend>
+          <label class="filter-price">Da <input type="number" name="{{ price_filter.min_value.param_name }}" min="0" step="0.01" {% if price_filter.min_value.value %}value="{{ price_min }}"{% endif %}></label>
+          <label class="filter-price">A <input type="number" name="{{ price_filter.max_value.param_name }}" min="0" step="0.01" {% if price_filter.max_value.value %}value="{{ price_max }}"{% endif %}></label>
+        </fieldset>
+      {%- endif -%}
       {%- if grouped -%}
         <fieldset class="fgroup">
           <legend>Tipologia</legend>
@@ -275,30 +335,45 @@
             {{ group_output[2] }}
           </div>
         </fieldset>
-      {%- endif -%}
-      {%- for filter in collection.filters -%}
+      {%- elsif type_filter and type_value_count >= 2 -%}
         <fieldset class="fgroup">
-          <legend>{{ filter.label | escape }}</legend>
-          {%- case filter.type -%}
-            {%- when 'price_range' -%}
-              {%- liquid
-                assign price_min = filter.min_value.value | divided_by: 100.0
-                assign price_max = filter.max_value.value | divided_by: 100.0
-              -%}
-              <label class="filter-price">Da <input type="number" name="{{ filter.min_value.param_name }}" min="0" step="0.01" {% if filter.min_value.value %}value="{{ price_min }}"{% endif %}></label>
-              <label class="filter-price">A <input type="number" name="{{ filter.max_value.param_name }}" min="0" step="0.01" {% if filter.max_value.value %}value="{{ price_max }}"{% endif %}></label>
-            {%- else -%}
-              <div class="filter-options">
-              {%- for value in filter.values -%}
-                <label class="filter-option">
-                  <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
-                  <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
-                </label>
-              {%- endfor -%}
-              </div>
-          {%- endcase -%}
+          <legend>Tipologia</legend>
+          <div class="filter-options">
+          {%- for value in type_filter.values -%}
+            <label class="filter-option">
+              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+              <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
+            </label>
+          {%- endfor -%}
+          </div>
         </fieldset>
-      {%- endfor -%}
+      {%- endif -%}
+      {%- if show_stone_filters and stone_filter and stone_value_count >= 1 -%}
+        <fieldset class="fgroup">
+          <legend>{{ stone_filter.label | escape }}</legend>
+          <div class="filter-options">
+          {%- for value in stone_filter.values -%}
+            <label class="filter-option">
+              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+              <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
+            </label>
+          {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endif -%}
+      {%- if show_stone_filters and intent_filter and intent_value_count >= 1 -%}
+        <fieldset class="fgroup">
+          <legend>{{ intent_filter.label | escape }}</legend>
+          <div class="filter-options">
+          {%- for value in intent_filter.values -%}
+            <label class="filter-option">
+              <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value }}" {% if value.active %}checked{% endif %} {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+              <span>{{ value.label | escape }} <small>{{ value.count }}</small></span>
+            </label>
+          {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endif -%}
       </div>
       <div class="filters-foot"><button class="btn gold" type="submit">Mostra i pezzi</button></div>
     </dialog>
@@ -366,14 +441,6 @@
 {%- endif -%}
 {%- if grouped -%}
   <script src="{{ 'bz-collection-groups.js' | asset_url }}" defer></script>
-{%- endif -%}
-{%- unless hub -%}
-  <script src="{{ 'bz-formats.js' | asset_url }}" defer></script>
-{%- endunless -%}
-{%- if intro_rest != blank and hide_department_copy == false -%}
-  <section class="plp-guide" aria-label="Guida della collezione">
-    <div class="plp-guide-copy">{{ intro_rest }}</div>
-  </section>
 {%- endif -%}
 <script>
   (function () {

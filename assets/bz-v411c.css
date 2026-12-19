@@ -2601,9 +2601,11 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
 @media (min-width: 768px) {
   .plp .plp-head.plp-head--no-copy .plp-head-row { gap: 8px; }
 }
-/* Ayurveda: rail orizzontale 1 riga su pattern .bz-formats (fondamenta §2, §6, §7) */
+/* Rail orizzontale 1 riga su pattern .bz-formats (fondamenta §2, §6, §7) */
 .plp .plp-head--has-subnav { padding-bottom: var(--bz-sp-12); }
-.bz-ayur-rail--pills {
+.plp .plp-head.plp-head--no-copy.plp-head--has-subnav { padding-bottom: var(--bz-sp-12); }
+.bz-ayur-rail--pills,
+.bz-subnav {
   margin: 0 calc(var(--bz-margin) * -1) var(--bz-sp-12);
   padding: var(--bz-sp-4) var(--bz-margin);
   overflow-x: auto;
@@ -2613,8 +2615,10 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
   -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent 100%);
           mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 36px), transparent 100%);
 }
-.bz-ayur-rail--pills::-webkit-scrollbar { display: none; }
-.bz-ayur-rail--pills .bz-ayur-rail__track {
+.bz-ayur-rail--pills::-webkit-scrollbar,
+.bz-subnav::-webkit-scrollbar { display: none; }
+.bz-ayur-rail--pills .bz-ayur-rail__track,
+.bz-subnav .bz-ayur-rail__track {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -2622,7 +2626,8 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
   width: max-content;
   padding-right: var(--bz-sp-24);
 }
-.bz-ayur-rail--pills a {
+.bz-ayur-rail--pills a,
+.bz-subnav a {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -2639,31 +2644,38 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
               color var(--bz-dur-hover) var(--bz-ease-standard),
               background-color var(--bz-dur-hover) var(--bz-ease-standard);
 }
-.bz-ayur-rail--pills a::before {
+.bz-ayur-rail--pills a::before,
+.bz-subnav a::before {
   content: "";
   position: absolute;
   inset: -4px 0; /* hit-area 36 + 8 = 44px (--bz-control-h) */
 }
 .bz-ayur-rail--pills a:hover,
-.bz-ayur-rail--pills a:focus-visible {
+.bz-ayur-rail--pills a:focus-visible,
+.bz-subnav a:hover,
+.bz-subnav a:focus-visible {
   border-color: var(--bz-gold);
   color: var(--bz-text);
   background: var(--bz-surface);
 }
-.bz-ayur-rail--pills a:focus-visible {
+.bz-ayur-rail--pills a:focus-visible,
+.bz-subnav a:focus-visible {
   outline: var(--bz-focus-width) solid var(--bz-focus-color);
   outline-offset: var(--bz-focus-offset);
 }
 @media (min-width: 1024px) {
   .plp .plp-head--has-subnav { padding-bottom: var(--bz-sp-16); }
-  .bz-ayur-rail--pills {
+  .plp .plp-head.plp-head--no-copy.plp-head--has-subnav { padding-bottom: var(--bz-sp-16); }
+  .bz-ayur-rail--pills,
+  .bz-subnav {
     margin: 0 0 var(--bz-sp-16);
     padding: var(--bz-sp-4) 0;
     overflow: visible;
     -webkit-mask-image: none;
             mask-image: none;
   }
-  .bz-ayur-rail--pills .bz-ayur-rail__track {
+  .bz-ayur-rail--pills .bz-ayur-rail__track,
+  .bz-subnav .bz-ayur-rail__track {
     flex-wrap: wrap;
     width: auto;
     gap: var(--bz-sp-8) 10px;
@@ -2671,5 +2683,6 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bz-ayur-rail--pills a { transition: none; }
+  .bz-ayur-rail--pills a,
+  .bz-subnav a { transition: none; }
 }
