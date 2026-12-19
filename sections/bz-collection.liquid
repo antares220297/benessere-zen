@@ -50,12 +50,6 @@
   # Elenco dall'impostazione di sezione: handle separati da virgola o uno per riga
   assign seo_desc_handles = section.settings.seo_desc_handles | newline_to_br | replace: '<br />', ',' | replace: '<br>', ',' | remove: ' ' | replace: ',', '|' | prepend: '|' | append: '|'
   assign shown_description = collection.description
-  if collection.handle == 'ayurveda'
-    capture shown_description
-      render 'bz-ayurveda-collection-intro'
-    endcapture
-    assign shown_description = shown_description | strip
-  endif
   assign seo_desc = false
   if shown_description != blank and seo_desc_handles contains department_key
     assign seo_desc = true
@@ -149,7 +143,7 @@
     assign has_visible_intro = true
   endif
 -%}
-<section class="plp-head{% unless has_visible_intro %} plp-head--no-copy{% endunless %}" aria-labelledby="plp-title">
+<section class="plp-head{% unless has_visible_intro %} plp-head--no-copy{% endunless %}{% if collection.handle == 'ayurveda' %} plp-head--has-subnav{% endif %}" aria-labelledby="plp-title">
   {% render 'bz-breadcrumb', parent_label: parent_label, parent_url: parent_url, current_label: title %}
   <div class="plp-head-row">
     <h1 id="plp-title">
@@ -239,6 +233,9 @@
     {%- unless grouped -%}
       {% render 'bz-format-pills', collection: collection %}
     {%- endunless -%}
+    {%- if collection.handle == 'ayurveda' -%}
+      {% render 'bz-ayurveda-collection-intro' %}
+    {%- endif -%}
     <section class="plp-controls" aria-label="Filtra e ordina">
       <div class="toolbar">
         <button class="tool-btn" type="button" data-filters-open aria-haspopup="dialog" aria-controls="filters-{{ section.id }}" aria-expanded="false">
