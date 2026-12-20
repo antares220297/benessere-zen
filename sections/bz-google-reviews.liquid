@@ -6,8 +6,9 @@
   endif
   if review_list != blank
     for rev in review_list
-      assign review_body = rev.body.value | strip
-      if rev.published_on_home.value == true and review_body != blank
+      assign review_body = rev.body.value | default: '' | strip
+      assign author_name = rev.author_name.value | strip
+      if rev.published_on_home.value == true and author_name != blank
         assign visible_count = visible_count | plus: 1
       endif
     endfor
@@ -30,6 +31,9 @@
   {%- capture star_icon -%}
     <svg class="bz-gr__star" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.4 14.7 9l7 .6-5.3 4.6 1.6 6.8L12 17.8 5.99 21l1.61-6.8L2.3 9.6l7-.6L12 2.4z"/></svg>
   {%- endcapture -%}
+  {%- capture star_icon_lg -%}
+    <svg class="bz-gr__star bz-gr__star--lg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.4 14.7 9l7 .6-5.3 4.6 1.6 6.8L12 17.8 5.99 21l1.61-6.8L2.3 9.6l7-.6L12 2.4z"/></svg>
+  {%- endcapture -%}
   <section class="bz-gr" data-bz-reviews aria-labelledby="{{ title_id }}">
     <header class="bz-gr__head">
       <h2 id="{{ title_id }}">{{ heading | escape }}</h2>
@@ -42,7 +46,7 @@
     </header>
 
     <div
-      class="bz-stage-rail{% if visible_count == 2 %} bz-stage-rail--two{% endif %}"
+      class="bz-stage-rail{% if visible_count == 2 %} bz-stage-rail--two{% endif %}{% if visible_count == 3 %} bz-stage-rail--three{% endif %}"
       data-bz-rail
       tabindex="0"
       role="region"
@@ -53,17 +57,27 @@
       {%- assign rendered_keys = '|' -%}
       {%- for sort_i in (1..20) -%}
         {%- for rev in review_list -%}
-          {%- assign review_body = rev.body.value | strip -%}
+          {%- assign review_body = rev.body.value | default: '' | strip -%}
+          {%- assign author_name = rev.author_name.value | strip -%}
           {%- assign sort_n = rev.sort_order.value | plus: 0 -%}
-          {%- if rev.published_on_home.value == true and review_body != blank and sort_n == sort_i -%}
+          {%- if rev.published_on_home.value == true and author_name != blank and sort_n == sort_i -%}
             {%- assign card_index = card_index | plus: 1 -%}
             {%- assign rendered_keys = rendered_keys | append: rev.system.id | append: '|' -%}
-            {%- assign author_name = rev.author_name.value | strip -%}
             {%- assign initials = rev.author_initials.value | strip -%}
             {%- if initials == blank -%}
               {%- assign initials = author_name | slice: 0, 1 | upcase -%}
             {%- endif -%}
-            <article class="bz-gr__card" role="group" aria-roledescription="slide" aria-label="{{ card_index }} di {{ visible_count }}">
+            {%- assign review_rating = rev.rating.value | default: 5 -%}
+            {%- assign review_rating_n = review_rating | plus: 0 -%}
+            {%- if review_rating_n == 5 -%}
+              {%- assign review_rating_display = '5,0' -%}
+            {%- else -%}
+              {%- assign review_rating_display = review_rating | replace: '.', ',' -%}
+              {%- unless review_rating_display contains ',' -%}
+                {%- assign review_rating_display = review_rating_display | append: ',0' -%}
+              {%- endunless -%}
+            {%- endif -%}
+            <article class="bz-gr__card{% if review_body == blank %} bz-gr__card--rating-only{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ card_index }} di {{ visible_count }}">
               <span class="bz-gr__badge" aria-hidden="true">
                 <svg class="bz-gr__g bz-gr__g--sm" viewBox="0 0 24 24" width="16" height="16" focusable="false">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -85,24 +99,50 @@
                   </p>
                 </div>
               </div>
-              <p class="bz-gr__card-stars" aria-hidden="true">{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}</p>
-              <p class="bz-gr__body">{{ rev.body.value | escape | newline_to_br }}</p>
+              {%- if review_body != blank -%}
+                <p class="bz-gr__card-stars" aria-hidden="true">{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}</p>
+                <p class="bz-gr__body">{{ rev.body.value | escape | newline_to_br }}</p>
+              {%- else -%}
+                <div class="bz-gr__only-body">
+                  <div class="bz-gr__only-score" aria-label="{{ review_rating | escape }} stelle su 5">
+                    <span class="bz-gr__only-stars" aria-hidden="true">{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}</span>
+                    <span class="bz-gr__only-num">{{ review_rating_display }}</span>
+                  </div>
+                  <p class="bz-gr__only-label">
+                    <svg class="bz-gr__check" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false">
+                      <circle cx="7" cy="7" r="7" fill="#CDC4B4"/>
+                      <path d="M3.8 7.15 6.05 9.3 10.2 4.7" fill="none" stroke="#201E1B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Valutazione 5 stelle su Google · Verificata
+                  </p>
+                </div>
+              {%- endif -%}
             </article>
           {%- endif -%}
         {%- endfor -%}
       {%- endfor -%}
       {%- for rev in review_list -%}
-        {%- assign review_body = rev.body.value | strip -%}
+        {%- assign review_body = rev.body.value | default: '' | strip -%}
+        {%- assign author_name = rev.author_name.value | strip -%}
         {%- assign rev_key = rev.system.id | append: '' | prepend: '|' | append: '|' -%}
         {%- unless rendered_keys contains rev_key -%}
-          {%- if rev.published_on_home.value == true and review_body != blank -%}
+          {%- if rev.published_on_home.value == true and author_name != blank -%}
             {%- assign card_index = card_index | plus: 1 -%}
-            {%- assign author_name = rev.author_name.value | strip -%}
             {%- assign initials = rev.author_initials.value | strip -%}
             {%- if initials == blank -%}
               {%- assign initials = author_name | slice: 0, 1 | upcase -%}
             {%- endif -%}
-            <article class="bz-gr__card" role="group" aria-roledescription="slide" aria-label="{{ card_index }} di {{ visible_count }}">
+            {%- assign review_rating = rev.rating.value | default: 5 -%}
+            {%- assign review_rating_n = review_rating | plus: 0 -%}
+            {%- if review_rating_n == 5 -%}
+              {%- assign review_rating_display = '5,0' -%}
+            {%- else -%}
+              {%- assign review_rating_display = review_rating | replace: '.', ',' -%}
+              {%- unless review_rating_display contains ',' -%}
+                {%- assign review_rating_display = review_rating_display | append: ',0' -%}
+              {%- endunless -%}
+            {%- endif -%}
+            <article class="bz-gr__card{% if review_body == blank %} bz-gr__card--rating-only{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ card_index }} di {{ visible_count }}">
               <span class="bz-gr__badge" aria-hidden="true">
                 <svg class="bz-gr__g bz-gr__g--sm" viewBox="0 0 24 24" width="16" height="16" focusable="false">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -124,8 +164,24 @@
                   </p>
                 </div>
               </div>
-              <p class="bz-gr__card-stars" aria-hidden="true">{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}</p>
-              <p class="bz-gr__body">{{ rev.body.value | escape | newline_to_br }}</p>
+              {%- if review_body != blank -%}
+                <p class="bz-gr__card-stars" aria-hidden="true">{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}</p>
+                <p class="bz-gr__body">{{ rev.body.value | escape | newline_to_br }}</p>
+              {%- else -%}
+                <div class="bz-gr__only-body">
+                  <div class="bz-gr__only-score" aria-label="{{ review_rating | escape }} stelle su 5">
+                    <span class="bz-gr__only-stars" aria-hidden="true">{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}</span>
+                    <span class="bz-gr__only-num">{{ review_rating_display }}</span>
+                  </div>
+                  <p class="bz-gr__only-label">
+                    <svg class="bz-gr__check" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false">
+                      <circle cx="7" cy="7" r="7" fill="#CDC4B4"/>
+                      <path d="M3.8 7.15 6.05 9.3 10.2 4.7" fill="none" stroke="#201E1B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Valutazione 5 stelle su Google · Verificata
+                  </p>
+                </div>
+              {%- endif -%}
             </article>
           {%- endif -%}
         {%- endunless -%}
@@ -265,6 +321,7 @@
   }
   .bz-stage-rail {
     display: flex;
+    align-items: stretch;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     gap: 12px;
@@ -279,6 +336,8 @@
   }
   .bz-gr__card {
     position: relative;
+    display: flex;
+    flex-direction: column;
     flex: 0 0 calc(100% - 24px);
     scroll-snap-align: start;
     min-width: 0;
@@ -343,6 +402,47 @@
     margin: 0;
     color: var(--bz-text, #eee7db);
     font: 400 var(--bz-fs-body, 16px) / 1.6 var(--bz-font-sans);
+  }
+  .bz-gr__card--rating-only .bz-gr__only-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding-block: 12px 4px;
+    border-top: 1px solid var(--bz-line, rgba(238, 231, 219, 0.11));
+    margin-top: 14px;
+  }
+  .bz-gr__only-score {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .bz-gr__only-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--bz-gold, #c9a96e);
+  }
+  .bz-gr__only-stars svg,
+  .bz-gr__star--lg {
+    width: 20px;
+    height: 20px;
+  }
+  .bz-gr__only-num {
+    font-family: var(--bz-font-serif, 'Baskervville', Georgia, serif);
+    font-size: 22px;
+    line-height: 1;
+    color: var(--bz-text, #eee7db);
+  }
+  .bz-gr__only-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--bz-text-2, #cdc4b4);
   }
   .bz-gr__nav {
     display: flex;
@@ -471,6 +571,13 @@
     }
     .bz-stage-rail:not(.bz-stage-rail--two) .bz-gr__card {
       flex: 0 0 calc((100% - 40px) / 3);
+    }
+    .bz-stage-rail--three {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+      overflow: visible;
     }
   }
   @media (prefers-reduced-motion: reduce) {
