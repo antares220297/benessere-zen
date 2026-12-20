@@ -16,14 +16,15 @@
         {%- if sphere_image != blank -%}
           {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '(min-width: 768px) 120px, 30vw', width: 106, height: 106 }}
         {%- endif -%}
-        <span class="bz-sphere__name">{{ block.settings.label | escape }}</span>
         {%- if block.settings.caption != blank -%}
-          <span class="bz-sphere__sub">{{ block.settings.caption | escape }}</span>
+          <span class="bz-sphere__name">{{ block.settings.label | escape }}<br><span class="nw">Palo Santo&nbsp;·</span> <span class="nw">Smudge</span></span>
+        {%- else -%}
+          <span class="bz-sphere__name">{{ block.settings.label | escape }}</span>
         {%- endif -%}
       </a>
     {%- endfor -%}
   {%- else -%}
-    {%- assign sphere_items = 'Bracciali|bracciali~Ciondoli|ciondoli~Incensi|incensi-e-brucia-incensi~Pietre|pietre-burattate~Ayurveda|ayurveda~Porta oggetti|scatole-porta-gioielli' | split: '~' -%}
+    {%- assign sphere_items = 'Bracciali|bracciali~Incensi|incensi-e-brucia-incensi~Ciondoli|ciondoli~Pietre|pietre-burattate~Ayurveda|ayurveda~Porta oggetti|scatole-porta-gioielli' | split: '~' -%}
     {%- for item in sphere_items -%}
       {%- assign parts = item | split: '|' -%}
       {%- assign coll = collections[parts.last] -%}
@@ -34,7 +35,11 @@
         {%- if sphere_image != blank -%}
           {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '(min-width: 768px) 120px, 30vw', width: 106, height: 106 }}
         {%- endif -%}
-        <span>{{ parts.first | escape }}</span>
+        {%- if parts.first == 'Incensi' -%}
+          <span class="bz-sphere__name">Incensi<br><span class="nw">Palo Santo&nbsp;·</span> <span class="nw">Smudge</span></span>
+        {%- else -%}
+          <span class="bz-sphere__name">{{ parts.first | escape }}</span>
+        {%- endif -%}
       </a>
     {%- endfor -%}
   {%- endif -%}

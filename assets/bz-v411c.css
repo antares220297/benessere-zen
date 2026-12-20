@@ -231,9 +231,9 @@ html .bz-scope.plp .plp-guide h2:first-child{margin-top:0}
 .plp .plp-intro .bz-desc__text p + p{margin-top:var(--bz-sp-16)}
 .plp .plp-intro .bz-desc__text a{color:var(--goldl);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .plp .plp-intro .bz-desc__text a:hover{color:var(--bz-text)}
-.plp .bz-desc.is-clamped .bz-desc__text{max-height:calc(3 * 1.55em);overflow:hidden;
-  -webkit-mask-image:linear-gradient(to bottom,#000 calc(2 * 1.55em),transparent 100%);
-          mask-image:linear-gradient(to bottom,#000 calc(2 * 1.55em),transparent 100%)}
+.plp .bz-desc.is-clamped .bz-desc__text{max-height:calc(2 * 1.55em);overflow:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(1 * 1.55em),transparent 100%);
+          mask-image:linear-gradient(to bottom,#000 calc(1 * 1.55em),transparent 100%)}
 .plp .bz-desc__btn{display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--bz-gold);font:600 14px/1 var(--sans);cursor:pointer}
 .plp .bz-desc__btn[hidden]{display:none}
 .plp .bz-desc__ico{width:16px;height:16px;transition:transform var(--bz-dur-hover) var(--bz-ease-standard)}

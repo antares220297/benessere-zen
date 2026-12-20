@@ -41,7 +41,7 @@
   endcapture
   assign title = title | strip
   assign department_key = collection.handle | prepend: '|' | append: '|'
-  assign no_copy_handles = '|bracciali|ciondoli|incensi-e-brucia-incensi|saponi-naturali-ayurvedici|'
+  assign no_copy_handles = '|bracciali|ciondoli|incensi-e-brucia-incensi|saponi-naturali-ayurvedici|ayurveda|'
   assign is_no_copy = false
   if no_copy_handles contains department_key
     assign is_no_copy = true
@@ -212,23 +212,28 @@
 -%}
 {%- if grouped or hub -%}<div class="bz-grouped-plp"{% if grouped %} data-bz-grouped-plp{% endif %}>{%- endif -%}
 {%- liquid
-  assign show_top_desc = false
-  unless is_no_copy
-    if shown_description != blank or intro != blank
-      assign show_top_desc = true
-    endif
-  endunless
   assign collection_intro = shown_description
   if shown_description != blank
     case collection.handle
       when 'gioielli-con-pietre'
-        assign collection_intro = collection_intro | replace: 'Puoi anche scegliere per intenzione: serenità, coraggio, protezione, affetti o concentrazione.', ' Puoi anche partire da quello che desideri: amore, protezione, serenità e le altre carte di «Cosa desideri».'
+        assign collection_intro = collection_intro | replace: '<p>Bracciali, ciondoli e collane con pietre naturali. Materiale, pietra e misure sono in scheda.</p>', ''
+        assign collection_intro = collection_intro | replace: 'Bracciali, ciondoli e collane con pietre naturali. Materiale, pietra e misure sono in scheda.', ''
       when 'mala-tibetani'
         assign collection_intro = collection_intro | replace: ', tutti da 108 grani', ''
       when 'collane-e-braccialetti'
         assign collection_intro = collection_intro | replace: 'Collane, bracciali e amuleti, anche con pietre,', 'Collane, bracciali, amuleti e porta oggetti,'
     endcase
     assign collection_intro = collection_intro | strip
+  endif
+  assign show_top_desc = false
+  unless is_no_copy
+    if collection_intro != blank or intro != blank
+      assign show_top_desc = true
+    endif
+  endunless
+  assign desc_static = false
+  if collection.handle == 'gioielli-con-pietre'
+    assign desc_static = true
   endif
 -%}
 <section class="plp-head{% unless show_top_desc %} plp-head--no-copy{% endunless %}{% if has_subnav %} plp-head--has-subnav{% endif %}" aria-labelledby="plp-title">
@@ -246,16 +251,17 @@
     <div class="plp-intro">
       {%- if show_top_desc -%}
         {%- assign desc_id = 'bz-desc-' | append: section.id -%}
-        <div class="bz-desc">
+        <div class="bz-desc{% if desc_static %} bz-desc--static{% endif %}">
           <div class="bz-desc__text" id="{{ desc_id }}">
-            {%- if shown_description != blank -%}
+            {%- if collection_intro != blank -%}
               {{ collection_intro }}
             {%- else -%}
               <p>{{ intro | escape }}</p>
             {%- endif -%}
           </div>
+          {%- unless desc_static -%}
           <button class="bz-desc__btn" type="button" aria-expanded="false" aria-controls="{{ desc_id }}" hidden>
-            <span data-bz-desc-label>Leggi tutto</span>
+            <span data-bz-desc-label>Mostra di più</span>
             {% render 'bz-icon', name: 'expand_more', icon_class: 'bz-desc__ico' %}
           </button>
           <script>
@@ -267,10 +273,16 @@
               function set(open) {
                 box.classList.toggle('is-clamped', !open);
                 btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                label.textContent = open ? 'Mostra meno' : 'Leggi tutto';
+                label.textContent = open ? 'Mostra meno' : 'Mostra di più';
               }
               function measure() {
                 if (btn.getAttribute('aria-expanded') === 'true') return;
+                var raw = (text.textContent || '').replace(/\s+/g, ' ').trim();
+                if (!raw) {
+                  box.classList.remove('is-clamped');
+                  btn.hidden = true;
+                  return;
+                }
                 box.classList.add('is-clamped');
                 var needed = text.scrollHeight > text.clientHeight + 1;
                 if (!needed) box.classList.remove('is-clamped');
@@ -283,6 +295,7 @@
               measure();
             })();
           </script>
+          {%- endunless -%}
         </div>
       {%- endif -%}
       {%- unless bz_nuovi_arrivi -%}<p class="plp-count"><span data-total{% if grouped %} aria-live="polite" aria-atomic="true"{% endif %}>{{ visible_total }}</span> {% if visible_total == 1 %}pezzo{% else %}pezzi{% endif %}</p>{%- endunless -%}

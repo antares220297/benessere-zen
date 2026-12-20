@@ -123,9 +123,7 @@
       elsif memberships contains 'brucia-incensi-a-riflusso-e-coni-a-riflusso' or title_down contains 'riflusso' or title_down contains 'reflusso'
         assign key = 3
       elsif title_down contains 'diffusore' and title_down contains 'mattoncin'
-        unless title_down contains 'set '
-          assign key = 2
-        endunless
+        assign key = 4
       endif
       if key == 0 and memberships contains 'brucia-incensi-e-incensi-a-mattoncino'
         assign key = 4
@@ -390,6 +388,9 @@
         else
           assign index = position | minus: row_count | minus: 1
           assign label = types[index]
+          if collection.handle == 'gioielli-con-pietre' and label == 'Oggettistica'
+            assign label = 'Piatti di ricarica in selenite'
+          endif
         endif
       -%}
       {%- if label != blank -%}
