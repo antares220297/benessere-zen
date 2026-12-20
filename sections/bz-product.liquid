@@ -113,6 +113,21 @@
           {%- unless display_name_lower contains subtitle_lower -%}<p class="bz-buy__sub"><em>{{ subtitle | escape }}</em></p>{%- endunless -%}
         {%- endif -%}
       {%- endif -%}
+      {%- assign has_app_blocks = false -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == '@app' -%}
+          {%- assign has_app_blocks = true -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if has_app_blocks -%}
+        <div class="bz-product-app-blocks">
+          {%- for block in section.blocks -%}
+            {%- if block.type == '@app' -%}
+              <div class="bz-product-app-block" {{ block.shopify_attributes }}>{% render block %}</div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
       <div class="bz-buy__price">
         <strong data-bz-price>{% render 'bz-money', cents: current.price %}</strong>
         <small>{% render 'bz-product-texts', id: 'price.tax' %}</small>
@@ -397,7 +412,8 @@
     ]},
     { "type": "caption", "name": "Didascalia foto", "settings": [
       { "type": "text", "id": "text", "label": "Testo" }
-    ]}
+    ]},
+    { "type": "@app" }
   ],
   "presets": [{ "name": "Scheda prodotto" }]
 }
