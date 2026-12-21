@@ -279,27 +279,16 @@
           </div>
         {%- endif -%} 
 
-        {% if request.page_type == 'index' %}
-          <h1 class="flex logo-name p-break-words lg:order-2 top-4 text-center [grid-area:heading] mx-auto
-            {%- if section.settings.mobile_header_layout contains 'center' %} justify-center{% else %} w-full justify-start{% endif -%}
-            {%- if logo_above == false %} pb-header flex items-center lg:justify-left lg:relative lg:left-0 lg:translate-x-0 lg:mt-0 lg:top-0{% unless logo_center %} lg:[grid-area:auto] lg:ml-0{% endunless %}{% else %} lg:mx-auto lg:pb-0 lg:justify-center{% endif -%}"
-          >
-        {% else %}
-          <div class="logo-name p-break-words lg:order-2 top-4 text-center [grid-area:heading] mx-auto
-            {%- if section.settings.mobile_header_layout contains 'center' %} justify-center{% else %} w-full justify-start{% endif -%}
-            {% if logo_above == false %} pb-header flex items-center lg:justify-left lg:relative lg:left-0 lg:translate-x-0 lg:mt-0 lg:top-0{% unless logo_center %} lg:[grid-area:auto] lg:ml-0{% endunless %}{% else %} lg:mx-auto lg:pb-0 lg:justify-center{% endif %}"
-          >
-        {% endif %}
+        <div class="{% if request.page_type == 'index' %}flex {% endif %}logo-name p-break-words lg:order-2 top-4 text-center [grid-area:heading] mx-auto
+          {%- if section.settings.mobile_header_layout contains 'center' %} justify-center{% else %} w-full justify-start{% endif -%}
+          {%- if logo_above == false %} pb-header flex items-center lg:justify-left lg:relative lg:left-0 lg:translate-x-0 lg:mt-0 lg:top-0{% unless logo_center %} lg:[grid-area:auto] lg:ml-0{% endunless %}{% else %} lg:mx-auto lg:pb-0 lg:justify-center{% endif -%}"
+        >
           {% if section.settings.logo_transparent and transparent %}
             {%- render 'header-logo-transparent', class_logo: class_logo, logo_above: logo_above, transparent: transparent, logo_transparent: section.settings.logo_transparent -%}
           {% else %}
             {%- render 'header-logo-block', class_logo: class_logo, logo_above: logo_above, transparent: transparent -%}
           {% endif %}
-        {%- if request.page_type == 'index' -%}
-          </h1>
-        {% else %}
-          </div>
-        {%- endif -%}
+        </div>
 
         <div
           class="justify-end lg:order-4 [grid-area:icons]
@@ -398,45 +387,7 @@
       {% render 'section-divider', classHeader: ' absolute top-full left-0 w-full' %}
     </div>
   </div>
-</div>                        
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org",
-    "@type": "Organization",
-    "name": {{ shop.name | json }},
-    {% if section.settings.logo %}
-      "logo": {{ section.settings.logo | image_url: width: section.settings.logo.width | prepend: "https:" | json }},
-    {% endif %}
-    "sameAs": [
-      {{ settings.social_twitter_link | json }},
-      {{ settings.social_facebook_link | json }},
-      {{ settings.social_pinterest_link | json }},
-      {{ settings.social_instagram_link | json }},
-      {{ settings.social_tiktok_link | json }},
-      {{ settings.social_tumblr_link | json }},
-      {{ settings.social_snapchat_link | json }},
-      {{ settings.social_youtube_link | json }},
-      {{ settings.social_vimeo_link | json }}
-    ],
-    "url": {{ request.origin | append: page.url | json }}
-  }
-</script>
-{%- if request.page_type == 'index' -%}
-  {% assign potential_action_target = request.origin | append: routes.search_url | append: "?q={search_term_string}" %}
-  <script type="application/ld+json">
-    {
-      "@context": "http://schema.org",
-      "@type": "WebSite",
-      "name": {{ shop.name | json }},
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {{ potential_action_target | json }},
-        "query-input": "required name=search_term_string"
-      },
-      "url": {{ request.origin | append: page.url | json }}
-    }
-  </script>
-{%- endif -%}
+</div>
 {% schema %}
 {
   "name": "t:sections.header.name",

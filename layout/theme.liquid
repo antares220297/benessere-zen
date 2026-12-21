@@ -107,6 +107,7 @@
         }
       </script>
     {%- endif -%}
+    {% render 'bz-local-jsonld' %}
     
     {%- liquid
       assign bz_meta = page_description | strip

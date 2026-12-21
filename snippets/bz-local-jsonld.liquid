@@ -1,0 +1,101 @@
+{%- liquid
+  assign bz_store_image = 'https://benesserezen.shop/cdn/shop/files/Untitled_design_2-modified.png?v=1731250821&width=1017'
+  if settings.logo != blank
+    assign bz_logo_candidate = settings.logo | image_url: width: 1017
+    if bz_logo_candidate contains 'Untitled_design_2-modified.png'
+      unless bz_logo_candidate contains 'http'
+        assign bz_logo_candidate = bz_logo_candidate | prepend: 'https:'
+      endunless
+      assign bz_store_image = bz_logo_candidate
+    endif
+  endif
+
+  assign bz_org_logo = blank
+  if settings.logo != blank
+    assign bz_org_logo = settings.logo | image_url: width: settings.logo.width | prepend: 'https:'
+  elsif settings.business_logo != blank
+    assign bz_org_logo = settings.business_logo | image_url: width: settings.business_logo.width | prepend: 'https:'
+  endif
+-%}
+<script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Organization",
+    "@id": {{ request.origin | append: '/#organization' | json }},
+    "name": {{ shop.name | json }}
+    {%- if bz_org_logo != blank -%},
+    "logo": {{ bz_org_logo | json }}
+    {%- endif -%},
+    "sameAs": [
+      "https://www.instagram.com/benesserezen.shop",
+      "https://www.facebook.com/profile.php?id=61567917098683"
+    ],
+    "url": {{ request.origin | json }}
+  }
+</script>
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "@id": "https://benesserezen.shop/#store",
+    "name": "Benessere Zen",
+    "legalName": "Benessere Zen di Balboni Simona",
+    "url": "https://benesserezen.shop",
+    "image": {{ bz_store_image | json }},
+    "logo": {{ bz_store_image | json }},
+    "telephone": "+39 393 799 2157",
+    "email": "info@benesserezen.shop",
+    "vatID": "IT02091600383",
+    "priceRange": "€€",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Via Marcello Provenzali, 1",
+      "postalCode": "44042",
+      "addressLocality": "Cento",
+      "addressRegion": "FE",
+      "addressCountry": "IT"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 44.7268532,
+      "longitude": 11.291659
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Tuesday","Wednesday","Thursday","Friday","Saturday"],
+        "opens": "09:30",
+        "closes": "12:30"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Tuesday","Wednesday","Thursday","Friday","Saturday"],
+        "opens": "16:00",
+        "closes": "19:30"
+      }
+    ],
+    "sameAs": [
+      "https://www.instagram.com/benesserezen.shop",
+      "https://www.facebook.com/profile.php?id=61567917098683"
+    ],
+    "parentOrganization": {
+      "@id": "https://benesserezen.shop/#organization"
+    }
+  }
+</script>
+{%- if request.page_type == 'index' -%}
+  {% assign potential_action_target = request.origin | append: routes.search_url | append: "?q={search_term_string}" %}
+  <script type="application/ld+json">
+    {
+      "@context": "http://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": {{ potential_action_target | json }},
+        "query-input": "required name=search_term_string"
+      },
+      "url": {{ request.origin | append: page.url | json }}
+    }
+  </script>
+{%- endif -%}

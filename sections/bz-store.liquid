@@ -6,7 +6,7 @@
       {% render 'bz-open-badge', variant: 'compact', linked: true %}
       <p>{{ section.settings.text | escape }}</p>
       <p>{{ settings.bz_address | default: 'Via Marcello Provenzali 1, 44042 Cento (FE)' }}<br>
-        <a href="tel:{{ settings.bz_phone | default: '+39 347 088 3168' | replace: ' ', '' }}">{{ settings.bz_phone | default: '+39 347 088 3168' }}</a><br>
+        <a href="tel:{{ settings.bz_phone | default: '+39 393 799 2157' | replace: ' ', '' }}">{{ settings.bz_phone | default: '+39 393 799 2157' }}</a><br>
         <a href="mailto:{{ settings.bz_email | default: 'info@benesserezen.shop' }}">{{ settings.bz_email | default: 'info@benesserezen.shop' }}</a>
       </p>
       <p class="store-hours">{% render 'bz-hours', part: 'summary' %}</p>
