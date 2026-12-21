@@ -44,9 +44,17 @@
         "chip-ma",
         "promo-1"
       ]
+    },
+    "bz_collection_faq": {
+      "type": "bz-collection-faq",
+      "settings": {
+        "heading": "Domande frequenti",
+        "heading_accent": "frequenti"
+      }
     }
   },
   "order": [
-    "bz_collection"
+    "bz_collection",
+    "bz_collection_faq"
   ]
 }
