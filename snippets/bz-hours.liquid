@@ -53,7 +53,10 @@
   if footer_line != blank
     assign footer_line = footer_line | strip | append: '. '
   endif
-  if mon == blank
+  if sun == blank and mon == blank
+    assign summary = summary | strip | append: ' Domenica e lunedì chiuso.'
+    assign footer_line = footer_line | append: 'Domenica e lunedì chiuso. '
+  elsif mon == blank
     assign summary = summary | strip | append: ' Lunedì chiuso.'
     assign footer_line = footer_line | append: 'Lunedì chiuso. '
   endif
