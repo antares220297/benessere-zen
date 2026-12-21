@@ -352,6 +352,12 @@
     if (event.target.closest('[data-bz-open-search]')) return;
     if (event.target.closest('a[href]')) setMobileMenu(false);
   });
+  document.addEventListener('click', event => {
+    if (!isMenuOpen()) return;
+    if (toggle?.contains(event.target)) return;
+    if (event.target.closest('#bz-mobile .menu-dialog, #bz-mobile .mobile-content')) return;
+    setMobileMenu(false);
+  });
   addEventListener('resize', positionMobileMenu);
   if (menuHeader && 'ResizeObserver' in window) new ResizeObserver(positionMobileMenu).observe(menuHeader);
   desktop.addEventListener('change', () => {

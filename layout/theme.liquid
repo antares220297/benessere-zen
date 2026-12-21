@@ -190,6 +190,12 @@
     {{ 'bz-ds.css' | asset_url | stylesheet_tag }}
     {{ 'bz-pick.css' | asset_url | stylesheet_tag }}
     {{ 'bz-motion.css' | asset_url | stylesheet_tag }}
+    {{ 'bz-menu-anchor.css' | asset_url | stylesheet_tag }}
+    {% render 'bz-view-transitions' %}
+    {%- if template.name == 'product' and product.featured_image != blank -%}
+      <link rel="expect" href="#BzStage" blocking="render">
+    {%- endif -%}
+    <link rel="expect" href="#MainContent" blocking="render">
     <script src="{{ 'bz-pick.js' | asset_url }}" defer></script>
   </head>
   <body 

@@ -84,7 +84,7 @@
         {%- if stage_image -%}
           {%- assign stage_position = stage_image.position | default: 1 -%}
           {%- assign stage_alt = display_name | append: ', foto ' | append: stage_position -%}
-          {{ stage_image | image_url: width: 1400 | image_tag: alt: stage_alt, id: 'BzStage', loading: 'eager', fetchpriority: 'high', preload: true, widths: '600, 1000, 1400', sizes: '(min-width: 861px) 45vw, 95vw', width: 900, height: 900 }}
+          {{ stage_image | image_url: width: 1400 | image_tag: alt: stage_alt, id: 'BzStage', loading: 'eager', fetchpriority: 'high', preload: true, widths: '600, 1000, 1400', sizes: '(min-width: 861px) 45vw, 95vw', width: 900, height: 900, data-bz-vt-hero: product.handle }}
         {%- endif -%}
         <div class="bz-stage__badges">
           <span class="bz-badge bz-stock--low" data-bz-last-piece role="img" aria-label="{% render 'bz-product-texts', id: 'badge.last.aria' %}"{% unless current.inventory_management != blank and current.inventory_quantity == 1 and current.available %} hidden{% endunless %}>{% render 'bz-product-texts', id: 'badge.last' %}</span>
