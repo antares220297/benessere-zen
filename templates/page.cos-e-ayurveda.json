@@ -254,14 +254,14 @@
             "anchor": "te-e-tisane",
             "title": "Tè e <em>tisane</em>",
             "body": "",
-            "link": "/collections/te-e-tisane-ayurvediche",
+            "link": "/collections/te-tisane",
             "products": [
               "te-yogi-speziato",
               "hari-tea-buddha-box-tutte-le-varieta-organico",
               "shoti-maa-tisana-joyful-silence"
             ],
             "product_labels": "te-yogi-speziato|Tè Yogi speziato, 50 g\nhari-tea-buddha-box-tutte-le-varieta-organico|Hari Tea Buddha box\nshoti-maa-tisana-joyful-silence|Shoti Maa Magic Box, 16 tisane, Joyful Silence, 32 g",
-            "collection": "te-e-tisane-ayurvediche"
+            "collection": "te-tisane"
           }
         },
         "faq-1": {
