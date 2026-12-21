@@ -1,0 +1,754 @@
+{%- liquid
+  assign bz_heading = section.settings.heading | strip
+  if bz_heading == blank
+    assign bz_heading = 'Guide di Benessere Zen'
+  endif
+  assign bz_subtitle = section.settings.subtitle | strip
+  if bz_subtitle == blank
+    assign bz_subtitle = 'Gli appunti di Simona su pietre naturali, incensi e Ayurveda: le risposte alle domande che ci fate più spesso in bottega a Cento, scritte in modo semplice e pratico.'
+  endif
+  assign bz_per_page = section.settings.articles_per_page | default: 12
+  assign bz_meta_fallback = 'Le guide di Simona su pietre naturali, palo santo, incensi e Ayurveda: come usarli, purificarli e conservarli in casa. Spedizione gratuita da 50 €.'
+-%}
+<div class="bzblog">
+  <div class="bzblog__inner">
+    <nav class="bzblog__crumb" aria-label="Percorso">
+      <ol>
+        <li><a href="{{ routes.root_url }}">Home</a></li>
+        <li><a href="{{ blog.url }}" aria-current="page">{{ blog.title | escape }}</a></li>
+      </ol>
+    </nav>
+
+    <header class="bzblog__head">
+      <h1>{{ bz_heading | escape }}</h1>
+      <p>{{ bz_subtitle | escape }}</p>
+    </header>
+
+    {%- if blog.articles_count >= 4 -%}
+      <div class="bzblog__rail">
+        <nav class="bzblog__chips" aria-label="Argomenti delle guide">
+          <a class="bzblog__chip{% if current_tags == blank %} is-active{% endif %}" href="{{ blog.url }}"{% if current_tags == blank %} aria-current="page"{% endif %}>Tutti</a>
+          {%- assign bz_clusters = 'Pietre|pietre,Incensi|incensi,Rituali|rituali,Ayurveda|ayurveda' | split: ',' -%}
+          {%- for bz_cluster in bz_clusters -%}
+            {%- assign bz_cluster_label = bz_cluster | split: '|' | first -%}
+            {%- assign bz_cluster_handle = bz_cluster | split: '|' | last -%}
+            {%- assign bz_cluster_on = false -%}
+            {%- if current_tags != blank -%}
+              {%- for bz_tag in current_tags -%}
+                {%- assign bz_tag_down = bz_tag | downcase | strip -%}
+                {%- if bz_tag_down == bz_cluster_handle -%}
+                  {%- assign bz_cluster_on = true -%}
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+            <a class="bzblog__chip{% if bz_cluster_on %} is-active{% endif %}" href="{{ blog.url }}/tagged/{{ bz_cluster_handle }}"{% if bz_cluster_on %} aria-current="page"{% endif %}>{{ bz_cluster_label | escape }}</a>
+          {%- endfor -%}
+        </nav>
+      </div>
+    {%- endif -%}
+
+    {%- paginate blog.articles by bz_per_page -%}
+      {%- liquid
+        assign bz_pillar_id = blank
+        if current_tags == blank and paginate.current_page == 1 and blog.articles.size > 0
+          for bz_article in blog.articles
+            assign bz_is_pillar = false
+            for bz_tag in bz_article.tags
+              assign bz_tag_down = bz_tag | downcase | strip
+              if bz_tag_down == 'pillar'
+                assign bz_is_pillar = true
+                break
+              endif
+            endfor
+            if bz_is_pillar
+              assign bz_pillar_id = bz_article.id
+              break
+            endif
+          endfor
+          if bz_pillar_id == blank
+            assign bz_pillar_id = blog.articles.first.id
+          endif
+        endif
+        assign bz_grid_count = blog.articles.size
+        if bz_pillar_id != blank
+          assign bz_grid_count = bz_grid_count | minus: 1
+        endif
+        assign paginate_current_page_title = paginate.current_page | append: ''
+      -%}
+
+      {%- if bz_pillar_id != blank -%}
+        {%- for article in blog.articles -%}
+          {%- if article.id == bz_pillar_id -%}
+            {%- liquid
+              assign bz_cluster = blank
+              for bz_tag in article.tags
+                assign bz_tag_down = bz_tag | downcase | strip
+                if bz_tag_down == 'pietre'
+                  assign bz_cluster = 'Pietre'
+                  break
+                elsif bz_tag_down == 'incensi'
+                  assign bz_cluster = 'Incensi'
+                  break
+                elsif bz_tag_down == 'rituali'
+                  assign bz_cluster = 'Rituali'
+                  break
+                elsif bz_tag_down == 'ayurveda'
+                  assign bz_cluster = 'Ayurveda'
+                  break
+                endif
+              endfor
+              assign bz_words = article.content | default: '' | strip_html | split: ' ' | size
+              assign bz_minutes = bz_words | divided_by: 190 | at_least: 1
+              assign bz_excerpt = article.excerpt | default: '' | strip_html | strip
+              if bz_excerpt == blank
+                assign bz_excerpt = article.content | default: '' | strip_html | strip
+              endif
+              assign bz_alt = article.title
+              if article.image.alt != blank
+                assign bz_alt = article.image.alt | strip
+              endif
+              assign bz_day = article.published_at | date: '%Y-%m-%d'
+            -%}
+            <a class="bzblog__pillar" href="{{ article.url }}">
+              <span class="bzblog__media">
+                {%- if article.image != blank -%}
+                  {{ article.image | image_url: width: 1400 | image_tag: widths: '480, 720, 960, 1400', sizes: '(min-width: 1024px) 640px, calc(100vw - 40px)', loading: 'eager', fetchpriority: 'high', alt: bz_alt, class: 'bzblog__img' }}
+                {%- else -%}
+                  <span class="bzblog__fallback" aria-hidden="true"></span>
+                {%- endif -%}
+              </span>
+              <span class="bzblog__pillar-body">
+                <span class="bzblog__kicker">GUIDA ESSENZIALE{%- if bz_cluster != blank %} · {{ bz_cluster | escape }}{%- endif -%}</span>
+                <h2>{{ article.title | escape }}</h2>
+                {%- if bz_excerpt != blank -%}
+                  <p class="bzblog__excerpt">{{ bz_excerpt | escape }}</p>
+                {%- endif -%}
+                <p class="bzblog__meta"><time datetime="{{ bz_day }}">{% render 'bz-article-date', at: article.published_at %}</time> · {{ bz_minutes }} min di lettura</p>
+                <span class="bzblog__cta">Leggi la guida →</span>
+              </span>
+            </a>
+            {%- break -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- if blog.articles.size == 0 -%}
+        <div class="bzblog__empty">
+          <p>Al momento non ci sono guide da mostrare.</p>
+        </div>
+      {%- elsif bz_grid_count > 0 -%}
+        <section class="bzblog__latest" aria-labelledby="bzblog-latest">
+          <p class="bzblog__label" id="bzblog-latest">ULTIME GUIDE</p>
+          <div class="bzblog__grid">
+            {%- for article in blog.articles -%}
+              {%- if article.id == bz_pillar_id -%}{%- continue -%}{%- endif -%}
+              {%- liquid
+                assign bz_cluster = blank
+                for bz_tag in article.tags
+                  assign bz_tag_down = bz_tag | downcase | strip
+                  if bz_tag_down == 'pietre'
+                    assign bz_cluster = 'Pietre'
+                    break
+                  elsif bz_tag_down == 'incensi'
+                    assign bz_cluster = 'Incensi'
+                    break
+                  elsif bz_tag_down == 'rituali'
+                    assign bz_cluster = 'Rituali'
+                    break
+                  elsif bz_tag_down == 'ayurveda'
+                    assign bz_cluster = 'Ayurveda'
+                    break
+                  endif
+                endfor
+                assign bz_words = article.content | default: '' | strip_html | split: ' ' | size
+                assign bz_minutes = bz_words | divided_by: 190 | at_least: 1
+                assign bz_excerpt = article.excerpt | default: '' | strip_html | strip
+                if bz_excerpt == blank
+                  assign bz_excerpt = article.content | default: '' | strip_html | strip
+                endif
+                assign bz_alt = article.title
+                if article.image.alt != blank
+                  assign bz_alt = article.image.alt | strip
+                endif
+                assign bz_day = article.published_at | date: '%Y-%m-%d'
+              -%}
+              <a class="bzblog__card" href="{{ article.url }}">
+                <span class="bzblog__media">
+                  {%- if article.image != blank -%}
+                    {{ article.image | image_url: width: 900 | image_tag: widths: '360, 540, 720, 900', sizes: '(min-width: 1024px) 360px, (min-width: 820px) 46vw, calc(100vw - 40px)', loading: 'lazy', alt: bz_alt, class: 'bzblog__img' }}
+                  {%- else -%}
+                    <span class="bzblog__fallback" aria-hidden="true"></span>
+                  {%- endif -%}
+                </span>
+                <span class="bzblog__card-body">
+                  {%- if bz_cluster != blank -%}
+                    <span class="bzblog__kicker">{{ bz_cluster | escape }}</span>
+                  {%- endif -%}
+                  <h3>{{ article.title | escape }}</h3>
+                  <p class="bzblog__meta"><time datetime="{{ bz_day }}">{% render 'bz-article-date', at: article.published_at %}</time> · {{ bz_minutes }} min</p>
+                  {%- if bz_excerpt != blank -%}
+                    <p class="bzblog__excerpt">{{ bz_excerpt | escape }}</p>
+                  {%- endif -%}
+                </span>
+              </a>
+            {%- endfor -%}
+          </div>
+        </section>
+      {%- endif -%}
+
+      {%- if paginate.pages > 1 -%}
+        <nav class="bzblog__pager" aria-label="Paginazione">
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}">Precedente</a>
+          {%- else -%}
+            <span class="is-disabled" aria-disabled="true">Precedente</span>
+          {%- endif -%}
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}
+              <a href="{{ part.url }}">{{ part.title }}</a>
+            {%- elsif part.title == paginate.current_page or part.title == paginate_current_page_title -%}
+              <span aria-current="page">{{ part.title }}</span>
+            {%- else -%}
+              <span class="is-gap">{{ part.title }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}">Successiva</a>
+          {%- else -%}
+            <span class="is-disabled" aria-disabled="true">Successiva</span>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+
+      {%- liquid
+        assign bz_blog_abs = shop.url | append: blog.url
+        assign bz_org_id = shop.url | append: '/#organization'
+        assign bz_blog_desc = page_description | strip
+        if bz_blog_desc == blank
+          assign bz_blog_desc = bz_meta_fallback
+        endif
+        assign bz_logo = 'simbolo-negozio.png' | asset_url
+        unless bz_logo contains 'http'
+          assign bz_logo = bz_logo | prepend: 'https:'
+        endunless
+      -%}
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["Organization", "LocalBusiness"],
+            "@id": {{ bz_org_id | json }},
+            "name": {{ shop.name | json }},
+            "url": {{ shop.url | json }},
+            "logo": {
+              "@type": "ImageObject",
+              "url": {{ bz_logo | json }}
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Via Marcello Provenzali 1",
+              "addressLocality": "Cento",
+              "addressRegion": "FE",
+              "postalCode": "44042",
+              "addressCountry": "IT"
+            }{%- if settings.social_instagram_link != blank or settings.social_facebook_link != blank -%},
+            "sameAs": [
+              {%- if settings.social_instagram_link != blank -%}{{ settings.social_instagram_link | json }}{%- endif -%}
+              {%- if settings.social_instagram_link != blank and settings.social_facebook_link != blank -%},{%- endif -%}
+              {%- if settings.social_facebook_link != blank -%}{{ settings.social_facebook_link | json }}{%- endif -%}
+            ]
+            {%- endif -%}
+          },
+          {
+            "@type": "Blog",
+            "@id": {{ bz_blog_abs | append: '#blog' | json }},
+            "name": {{ blog.title | json }},
+            "description": {{ bz_blog_desc | json }},
+            "url": {{ bz_blog_abs | json }},
+            "inLanguage": "it-IT",
+            "publisher": { "@id": {{ bz_org_id | json }} }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "Home", "item": {{ shop.url | json }} },
+              { "@type": "ListItem", "position": 2, "name": {{ blog.title | json }}, "item": {{ bz_blog_abs | json }} }
+            ]
+          }
+          {%- if blog.articles.size > 0 -%}
+          ,{
+            "@type": "ItemList",
+            "itemListElement": [
+              {%- for article in blog.articles -%}
+                {%- unless forloop.first -%},{%- endunless -%}
+                {
+                  "@type": "ListItem",
+                  "position": {{ paginate.current_offset | default: 0 | plus: forloop.index }},
+                  "url": {{ shop.url | append: article.url | json }},
+                  "name": {{ article.title | json }}
+                }
+              {%- endfor -%}
+            ]
+          }
+          {%- endif -%}
+        ]
+      }
+      </script>
+    {%- endpaginate -%}
+
+    <aside class="bzblog__bridge">
+      <h2>Esplora le collezioni citate nelle guide</h2>
+      <nav aria-label="Collezioni citate nelle guide">
+        <a href="/collections/gioielli-con-pietre">Gioielli con Pietre</a>
+        <a href="/collections/pietre">Pietre</a>
+        <a href="/collections/incensi-e-brucia-incensi">Incensi</a>
+        <a href="/collections/ayurveda">Ayurveda</a>
+      </nav>
+    </aside>
+  </div>
+</div>
+
+{% style %}
+html .bz-scope .bz-blog-section {
+  margin: 0;
+  background: var(--bz-bg, #141312);
+  overflow-x: clip;
+}
+html .bz-scope .bzblog {
+  background: var(--bz-bg, #141312);
+  color: var(--bz-text, #eee7db);
+  overflow-x: hidden;
+  overflow-x: clip;
+  padding: 20px 0 56px;
+  font-family: var(--bz-font-sans, 'Figtree', Arial, sans-serif);
+  font-weight: 400;
+}
+html .bz-scope .bzblog *,
+html .bz-scope .bzblog *::before,
+html .bz-scope .bzblog *::after { box-sizing: border-box; }
+html .bz-scope .bzblog__inner {
+  width: min(1280px, 100%);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+html .bz-scope .bzblog :focus-visible {
+  outline: 2px solid var(--bz-gold, #c9a96e);
+  outline-offset: 3px;
+}
+html .bz-scope .bzblog__head {
+  display: block;
+  position: static;
+  z-index: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  background: transparent;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+html .bz-scope .bzblog__crumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  font: 400 12px/1.4 var(--bz-font-sans, 'Figtree', Arial, sans-serif);
+  color: #b5aca0;
+}
+html .bz-scope .bzblog__crumb li { display: flex; align-items: center; min-height: 40px; }
+html .bz-scope .bzblog__crumb li + li::before {
+  content: "·" / "";
+  margin-inline: 0.5em;
+  color: #b5aca0;
+}
+html .bz-scope .bzblog__crumb a {
+  color: #b5aca0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+html .bz-scope .bzblog__crumb a[aria-current="page"] {
+  color: #eee7db;
+  font-weight: 500;
+  text-decoration: none;
+}
+html .bz-scope .bzblog__head h1 {
+  margin: 0;
+  color: #eee7db;
+  font-family: var(--bz-font-serif, 'Baskervville', Georgia, serif) !important;
+  font-weight: 400 !important;
+  font-size: 29px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+html .bz-scope .bzblog__head p {
+  margin: 12px 0 0;
+  max-width: 64ch;
+  color: var(--bz-text-2, #c8c0b4);
+  font-family: var(--bz-font-sans, 'Figtree', Arial, sans-serif);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+html .bz-scope .bzblog__rail {
+  position: relative;
+  margin-top: 22px;
+}
+html .bz-scope .bzblog__chips {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0 28px 0 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+html .bz-scope .bzblog__chips::-webkit-scrollbar { display: none; }
+html .bz-scope .bzblog__rail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(20, 19, 18, 0), #141312);
+  pointer-events: none;
+}
+html .bz-scope .bzblog__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(238, 231, 219, .14);
+  border-radius: 999px;
+  background: var(--bz-surface, #201e1b);
+  color: var(--bz-text-2, #c8c0b4);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+html .bz-scope .bzblog__chip.is-active {
+  border-color: var(--bz-gold, #c9a96e);
+  background: rgba(201, 169, 110, .14);
+  color: #eee7db;
+}
+html .bz-scope .bzblog__pillar {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: 28px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 169, 110, .28);
+  border-radius: 16px;
+  background: var(--bz-surface, #201e1b);
+  color: inherit;
+  text-decoration: none;
+}
+html .bz-scope .bzblog__media {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--bz-surface-2, #29261f);
+  overflow: hidden;
+}
+html .bz-scope .bzblog__img,
+html .bz-scope .bzblog__fallback {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+html .bz-scope .bzblog__fallback { background: var(--bz-surface-2, #29261f); }
+html .bz-scope .bzblog__pillar-body,
+html .bz-scope .bzblog__card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+html .bz-scope .bzblog__pillar-body { padding: 20px; }
+html .bz-scope .bzblog__kicker {
+  margin: 0;
+  color: var(--bz-gold, #c9a96e);
+  font-family: var(--bz-font-sans, 'Figtree', Arial, sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+html .bz-scope .bzblog__pillar h2 {
+  margin: 10px 0 0;
+  color: #eee7db;
+  font-family: var(--bz-font-serif, 'Baskervville', Georgia, serif) !important;
+  font-weight: 400 !important;
+  font-size: 20.5px !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+html .bz-scope .bzblog__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  margin: 10px 0 0;
+  overflow: hidden;
+  color: var(--bz-text-2, #c8c0b4);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+html .bz-scope .bzblog__meta {
+  margin: 12px 0 0;
+  color: var(--bz-text-3, #958d7f);
+  font-size: 12px;
+  line-height: 1.4;
+}
+html .bz-scope .bzblog__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 8px;
+  color: var(--bz-gold, #c9a96e);
+  font-size: 14px;
+  font-weight: 500;
+}
+html .bz-scope .bzblog__latest { margin-top: 36px; }
+html .bz-scope .bzblog__label {
+  margin: 0 0 14px;
+  color: var(--bz-text-3, #958d7f);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+html .bz-scope .bzblog__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+html .bz-scope .bzblog__card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--bz-line, rgba(238, 231, 219, .11));
+  border-radius: 14px;
+  background: var(--bz-surface, #201e1b);
+  color: inherit;
+  text-decoration: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+html .bz-scope .bzblog__card-body { flex: 1; padding: 16px; }
+html .bz-scope .bzblog__card h3 {
+  margin: 8px 0 0;
+  color: #eee7db;
+  font-family: var(--bz-font-serif, 'Baskervville', Georgia, serif) !important;
+  font-weight: 400 !important;
+  font-size: 19px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+html .bz-scope .bzblog__card .bzblog__kicker + h3 { margin-top: 8px; }
+html .bz-scope .bzblog__empty {
+  margin-top: 28px;
+  padding: 28px 20px;
+  border: 1px solid var(--bz-line, rgba(238, 231, 219, .11));
+  border-radius: 16px;
+  background: var(--bz-surface, #201e1b);
+}
+html .bz-scope .bzblog__empty p {
+  margin: 0;
+  color: var(--bz-text-2, #c8c0b4);
+  font-size: 15px;
+  line-height: 1.5;
+}
+html .bz-scope .bzblog__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+}
+html .bz-scope .bzblog__pager a,
+html .bz-scope .bzblog__pager span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(238, 231, 219, .14);
+  border-radius: 999px;
+  background: var(--bz-surface, #201e1b);
+  color: var(--bz-text-2, #c8c0b4);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+html .bz-scope .bzblog__pager [aria-current="page"] {
+  border-color: var(--bz-gold, #c9a96e);
+  background: rgba(201, 169, 110, .14);
+  color: #eee7db;
+}
+html .bz-scope .bzblog__pager .is-disabled {
+  opacity: 0.45;
+}
+html .bz-scope .bzblog__pager .is-gap {
+  min-width: 40px;
+  border-color: transparent;
+  background: transparent;
+}
+html .bz-scope .bzblog__bridge {
+  margin-top: 40px;
+  padding: 20px 16px;
+  border: 1px solid var(--bz-line, rgba(238, 231, 219, .11));
+  border-radius: 16px;
+  background: var(--bz-surface, #201e1b);
+}
+html .bz-scope .bzblog__bridge h2 {
+  margin: 0;
+  color: #eee7db;
+  font-family: var(--bz-font-serif, 'Baskervville', Georgia, serif) !important;
+  font-weight: 400 !important;
+  font-size: 20px !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em;
+}
+html .bz-scope .bzblog__bridge nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+html .bz-scope .bzblog__bridge a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(201, 169, 110, .35);
+  border-radius: 999px;
+  color: #eee7db;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  html .bz-scope .bzblog__crumb a:hover { color: #eee7db; }
+  html .bz-scope .bzblog__chip:hover,
+  html .bz-scope .bzblog__pillar:hover .bzblog__cta,
+  html .bz-scope .bzblog__bridge a:hover {
+    color: var(--bz-gold-hover, #e3cb95);
+  }
+  html .bz-scope .bzblog__card:hover h3 { color: var(--bz-gold-hover, #e3cb95); }
+}
+@media (min-width: 360px) {
+  html .bz-scope .bzblog__inner { padding-inline: 20px; }
+  html .bz-scope .bzblog__head h1 { font-size: 32px !important; }
+  html .bz-scope .bzblog__pillar h2 { font-size: 22px !important; }
+  html .bz-scope .bzblog__bridge { padding: 24px 20px; }
+}
+@media (min-width: 820px) {
+  html .bz-scope .bzblog { padding: 24px 0 64px; }
+  html .bz-scope .bzblog__inner { padding-inline: 32px; }
+  html .bz-scope .bzblog__crumb ol { margin-bottom: 20px; }
+  html .bz-scope .bzblog__head h1 { font-size: 38px !important; }
+  html .bz-scope .bzblog__head p { font-size: 15px; }
+  html .bz-scope .bzblog__chips { padding-right: 0; overflow: visible; }
+  html .bz-scope .bzblog__rail::after { display: none; }
+  html .bz-scope .bzblog__pillar-body { padding: 24px; }
+  html .bz-scope .bzblog__pillar h2 { font-size: 26px !important; }
+  html .bz-scope .bzblog__grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+  html .bz-scope .bzblog__bridge { padding: 28px; }
+}
+@media (min-width: 1024px) {
+  html .bz-scope .bzblog { padding: 32px 0 72px; }
+  html .bz-scope .bzblog__inner { padding-inline: 48px; }
+  html .bz-scope .bzblog__crumb ol { margin-bottom: 24px; }
+  html .bz-scope .bzblog__head h1 { font-size: 44px !important; }
+  html .bz-scope .bzblog__head p { font-size: 15.5px; }
+  html .bz-scope .bzblog__pillar {
+    grid-template-columns: 55% 45%;
+    max-height: 410px;
+  }
+  html .bz-scope .bzblog__pillar .bzblog__media {
+    aspect-ratio: auto;
+    height: 100%;
+    max-height: 410px;
+  }
+  html .bz-scope .bzblog__pillar-body {
+    justify-content: center;
+    padding: 36px 40px;
+  }
+  html .bz-scope .bzblog__pillar h2 { font-size: 30px !important; }
+  html .bz-scope .bzblog__grid { grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+  html .bz-scope .bzblog__card h3 { font-size: 20px !important; }
+  html .bz-scope .bzblog__bridge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 32px 36px;
+  }
+  html .bz-scope .bzblog__bridge h2 { font-size: 22px !important; }
+  html .bz-scope .bzblog__bridge nav { margin-top: 0; justify-content: flex-end; }
+}
+@media (forced-colors: active) {
+  html .bz-scope .bzblog__chip,
+  html .bz-scope .bzblog__pillar,
+  html .bz-scope .bzblog__card,
+  html .bz-scope .bzblog__bridge,
+  html .bz-scope .bzblog__pager a,
+  html .bz-scope .bzblog__pager span {
+    border: 1px solid CanvasText;
+  }
+  html .bz-scope .bzblog__crumb a[aria-current="page"] { text-decoration: underline; }
+}
+{% endstyle %}
+
+{% schema %}
+{
+  "name": "Guide",
+  "tag": "section",
+  "class": "bz-blog-section",
+  "enabled_on": { "templates": ["blog"] },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Titolo",
+      "default": "Guide di Benessere Zen"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Sottotitolo",
+      "default": "Gli appunti di Simona su pietre naturali, incensi e Ayurveda: le risposte alle domande che ci fate più spesso in bottega a Cento, scritte in modo semplice e pratico."
+    },
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "label": "Guide per pagina",
+      "min": 6,
+      "max": 24,
+      "step": 1,
+      "default": 12
+    }
+  ],
+  "presets": [
+    { "name": "Guide" }
+  ]
+}
+{% endschema %}

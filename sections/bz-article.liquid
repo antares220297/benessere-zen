@@ -505,12 +505,28 @@
         "url": {{ author_abs | json }}
       },
       "publisher": {
-        "@type": "Organization",
+        "@type": ["Organization", "LocalBusiness"],
+        "@id": {{ shop.url | append: '/#organization' | json }},
         "name": {{ shop.name | json }},
+        "url": {{ shop.url | json }},
         "logo": {
           "@type": "ImageObject",
           "url": {{ logo_url | json }}
-        }
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Via Marcello Provenzali 1",
+          "addressLocality": "Cento",
+          "addressRegion": "FE",
+          "postalCode": "44042",
+          "addressCountry": "IT"
+        }{%- if settings.social_instagram_link != blank or settings.social_facebook_link != blank -%},
+        "sameAs": [
+          {%- if settings.social_instagram_link != blank -%}{{ settings.social_instagram_link | json }}{%- endif -%}
+          {%- if settings.social_instagram_link != blank and settings.social_facebook_link != blank -%},{%- endif -%}
+          {%- if settings.social_facebook_link != blank -%}{{ settings.social_facebook_link | json }}{%- endif -%}
+        ]
+        {%- endif -%}
       },
       "mainEntityOfPage": {
         "@type": "WebPage",
