@@ -67,6 +67,9 @@
       {%- if current_page > 1 %} | Pagina {{ current_page }}{% endif -%}
       {%- unless bz_title contains shop.name %} | {{ shop.name | escape }}{% endunless -%}
     </title>
+    {%- if template.name == 'blog' and current_tags != blank -%}
+      <meta name="robots" content="noindex, follow">
+    {%- endif -%}
     {%- if settings.enable_organization_schema and template.name == 'index' -%}
       {% liquid 
         if settings.business_address_1 != nil
@@ -124,6 +127,8 @@
         assign bz_meta = 'Questa pagina non c’è. Torna ai gioielli, alle pietre e alla cura di sé di Benessere Zen, negozio a Cento (FE).'
       elsif bz_meta == blank and template.name == 'collection' and collection.handle == 'all'
         assign bz_meta = 'Tutti i pezzi di Benessere Zen: pietre, mala, cura del corpo, incensi e candele. Negozio a Cento (FE).'
+      elsif bz_meta == blank and template.name == 'blog'
+        assign bz_meta = 'Le guide di Simona su pietre naturali, palo santo, incensi e Ayurveda: come usarli, purificarli e conservarli in casa. Spedizione gratuita da 50 €.'
       endif
     -%}
     {%- if bz_meta != blank -%}

@@ -10,14 +10,11 @@
 {
   "sections": {
     "main": {
-      "type": "main-blog",
+      "type": "bz-blog",
       "settings": {
-        "full_width_breadcrumb": false,
-        "show_image": true,
-        "show_author": true,
-        "show_date": true,
-        "padding_top": 0,
-        "padding_bottom": 60
+        "heading": "Guide di Benessere Zen",
+        "subtitle": "Gli appunti di Simona su pietre naturali, incensi e Ayurveda: le risposte alle domande che ci fate più spesso in bottega a Cento, scritte in modo semplice e pratico.",
+        "articles_per_page": 12
       }
     }
   },
