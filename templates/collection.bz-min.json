@@ -12,7 +12,14 @@
     "bz_min_price": {
       "type": "bz-min-price",
       "settings": {}
+    },
+    "bz_collection_faq": {
+      "type": "bz-collection-faq",
+      "settings": {
+        "heading": "Domande frequenti",
+        "heading_accent": "frequenti"
+      }
     }
   },
-  "order": ["bz_min_price"]
+  "order": ["bz_min_price", "bz_collection_faq"]
 }

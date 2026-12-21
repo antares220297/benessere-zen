@@ -8,9 +8,17 @@
         "parent_label": "Pietre e rituali",
         "parent_url": "/pages/pietre-e-rituali"
       }
+    },
+    "bz_collection_faq": {
+      "type": "bz-collection-faq",
+      "settings": {
+        "heading": "Domande frequenti",
+        "heading_accent": "frequenti"
+      }
     }
   },
   "order": [
-    "bz_collection"
+    "bz_collection",
+    "bz_collection_faq"
   ]
 }
