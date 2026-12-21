@@ -133,7 +133,7 @@
       endif
     -%}
     {%- if bz_meta != blank -%}
-      <meta name="description" content="{{ bz_meta | escape }}">
+      <meta name="description" content="{{ bz_meta | escape_once }}">
     {%- endif -%}
     {%- liquid
       assign bz_hero_asset = blank
