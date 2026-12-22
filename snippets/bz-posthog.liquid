@@ -292,7 +292,22 @@
     onScroll();
   }
 
-  function drawerIsOpen(){ try { var s = window.Alpine && Alpine.store && Alpine.store('xMiniCart'); return !!(s && s.open); } catch (e) { return false; } }
+  function bzCartOverlay() {
+    return document.querySelector('.cart-overlay');
+  }
+
+  function drawerIsOpen() {
+    try {
+      var overlay = bzCartOverlay();
+      if (overlay) {
+        return !overlay.hidden && overlay.classList.contains('is-open');
+      }
+      var alpineCart = window.Alpine && Alpine.store && Alpine.store('xMiniCart');
+      return !!(alpineCart && alpineCart.open);
+    } catch (e) {
+      return false;
+    }
+  }
 
   function watchDrawer() {
     var open = drawerIsOpen();
@@ -306,6 +321,23 @@
       });
     }
     drawerWasOpen = open;
+  }
+
+  function bindDrawerWatch() {
+    var observedOverlay = null;
+    function attachOverlayObserver() {
+      var overlay = bzCartOverlay();
+      if (!overlay || overlay === observedOverlay || !('MutationObserver' in window)) return;
+      observedOverlay = overlay;
+      var observer = new MutationObserver(function () { watchDrawer(); });
+      observer.observe(overlay, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    }
+    attachOverlayObserver();
+    window.setInterval(function () {
+      attachOverlayObserver();
+      watchDrawer();
+    }, 400);
+    watchDrawer();
   }
 
   function bindListeners() {
@@ -424,8 +456,7 @@
       }
     }, true);
 
-    window.setInterval(watchDrawer, 400);
-    watchDrawer();
+    bindDrawerWatch();
   }
 
   function initPosthog() {
