@@ -63,7 +63,7 @@
     {%- else -%}
     <div class="cart-scroll">
     {%- if settings.enable_free_shipping -%}
-    {%- assign threshold = settings.bz_free_shipping_threshold | default: 50 | at_least: 1 -%}
+    {%- assign threshold = settings.bz_free_shipping_threshold | default: 45 | at_least: 1 -%}
     {%- assign goal = threshold | times: 100 -%}
     {%- assign missing = goal | minus: cart.total_price -%}
     {%- assign ship_p = cart.total_price | times: 1.0 | divided_by: goal | at_most: 1 -%}

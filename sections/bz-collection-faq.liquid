@@ -1,7 +1,14 @@
 {%- liquid
+  assign theme_faq = false
+  case collection.handle
+    when 'pietre-burattate', 'incensi-e-brucia-incensi', 'profumi-ayurvedici-in-olio', 'ayurveda', 'gioielli-con-pietre', 'candele-e-brucia-candele', 'te-tisane'
+      assign theme_faq = true
+  endcase
   assign faq_items = collection.metafields.custom.faq.value
   assign faq_count = 0
-  if faq_items != blank
+  if theme_faq
+    assign faq_count = 1
+  elsif faq_items != blank
     for faq in faq_items
       assign faq_q = faq.domanda | strip_html | strip
       assign faq_a = faq.risposta | strip_html | strip
@@ -32,24 +39,28 @@
     {%- endif -%}
   </h2>
   <div class="bz-coll-faq__list">
-    {%- assign shown_faq = 0 -%}
-    {%- for faq in faq_items -%}
-      {%- assign faq_q = faq.domanda | strip_html | strip -%}
-      {%- assign faq_a = faq.risposta | strip_html | strip -%}
-      {%- if faq.domanda == blank or faq.risposta == blank or faq_q == blank or faq_a == blank -%}{%- continue -%}{%- endif -%}
-      {%- if shown_faq >= 8 -%}{%- break -%}{%- endif -%}
-      {%- assign shown_faq = shown_faq | plus: 1 -%}
-      <details class="bz-coll-faq__item">
-        <summary>
-          <span class="bz-coll-faq__q">{{ faq_q | escape }}</span>
-          <span class="bz-coll-faq__icons">
-            <svg class="bz-coll-faq__plus" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
-            <svg class="bz-coll-faq__minus" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
-          </span>
-        </summary>
-        <div class="bz-coll-faq__a"><p>{{ faq_a | escape | newline_to_br }}</p></div>
-      </details>
-    {%- endfor -%}
+    {%- if theme_faq -%}
+      {% render 'bz-collection-faq-v2', collection: collection, part: 'html' %}
+    {%- else -%}
+      {%- assign shown_faq = 0 -%}
+      {%- for faq in faq_items -%}
+        {%- assign faq_q = faq.domanda | strip_html | strip -%}
+        {%- assign faq_a = faq.risposta | strip_html | strip -%}
+        {%- if faq.domanda == blank or faq.risposta == blank or faq_q == blank or faq_a == blank -%}{%- continue -%}{%- endif -%}
+        {%- if shown_faq >= 8 -%}{%- break -%}{%- endif -%}
+        {%- assign shown_faq = shown_faq | plus: 1 -%}
+        <details class="bz-coll-faq__item">
+          <summary>
+            <span class="bz-coll-faq__q">{{ faq_q | escape }}</span>
+            <span class="bz-coll-faq__icons">
+              <svg class="bz-coll-faq__plus" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+              <svg class="bz-coll-faq__minus" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+            </span>
+          </summary>
+          <div class="bz-coll-faq__a"><p>{{ faq_a | escape | newline_to_br }}</p></div>
+        </details>
+      {%- endfor -%}
+    {%- endif -%}
   </div>
 </section>
 <script type="application/ld+json">
@@ -57,23 +68,27 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {%- assign faq_json_count = 0 -%}
-    {%- for faq in faq_items -%}
-      {%- assign faq_q = faq.domanda | strip_html | strip -%}
-      {%- assign faq_a = faq.risposta | strip_html | strip -%}
-      {%- if faq.domanda == blank or faq.risposta == blank or faq_q == blank or faq_a == blank -%}{%- continue -%}{%- endif -%}
-      {%- if faq_json_count >= 8 -%}{%- break -%}{%- endif -%}
-      {%- if faq_json_count > 0 -%},{%- endif -%}
-      {%- assign faq_json_count = faq_json_count | plus: 1 -%}
-      {
-        "@type": "Question",
-        "name": {{ faq.domanda | strip_html | strip | json }},
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": {{ faq.risposta | strip_html | strip | json }}
+    {%- if theme_faq -%}
+      {% render 'bz-collection-faq-v2', collection: collection, part: 'json' %}
+    {%- else -%}
+      {%- assign faq_json_count = 0 -%}
+      {%- for faq in faq_items -%}
+        {%- assign faq_q = faq.domanda | strip_html | strip -%}
+        {%- assign faq_a = faq.risposta | strip_html | strip -%}
+        {%- if faq.domanda == blank or faq.risposta == blank or faq_q == blank or faq_a == blank -%}{%- continue -%}{%- endif -%}
+        {%- if faq_json_count >= 8 -%}{%- break -%}{%- endif -%}
+        {%- if faq_json_count > 0 -%},{%- endif -%}
+        {%- assign faq_json_count = faq_json_count | plus: 1 -%}
+        {
+          "@type": "Question",
+          "name": {{ faq.domanda | strip_html | strip | json }},
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": {{ faq.risposta | strip_html | strip | json }}
+          }
         }
-      }
-    {%- endfor -%}
+      {%- endfor -%}
+    {%- endif -%}
   ]
 }
 </script>
@@ -156,6 +171,10 @@ html .bz-scope .bz-coll-faq__a p{
   color:var(--bz-text-2);
   font:400 16px/1.6 var(--bz-font-sans);
   text-wrap:pretty;
+}
+html .bz-scope .bz-coll-faq__a a{
+  color:var(--bz-gold);
+  text-decoration:underline;
 }
 @media (max-width:430px){
   html .bz-scope .bz-coll-faq__a{padding-right:0}

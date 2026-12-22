@@ -40,7 +40,7 @@
   }
 
   const hoursNode = q('#bz-hours');
-  const hours = hoursNode ? JSON.parse(hoursNode.textContent) : { note: '', free: 50, days: ['', '', '', '', '', '', ''], exceptions: '' };
+  const hours = hoursNode ? JSON.parse(hoursNode.textContent) : { note: '', free: 45, days: ['', '', '', '', '', '', ''], exceptions: '' };
   const parseRanges = value => String(value || '').split(',').flatMap(part => {
     const range = /^(\d{1,2}):([0-5]\d)\s*-\s*(\d{1,2}):([0-5]\d)$/.exec(part.trim());
     if (!range) return [];

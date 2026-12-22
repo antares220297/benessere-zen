@@ -1,5 +1,5 @@
 {%- liquid
-  assign threshold = settings.bz_free_shipping_threshold | default: 50 | at_least: 1
+  assign threshold = settings.bz_free_shipping_threshold | default: 45 | at_least: 1
 -%}
 <div class="announcement" role="region" aria-label="{{ section.settings.region_label | escape }}">
   <div>Spedizione gratuita da <b>{{ threshold }}&nbsp;€</b></div>
@@ -11,7 +11,7 @@
   "max_blocks": 3,
   "settings": [
     { "type": "text", "id": "region_label", "label": "Etichetta per lettori di schermo", "default": "Annunci" },
-    { "type": "number", "id": "free_shipping_threshold", "label": "Soglia spedizione gratuita", "default": 50 },
+    { "type": "number", "id": "free_shipping_threshold", "label": "Soglia spedizione gratuita", "default": 45 },
     { "type": "text", "id": "pill_text", "label": "Testo della pillola", "default": "Spedizione gratuita da [soglia] €" }
   ],
   "blocks": [

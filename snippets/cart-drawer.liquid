@@ -4,9 +4,9 @@
   replaces #CartDrawer inner HTML from the same response. This markup is both paths.
 {% endcomment %}
 {%- liquid
-  assign threshold_euros = settings.bz_free_shipping_threshold | default: 50 | at_least: 1
+  assign threshold_euros = settings.bz_free_shipping_threshold | default: 45 | at_least: 1
   if threshold_euros <= 0
-    assign threshold_euros = 50
+    assign threshold_euros = 45
   endif
   assign threshold_cents = threshold_euros | times: 100
   assign remaining = threshold_cents | minus: cart.total_price

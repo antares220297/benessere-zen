@@ -24,9 +24,6 @@
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
-    {%- if template.name == 'product' -%}
-      {%- capture product_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
-    {%- endif -%}
     {%- liquid
       assign bz_title = page_title | default: shop.name
       case template.name
@@ -46,18 +43,6 @@
               assign bz_title = 'Come ti senti: pietre e incensi'
             when 'cosa-desideri'
               assign bz_title = 'Cosa desideri: pietre per ogni intenzione'
-          endcase
-        when 'product'
-          assign bz_title = product_name
-          case product.handle
-            when 'braccialetto-ametista-avventurina-cristallo-di-rocca-om'
-              assign bz_title = 'Bracciale Om in ametista e avventurina'
-            when 'candela-ayurvedica-vata-tuberosa-gelsomino-200g'
-              assign bz_title = 'Candela ayurvedica Vata, 200 g'
-            when 'incenso-tribale-smudge-banjara-salvia-bianca-1'
-              assign bz_title = 'Smudge Banjara alla salvia bianca'
-            when 'ametista'
-              assign bz_title = 'Ametista grezza, pietra naturale'
           endcase
       endcase
     -%}
@@ -122,14 +107,14 @@
         endif
       endif
       if bz_meta == blank and template.name == 'cart'
-        assign shipping_threshold = settings.bz_free_shipping_threshold | default: 50 | at_least: 1
+        assign shipping_threshold = settings.bz_free_shipping_threshold | default: 45 | at_least: 1
         assign bz_meta = 'Il carrello di Benessere Zen. Spedizione gratuita in Italia da ' | append: shipping_threshold | append: ' €, oppure ritiro in negozio a Cento (FE).'
       elsif bz_meta == blank and template.name == '404'
         assign bz_meta = 'Questa pagina non c’è. Torna ai gioielli, alle pietre e alla cura di sé di Benessere Zen, negozio a Cento (FE).'
       elsif bz_meta == blank and template.name == 'collection' and collection.handle == 'all'
         assign bz_meta = 'Tutti i pezzi di Benessere Zen: pietre, mala, cura del corpo, incensi e candele. Negozio a Cento (FE).'
       elsif bz_meta == blank and template.name == 'blog'
-        assign bz_meta = 'Le guide di Simona su pietre naturali, palo santo, incensi e Ayurveda: come usarli, purificarli e conservarli in casa. Spedizione gratuita da 50 €.'
+        assign bz_meta = 'Le guide di Simona su pietre naturali, palo santo, incensi e Ayurveda: come usarli, purificarli e conservarli in casa. Spedizione gratuita da 45 €.'
       endif
     -%}
     {%- if bz_meta != blank -%}

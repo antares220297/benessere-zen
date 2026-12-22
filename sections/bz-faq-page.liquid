@@ -1,73 +1,185 @@
 {{ 'bz-faq-page.css' | asset_url | stylesheet_tag }}
 
-{%- assign chunks = page.content | prepend: ' ' | split: '<h3>' -%}
-{%- assign faq_entities = '' -%}
-{%- capture faq_items -%}
-  {%- for chunk in chunks offset: 1 -%}
-    {%- unless chunk contains '</h3>' -%}{%- continue -%}{%- endunless -%}
-    {%- assign question_html = chunk | split: '</h3>' | first -%}
-    {%- assign question = question_html | strip_html | strip -%}
-    {%- assign heading = question_html | append: '</h3>' -%}
-    {%- assign answer = chunk | remove_first: heading | split: '<h2>' | first | strip -%}
-    {%- assign answer_text = answer | replace: '</p>', ' ' | strip_html | strip -%}
-    {%- if question == blank or answer_text == blank -%}{%- continue -%}{%- endif -%}
-    {%- if question contains 'Ricevo la pietra della foto' -%}{%- continue -%}{%- endif -%}
-
-    <details>
-      <summary>
-        <span>{{ question_html }}</span>
-        <span class="bz-faq-page__icons">
-          <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
-          <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
-        </span>
-      </summary>
-      <div class="faq-answer">{{ answer }}</div>
-    </details>
-
-    {%- capture entity -%}
-      {
-        "@type": "Question",
-        "name": {{ question | json }},
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": {{ answer_text | json }}
-        }
-      }
-    {%- endcapture -%}
-    {%- if faq_entities != blank -%}
-      {%- assign faq_entities = faq_entities | append: ',' -%}
-    {%- endif -%}
-    {%- assign faq_entities = faq_entities | append: entity -%}
-  {%- endfor -%}
-{%- endcapture -%}
-
 <section class="bz-faq-page" aria-labelledby="bz-faq-page-title">
   {% render 'bz-breadcrumb', current_label: 'Domande frequenti' %}
   <div class="bz-faq-page__grid">
     <div class="bz-faq-page__heading">
       <h1 id="bz-faq-page-title">Domande <em>frequenti</em></h1>
-      {%- if faq_items != blank -%}
-        <a class="bz-faq-page__contact" href="/pages/contact">
-          <span>Non trovi la risposta? Scrivici</span>
-          <svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
-        </a>
-      {%- endif -%}
+      <a class="bz-faq-page__contact" href="/pages/contact">
+        <span>Non trovi la risposta? Scrivici</span>
+        <svg aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+      </a>
     </div>
-    {%- if faq_items != blank -%}
-      <div class="bz-faq">{{ faq_items }}</div>
-    {%- endif -%}
+    <div class="bz-faq">
+      <h2 id="spedizioni-resi">Spedizioni e resi</h2>
+
+      <details>
+        <summary>
+          <span>Quanto costa la spedizione e in quanto tempo arriva l'ordine?</span>
+          <span class="bz-faq-page__icons">
+            <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+            <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+          </span>
+        </summary>
+        <div class="faq-answer"><p>Benessere Zen spedisce con corriere BRT in tutta Italia, Sicilia e Sardegna comprese allo stesso prezzo. La spedizione costa 5,90 € ed è gratuita per ordini da 45 €. Il pacco arriva di solito in uno, due o tre giorni lavorativi e l'importo esatto compare al pagamento prima della conferma.</p></div>
+      </details>
+
+      <details>
+        <summary>
+          <span>Spedite anche all'estero?</span>
+          <span class="bz-faq-page__icons">
+            <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+            <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+          </span>
+        </summary>
+        <div class="faq-answer"><p>No, al momento Benessere Zen spedisce soltanto in Italia, isole incluse.</p></div>
+      </details>
+
+      <details>
+        <summary>
+          <span>Come funziona il diritto di recesso e in quanto tempo arriva il rimborso?</span>
+          <span class="bz-faq-page__icons">
+            <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+            <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+          </span>
+        </summary>
+        <div class="faq-answer"><p>Puoi recedere dall'acquisto entro 14 giorni di calendario dalla ricezione dell'ordine, senza indicare il motivo. Scrivi a info@benesserezen.shop con il numero d'ordine e ti inviamo le istruzioni per la restituzione. Il prodotto deve rientrare integro, non usato e nella confezione originale; cosmetici e prodotti per l'igiene si possono rendere solo se ancora sigillati. La spedizione di reso è a carico del cliente e il rimborso del prodotto e della spedizione standard di andata arriva entro 14 giorni di calendario dalla comunicazione di recesso, sullo stesso metodo di pagamento usato per l'acquisto. I dettagli completi sono nell'<a href="/policies/refund-policy">informativa sui rimborsi</a>.</p></div>
+      </details>
+
+      <details>
+        <summary>
+          <span>Cosa faccio se un prodotto arriva danneggiato o difettoso?</span>
+          <span class="bz-faq-page__icons">
+            <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+            <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+          </span>
+        </summary>
+        <div class="faq-answer"><p>Se un pacco arriva rovinato o un articolo è difettoso, scrivici a info@benesserezen.shop con il numero d'ordine e una foto del prodotto e dell'imballo. Verifichiamo subito la segnalazione e concordiamo la sostituzione o il rimborso senza costi aggiuntivi.</p></div>
+      </details>
+
+      <h2 id="negozio-cento">Negozio a Cento</h2>
+
+      <details>
+        <summary>
+          <span>Dove si trova il negozio Benessere Zen e quali sono gli orari di apertura?</span>
+          <span class="bz-faq-page__icons">
+            <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+            <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+          </span>
+        </summary>
+        <div class="faq-answer"><p>Il negozio Benessere Zen di Simona si trova in Via Marcello Provenzali 1, 44042 Cento, in provincia di Ferrara. È aperto dal martedì al sabato, dalle 9:30 alle 12:30 e dalle 16:00 alle 19:30, ed è chiuso la domenica e il lunedì. Per informazioni puoi chiamare il +39 393 799 2157 o consultare la pagina <a href="/pages/il-negozio">Il negozio</a>.</p></div>
+      </details>
+
+      <details>
+        <summary>
+          <span>Come funziona il ritiro gratuito in negozio a Cento?</span>
+          <span class="bz-faq-page__icons">
+            <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+            <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+          </span>
+        </summary>
+        <div class="faq-answer"><p>Puoi ordinare sul sito e scegliere «Ritiro in negozio» al pagamento, senza spese di spedizione. Dopo l'ordine scrivici a info@benesserezen.shop o chiamaci al +39 393 799 2157 per accordarci sul passaggio in Via Marcello Provenzali 1 a Cento negli orari di apertura.</p></div>
+      </details>
+
+      <h2 id="ordini-pagamenti">Ordini, pagamenti e regali</h2>
+
+      <details>
+        <summary>
+          <span>Quali metodi di pagamento accettate e devo creare un account?</span>
+          <span class="bz-faq-page__icons">
+            <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+            <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+          </span>
+        </summary>
+        <div class="faq-answer"><p>Puoi pagare con carta Visa, Mastercard, Maestro e American Express, oppure con PayPal, Apple Pay, Google Pay, Shop Pay, Klarna, Satispay e bonifico bancario. Non è necessario registrarsi: puoi completare l'ordine anche senza account.</p></div>
+      </details>
+
+      <details>
+        <summary>
+          <span>Avete confezioni regalo per gioielli e pietre?</span>
+          <span class="bz-faq-page__icons">
+            <svg class="bz-faq-page__plus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg>
+            <svg class="bz-faq-page__minus" aria-hidden="true" focusable="false" width="20" height="20" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></svg>
+          </span>
+        </summary>
+        <div class="faq-answer"><p>Sì, nella collezione <a href="/collections/scatole-porta-gioielli">scatole porta gioielli</a> trovi scatole in velluto oppure in legno e pietra da abbinare a bracciali, ciondoli e minerali. Il pacchetto regalo non è compreso: se vuoi una confezione puoi aggiungere una delle scatole in catalogo.</p></div>
+      </details>
+    </div>
   </div>
 </section>
 
-{%- if faq_entities != blank -%}
-  <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [{{ faq_entities | replace: '<', '\u003c' }}]
-    }
-  </script>
-{%- endif -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": {{ "Quanto costa la spedizione e in quanto tempo arriva l'ordine?" | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ "Benessere Zen spedisce con corriere BRT in tutta Italia, Sicilia e Sardegna comprese allo stesso prezzo. La spedizione costa 5,90 € ed è gratuita per ordini da 45 €. Il pacco arriva di solito in uno, due o tre giorni lavorativi e l'importo esatto compare al pagamento prima della conferma." | json }}
+        }
+      },
+      {
+        "@type": "Question",
+        "name": {{ "Spedite anche all'estero?" | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ "No, al momento Benessere Zen spedisce soltanto in Italia, isole incluse." | json }}
+        }
+      },
+      {
+        "@type": "Question",
+        "name": {{ "Come funziona il diritto di recesso e in quanto tempo arriva il rimborso?" | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ "Puoi recedere dall'acquisto entro 14 giorni di calendario dalla ricezione dell'ordine, senza indicare il motivo. Scrivi a info@benesserezen.shop con il numero d'ordine e ti inviamo le istruzioni per la restituzione. Il prodotto deve rientrare integro, non usato e nella confezione originale; cosmetici e prodotti per l'igiene si possono rendere solo se ancora sigillati. La spedizione di reso è a carico del cliente e il rimborso del prodotto e della spedizione standard di andata arriva entro 14 giorni di calendario dalla comunicazione di recesso, sullo stesso metodo di pagamento usato per l'acquisto. I dettagli completi sono nell'informativa sui rimborsi." | json }}
+        }
+      },
+      {
+        "@type": "Question",
+        "name": {{ "Cosa faccio se un prodotto arriva danneggiato o difettoso?" | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ "Se un pacco arriva rovinato o un articolo è difettoso, scrivici a info@benesserezen.shop con il numero d'ordine e una foto del prodotto e dell'imballo. Verifichiamo subito la segnalazione e concordiamo la sostituzione o il rimborso senza costi aggiuntivi." | json }}
+        }
+      },
+      {
+        "@type": "Question",
+        "name": {{ "Dove si trova il negozio Benessere Zen e quali sono gli orari di apertura?" | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ "Il negozio Benessere Zen di Simona si trova in Via Marcello Provenzali 1, 44042 Cento, in provincia di Ferrara. È aperto dal martedì al sabato, dalle 9:30 alle 12:30 e dalle 16:00 alle 19:30, ed è chiuso la domenica e il lunedì. Per informazioni puoi chiamare il +39 393 799 2157 o consultare la pagina Il negozio." | json }}
+        }
+      },
+      {
+        "@type": "Question",
+        "name": {{ "Come funziona il ritiro gratuito in negozio a Cento?" | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ "Puoi ordinare sul sito e scegliere «Ritiro in negozio» al pagamento, senza spese di spedizione. Dopo l'ordine scrivici a info@benesserezen.shop o chiamaci al +39 393 799 2157 per accordarci sul passaggio in Via Marcello Provenzali 1 a Cento negli orari di apertura." | json }}
+        }
+      },
+      {
+        "@type": "Question",
+        "name": {{ "Quali metodi di pagamento accettate e devo creare un account?" | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ "Puoi pagare con carta Visa, Mastercard, Maestro e American Express, oppure con PayPal, Apple Pay, Google Pay, Shop Pay, Klarna, Satispay e bonifico bancario. Non è necessario registrarsi: puoi completare l'ordine anche senza account." | json }}
+        }
+      },
+      {
+        "@type": "Question",
+        "name": {{ "Avete confezioni regalo per gioielli e pietre?" | json }},
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": {{ "Sì, nella collezione scatole porta gioielli trovi scatole in velluto oppure in legno e pietra da abbinare a bracciali, ciondoli e minerali. Il pacchetto regalo non è compreso: se vuoi una confezione puoi aggiungere una delle scatole in catalogo." | json }}
+        }
+      }
+    ]
+  }
+</script>
 
 {% schema %}
 {

@@ -260,6 +260,7 @@
         <div class="bzs-prose">{{ product.metafields.custom.sicurezza_bz | escape | newline_to_br }}</div>
       </details>
     {%- endif -%}
+    {% render 'bz-trust', item: product %}
     {{ care_faq }}
   </div>
 {%- endif -%}

@@ -25,6 +25,15 @@ html .bz-scope .bz-faq-page .crumbs__separator {
   margin: 0;
 }
 
+html .bz-scope .bz-faq-page .bz-faq h2 {
+  margin: var(--bz-sp-32) 0 var(--bz-sp-12);
+  font-size: clamp(22px, 2.2vw, 28px);
+}
+
+html .bz-scope .bz-faq-page .bz-faq h2:first-child {
+  margin-top: 0;
+}
+
 .bz-faq-page__contact {
   display: inline-flex;
   align-items: center;
