@@ -139,6 +139,10 @@
   if faq_count > 0
     assign has_faq = true
   endif
+  assign show_faq = has_faq
+  if article.content contains 'bz-faq'
+    assign show_faq = false
+  endif
 
   assign source_items = article.metafields.custom.fonti.value
   assign source_count = 0
@@ -203,7 +207,7 @@
   assign chunks = source | split: '<h2'
   assign body_html = chunks.first | default: ''
   assign used_heading_ids = '|'
-  if has_faq
+  if show_faq
     assign used_heading_ids = '|faq|'
   endif
   assign toc_items = ''
@@ -233,7 +237,7 @@
       assign toc_count = toc_count | plus: 1
     endif
   endfor
-  if has_faq
+  if show_faq
     assign toc_items = toc_items | append: 'faq|||Domande frequenti^^^'
     assign toc_count = toc_count | plus: 1
   endif
@@ -243,7 +247,24 @@
     assign show_toc = true
   endif
   assign in_breve = article.metafields.custom.in_breve.value | strip
+  assign show_in_breve = false
+  if in_breve != blank
+    unless article.content contains 'bz-in-sintesi'
+      assign show_in_breve = true
+    endunless
+  endif
   assign introduzione = article.metafields.custom.introduzione.value | strip
+  assign etichetta_prodotti = article.metafields.custom.etichetta_prodotti.value | strip
+  if etichetta_prodotti == blank
+    assign etichetta_prodotti = 'I prodotti citati in questo articolo'
+  endif
+  assign skip_prodotti = false
+  if article.content contains 'bz-prodotti'
+    assign body_prodotti_probe = article.content | replace: '[[bz-prodotti]]', ''
+    if body_prodotti_probe contains 'bz-prodotti'
+      assign skip_prodotti = true
+    endif
+  endif
   assign placed_products = false
   assign products_once = false
   if body_html contains '[[bz-prodotti]]'
@@ -294,7 +315,7 @@
 {%- if show_row or show_collection -%}
 <aside class="art-prod"{% if show_row %} aria-labelledby="art-prod-title"{% endif %}>
   {%- if show_row -%}
-    <p class="art-prod__title" id="art-prod-title">I prodotti citati in questo articolo</p>
+    <p class="art-prod__title" id="art-prod-title">{{ etichetta_prodotti | escape }}</p>
     <p class="art-prod__intro">Se vuoi vedere da vicino quello di cui abbiamo parlato, trovi qui alcuni articoli del catalogo.</p>
     <div class="art-prod__grid">
       {%- assign shown_ids = inline_ids | default: '|' -%}
@@ -406,7 +427,7 @@
     <p class="art-lead">{{ introduzione | escape | newline_to_br }}</p>
   {%- endif -%}
 
-  {%- if in_breve != blank -%}
+  {%- if show_in_breve -%}
     <section class="art-brief" aria-labelledby="art-breve">
       <p class="art-brief__kicker" id="art-breve">In sintesi</p>
       <p class="art-brief__t">{{ in_breve | escape | newline_to_br }}</p>
@@ -441,9 +462,11 @@
         {%- unless forloop.last -%}
           {%- unless products_once -%}
             {%- assign products_once = true -%}
-            {%- if show_row or show_collection -%}
-            {{ products_block }}
-            {%- endif -%}
+            {%- unless skip_prodotti -%}
+              {%- if show_row or show_collection -%}
+              {{ products_block }}
+              {%- endif -%}
+            {%- endunless -%}
           {%- endunless -%}
         {%- endunless -%}
       {%- endfor -%}
@@ -500,13 +523,15 @@
     {%- endfor -%}
 
     {%- unless placed_products -%}
-      {%- if show_row or show_collection -%}
-        {{ products_block }}
-      {%- endif -%}
+      {%- unless skip_prodotti -%}
+        {%- if show_row or show_collection -%}
+          {{ products_block }}
+        {%- endif -%}
+      {%- endunless -%}
     {%- endunless -%}
   </div>
 
-  {%- if has_faq -%}
+  {%- if show_faq -%}
     <section class="art-block art-faq" id="faq" aria-labelledby="art-faq">
       <h2 id="art-faq">Domande frequenti</h2>
       <div class="art-faq__list">
@@ -525,7 +550,6 @@
           </details>
         {%- endfor -%}
       </div>
-      <p class="art-faq__note">I significati e gli usi descritti appartengono alla tradizione e non sostituiscono il parere di un medico.</p>
     </section>
   {%- endif -%}
 
@@ -581,7 +605,7 @@
 
   <aside class="art-bottega" aria-labelledby="art-bottega-h">
     <p class="art-bottega__kicker">Voce di bottega</p>
-    <h3 class="art-bottega__title" id="art-bottega-h">Hai un dubbio su come usarlo?</h3>
+    <p class="art-bottega__title" id="art-bottega-h">Hai un dubbio su come usarlo?</p>
     <p class="art-bottega__text">Scrivi a Simona su WhatsApp per un consiglio su misura, oppure passa a trovarci in bottega.</p>
     <div class="art-bottega__actions">
       <a class="art-wa-btn" href="{{ whatsapp_url }}">
@@ -703,10 +727,6 @@
 {%- capture published_iso -%}{% render 'bz-article-iso', at: article.published_at %}{%- endcapture -%}
 {%- capture modified_iso -%}{% render 'bz-article-iso', at: article.updated_at %}{%- endcapture -%}
 {%- liquid
-  assign logo_url = 'simbolo-negozio.png' | asset_url
-  unless logo_url contains 'http'
-    assign logo_url = logo_url | prepend: 'https:'
-  endunless
   if author_url contains '://'
     assign author_abs = author_url
   else
@@ -747,30 +767,7 @@
         "name": {{ author_name | json }},
         "url": {{ author_abs | json }}
       },
-      "publisher": {
-        "@type": ["Organization", "LocalBusiness"],
-        "@id": {{ shop.url | append: '/#organization' | json }},
-        "name": {{ shop.name | json }},
-        "url": {{ shop.url | json }},
-        "logo": {
-          "@type": "ImageObject",
-          "url": {{ logo_url | json }}
-        },
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": "Via Marcello Provenzali 1",
-          "addressLocality": "Cento",
-          "addressRegion": "FE",
-          "postalCode": "44042",
-          "addressCountry": "IT"
-        }{%- if settings.social_instagram_link != blank or settings.social_facebook_link != blank -%},
-        "sameAs": [
-          {%- if settings.social_instagram_link != blank -%}{{ settings.social_instagram_link | json }}{%- endif -%}
-          {%- if settings.social_instagram_link != blank and settings.social_facebook_link != blank -%},{%- endif -%}
-          {%- if settings.social_facebook_link != blank -%}{{ settings.social_facebook_link | json }}{%- endif -%}
-        ]
-        {%- endif -%}
-      },
+      "publisher": { "@id": {{ shop.url | append: '/#organization' | json }} },
       "mainEntityOfPage": {
         "@type": "WebPage",
         "@id": {{ share_url | json }}
