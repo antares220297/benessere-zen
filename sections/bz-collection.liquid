@@ -472,7 +472,8 @@
     -%}
     <div class="pgrid bz-catalog-grid" data-grid{% if stock_first %} data-stock-first{% endif %}>
       {%- for product in products -%}
-        {% render 'bz-product-card', card: product, style: 'plp' %}
+        {%- assign bz_ph_pos = paginate.current_offset | plus: forloop.index -%}
+        {% render 'bz-product-card', card: product, style: 'plp', position: bz_ph_pos %}
       {%- endfor -%}
     </div>
     {%- if collection.all_products_count == 0 -%}

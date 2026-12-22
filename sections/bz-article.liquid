@@ -452,7 +452,7 @@
     </details>
   {%- endif -%}
 
-  <div class="art-body">
+  <div class="art-body" data-ph-faq-location="article">
     {%- assign card_cursor = 0 -%}
     {%- assign card_segments = body_html | split: '[[bz-card]]' -%}
     {%- for segment in card_segments -%}
@@ -532,7 +532,7 @@
   </div>
 
   {%- if show_faq -%}
-    <section class="art-block art-faq" id="faq" aria-labelledby="art-faq">
+    <section class="art-block art-faq" id="faq" aria-labelledby="art-faq" data-ph-faq-location="article">
       <h2 id="art-faq">Domande frequenti</h2>
       <div class="art-faq__list">
         {%- assign shown_faq = 0 -%}

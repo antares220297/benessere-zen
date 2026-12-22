@@ -35,9 +35,11 @@
       <h1 id="BzSearchTitle-{{ section.id }}">{{ total }} {% if total == 1 %}risultato{% else %}risultati{% endif %} per <em>«{{ search.terms | escape }}»</em></h1>
       {% render 'bz-search-pills', pietre_n: pietre_n, gioielli_n: gioielli_n, oggetti_n: oggetti_n %}
       <div class="pgrid bz-catalog-grid">
+        {%- assign bz_ph_search_pos = 0 -%}
         {%- for product in search.results -%}
           {%- if product.object_type == 'product' -%}
-            {% render 'bz-product-card', card: product, style: 'plp' %}
+            {%- assign bz_ph_search_pos = bz_ph_search_pos | plus: 1 -%}
+            {% render 'bz-product-card', card: product, style: 'plp', position: bz_ph_search_pos %}
           {%- endif -%}
         {%- endfor -%}
       </div>

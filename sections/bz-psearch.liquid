@@ -28,6 +28,7 @@
     {%- if oggetti_n > 0 -%}{%- assign groups_with = groups_with | plus: 1 -%}{%- endif -%}
     {%- assign row_limit = 3 -%}
     {%- if groups_with == 1 -%}{%- assign row_limit = 5 -%}{%- endif -%}
+    {%- assign bz_ph_ps_pos = 0 -%}
     <span hidden data-counts="{{ pietre_n }}|{{ gioielli_n }}|{{ oggetti_n }}"></span>
     {%- if total > 0 -%}
       <div class="ps-groups" data-n="{{ groups_with }}">
@@ -50,8 +51,9 @@
                 {%- assign product_group = product_group | strip -%}
                 {%- if product_group != group_key -%}{%- continue -%}{%- endif -%}
                 {%- assign shown = shown | plus: 1 -%}
+                {%- assign bz_ph_ps_pos = bz_ph_ps_pos | plus: 1 -%}
                 {%- capture display_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
-                <a class="ps-row" role="option" tabindex="-1" id="psr-{{ group_key }}-{{ shown }}" href="{{ product.url }}" aria-selected="false">
+                <a class="ps-row" role="option" tabindex="-1" id="psr-{{ group_key }}-{{ shown }}" href="{{ product.url }}" aria-selected="false" data-ph-position="{{ bz_ph_ps_pos }}">
                   {%- if product.featured_image -%}
                     {{ product.featured_image | image_url: width: 128 | image_tag: alt: '', widths: '96, 128', sizes: '48px', width: 48, height: 48, loading: 'lazy' }}
                   {%- else -%}
@@ -67,8 +69,9 @@
                 {%- assign product_group = product_group | strip -%}
                 {%- if product_group != group_key -%}{%- continue -%}{%- endif -%}
                 {%- assign shown = shown | plus: 1 -%}
+                {%- assign bz_ph_ps_pos = bz_ph_ps_pos | plus: 1 -%}
                 {%- capture display_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
-                <a class="ps-row is-sold" role="option" tabindex="-1" id="psr-{{ group_key }}-{{ shown }}" href="{{ product.url }}" aria-selected="false">
+                <a class="ps-row is-sold" role="option" tabindex="-1" id="psr-{{ group_key }}-{{ shown }}" href="{{ product.url }}" aria-selected="false" data-ph-position="{{ bz_ph_ps_pos }}">
                   {%- if product.featured_image -%}
                     {{ product.featured_image | image_url: width: 128 | image_tag: alt: '', widths: '96, 128', sizes: '48px', width: 48, height: 48, loading: 'lazy' }}
                   {%- else -%}
