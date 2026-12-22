@@ -2578,7 +2578,7 @@ html .bz-scope .drawer .abb h3{font-size:20px!important}
 .bz-scope .cart-line-price__now{font:600 14px/1.2 var(--bz-font-sans,Figtree,sans-serif);color:var(--bz-text,#eee7db)}
 .bz-scope .cart-line-price__was{font:400 13px/1.2 var(--bz-font-sans,Figtree,sans-serif);color:var(--bz-text-3,#958d7f);text-decoration:line-through}
 .bz-scope .cart-line-price__off{min-height:22px;height:22px;padding:0 8px;font-size:12px}
-.bz-scope .bz-cart-line-qty{width:36px;height:28px;padding:0;border:0;background:transparent;text-align:center;font:600 16px/1 var(--bz-font-sans,Figtree,sans-serif);color:inherit}
+.bz-scope .bz-cart-line-qty{box-sizing:border-box;width:42px;min-width:42px;height:28px;padding:0;border:0;background:transparent;text-align:center;font:600 16px/1 var(--bz-font-sans,Figtree,sans-serif);color:var(--bz-text,#eee7db);-moz-appearance:textfield;appearance:textfield}
 .bz-scope .bz-menu-list li:not(:has(a)){display:none}
 .bz-formats{margin:16px 0 12px}
 .bz-formats ul{display:flex;gap:8px;margin:0;padding:0;list-style:none}

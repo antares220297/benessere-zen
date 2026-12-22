@@ -13,7 +13,7 @@
     endif
   endif
   assign featured = section.settings.featured_product
-  assign ship_euros = settings.bz_free_shipping_threshold | default: 50 | at_least: 1 | plus: 0
+  assign ship_euros = settings.bz_free_shipping_threshold | default: 45 | at_least: 1 | plus: 0
   assign tile_count = 0
   if section.settings.stat_value != blank
     assign tile_count = tile_count | plus: 1
@@ -188,7 +188,7 @@
     { "type": "collection", "id": "side_collection", "label": "Collezione laterale" },
     { "type": "image_picker", "id": "side_image", "label": "Foto laterale" },
     { "type": "url", "id": "side_link", "label": "Link laterale" },
-    { "type": "number", "id": "shipping_amount", "label": "Soglia in evidenza", "default": 50 },
+    { "type": "number", "id": "shipping_amount", "label": "Soglia in evidenza", "default": 45 },
     { "type": "text", "id": "shipping_text", "label": "Testo della soglia", "default": "Da qui la spedizione è gratuita, in tutta Italia." }
   ],
   "blocks": [

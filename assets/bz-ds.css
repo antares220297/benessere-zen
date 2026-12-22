@@ -471,8 +471,8 @@ html .bz-scope :is(.add,.bz-card__add) svg{
   }
   html .bz-scope .bz-product-tile:hover .bz-product-tile__media img{transform:scale(1.03)}
 }
-/* Reassurance panel in the product buy column. */
-html .bz-scope .bz-buy .bz-trust{
+/* Reassurance panel at the end of the product description, before the FAQs. */
+html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   inline-size:100%;
@@ -488,41 +488,41 @@ html .bz-scope .bz-buy .bz-trust{
   color:var(--bz-text);
   font:500 var(--bz-fs-body)/var(--bz-lh-xs) var(--bz-font-sans);
 }
-html .bz-scope .bz-buy .bz-trust>li{
+html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust>li{
   display:flex;
   align-items:center;
   gap:var(--bz-sp-8);
   padding:var(--bz-sp-12) var(--bz-sp-8);
   min-block-size:var(--bz-sp-56);
 }
-html .bz-scope .bz-buy .bz-trust>li:nth-child(even){
+html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust>li:nth-child(even){
   border-inline-start:1px solid var(--bz-line);
 }
-html .bz-scope .bz-buy .bz-trust>li:nth-child(n+3){
+html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust>li:nth-child(n+3){
   border-block-start:1px solid var(--bz-line);
 }
-html .bz-scope .bz-buy .bz-trust--three>li:last-child{
+html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust--three>li:last-child{
   grid-column:1 / -1;
   justify-content:center;
 }
-html .bz-scope .bz-buy .bz-trust svg{
+html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust svg{
   flex:none;
   width:var(--bz-icon-lg);
   height:var(--bz-icon-lg);
   color:var(--bz-gold);
 }
 @media (min-width:1024px){
-  html .bz-scope .bz-buy .bz-trust{grid-template-columns:repeat(4,minmax(0,1fr))}
-  html .bz-scope .bz-buy .bz-trust>li{
+  html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust>li{
     flex-direction:column;
     justify-content:center;
     text-align:center;
     text-wrap:balance;
   }
-  html .bz-scope .bz-buy .bz-trust>li:nth-child(n+2){border-inline-start:1px solid var(--bz-line)}
-  html .bz-scope .bz-buy .bz-trust>li:nth-child(n+3){border-block-start:0}
-  html .bz-scope .bz-buy .bz-trust--three{grid-template-columns:repeat(3,minmax(0,1fr))}
-  html .bz-scope .bz-buy .bz-trust--three>li:last-child{grid-column:auto}
+  html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust>li:nth-child(n+2){border-inline-start:1px solid var(--bz-line)}
+  html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust>li:nth-child(n+3){border-block-start:0}
+  html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust--three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html .bz-scope :is(.bz-buy,.bz-description,.bz-description--fields) .bz-trust--three>li:last-child{grid-column:auto}
 }
 
 /* Home hero and reassurance band. */
@@ -1509,6 +1509,23 @@ html .bz-scope.plp .filter-price input[type=number] {
   color:var(--bz-text);
 }
 html .bz-scope input::placeholder{color:var(--bz-text-3);opacity:1}
+/* Cart drawer qty: beat the generic text-input :not() padding that hid the digit. */
+html .bz-scope .bz-cart-line-quantity input.bz-cart-line-qty:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=number]){
+  box-sizing:border-box;
+  width:42px;
+  min-width:42px;
+  height:28px;
+  min-height:28px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:var(--bz-text,#eee7db);
+  text-align:center;
+  font:600 16px/1 var(--bz-font-sans,Figtree,sans-serif);
+  -moz-appearance:textfield;
+  appearance:textfield;
+}
 html .bz-scope section.bz-search .bz-search__form,
 html .bz-scope .bz-news form{
   display:flex;
@@ -1590,6 +1607,15 @@ html .bz-page-ayurveda .bz-news small{
   color:var(--bz-text-2);
   font-size:var(--bz-fs-sm);
   line-height:1.6;
+}
+
+html .bz-page-home .faq-wide .faq-answer a,
+html .bz-page-home .faq-wide .faq-more a{
+  color:var(--bz-gold);
+  text-decoration:underline;
+}
+html .bz-page-home .faq-wide .faq-more{
+  margin:var(--bz-sp-16) 0 0;
 }
 
 /* Anche a Cento e FAQ. */

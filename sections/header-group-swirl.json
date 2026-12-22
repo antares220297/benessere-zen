@@ -15,7 +15,7 @@
       "type": "bz-announcement",
       "settings": {
         "region_label": "Annunci",
-        "free_shipping_threshold": 50,
+        "free_shipping_threshold": 45,
         "pill_text": "Spedizione gratuita da [soglia] €"
       }
     },

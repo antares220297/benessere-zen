@@ -594,104 +594,40 @@
           "type": "faq",
           "settings": {
             "tab": "0",
-            "question": "Quanto costa la spedizione?",
-            "answer": ""
+            "question": "Quanto costa la spedizione e in quanto tempo arriva?",
+            "answer": "<p>Spediamo con corriere BRT in tutta Italia, isole comprese: 5,90 €, gratuita da 45 €. Il pacco arriva di solito entro 3 giorni lavorativi.</p>"
           }
         },
         "faq-1": {
           "type": "faq",
           "settings": {
             "tab": "0",
-            "question": "Spedite anche all’estero?",
-            "answer": "<p>No, spediamo solo in Italia.</p>"
+            "question": "Come funziona il reso se cambio idea?",
+            "answer": "<p>Hai 14 giorni di calendario dalla ricezione per recedere senza dare spiegazioni: scrivi a info@benesserezen.shop con il numero d'ordine. Trovi condizioni e tempi di rimborso nella sezione <a href=\"/pages/faq#spedizioni-resi\">Spedizioni e resi</a>.</p>"
           }
         },
         "faq-2": {
           "type": "faq",
           "settings": {
             "tab": "0",
-            "question": "In Sicilia e Sardegna costa di più?",
-            "answer": "<p>No, il prezzo è lo stesso in tutta Italia, isole comprese.</p>"
+            "question": "Come funziona lo sconto sui set rituale?",
+            "answer": "<p>Quando scegli tre pezzi tra i prodotti dei set rituale, nel carrello paghi il 10% in meno in automatico.</p>"
           }
         },
         "faq-3": {
           "type": "faq",
           "settings": {
             "tab": "0",
-            "question": "Posso restituire un acquisto?",
-            "answer": "<p>Hai 14 giorni dalla ricezione per recedere. Scrivi a <a href=\"mailto:info@benesserezen.shop\">info@benesserezen.shop</a> con il numero d'ordine: ti rispondiamo con le istruzioni per il reso. Il prodotto deve essere integro, non usato e nella confezione originale. Cosmetici e prodotti per l'igiene che hai aperto non si possono rendere; se sono ancora sigillati, sì. La spedizione del reso è a carico tuo. Ti rimborsiamo il prezzo e anche la spedizione di andata, quella standard, entro 14 giorni da quando ci comunichi il recesso.</p>"
+            "question": "Posso chiedere un consiglio prima di scegliere?",
+            "answer": "<p>Sì, puoi scriverci dalla pagina <a href=\"/pages/contact\">Contatti</a> oppure chiamarci al +39 393 799 2157 prima di ordinare.</p>"
           }
         },
         "faq-4": {
           "type": "faq",
           "settings": {
-            "tab": "1",
-            "question": "Come posso pagare?",
-            "answer": "<p>Con carta (Visa, Mastercard, Maestro, American Express), PayPal, Apple Pay, Google Pay e Shop Pay.</p>"
-          }
-        },
-        "faq-5": {
-          "type": "faq",
-          "settings": {
-            "tab": "1",
-            "question": "Devo creare un account per ordinare?",
-            "answer": "<p>No, puoi ordinare anche senza registrarti.</p>"
-          }
-        },
-        "faq-6": {
-          "type": "faq",
-          "settings": {
-            "tab": "1",
-            "question": "C’è uno sconto sul primo ordine?",
-            "answer": "<p>Sì, il 10% sul primo acquisto. Si applica da solo, non serve nessun codice.</p>"
-          }
-        },
-        "faq-7": {
-          "type": "faq",
-          "settings": {
-            "tab": "1",
-            "question": "In cosa posso regalare un gioiello?",
-            "answer": "<p>Nelle nostre <a href=\"/collections/scatole-porta-gioielli\">scatole porta oggetti</a>: in velluto a 18,50&nbsp;€, in legno e pietra a 29,90&nbsp;€.</p>"
-          }
-        },
-        "faq-8": {
-          "type": "faq",
-          "settings": {
-            "tab": "2",
-            "question": "Ricevo la pietra della foto?",
-            "answer": "<p>Ricevi la stessa pietra, nella misura indicata in scheda.</p>"
-          }
-        },
-        "faq-9": {
-          "type": "faq",
-          "settings": {
-            "tab": "2",
-            "question": "Le pietre hanno effetti sulla salute?",
-            "answer": "<p>No. I significati che leggi qui vengono dalla tradizione e non sostituiscono il parere di un medico.</p>"
-          }
-        },
-        "faq-10": {
-          "type": "faq",
-          "settings": {
-            "tab": "2",
-            "question": "Che misura hanno i bracciali?",
-            "answer": "<p>Sono elastici, in taglia unica. Il diametro, circa 6 o 7 cm, lo trovi nella scheda del bracciale.</p>"
-          }
-        },
-        "faq-11": {
-          "type": "faq",
-          "settings": {
-            "tab": "2",
-            "question": "Quanti grani ha un mala?",
-            "answer": "<p>I nostri mala hanno tutti 108 grani, come vuole la tradizione.</p>"
-          }
-        },
-        "faq-12": {
-          "type": "faq",
-          "settings": {
-            "tab": "2",
-            "question": "Come pulisco pietre e bracciali?",
-            "answer": "<p>Con un panno morbido e asciutto. Tienili lontani dall’acqua, dal calore e dai prodotti chimici.</p>"
+            "tab": "0",
+            "question": "Le pietre di Benessere Zen sono naturali o tinte?",
+            "answer": "<p>Vendiamo pietre e minerali naturali indicati sempre con il loro nome reale. Se vuoi sapere come distinguere un minerale vero dal vetro o dalle pietre tinte, leggi la <a href=\"/blogs/notizie/come-riconoscere-pietre-naturali-vere-finte-tinte\">guida alle pietre naturali vere</a>.</p>"
           }
         }
       },
@@ -700,15 +636,7 @@
         "faq-1",
         "faq-2",
         "faq-3",
-        "faq-4",
-        "faq-5",
-        "faq-6",
-        "faq-7",
-        "faq-8",
-        "faq-9",
-        "faq-10",
-        "faq-11",
-        "faq-12"
+        "faq-4"
       ],
       "settings": {
         "button_link": "/pages/il-negozio"

@@ -7,7 +7,7 @@
     {% render 'bz-main-collections' %}
   {%- elsif page.handle == 'spedizioni' -%}
     <div class="bz-page__body rte">
-      <p>Spediamo con BRT, solo in Italia. La consegna richiede da 1 a 3 giorni lavorativi. La spedizione è gratuita per ordini da {{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€; sotto quella cifra costa {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€. Il costo esatto lo vedi sempre al pagamento, prima di confermare.</p>
+      <p>Spediamo con BRT, solo in Italia. La consegna richiede da 1 a 3 giorni lavorativi. La spedizione è gratuita per ordini da {{ settings.bz_free_shipping_threshold | default: 45 | at_least: 1 }}&nbsp;€; sotto quella cifra costa {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€. Il costo esatto lo vedi sempre al pagamento, prima di confermare.</p>
       <p>Se preferisci, paghi sul sito e ritiri in negozio, gratis: al pagamento scegli «Ritiro in negozio» e di norma l'ordine è pronto in 4 ore. Indirizzo, orari e contatti sono nella pagina <a href="{{ routes.root_url }}{% unless routes.root_url == '/' %}/{% endunless %}pages/il-negozio">Il negozio</a>.</p>
       <h2>Resi</h2>
       <p>Hai 14 giorni dalla ricezione per recedere, senza dirci il motivo. Scrivi a <a href="mailto:info@benesserezen.shop">info@benesserezen.shop</a> con il numero d'ordine: ti rispondiamo con le istruzioni per il reso. Il prodotto deve essere integro, non usato e nella confezione originale, insieme alla ricevuta o a una prova d'acquisto. Non accettiamo pacchi inviati senza una richiesta di reso.</p>

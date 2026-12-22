@@ -19,32 +19,20 @@
   <article class="faq-card bz-faq" data-faq>
     <div class="bz-sh">
       <h2 id="home-faq-title">Domande <em>frequenti</em></h2>
-      <div class="bz-pills" role="group" aria-label="Argomento delle domande">
-        {%- assign tabs = 'Spedizione e resi|Ordini e regali|Le pietre' | split: '|' -%}
-        {%- for tab in tabs -%}
-          <button type="button" data-faq-tab="{{ forloop.index0 }}" aria-controls="home-faq-panel-{{ forloop.index0 }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ tab }}</button>
-        {%- endfor -%}
-      </div>
     </div>
-    {%- for tab in tabs -%}
-      <div id="home-faq-panel-{{ forloop.index0 }}" data-faq-panel="{{ forloop.index0 }}" {% unless forloop.first %}hidden{% endunless %}>
-        {%- assign first_question = true -%}
-        {%- for block in section.blocks -%}
-          {%- assign tab_index = forloop.parentloop.index0 | append: '' -%}
-          {%- if block.type == 'faq' and block.settings.tab == tab_index -%}
-            <details name="home-faq-{{ tab_index }}" {% if first_question %}open{% endif %} {{ block.shopify_attributes }}>
-              <summary>{{ block.settings.question | escape }}</summary>
-              <div class="faq-answer">{%- if block.id == 'faq-0' -%}
-                  <p>Spediamo con BRT, solo in Italia. La spedizione costa {{ settings.bz_express_rate | default: '5,90' | escape }}&nbsp;€ ed è gratuita per ordini da {{ settings.bz_free_shipping_threshold | default: 50 | at_least: 1 }}&nbsp;€. La consegna richiede da 1 a 3 giorni lavorativi. Il costo esatto lo vedi al pagamento, prima di confermare.</p>
-                {%- else -%}
-                  {{ block.settings.answer }}
-                {%- endif -%}</div>
-            </details>
-            {%- assign first_question = false -%}
-          {%- endif -%}
-        {%- endfor -%}
-      </div>
-    {%- endfor -%}
+    <div data-faq-panel="0">
+      {%- assign first_question = true -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'faq' -%}
+          <details name="home-faq" {% if first_question %}open{% endif %} {{ block.shopify_attributes }}>
+            <summary>{{ block.settings.question | escape }}</summary>
+            <div class="faq-answer">{{ block.settings.answer }}</div>
+          </details>
+          {%- assign first_question = false -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <p class="faq-more"><a href="/pages/faq">Tutte le domande frequenti</a></p>
   </article>
 </section>
 {% schema %}

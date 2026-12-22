@@ -52,6 +52,8 @@ html .bz-scope .bb-buy .bz-scarcity{display:flex;align-items:center;justify-cont
 html .bz-scope .bb-buy .bz-scarcity[hidden]{display:none!important}
 .bz-scarcity__dot{width:7px;height:7px;border-radius:var(--bz-r-round);background:var(--bz-gold);flex:none}
 .bz-scarcity__n{color:var(--bz-text);font-variant-numeric:tabular-nums}
+html .bz-scope p.bz-buy__micro{margin:var(--bz-sp-8) 0 0;max-width:none;color:var(--bz-text-2);font-family:var(--bz-font-sans);font-weight:500;font-size:13px;line-height:1.45;text-align:center;letter-spacing:0}
+@media (max-width:360px){html .bz-scope p.bz-buy__micro{font-size:12px}}
 .bb-ship{margin-top:var(--bz-sp-16)}
 .bb-ship__t{display:flex;align-items:center;gap:var(--bz-sp-8);margin:0;font:400 14px/1.5 var(--bz-font-sans);color:var(--bz-text-2)}
 .bb-ship__t b{font-weight:600;color:var(--bz-text);white-space:nowrap}
