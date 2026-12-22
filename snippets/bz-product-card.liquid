@@ -2,6 +2,7 @@
 {% comment %}
   Product card. card: product. style: home (default), grid, form, plp or gift.
   title_tag: h3 (default) or p. Use p only where a heading would skip a level.
+  position: optional 1-based index for analytics.
   Use the display name for the title and accessible labels.
 {% endcomment %}
 {%- liquid
@@ -61,7 +62,7 @@
       assign image_sizes = '(min-width: 1440px) 432px, (min-width: 1024px) calc((100vw - 144px) / 3), (min-width: 768px) calc((100vw - 120px) / 3), calc((100vw - 56px) / 1.5)'
   endcase
 -%}
-<article class="product bz-product-tile {{ name_class }}{% if vertical %} bz-product-tile--vertical{% elsif template.name != 'collection' %} bz-section-product{% endif %}{% if card_style == 'plp' %} pcard{% elsif card_style == 'gift' %} gift-card{% endif %}"{% if card_style == 'plp' and card.available == false %} data-sold-out{% endif %}{% if sortable %} data-price="{{ card.price }}" data-published="{{ card.published_at | date: '%s' }}"{% endif %}>
+<article class="product bz-product-tile {{ name_class }}{% if vertical %} bz-product-tile--vertical{% elsif template.name != 'collection' %} bz-section-product{% endif %}{% if card_style == 'plp' %} pcard{% elsif card_style == 'gift' %} gift-card{% endif %}"{% if card_style == 'plp' and card.available == false %} data-sold-out{% endif %}{% if sortable %} data-price="{{ card.price }}" data-published="{{ card.published_at | date: '%s' }}"{% endif %}{% if position %} data-ph-position="{{ position }}"{% endif %}>
   <a class="bz-product-tile__link" href="{{ card.url }}">
     <div class="bz-product-tile__media">
       {%- if card.featured_image != blank -%}

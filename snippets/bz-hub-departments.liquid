@@ -17,7 +17,7 @@
       {%- capture cards -%}
         {%- for product in dept.products limit: 12 -%}
           {%- assign shown = shown | plus: 1 -%}
-          {% render 'bz-product-card', card: product, style: 'plp' %}
+          {% render 'bz-product-card', card: product, style: 'plp', position: shown %}
         {%- endfor -%}
       {%- endcapture -%}
       {%- assign headed = headed | plus: 1 -%}

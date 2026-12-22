@@ -362,7 +362,7 @@
                 endcase
               endif
             -%}
-            {% render 'bz-product-card', card: card, style: 'plp', name_mode: name_mode %}
+            {% render 'bz-product-card', card: card, style: 'plp', name_mode: name_mode, position: shown %}
           {%- endif -%}
           {%- endunless -%}
         {%- endif -%}
@@ -414,7 +414,7 @@
             {%- if extra_shown < 12 -%}
               {%- assign extra_shown = extra_shown | plus: 1 -%}
               {%- assign card = products[forloop.index0] -%}
-              {% render 'bz-product-card', card: card, style: 'plp' %}
+              {% render 'bz-product-card', card: card, style: 'plp', position: extra_shown %}
             {%- endif -%}
           {%- endif -%}
         {%- endfor -%}

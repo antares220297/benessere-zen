@@ -28,7 +28,7 @@
   assign faq_title_id = 'bz-coll-faq-' | append: section.id
 -%}
 {%- if faq_count > 0 -%}
-<section class="bz-coll-faq" aria-labelledby="{{ faq_title_id }}">
+<section class="bz-coll-faq" aria-labelledby="{{ faq_title_id }}" data-ph-faq-location="collection">
   <h2 id="{{ faq_title_id }}">
     {%- if faq_accent != blank and faq_heading contains faq_accent -%}
       {%- assign faq_before = faq_heading | split: faq_accent | first -%}
