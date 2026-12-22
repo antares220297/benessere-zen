@@ -2351,3 +2351,30 @@ html .bz-page-home .bz-spheres__all:focus-visible {
   }
 }
 html .bz-page-home .bz-spheres .category-row { align-items: start; column-gap: 8px; }
+
+/* Banner cookie nativo Shopify: Declina resta visibile e cliccabile, ma secondario.
+   Accetta (#shopify-pc__banner__btn-accept) non viene toccato e resta il primario oro.
+   Il banner in uso ha fondo scuro (#141312): il fondo neutro chiaro tiene il testo #4a453f leggibile. */
+#shopify-pc__banner__btn-decline,
+#shopify-pc__banner .shopify-pc__banner__btn-decline,
+#shopify-pc__banner button[id*="decline"] {
+  background: #f7f4ef !important;
+  color: #4a453f !important;
+  border: 1px solid #cfc6b8 !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+}
+#shopify-pc__banner__btn-decline:hover,
+#shopify-pc__banner .shopify-pc__banner__btn-decline:hover,
+#shopify-pc__banner button[id*="decline"]:hover {
+  background: linear-gradient(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.04)), #f7f4ef !important;
+  border-color: #b5aa98 !important;
+  box-shadow: none !important;
+}
+#shopify-pc__banner__btn-decline:focus-visible,
+#shopify-pc__banner .shopify-pc__banner__btn-decline:focus-visible,
+#shopify-pc__banner button[id*="decline"]:focus-visible {
+  outline: 2px solid #c9a96e !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
