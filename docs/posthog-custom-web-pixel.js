@@ -59,7 +59,7 @@
       var payload = {
         api_key: POSTHOG_KEY,
         event: eventName,
-        distinct_id: distinctId || fallbackId || 'anonymous',
+        distinct_id: distinctId || fallbackId || crypto.randomUUID(),
         properties: properties
       };
       return fetch(POSTHOG_HOST + '/i/v0/e/', {
@@ -76,7 +76,9 @@
     capture('checkout_started', {
       value: moneyAmount(checkout),
       currency: currencyCode(checkout),
-      items_count: itemsCount(checkout)
+      items_count: itemsCount(checkout),
+      $process_person_profile: false,
+      $lib: 'shopify-web-pixel'
     }, event && event.clientId);
   });
 
@@ -85,7 +87,9 @@
     capture('checkout_completed', {
       order_value: moneyAmount(checkout),
       currency: currencyCode(checkout),
-      items_count: itemsCount(checkout)
+      items_count: itemsCount(checkout),
+      $process_person_profile: false,
+      $lib: 'shopify-web-pixel'
     }, event && event.clientId);
   });
 })();
