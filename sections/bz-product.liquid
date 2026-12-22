@@ -341,29 +341,7 @@
     ]
   }
 </script>
-{%- liquid
-  assign bz_price = current.price | divided_by: 100.0
--%}
-<script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": {{ display_name | json }},
-    "url": {{ request.origin | append: product.url | json }},
-    {%- if product.featured_image -%}
-    "image": {{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }},
-    {%- endif -%}
-    "description": {{ product.description | strip_html | truncate: 300 | json }},
-    "brand": { "@type": "Brand", "name": {{ shop.name | json }} },
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": {{ cart.currency.iso_code | default: 'EUR' | json }},
-      "price": {{ bz_price | json }},
-      "availability": "https://schema.org/{% if current.available %}InStock{% else %}OutOfStock{% endif %}",
-      "url": {{ request.origin | append: product.url | json }}
-    }
-  }
-</script>
+{% render 'schema-product', product: product %}
 <script src="{{ 'bz-chrome.js' | asset_url }}" data-bz-cart-api-only defer></script>
 <script src="{{ 'bz-product.js' | asset_url }}" defer></script>
 
