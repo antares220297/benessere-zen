@@ -708,11 +708,13 @@ html .bz-scope .art-bottega__kicker {
 }
 html .bz-scope .art-bottega__title {
   margin: 0 0 8px;
+  max-width: none;
   font-family: var(--bz-font-serif, Baskervville, Georgia, serif);
   font-weight: 400;
   font-size: 22px;
   line-height: 1.2;
   color: var(--bz-text, #EEE7DB);
+  text-wrap: wrap;
 }
 html .bz-scope .art-bottega__text {
   margin: 0 0 16px;
