@@ -189,37 +189,31 @@
           {%- continue -%}
         {%- endunless -%}
         {%- capture item_name -%}{%- render 'bz-product-name', product: item -%}{%- endcapture -%}
+        {%- assign item_name = item_name | strip -%}
+        {%- capture item_line -%}{%- render 'bz-upsell-subtitle', product: item, name: item_name -%}{%- endcapture -%}
         {%- liquid
-          assign item_name = item_name | strip
+          assign item_line = item_line | strip
+          assign item_name_esc = item_name | escape
+          assign item_line_esc = item_line | escape
           assign item_label = item_name
-          assign item_sub = item.metafields.custom.sottotitolo_bz.value | default: item.metafields.custom.sottotitolo.value | default: item.metafields.custom.variante_vetrina.value | strip
-          if item_sub == blank and item.title contains ' - '
-            assign item_sub = item.title | split: ' - ' | last | split: '|' | first | strip
-          endif
-          assign item_name_down = item_name | downcase
-          assign item_sub_down = item_sub | downcase
-          if item_sub == blank or item_name_down contains item_sub_down
-            if item.title contains '|'
-              assign item_sub = item.title | split: '|' | last | strip | remove: '"' | remove: '“' | remove: '”'
-            endif
-          endif
-          assign item_sub_down = item_sub | downcase
-          if item_sub != blank and item_sub_down != 'default title'
-            unless item_name_down contains item_sub_down
-              assign item_label = item_name | append: ' — ' | append: item_sub
-            endunless
+          if item_line != blank
+            assign item_label = item_name | append: ' — ' | append: item_line
           endif
           assign item_label_esc = item_label | escape
         -%}
-        {%- capture item_name_nbsp -%}{%- render 'bz-nbsp-units', text: item_label_esc -%}{%- endcapture -%}
+        {%- capture item_name_nbsp -%}{%- render 'bz-nbsp-units', text: item_name_esc -%}{%- endcapture -%}
+        {%- capture item_line_nbsp -%}{%- render 'bz-nbsp-units', text: item_line_esc -%}{%- endcapture -%}
         <article class="bz-insieme__row">
           {%- if item.featured_image -%}
             <a class="bz-insieme__media" href="{{ item.url }}">
-              {{ item.featured_image | image_url: width: 160 | image_tag: alt: item_label_esc, loading: 'lazy', width: 60, height: 60 }}
+              {{ item.featured_image | image_url: width: 160 | image_tag: alt: item_name_esc, loading: 'lazy', width: 56, height: 56 }}
             </a>
           {%- endif -%}
           <div class="bz-insieme__info">
             <p class="bz-insieme__name"><a href="{{ item.url }}">{{ item_name_nbsp }}</a></p>
+            {%- if item_line != blank -%}
+              <p class="bz-insieme__sub">{{ item_line_nbsp }}</p>
+            {%- endif -%}
             <p class="bz-insieme__price">{% render 'bz-money', cents: variant.price %}</p>
           </div>
           <button type="button" class="bz-insieme__add" data-bz-insieme-add="{{ variant.id }}" aria-label="Aggiungi {{ item_label_esc }} al carrello">

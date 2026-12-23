@@ -1,0 +1,30 @@
+{%- comment -%}
+  Three linear fact icons for the PDP family.
+  @param {product} product
+{%- endcomment -%}
+{%- liquid
+  assign fact_icon_1 = 'mark'
+  assign fact_icon_2 = 'form'
+  assign fact_icon_3 = 'use'
+  assign fact_type = product.type | downcase | strip
+  assign fact_handle = product.handle | downcase
+  assign fact_tags = product.tags | join: ' ' | downcase
+  if fact_type contains 'candel' or fact_handle contains 'candela' or fact_handle contains 'candele' or fact_handle contains 'lumini'
+    assign fact_icon_1 = 'flame'
+    assign fact_icon_2 = 'jar'
+    assign fact_icon_3 = 'sun'
+  elsif fact_type contains 'oli' or fact_type contains 'profum' or fact_handle contains 'roll-on' or fact_tags contains 'roll-on'
+    assign fact_icon_1 = 'drop'
+    assign fact_icon_2 = 'bottle'
+    assign fact_icon_3 = 'moon'
+  elsif fact_type contains 'incens' or fact_type contains 'smudge' or fact_handle contains 'incens' or fact_handle contains 'smudge' or fact_handle contains 'palo-santo'
+    assign fact_icon_1 = 'smoke'
+    assign fact_icon_2 = 'sticks'
+    assign fact_icon_3 = 'lotus'
+  elsif fact_type contains 'pietr' or fact_type contains 'braccial' or fact_type contains 'ciondol' or fact_type contains 'mala' or fact_type contains 'gioiell' or fact_type contains 'collan' or fact_type contains 'pendol'
+    assign fact_icon_1 = 'crystal'
+    assign fact_icon_2 = 'ruler'
+    assign fact_icon_3 = 'moon'
+  endif
+  echo fact_icon_1 | append: '|' | append: fact_icon_2 | append: '|' | append: fact_icon_3
+-%}

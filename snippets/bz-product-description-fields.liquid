@@ -199,9 +199,15 @@
 {%- capture preview_details_nbsp -%}{%- render 'bz-nbsp-units', text: preview_details_esc -%}{%- endcapture -%}
 {%- if description != blank or tradition_rows != blank or detail_rows != blank or notes != blank or care_faq != blank or product.metafields.custom.sicurezza_bz != blank -%}
   <div class="bzs bz-description bz-description--fields">
+    <header class="bzs-intro">
+      <p class="bzs-intro__eyebrow">LA SCHEDA</p>
+      <p class="bzs-intro__sub">Tutto quello che serve sapere</p>
+      <span class="bzs-intro__rule" aria-hidden="true"></span>
+    </header>
     {%- if description != blank -%}
       <details class="bzs-item">
         <summary class="bzs-head">
+          <span class="bzs-n" aria-hidden="true"></span>
           <span class="bzs-hd">Cos’è</span>
           {{ chevron }}
           <span class="bzs-pv bzs-pv--fade" aria-hidden="true">{{ preview_description | escape_once }}</span>
@@ -215,6 +221,7 @@
     {%- if detail_rows != blank or notes != blank -%}
       <details class="bzs-item">
         <summary class="bzs-head">
+          <span class="bzs-n" aria-hidden="true"></span>
           <span class="bzs-hd">Dettagli</span>
           {{ chevron }}
           {%- if preview_details != blank -%}
@@ -245,6 +252,7 @@
     {%- if tradition_rows != blank -%}
       <details class="bzs-item">
         <summary class="bzs-head">
+          <span class="bzs-n" aria-hidden="true"></span>
           <span class="bzs-hd">Nella tradizione</span>
           {{ chevron }}
         </summary>
@@ -255,6 +263,7 @@
     {%- if product.metafields.custom.sicurezza_bz != blank -%}
       <details class="bzs-item">
         <summary class="bzs-head">
+          <span class="bzs-n" aria-hidden="true"></span>
           <span class="bzs-hd">Sicurezza e avvertenze</span>
           {{ chevron }}
         </summary>

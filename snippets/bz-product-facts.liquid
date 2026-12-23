@@ -213,28 +213,21 @@
 {%- capture clipped_2_nbsp -%}{%- render 'bz-nbsp-units', text: clipped_2 -%}{%- endcapture -%}
 {%- capture clipped_3_nbsp -%}{%- render 'bz-nbsp-units', text: clipped_3 -%}{%- endcapture -%}
 
-{%- liquid
-  assign fact_icon = 'mark'
-  assign fact_type = product.type | downcase | strip
-  assign fact_handle = product.handle | downcase
-  if fact_type contains 'oli' or fact_type contains 'profum' or fact_handle contains 'roll-on'
-    assign fact_icon = 'drop'
-  elsif fact_type contains 'incens' or fact_type contains 'smudge' or fact_handle contains 'incens' or fact_handle contains 'smudge' or fact_handle contains 'palo-santo'
-    assign fact_icon = 'smoke'
-  elsif fact_type contains 'pietr' or fact_type contains 'braccial' or fact_type contains 'ciondol' or fact_type contains 'mala' or fact_type contains 'gioiell' or fact_type contains 'collan' or fact_type contains 'pendol'
-    assign fact_icon = 'crystal'
-  endif
--%}
+{%- capture fact_icons -%}{%- render 'bz-fact-family', product: product -%}{%- endcapture -%}
+{%- assign fact_icon_parts = fact_icons | strip | split: '|' -%}
+{%- assign fact_icon_1 = fact_icon_parts[0] -%}
+{%- assign fact_icon_2 = fact_icon_parts[1] -%}
+{%- assign fact_icon_3 = fact_icon_parts[2] -%}
 {%- if clipped_1 != blank or clipped_2 != blank or clipped_3 != blank -%}
   <ul class="bz-facts" role="list">
     {%- if clipped_1 != blank -%}
-      <li>{% render 'bz-fact-icon', name: fact_icon %}<span>{{ clipped_1_nbsp }}</span></li>
+      <li>{% render 'bz-fact-icon', name: fact_icon_1 %}<span>{{ clipped_1_nbsp }}</span></li>
     {%- endif -%}
     {%- if clipped_2 != blank -%}
-      <li>{% render 'bz-fact-icon', name: 'form' %}<span>{{ clipped_2_nbsp }}</span></li>
+      <li>{% render 'bz-fact-icon', name: fact_icon_2 %}<span>{{ clipped_2_nbsp }}</span></li>
     {%- endif -%}
     {%- if clipped_3 != blank -%}
-      <li>{% render 'bz-fact-icon', name: 'use' %}<span>{{ clipped_3_nbsp }}</span></li>
+      <li>{% render 'bz-fact-icon', name: fact_icon_3 %}<span>{{ clipped_3_nbsp }}</span></li>
     {%- endif -%}
   </ul>
 {%- endif -%}
