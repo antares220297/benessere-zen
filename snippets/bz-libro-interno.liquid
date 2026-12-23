@@ -20,12 +20,11 @@
     <div class="lb-head">
       <p class="lb-kick">Dal grimorio</p>
       <h2 id="lb-h">Il libro <em>{{ genitivo | escape }}</em></h2>
-      <p class="lb-lead"><span class="lb-hint-c">Tocca il libro o una linguetta per aprirlo.</span><span class="lb-hint-o">Tocca una linguetta o l'angolo della pagina per sfogliare.</span></p>
+      <p class="lb-lead"><span class="lb-hint-c">Tocca il libro per aprirlo.</span><span class="lb-hint-o">Sfoglia le pagine o scegli un capitolo.</span></p>
     </div>
   </div>
   <div class="lb-stage" id="lb-stage" tabindex="0" role="region" aria-roledescription="libro" aria-label="Libro {{ genitivo | escape }}: usa le frecce per sfogliare">
     <div class="lb-gl" aria-hidden="true"></div>
-    <span class="lb-stack" aria-hidden="true"></span>
     <div class="lb-poster">
       <img src="{{ copertina | asset_url }}" alt="Il libro {{ genitivo | escape }}, chiuso: copertina di velluto viola ricamata in oro, legata da un nastro" width="768" height="1024" loading="lazy" decoding="async">
       {%- unless copertina_ricamata -%}
@@ -40,13 +39,18 @@
     <div class="lb-ribbon" aria-hidden="true"><div class="rb-rot"><i class="rb-band rb-band--l"></i><i class="rb-band rb-band--r"></i></div><div class="rb-knot"><img class="rb-nodo" src="{{ 'libro-nastro-nodo.webp' | asset_url }}" alt="" width="360" height="354" loading="lazy"></div></div>
     <button class="lb-open" type="button" aria-label="Apri il libro"></button>
     <button class="lb-cta" type="button">Apri il libro</button>
-    <button class="lb-corner" type="button" aria-label="Volta pagina" hidden>›</button>
     <nav class="lb-tabs" aria-label="Capitoli del libro"><div class="lb-tabs--v">
       {%- for capitolo in capitoli -%}
         <button class="tab tab--v tab-{{ forloop.index0 }}" type="button" data-to="{{ inizi[forloop.index0] }}" aria-label="Vai al capitolo «{{ capitolo | escape }}»" aria-controls="lb-stage"><span>{{ capitolo | escape }}</span></button>
       {%- endfor -%}
     </div></nav>
   </div>
+  <nav class="lb-chap" aria-label="Indice dei capitoli">
+    {%- for capitolo in capitoli -%}
+      {%- if forloop.index == 3 -%}<span class="lb-br" aria-hidden="true"></span>{%- endif -%}
+      <button class="lb-ch" type="button" data-to="{{ inizi[forloop.index0] }}" aria-controls="lb-stage">{{ capitolo | escape }}</button>
+    {%- endfor -%}
+  </nav>
   <div class="lb-ctrl">
     <button class="lb-nav lb-prev" type="button" aria-label="Pagina precedente" aria-controls="lb-stage" disabled><svg class="ic" viewBox="0 0 256 256" aria-hidden="true" focusable="false" fill="currentColor"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></svg></button>
     <p class="lb-pos"><span class="lb-pos-t">Copertina</span><span class="lb-pos-sep" aria-hidden="true"> · </span><button class="lb-all" type="button" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 256 256" aria-hidden="true" focusable="false" fill="currentColor"><path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></svg><span>Leggi testo</span></button></p>
