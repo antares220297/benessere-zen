@@ -117,12 +117,32 @@
     endunless
     assign related_heading = article | append: ' ' | append: type_key
   endif
+
+  assign heading_last = related_heading | split: ' ' | last
+  assign heading_lead_size = related_heading.size | minus: heading_last.size
+  assign heading_lead = related_heading | slice: 0, heading_lead_size | strip
+  assign related_link_label = 'Tutte le ' | append: picked.title
+  if related_heading contains 'Altri'
+    assign related_link_label = 'Tutti i ' | append: picked.title
+  endif
+  if section.settings.link_label != blank and picked == template_collection
+    assign related_link_label = section.settings.link_label
+  endif
 -%}
 {%- if picked != blank and picked_score > 0 -%}
 <section class="bz bz-product">
   <div class="bz-related">
     <div class="bz-related__head">
-      <h2>{{ related_heading | escape }}{% if related_accent != blank %}&nbsp;<em>{{ related_accent | escape }}</em>{% endif %}</h2>
+      <h2>
+        {%- if related_accent != blank -%}
+          {{ related_heading | escape }}&nbsp;<em>{{ related_accent | escape }}</em>
+        {%- elsif heading_lead != blank -%}
+          {{ heading_lead | escape }} <em>{{ heading_last | escape }}</em>
+        {%- else -%}
+          <em>{{ related_heading | escape }}</em>
+        {%- endif -%}
+      </h2>
+      <a class="bz-row-link" href="{{ preferred.url | default: picked.url }}{% if family == 'incensi' and preferred != blank %}#gruppo-incensi{% endif %}">{% render 'bz-nav-label', label: related_link_label %}</a>
     </div>
     <div class="bz-grid bz-product-group">
       {%- assign shown = 0 -%}
@@ -140,7 +160,6 @@
         {%- assign shown = shown | plus: 1 -%}
       {%- endfor -%}
     </div>
-    <a class="bz-row-link" href="{{ preferred.url | default: picked.url }}{% if family == 'incensi' and preferred != blank %}#gruppo-incensi{% endif %}">{% render 'bz-nav-label', label: 'Vedi la collezione' %}</a>
   </div>
 </section>
 {%- endif -%}

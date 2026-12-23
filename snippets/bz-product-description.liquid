@@ -1,31 +1,39 @@
-{%- comment -%}
-  Fallback description accordion when dedicated metafields are empty.
-{%- endcomment -%}
+{% doc %}
+  Fallback PDP sheet when dedicated description metafields are empty.
+  @param {string} description - Product description HTML
+  @param {string} section_id - Section id for the description body
+  @param {product} product - Current product
+  @param {number} [ship_euros] - Free-shipping threshold in euros
+{% enddoc %}
 {%- liquid
   assign description = description | replace: '<h3>✨ In breve:</h3>', '' | replace: '<h3>In breve:</h3>', '' | replace: '<h3>In breve: </h3>', '' | replace: '<h3>In breve</h3>', '' | replace: '<h3>In breve </h3>', '' | replace: '<h2>In breve:</h2>', '' | replace: '<h2>In breve</h2>', '' | replace: '<h4>In breve</h4>', ''
 -%}
-{%- assign description_text = description | strip_html | strip -%}
-{%- assign preview_description = description_text | split: '. ' | first | strip -%}
-{%- if description != blank or care_faq != blank -%}
+{%- capture care_body -%}{%- render 'bz-product-care-faq', product: product, part: 'care' -%}{%- endcapture -%}
+{%- assign care_body = care_body | strip -%}
+{%- if description != blank or care_body != blank -%}
 <div class="bzs bz-description bz-description--fields" data-bz-description>
-  <header class="bzs-intro">
-    <p class="bzs-intro__eyebrow">LA SCHEDA</p>
-    <p class="bzs-intro__sub">Tutto quello che serve sapere</p>
-    <span class="bzs-intro__rule" aria-hidden="true"></span>
-  </header>
   {%- if description != blank -%}
+    <div class="bzs-cose">
+      <div class="bzs-prose bz-description__body rte" id="BzDescription-{{ section_id }}">{{ description }}</div>
+    </div>
+  {%- endif -%}
+  <div class="bzs-tech">
+    {%- if care_body != blank -%}
+      <details class="bzs-item">
+        <summary class="bzs-head">
+          <span class="bzs-hd">Cura, uso e avvertenze</span>
+          {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
+        </summary>
+        {{ care_body }}
+      </details>
+    {%- endif -%}
     <details class="bzs-item">
       <summary class="bzs-head">
-        <span class="bzs-n" aria-hidden="true"></span>
-        <span class="bzs-hd">Cos’è</span>
+        <span class="bzs-hd">Spedizione e reso</span>
         {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
-        {%- if preview_description != blank -%}
-          <span class="bzs-pv bzs-pv--fade" aria-hidden="true">{{ preview_description | escape }}</span>
-        {%- endif -%}
       </summary>
-      <div class="bzs-prose bz-description__body rte" id="BzDescription-{{ section_id }}">{{ description }}</div>
+      {%- render 'bz-product-care-faq', product: product, part: 'ship', ship_euros: ship_euros -%}
     </details>
-  {%- endif -%}
-  {{ care_faq }}
+  </div>
 </div>
 {%- endif -%}

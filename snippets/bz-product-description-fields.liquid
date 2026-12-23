@@ -1,103 +1,22 @@
+{% doc %}
+  PDP sheet from dedicated product metafields: open narrative, then at most three technical rows.
+  @param {product} product - Current product
+  @param {string} section_id - Section id for the description body
+  @param {number} [ship_euros] - Free-shipping threshold in euros
+{% enddoc %}
 {%- liquid
   assign description = product.metafields.custom.descrizione_bz
   assign benefits = product.metafields.custom.benefici_bz.value
   assign specs = product.metafields.custom.dettagli_bz.value
   assign notes = product.metafields.custom.note_bz
--%}
-{%- capture line_break %}
-{% endcapture -%}
-{%- liquid
-  assign description_text = ''
-  if description != blank
-    assign description_text = description | metafield_text | replace: line_break, ' ' | strip
-  endif
-  assign sentence_length = description_text.size
-  assign sentence_endings = '. ! ?' | split: ' '
-  for ending in sentence_endings
-    assign boundary = ending | append: ' '
-    if description_text contains boundary
-      assign before_ending = description_text | split: boundary | first
-      assign length = before_ending.size | plus: 1
-      if length < sentence_length
-        assign sentence_length = length
-      endif
-    endif
-  endfor
-  assign preview_description = description_text | slice: 0, sentence_length
-
-  assign preview_tradition = ''
-  assign first_benefit = ''
-  for benefit in benefits
-    if benefit == blank
-      continue
-    endif
-    if first_benefit == blank
-      assign first_benefit = benefit | strip
-    endif
-    if benefit contains ': '
-      assign title = benefit | split: ': ' | first | strip
-      if title != blank
-        unless preview_tradition == blank
-          assign preview_tradition = preview_tradition | append: ' · '
-        endunless
-        assign preview_tradition = preview_tradition | append: title
-      endif
-    endif
-  endfor
-  assign preview_tradition = preview_tradition | default: first_benefit
-
-  assign preview_details = ''
-  assign preview_formato = ''
-  assign preview_misura = ''
-  assign preview_materiale = ''
+  assign details_heading = 'Dettagli e misure'
   for spec in specs
-    unless spec contains ':'
-      continue
-    endunless
-    assign raw_label = spec | split: ':' | first
-    assign label = raw_label | strip | downcase
-    assign prefix = raw_label | append: ':'
-    assign value = spec | remove_first: prefix | strip
-    if value == blank
-      continue
-    endif
-    if preview_formato == blank
-      if label == 'formato' or label == 'contenuto' or label == 'capacità' or label == 'capacita'
-        assign preview_formato = value
-      endif
-    endif
-    if preview_misura == blank
-      if label == 'dimensioni' or label == 'misura' or label == 'misure' or label == 'diametro'
-        assign preview_misura = value
-      endif
-    endif
-    if preview_materiale == blank
-      if label == 'materiale' or label == 'profumazione'
-        assign preview_materiale = value
-      endif
+    assign spec_label = spec | split: ':' | first | strip | downcase
+    if spec_label contains 'inci' or spec_label contains 'composizion'
+      assign details_heading = 'Dettagli e composizione'
     endif
   endfor
-  if preview_formato != blank
-    assign preview_details = preview_formato
-  endif
-  if preview_misura != blank
-    if preview_details != blank
-      assign preview_details = preview_details | append: ' · '
-    endif
-    assign preview_details = preview_details | append: preview_misura
-  endif
-  if preview_details == blank and preview_materiale != blank
-    assign preview_details = preview_materiale
-  endif
-  if preview_details == blank and notes != blank
-    assign preview_details = notes | metafield_text | strip
-  endif
 -%}
-{%- capture chevron -%}
-  {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
-{%- endcapture -%}
-
-{%- comment -%}Apply the product-wide fallback after classifying both title and sentence for each benefit.{%- endcomment -%}
 {%- capture tradition_icons -%}
   {%- for benefit in benefits -%}
     {%- if benefit == blank -%}{%- continue -%}{%- endif -%}
@@ -195,81 +114,73 @@
   {%- endfor -%}
 {%- endcapture -%}
 
-{%- assign preview_details_esc = preview_details | escape -%}
-{%- capture preview_details_nbsp -%}{%- render 'bz-nbsp-units', text: preview_details_esc -%}{%- endcapture -%}
-{%- if description != blank or tradition_rows != blank or detail_rows != blank or notes != blank or care_faq != blank or product.metafields.custom.sicurezza_bz != blank -%}
+{%- capture care_body -%}{%- render 'bz-product-care-faq', product: product, part: 'care' -%}{%- endcapture -%}
+{%- assign care_body = care_body | strip -%}
+{%- assign tradition_rows = tradition_rows | strip -%}
+{%- assign detail_rows = detail_rows | strip -%}
+
+{%- if description != blank or tradition_rows != blank or detail_rows != blank or notes != blank or care_body != blank or product.metafields.custom.sicurezza_bz != blank -%}
   <div class="bzs bz-description bz-description--fields">
-    <header class="bzs-intro">
-      <p class="bzs-intro__eyebrow">LA SCHEDA</p>
-      <p class="bzs-intro__sub">Tutto quello che serve sapere</p>
-      <span class="bzs-intro__rule" aria-hidden="true"></span>
-    </header>
-    {%- if description != blank -%}
-      <details class="bzs-item">
-        <summary class="bzs-head">
-          <span class="bzs-n" aria-hidden="true"></span>
-          <span class="bzs-hd">Cos’è</span>
-          {{ chevron }}
-          <span class="bzs-pv bzs-pv--fade" aria-hidden="true">{{ preview_description | escape_once }}</span>
-        </summary>
-        {%- assign description_html = description | metafield_tag | replace: '<h3>✨ In breve:</h3>', '' | replace: '<h3>In breve:</h3>', '' | replace: '<h3>In breve: </h3>', '' | replace: '<h3>In breve</h3>', '' | replace: '<h2>In breve:</h2>', '' | replace: '<h2>In breve</h2>', '' -%}
-        <div class="bzs-prose">{{ description_html }}</div>
-        {%- render 'bz-product-care-faq', product: product, part: 'cose' %}
-      </details>
+    {%- if description != blank or tradition_rows != blank -%}
+      <div class="bzs-cose">
+        {%- if description != blank -%}
+          {%- assign description_html = description | metafield_tag | replace: '<h3>✨ In breve:</h3>', '' | replace: '<h3>In breve:</h3>', '' | replace: '<h3>In breve: </h3>', '' | replace: '<h3>In breve</h3>', '' | replace: '<h2>In breve:</h2>', '' | replace: '<h2>In breve</h2>', '' -%}
+          <div class="bzs-prose bz-description__body" id="BzDescription-{{ section_id }}">{{ description_html }}</div>
+        {%- endif -%}
+        {%- if tradition_rows != blank -%}
+          <div class="bzs-tradition">
+            <p class="bzs-tradition__label">Nella tradizione</p>
+            <ul class="bzs-tr" role="list">{{ tradition_rows }}</ul>
+          </div>
+        {%- endif -%}
+      </div>
     {%- endif -%}
 
-    {%- if detail_rows != blank or notes != blank -%}
-      <details class="bzs-item">
-        <summary class="bzs-head">
-          <span class="bzs-n" aria-hidden="true"></span>
-          <span class="bzs-hd">Dettagli</span>
-          {{ chevron }}
-          {%- if preview_details != blank -%}
-            <span class="bzs-pv bzs-pv--full" aria-hidden="true">{{ preview_details_nbsp }}</span>
-          {%- endif -%}
-        </summary>
-        <div class="bzs-details">
-          {%- if detail_rows != blank -%}
-            <dl class="bzs-dl">{{ detail_rows }}</dl>
-          {%- endif -%}
-          {%- if notes != blank -%}
-            {%- liquid
-              assign notes_html = notes | metafield_tag
-              assign heading_levels = '1 2 4 5 6' | split: ' '
-              for level in heading_levels
-                assign heading = 'h' | append: level
-                assign opening = '<' | append: heading
-                assign closing = '</' | append: heading | append: '>'
-                assign notes_html = notes_html | replace: opening, '<h3' | replace: closing, '</h3>'
-              endfor
-            -%}
-            <div class="bzs-note">{{ notes_html }}</div>
-          {%- endif -%}
-        </div>
-      </details>
-    {%- endif -%}
+    <div class="bzs-tech">
+      {%- if detail_rows != blank or notes != blank -%}
+        <details class="bzs-item">
+          <summary class="bzs-head">
+            <span class="bzs-hd">{{ details_heading }}</span>
+            {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
+          </summary>
+          <div class="bzs-details">
+            {%- if detail_rows != blank -%}
+              <dl class="bzs-dl">{{ detail_rows }}</dl>
+            {%- endif -%}
+            {%- if notes != blank -%}
+              {%- liquid
+                assign notes_html = notes | metafield_tag
+                assign heading_levels = '1 2 4 5 6' | split: ' '
+                for level in heading_levels
+                  assign heading = 'h' | append: level
+                  assign opening = '<' | append: heading
+                  assign closing = '</' | append: heading | append: '>'
+                  assign notes_html = notes_html | replace: opening, '<h3' | replace: closing, '</h3>'
+                endfor
+              -%}
+              <div class="bzs-note">{{ notes_html }}</div>
+            {%- endif -%}
+          </div>
+        </details>
+      {%- endif -%}
 
-    {%- if tradition_rows != blank -%}
-      <details class="bzs-item">
-        <summary class="bzs-head">
-          <span class="bzs-n" aria-hidden="true"></span>
-          <span class="bzs-hd">Nella tradizione</span>
-          {{ chevron }}
-        </summary>
-        <ul class="bzs-tr" role="list">{{ tradition_rows }}</ul>
-      </details>
-    {%- endif -%}
+      {%- if care_body != blank -%}
+        <details class="bzs-item">
+          <summary class="bzs-head">
+            <span class="bzs-hd">Cura, uso e avvertenze</span>
+            {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
+          </summary>
+          {{ care_body }}
+        </details>
+      {%- endif -%}
 
-    {%- if product.metafields.custom.sicurezza_bz != blank -%}
       <details class="bzs-item">
         <summary class="bzs-head">
-          <span class="bzs-n" aria-hidden="true"></span>
-          <span class="bzs-hd">Sicurezza e avvertenze</span>
-          {{ chevron }}
+          <span class="bzs-hd">Spedizione e reso</span>
+          {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
         </summary>
-        <div class="bzs-prose">{{ product.metafields.custom.sicurezza_bz | escape | newline_to_br }}</div>
+        {%- render 'bz-product-care-faq', product: product, part: 'ship', ship_euros: ship_euros -%}
       </details>
-    {%- endif -%}
-    {{ care_faq }}
+    </div>
   </div>
 {%- endif -%}
