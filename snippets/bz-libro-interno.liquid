@@ -5,12 +5,20 @@
   assign incisione = medaglione | default: 'libro-ill-druse.webp'
 -%}
 {{ 'bz-libro.css' | asset_url | stylesheet_tag }}
-<section class="lb" id="libro" tabindex="-1" aria-labelledby="lb-h" lang="it" data-state="closed"
+<section class="lb{% if pbr %} is-pbr{% endif %}" id="libro" tabindex="-1" aria-labelledby="lb-h" lang="it" data-state="closed"
   data-engine="{{ 'libro-3d.min.js' | asset_url }}"
   data-paper="{{ 'libro-carta-antica.webp' | asset_url }}"
   data-cover="{{ 'libro-copertina-comune.webp' | asset_url }}"
   data-endpaper="{{ 'libro-sguardia.webp' | asset_url }}"
-  data-medallion="{{ incisione | asset_url }}">
+  data-medallion="{{ incisione | asset_url }}"
+  {% if pbr %}
+  data-pbr-base="{{ 'libro-pbr-cover-base.webp' | asset_url }}"
+  data-pbr-normal="{{ 'libro-pbr-cover-normal.webp' | asset_url }}"
+  data-pbr-rough="{{ 'libro-pbr-cover-roughness.webp' | asset_url }}"
+  data-pbr-foil="{{ 'libro-pbr-ametista-foil.webp' | asset_url }}"
+  data-pbr-edges="{{ 'libro-pbr-page-edges.webp' | asset_url }}"
+  style="--lb-pbr-base:url({{ 'libro-pbr-cover-base.webp' | asset_url }});--lb-pbr-foil:url({{ 'libro-pbr-ametista-foil.webp' | asset_url }});--lb-pbr-edges:url({{ 'libro-pbr-page-edges.webp' | asset_url }})"
+  {% endif %}>
   <div class="lb-wrap">
     <div class="lb-head">
       <p class="lb-kick">Dal grimorio</p>
