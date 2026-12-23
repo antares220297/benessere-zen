@@ -1,12 +1,22 @@
 {%- comment -%}
   Fallback description accordion when dedicated metafields are empty.
 {%- endcomment -%}
+{%- liquid
+  assign description = description | replace: '<h3>✨ In breve:</h3>', '' | replace: '<h3>In breve:</h3>', '' | replace: '<h3>In breve: </h3>', '' | replace: '<h3>In breve</h3>', '' | replace: '<h3>In breve </h3>', '' | replace: '<h2>In breve:</h2>', '' | replace: '<h2>In breve</h2>', '' | replace: '<h4>In breve</h4>', ''
+-%}
 {%- assign description_text = description | strip_html | strip -%}
 {%- assign preview_description = description_text | split: '. ' | first | strip -%}
+{%- if description != blank or care_faq != blank -%}
 <div class="bzs bz-description bz-description--fields" data-bz-description>
+  <header class="bzs-intro">
+    <p class="bzs-intro__eyebrow">LA SCHEDA</p>
+    <p class="bzs-intro__sub">Tutto quello che serve sapere</p>
+    <span class="bzs-intro__rule" aria-hidden="true"></span>
+  </header>
   {%- if description != blank -%}
     <details class="bzs-item">
       <summary class="bzs-head">
+        <span class="bzs-n" aria-hidden="true"></span>
         <span class="bzs-hd">Cos’è</span>
         {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
         {%- if preview_description != blank -%}
@@ -16,4 +26,6 @@
       <div class="bzs-prose bz-description__body rte" id="BzDescription-{{ section_id }}">{{ description }}</div>
     </details>
   {%- endif -%}
+  {{ care_faq }}
 </div>
+{%- endif -%}

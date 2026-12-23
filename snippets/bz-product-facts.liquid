@@ -213,16 +213,21 @@
 {%- capture clipped_2_nbsp -%}{%- render 'bz-nbsp-units', text: clipped_2 -%}{%- endcapture -%}
 {%- capture clipped_3_nbsp -%}{%- render 'bz-nbsp-units', text: clipped_3 -%}{%- endcapture -%}
 
+{%- capture fact_icons -%}{%- render 'bz-fact-family', product: product -%}{%- endcapture -%}
+{%- assign fact_icon_parts = fact_icons | strip | split: '|' -%}
+{%- assign fact_icon_1 = fact_icon_parts[0] -%}
+{%- assign fact_icon_2 = fact_icon_parts[1] -%}
+{%- assign fact_icon_3 = fact_icon_parts[2] -%}
 {%- if clipped_1 != blank or clipped_2 != blank or clipped_3 != blank -%}
   <ul class="bz-facts" role="list">
     {%- if clipped_1 != blank -%}
-      <li>{% render 'bz-fact-icon', name: 'scent' %}<span>{{ clipped_1_nbsp }}</span></li>
+      <li>{% render 'bz-fact-icon', name: fact_icon_1 %}<span>{{ clipped_1_nbsp }}</span></li>
     {%- endif -%}
     {%- if clipped_2 != blank -%}
-      <li>{% render 'bz-fact-icon', name: 'form' %}<span>{{ clipped_2_nbsp }}</span></li>
+      <li>{% render 'bz-fact-icon', name: fact_icon_2 %}<span>{{ clipped_2_nbsp }}</span></li>
     {%- endif -%}
     {%- if clipped_3 != blank -%}
-      <li>{% render 'bz-fact-icon', name: 'use' %}<span>{{ clipped_3_nbsp }}</span></li>
+      <li>{% render 'bz-fact-icon', name: fact_icon_3 %}<span>{{ clipped_3_nbsp }}</span></li>
     {%- endif -%}
   </ul>
 {%- endif -%}

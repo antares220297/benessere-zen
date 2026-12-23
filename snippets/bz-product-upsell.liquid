@@ -1,5 +1,5 @@
 {%- comment -%}
-  Compact complementary products for the PDP. Deterministic: stone, then line, then type/collection.
+  Compact complementary products for the PDP. Stone priority only on stones and jewellery; oils and incense prefer the same line.
 {%- endcomment -%}
 {%- if product.available -%}
   {%- liquid
@@ -8,6 +8,33 @@
     assign second = nil
     assign found = 0
     assign current_type = product.type | downcase | strip
+    assign current_handle = product.handle | downcase
+    assign current_tags = product.tags | join: ' ' | downcase
+    assign current_collections = ''
+    for current_collection in product.collections
+      assign current_collections = current_collections | append: ' ' | append: current_collection.handle
+    endfor
+    assign current_collections = current_collections | downcase
+
+    assign line_priority = false
+    if current_type contains 'oli' or current_type contains 'profum' or current_type contains 'incens' or current_type contains 'smudge'
+      assign line_priority = true
+    elsif current_handle contains 'roll-on' or current_handle contains 'incenso' or current_handle contains 'incensi' or current_handle contains 'smudge'
+      assign line_priority = true
+    elsif current_tags contains 'essenze' or current_tags contains 'incensi'
+      assign line_priority = true
+    elsif current_collections contains 'profumi-in-olio' or current_collections contains 'roll-on' or current_collections contains 'incensi' or current_collections contains 'smudge' or current_collections contains 'essenze-e-brucia-essenze'
+      assign line_priority = true
+    endif
+
+    assign stone_priority = false
+    unless line_priority
+      if current_type contains 'pietr' or current_type contains 'braccial' or current_type contains 'ciondol' or current_type contains 'mala' or current_type contains 'gioiell' or current_type contains 'collan' or current_type contains 'pendol'
+        assign stone_priority = true
+      elsif current_collections contains 'pietre-burattate' or current_collections contains 'pietre-grezze' or current_collections contains 'bracciali' or current_collections contains 'ciondoli' or current_collections contains 'mala-tibetani' or current_collections contains 'gioielli' or current_collections contains 'collane' or current_collections contains 'pendoli'
+        assign stone_priority = true
+      endif
+    endunless
   -%}
   {%- capture stone_key -%}{%- render 'bz-product-stone', product: product -%}{%- endcapture -%}
   {%- assign stone_key = stone_key | strip -%}
@@ -17,9 +44,10 @@
   {%- liquid
     assign stone_pools = 'pietre-burattate,pietre-grezze,bracciali,ciondoli,gemese,collane-e-braccialetti,mala-tibetani,pendoli,gioielli-con-pietre,essenze-e-brucia-essenze,profumi-in-olio,roll-on-viso-e-corpo' | split: ','
     assign line_pools = 'essenze-e-brucia-essenze,profumi-in-olio,profumi-ayurvedici-in-olio,roll-on-viso-e-corpo,roll-on-ayurvedici,incensi-e-brucia-incensi-1,incensi-e-brucia-incensi,candele-e-brucia-candele,smudge-e-paolo-santo' | split: ','
+    assign line_passes = 'same,any' | split: ','
   -%}
 
-  {%- if stone_key != blank -%}
+  {%- if stone_priority and stone_key != blank -%}
     {%- for pool_handle in stone_pools -%}
       {%- assign pool = collections[pool_handle] -%}
       {%- if pool == blank or found >= 2 -%}
@@ -52,32 +80,38 @@
   {%- endif -%}
 
   {%- if found < 2 and line_key != blank -%}
-    {%- for pool_handle in line_pools -%}
-      {%- assign pool = collections[pool_handle] -%}
-      {%- if pool == blank or found >= 2 -%}
-        {%- continue -%}
-      {%- endif -%}
-      {%- for item in pool.products -%}
-        {%- if found >= 2 -%}
-          {%- break -%}
-        {%- endif -%}
-        {%- unless item.available and item.id != product.id and item.featured_image -%}
-          {%- continue -%}
-        {%- endunless -%}
-        {%- if first != nil and item.id == first.id -%}
+    {%- for line_pass in line_passes -%}
+      {%- for pool_handle in line_pools -%}
+        {%- assign pool = collections[pool_handle] -%}
+        {%- if pool == blank or found >= 2 -%}
           {%- continue -%}
         {%- endif -%}
-        {%- capture line_verdict -%}{%- render 'bz-line-match', candidate: item, line: line_key -%}{%- endcapture -%}
-        {%- unless line_verdict contains 'ok' -%}
-          {%- continue -%}
-        {%- endunless -%}
-        {%- if first == nil -%}
-          {%- assign first = item -%}
-          {%- assign found = 1 -%}
-        {%- elsif second == nil and item.id != first.id -%}
-          {%- assign second = item -%}
-          {%- assign found = 2 -%}
-        {%- endif -%}
+        {%- for item in pool.products -%}
+          {%- if found >= 2 -%}
+            {%- break -%}
+          {%- endif -%}
+          {%- unless item.available and item.id != product.id and item.featured_image -%}
+            {%- continue -%}
+          {%- endunless -%}
+          {%- if first != nil and item.id == first.id -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- assign item_type = item.type | downcase | strip -%}
+          {%- if line_pass == 'same' and current_type != blank and item_type != current_type -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- capture line_verdict -%}{%- render 'bz-line-match', candidate: item, line: line_key -%}{%- endcapture -%}
+          {%- unless line_verdict contains 'ok' -%}
+            {%- continue -%}
+          {%- endunless -%}
+          {%- if first == nil -%}
+            {%- assign first = item -%}
+            {%- assign found = 1 -%}
+          {%- elsif second == nil and item.id != first.id -%}
+            {%- assign second = item -%}
+            {%- assign found = 2 -%}
+          {%- endif -%}
+        {%- endfor -%}
       {%- endfor -%}
     {%- endfor -%}
   {%- endif -%}
@@ -155,18 +189,34 @@
           {%- continue -%}
         {%- endunless -%}
         {%- capture item_name -%}{%- render 'bz-product-name', product: item -%}{%- endcapture -%}
-        {%- capture item_name_nbsp -%}{%- render 'bz-nbsp-units', text: item_name -%}{%- endcapture -%}
+        {%- assign item_name = item_name | strip -%}
+        {%- capture item_line -%}{%- render 'bz-upsell-subtitle', product: item, name: item_name -%}{%- endcapture -%}
+        {%- liquid
+          assign item_line = item_line | strip
+          assign item_name_esc = item_name | escape
+          assign item_line_esc = item_line | escape
+          assign item_label = item_name
+          if item_line != blank
+            assign item_label = item_name | append: ' — ' | append: item_line
+          endif
+          assign item_label_esc = item_label | escape
+        -%}
+        {%- capture item_name_nbsp -%}{%- render 'bz-nbsp-units', text: item_name_esc -%}{%- endcapture -%}
+        {%- capture item_line_nbsp -%}{%- render 'bz-nbsp-units', text: item_line_esc -%}{%- endcapture -%}
         <article class="bz-insieme__row">
           {%- if item.featured_image -%}
             <a class="bz-insieme__media" href="{{ item.url }}">
-              {{ item.featured_image | image_url: width: 160 | image_tag: alt: item_name, loading: 'lazy', width: 60, height: 60 }}
+              {{ item.featured_image | image_url: width: 160 | image_tag: alt: item_name_esc, loading: 'lazy', width: 56, height: 56 }}
             </a>
           {%- endif -%}
           <div class="bz-insieme__info">
             <p class="bz-insieme__name"><a href="{{ item.url }}">{{ item_name_nbsp }}</a></p>
+            {%- if item_line != blank -%}
+              <p class="bz-insieme__sub">{{ item_line_nbsp }}</p>
+            {%- endif -%}
             <p class="bz-insieme__price">{% render 'bz-money', cents: variant.price %}</p>
           </div>
-          <button type="button" class="bz-insieme__add" data-bz-insieme-add="{{ variant.id }}" aria-label="Aggiungi {{ item_name | escape }} al carrello">
+          <button type="button" class="bz-insieme__add" data-bz-insieme-add="{{ variant.id }}" aria-label="Aggiungi {{ item_label_esc }} al carrello">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
               <path d="M12 5v14M5 12h14"/>
             </svg>

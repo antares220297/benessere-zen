@@ -4,6 +4,7 @@
   function init(root) {
     const form = root.querySelector('form.bb-buy');
     if (!form) return;
+    stripInBreve();
     if (root.dataset.soldOut === '1') {
       form.querySelector('[data-sold-product]')?.addEventListener('click', event => event.preventDefault());
       return;
@@ -198,6 +199,29 @@
             button.removeAttribute('aria-busy');
           }
         });
+      });
+    }
+
+    function syncAccordionChevrons() {
+      root.querySelectorAll('.bzs-item').forEach(item => {
+        const summary = item.querySelector('.bzs-head');
+        if (!summary) return;
+        summary.setAttribute('aria-expanded', item.open ? 'true' : 'false');
+      });
+    }
+
+    function stripInBreve() {
+      root.querySelectorAll('.bz-description h2, .bz-description h3, .bz-description h4, .bz-brief, [data-bz-brief]').forEach(node => {
+        const briefHeading = /^[\s✨✔✅]*in breve\s*:?\s*$/i.test(node.textContent || '');
+        if (!node.matches('.bz-brief, [data-bz-brief]') && !briefHeading) return;
+        let next = node.nextElementSibling;
+        node.remove();
+        if (!briefHeading) return;
+        while (next && !/^H[2-4]$/.test(next.tagName)) {
+          const current = next;
+          next = next.nextElementSibling;
+          current.remove();
+        }
       });
     }
 
@@ -413,6 +437,11 @@
     renderScarcity(root.querySelector(variantSelector));
     render();
     renderRitual();
+    syncAccordionChevrons();
+    stripInBreve();
+    root.querySelectorAll('.bzs-item').forEach(item => {
+      item.addEventListener('toggle', syncAccordionChevrons);
+    });
   }
 
   document.querySelectorAll('[data-bz-product]').forEach(init);

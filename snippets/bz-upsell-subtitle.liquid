@@ -1,0 +1,86 @@
+{%- comment -%}
+  Vitrine subtitle for a complementary product: variant or fragrance, plus format.
+  @param {product} product
+  @param {string} name - Clean display name
+{%- endcomment -%}
+{%- liquid
+  assign item_type = product.type | downcase | strip
+  assign item_sub = product.metafields.custom.sottotitolo_bz.value | default: product.metafields.custom.sottotitolo.value | default: product.metafields.custom.variante_vetrina.value | strip
+  assign item_name_down = name | downcase
+  assign jewelry = false
+  if item_type contains 'pietr' or item_type contains 'braccial' or item_type contains 'ciondol' or item_type contains 'mala' or item_type contains 'gioiell' or item_type contains 'collan' or item_type contains 'pendol'
+    assign jewelry = true
+  endif
+  if item_sub == blank and jewelry == false and product.title contains ' - '
+    assign item_sub = product.title | split: ' - ' | last | split: '|' | first | strip
+  endif
+  assign item_sub_down = item_sub | downcase
+  if jewelry == false
+    if item_sub == blank or item_name_down contains item_sub_down
+      if product.title contains '|'
+        assign item_sub = product.title | split: '|' | last | strip
+      endif
+    endif
+  endif
+  assign item_sub = item_sub | remove: '"' | remove: '“' | remove: '”' | strip
+  if item_sub contains ','
+    assign item_sub = item_sub | split: ',' | first | strip
+  endif
+
+  assign item_format = ''
+  assign item_specs = product.metafields.custom.dettagli_bz.value
+  for spec in item_specs
+    unless spec contains ':'
+      continue
+    endunless
+    assign spec_label = spec | split: ':' | first | strip | downcase
+    assign spec_prefix = spec | split: ':' | first | append: ':'
+    assign spec_value = spec | remove_first: spec_prefix | strip
+    if spec_value == blank
+      continue
+    endif
+    if spec_label == 'formato' or spec_label == 'contenuto' or spec_label == 'capacità' or spec_label == 'capacita'
+      assign item_format = spec_value
+      break
+    endif
+  endfor
+  if item_format contains '('
+    assign item_format = item_format | split: '(' | first | strip
+  endif
+  assign format_tokens = item_format | split: ' '
+  assign compact_format = ''
+  assign prev_token = ''
+  for token in format_tokens
+    assign token_key = token | downcase | remove: ',' | remove: '.' | remove: ';'
+    if token_key == 'ml' or token_key == 'cl' or token_key == 'gr' or token_key == 'g' or token_key == 'kg' or token_key == 'cm' or token_key == 'mm'
+      if prev_token != blank
+        assign compact_format = prev_token | append: ' ' | append: token
+      endif
+    endif
+    assign prev_token = token
+  endfor
+  if compact_format != blank
+    assign item_format = compact_format
+  endif
+
+  assign item_sub_down = item_sub | downcase
+  if item_sub == blank or item_sub_down == 'default title' or item_name_down contains item_sub_down
+    assign item_sub = ''
+  endif
+  if item_sub == blank and jewelry
+    assign item_sub = 'Pietra naturale'
+  endif
+
+  assign item_line = item_sub
+  if product.title contains '"' and item_sub != blank and item_sub != 'Pietra naturale'
+    assign item_line = '"' | append: item_sub | append: '"'
+  endif
+  if item_format != blank
+    if item_line != blank
+      assign item_line = item_line | append: ' · ' | append: item_format
+    else
+      assign item_line = item_format
+    endif
+  endif
+  echo item_line
+-%}

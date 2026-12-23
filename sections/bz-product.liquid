@@ -204,14 +204,7 @@
       {%- if product.metafields.custom.descrizione_bz != blank or product.metafields.custom.benefici_bz.value.size > 0 or product.metafields.custom.dettagli_bz.value.size > 0 or product.metafields.custom.note_bz != blank or product.metafields.custom.sicurezza_bz != blank -%}
         {%- render 'bz-product-description-fields', product: product, section_id: section.id, care_faq: care_faq -%}
       {%- else -%}
-        {%- if product.description != blank -%}
-          {%- render 'bz-product-description', description: product.description, section_id: section.id -%}
-        {%- endif -%}
-        {%- if care_faq != blank -%}
-          <div class="bzs bz-description bz-description--fields">
-            {{ care_faq }}
-          </div>
-        {%- endif -%}
+        {%- render 'bz-product-description', description: product.description, section_id: section.id, care_faq: care_faq -%}
       {%- endif -%}
       {%- if product.available -%}
       {{ ritual }}
