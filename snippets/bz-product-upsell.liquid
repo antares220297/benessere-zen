@@ -1,6 +1,12 @@
-{%- comment -%}
-  Compact complementary products for the PDP. Stone priority only on stones and jewellery; oils and incense prefer the same line.
-{%- endcomment -%}
+{% doc %}
+  Complementary products for the PDP. Stone priority only on stones and jewellery; oils and incense prefer the same line.
+  @param {product} product - Current product
+  @param {variant} current - Selected variant
+  @param {string} family - Grimorio family key
+  @param {string} section_id - Parent section id
+  @param {string} [heading] - Section heading
+  @param {string} [main_name] - Display name of the current product
+{% enddoc %}
 {%- if product.available -%}
   {%- liquid
     assign heading = heading | default: 'Spesso comprati insieme'
@@ -170,8 +176,20 @@
   {%- endif -%}
 
   {%- if first != nil -%}
+    {%- liquid
+      assign heading_last = heading | split: ' ' | last
+      assign heading_lead_size = heading.size | minus: heading_last.size
+      assign heading_lead = heading | slice: 0, heading_lead_size | strip
+    -%}
     <section class="bb-rit bz-insieme" aria-label="{{ heading | escape }}" data-bz-product-insieme>
-      <h2 class="bb-rit__t bz-insieme__title">{{ heading | escape }}</h2>
+      <div class="bz-insieme__intro">
+        <h2 class="bb-rit__t bz-insieme__title">
+          {%- if heading_lead != blank -%}{{ heading_lead | escape }} {% endif -%}
+          <em>{{ heading_last | escape }}</em>
+        </h2>
+        <p class="bz-insieme__lead">Due pezzi che stanno bene con questo.</p>
+      </div>
+      <div class="bz-insieme__grid">
       {%- assign slots = 'first,second' | split: ',' -%}
       {%- for slot in slots -%}
         {%- liquid
@@ -203,26 +221,27 @@
         -%}
         {%- capture item_name_nbsp -%}{%- render 'bz-nbsp-units', text: item_name_esc -%}{%- endcapture -%}
         {%- capture item_line_nbsp -%}{%- render 'bz-nbsp-units', text: item_line_esc -%}{%- endcapture -%}
-        <article class="bz-insieme__row">
+        <article class="bz-insieme__card">
           {%- if item.featured_image -%}
             <a class="bz-insieme__media" href="{{ item.url }}">
-              {{ item.featured_image | image_url: width: 160 | image_tag: alt: item_name_esc, loading: 'lazy', width: 56, height: 56 }}
+              {{ item.featured_image | image_url: width: 640 | image_tag: alt: item_name_esc, loading: 'lazy', width: 320, height: 320 }}
             </a>
           {%- endif -%}
-          <div class="bz-insieme__info">
-            <p class="bz-insieme__name"><a href="{{ item.url }}">{{ item_name_nbsp }}</a></p>
-            {%- if item_line != blank -%}
-              <p class="bz-insieme__sub">{{ item_line_nbsp }}</p>
-            {%- endif -%}
+          <p class="bz-insieme__name"><a href="{{ item.url }}">{{ item_name_nbsp }}</a></p>
+          {%- if item_line != blank -%}
+            <p class="bz-insieme__sub">{{ item_line_nbsp }}</p>
+          {%- endif -%}
+          <div class="bz-insieme__foot">
             <p class="bz-insieme__price">{% render 'bz-money', cents: variant.price %}</p>
+            <button type="button" class="bz-insieme__add" data-bz-insieme-add="{{ variant.id }}" aria-label="Aggiungi {{ item_label_esc }} al carrello">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </button>
           </div>
-          <button type="button" class="bz-insieme__add" data-bz-insieme-add="{{ variant.id }}" aria-label="Aggiungi {{ item_label_esc }} al carrello">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-          </button>
         </article>
       {%- endfor -%}
+      </div>
     </section>
   {%- elsif rec_url != blank -%}
     <div hidden data-bz-upsell-url="{{ rec_url | escape }}"></div>

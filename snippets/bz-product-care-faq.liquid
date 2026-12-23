@@ -1,4 +1,18 @@
+{% doc %}
+  Care, safety and shipping copy for the PDP technical accordions.
+  @param {product} product - Product whose care family is resolved
+  @param {string} [part] - care, ship, or cose (legacy no-op)
+  @param {number} [ship_euros] - Free-shipping threshold in euros
+{% enddoc %}
 {%- if part == 'cose' -%}
+{%- elsif part == 'ship' -%}
+  {%- assign ship_euros = ship_euros | default: settings.bz_free_shipping_threshold | default: 45 | at_least: 1 -%}
+  <div class="bzs-prose bb-faq">
+    <h3>Quanto costa la spedizione e quando arriva?</h3>
+    <p>Corriere BRT in tutta Italia, isole incluse, con consegna di solito entro 3 giorni lavorativi. Costa 5,90 € ed è gratuita per ordini da {{ ship_euros }} €.</p>
+    <h3>Come funziona il reso?</h3>
+    <p>Hai 14 giorni di calendario dalla ricezione per il recesso: scrivi a info@benesserezen.shop con il numero d'ordine. Il prodotto deve rientrare integro e non usato, i cosmetici solo sigillati, con spedizione di reso a carico del cliente e rimborso entro 14 giorni di calendario; trovi il testo completo nell'<a href="/policies/refund-policy">informativa sui rimborsi</a>.</p>
+  </div>
 {%- else -%}
   {%- capture family -%}{%- render 'bz-product-care-family', product: product -%}{%- endcapture -%}
   {%- liquid
@@ -8,13 +22,7 @@
       assign show_care = true
     endif
   -%}
-  {%- if show_care -%}
-  <details class="bzs-item bb-care" data-ph-faq-location="pdp">
-    <summary class="bzs-head">
-      <span class="bzs-n" aria-hidden="true"></span>
-      <span class="bzs-hd">Cura e uso</span>
-      {% render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' %}
-    </summary>
+  {%- if show_care or product.metafields.custom.sicurezza_bz != blank -%}
     <div class="bzs-prose bb-faq">
       {%- if family == '1' -%}
         <h3>Come si pulisce e conserva questa pietra?</h3>
@@ -33,20 +41,10 @@
         <h3>Come si pulisce e mantiene una lampada di sale?</h3>
         <p>Passa sulla superficie solo un panno morbido e asciutto, senza mai usare acqua o detergenti che sciolgono il sale. Se la stanza è umida, tieni la lampada accesa qualche ora al giorno oppure appoggiala su un piattino protettivo per evitare che l'umidità rovini il mobile.</p>
       {%- endif -%}
+      {%- if product.metafields.custom.sicurezza_bz != blank -%}
+        <h3>Avvertenze</h3>
+        <p>{{ product.metafields.custom.sicurezza_bz | escape | newline_to_br }}</p>
+      {%- endif -%}
     </div>
-  </details>
   {%- endif -%}
-  <details class="bzs-item bb-care" data-ph-faq-location="pdp">
-    <summary class="bzs-head">
-      <span class="bzs-n" aria-hidden="true"></span>
-      <span class="bzs-hd">Spedizione e reso</span>
-      {% render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' %}
-    </summary>
-    <div class="bzs-prose bb-faq">
-      <h3>Quanto costa la spedizione e quando arriva?</h3>
-      <p>Corriere BRT in tutta Italia, isole incluse, con consegna di solito entro 3 giorni lavorativi. Costa 5,90 € ed è gratuita per ordini da 45 €.</p>
-      <h3>Come funziona il reso?</h3>
-      <p>Hai 14 giorni di calendario dalla ricezione per il recesso: scrivi a info@benesserezen.shop con il numero d'ordine. Il prodotto deve rientrare integro e non usato, i cosmetici solo sigillati, con spedizione di reso a carico del cliente e rimborso entro 14 giorni di calendario; trovi il testo completo nell'<a href="/policies/refund-policy">informativa sui rimborsi</a>.</p>
-    </div>
-  </details>
 {%- endif -%}
