@@ -83,11 +83,11 @@ html .bz-product .bb-rit__t,html .bz-product .bz-insieme__title{margin:0 0 14px!
 .bz-insieme__info{flex:1;min-width:0}
 .bz-insieme__name{margin:0;font:400 16px/1.3 var(--bz-font-serif);color:var(--bz-text)}
 .bz-insieme__name a{color:inherit;text-decoration:none}
-.bz-insieme__sub{margin:2px 0 4px;font:italic 400 14px/1.35 var(--bz-font-serif);color:var(--bz-gold, #c9a96e)}
+.bz-insieme__sub,html .bz-scope p.bz-insieme__sub,html .bz-product p.bz-insieme__sub{margin:2px 0 4px;font:italic 400 14px/1.35 var(--bz-font-serif);color:var(--bz-gold, #c9a96e)}
 .bz-insieme__price{margin:0;font:400 14px/1.3 var(--bz-font-sans);color:var(--bz-text-2)}
-.bz-insieme__add{width:44px;height:44px;border-radius:50%;border:1px solid rgba(201, 169, 110, 0.50);color:var(--bz-gold);display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:none;background:transparent;cursor:pointer;transition:transform var(--bz-dur-press) var(--bz-ease-standard),border-color var(--bz-dur-hover) var(--bz-ease-standard),background-color var(--bz-dur-hover) var(--bz-ease-standard)}
-.bz-insieme__add:hover,.bz-insieme__add:active{border-color:var(--bz-gold, #c9a96e);transform:scale(0.97)}
-@media (hover:hover){.bz-insieme__add:hover{border-color:var(--bz-gold, #c9a96e);background:rgba(201,169,110,.08);transform:scale(0.97)}}
+.bz-insieme__add,html .bz-scope button.bz-insieme__add,html .bz-product button.bz-insieme__add{width:44px;height:44px;border-radius:50%;border:1px solid rgba(201, 169, 110, 0.50);color:var(--bz-gold, #c9a96e);display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:none;background:transparent;cursor:pointer;transition:transform var(--bz-dur-press) var(--bz-ease-standard),border-color var(--bz-dur-hover) var(--bz-ease-standard),background-color var(--bz-dur-hover) var(--bz-ease-standard)}
+.bz-insieme__add:hover,.bz-insieme__add:active,html .bz-scope button.bz-insieme__add:hover,html .bz-scope button.bz-insieme__add:active,html .bz-product button.bz-insieme__add:hover,html .bz-product button.bz-insieme__add:active{border-color:#c9a96e;background:rgba(201,169,110,.12);transform:scale(0.97)}
+@media (hover:hover){.bz-insieme__add:hover,html .bz-scope button.bz-insieme__add:hover,html .bz-product button.bz-insieme__add:hover{border-color:#c9a96e;background:rgba(201,169,110,.12);transform:scale(0.97)}}
 .bz-facts{list-style:none;margin:16px 0 20px;padding:0;display:flex;flex-direction:column;gap:10px}
 .bz-facts li{display:flex;align-items:flex-start;gap:10px;font:400 14px/1.45 var(--bz-font-sans);color:var(--bz-text-2)}
 .bz-facts li span{min-width:0;white-space:nowrap;overflow:hidden}
