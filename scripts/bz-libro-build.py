@@ -251,7 +251,7 @@ def main():
         '{%- liquid',
         "  assign famiglia = ''",
         "  assign handle_prodotto = product.handle | default: ''",
-        "  if handle_prodotto contains 'roll-on' or handle_prodotto contains 'olio-' or handle_prodotto contains 'olio_' or handle_prodotto contains 'oli-profumati' or handle_prodotto contains 'profumo-in-olio' or handle_prodotto contains 'set-oli-essenziali' or handle_prodotto contains 'fragranza-'",
+        "  if handle_prodotto contains 'roll-on' or handle_prodotto contains 'olio' or handle_prodotto contains 'oli-profumati' or handle_prodotto contains 'set-oli-essenziali' or handle_prodotto contains 'fragranza-'",
         "    assign famiglia = 'oli-e-profumi'",
         '  endif',
         '  assign pietre_libro = product.metafields.custom.pietre.value',
