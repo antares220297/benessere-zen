@@ -1,0 +1,24 @@
+{%- comment -%}
+  Prints ok when candidate matches the given stone slug.
+  @param {product} candidate
+  @param {string} stone
+{%- endcomment -%}
+{%- capture bz_candidate_stone -%}
+  {%- render 'bz-product-stone', product: candidate -%}
+{%- endcapture -%}
+{%- assign bz_candidate_stone = bz_candidate_stone | strip -%}
+{%- if bz_candidate_stone == stone and stone != blank -%}
+ok
+{%- else -%}
+  {%- liquid
+    assign bz_hay = candidate.title | append: ' ' | append: candidate.handle | downcase
+    assign bz_label = stone | replace: '-', ' '
+    if stone != blank and bz_hay contains bz_label
+      echo 'ok'
+    elsif stone != blank and bz_hay contains stone
+      echo 'ok'
+    else
+      echo 'no'
+    endif
+  -%}
+{%- endif -%}

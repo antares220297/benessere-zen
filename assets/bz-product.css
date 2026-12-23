@@ -586,7 +586,7 @@ html .bzs .bzs-item {
 
 html .bzs .bzs-hd {
   margin: 0;
-  font: 600 23px/1.15 var(--bz-font-serif) !important;
+  font: 400 20px/1.25 var(--bz-font-serif) !important;
   font-synthesis: none;
   letter-spacing: 0;
   color: var(--bz-text);
@@ -614,10 +614,19 @@ html .bzs .bzs-pv {
   min-width: 0;
   margin-top: 6px;
   overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   font: 400 16px/1.5 var(--bz-font-sans);
   color: var(--bz-text-3);
+}
+
+html .bzs .bzs-pv--fade {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(to right, #000 76%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 76%, transparent 100%);
+}
+
+html .bzs .bzs-pv--full {
+  text-overflow: clip;
 }
 
 .bzs-item[open] .bzs-pv {

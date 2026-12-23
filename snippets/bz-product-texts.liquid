@@ -3,9 +3,9 @@
   Render one escaped string by id or expose the whole dictionary as JSON to bz-product.js.
 {%- endcomment -%}
 {%- capture purchase_texts -%}
-atc.default=Aggiungi al carrello|
+atc.default=Aggiungi — {totale}|
 atc.short=Aggiungi|
-atc.with_total=Aggiungi · {totale}|
+atc.with_total=Aggiungi — {totale}|
 atc.added=Aggiunto|
 atc.sold_out=Esaurito|
 atc.aria.default=Aggiungi al carrello: {prodotto}|
@@ -28,10 +28,10 @@ qty.plus_pair=Aggiungi un pezzo di {nome}|
 qty.piece_one=1 pezzo|
 qty.piece_many={n} pezzi|
 ship.missing=Ti mancano {importo} per la spedizione gratuita|
-ship.free=Spedizione gratuita per questo ordine|
-ritual.title=Abbinali insieme (−10% con 3 pezzi)|
-ritual.title_html=Abbinali insieme (−10% con 3 pezzi)|
-ritual.aria=Abbinali insieme (−10% con 3 pezzi)|
+ship.free=Hai sbloccato la spedizione gratuita|
+ritual.title=Spesso comprati insieme|
+ritual.title_html=Spesso comprati insieme|
+ritual.aria=Spesso comprati insieme|
 set.title.3=Tutti e tre insieme|
 set.title.2=Tutti e due insieme|
 badge.discount=−10%|
@@ -47,7 +47,7 @@ set.choose.2=Scegli tutti e due|
 set.ok=Sconto del 10% applicato|
 bar.region=Riepilogo acquisto|
 bar.summary.product={prodotto} · {n} pz|
-bar.summary.ritual={n} pz · +{extra} dal rituale|
+bar.summary.pair={n} pz · +{extra} in abbinamento|
 bar.summary.desktop_qty={n} pz|
 badge.last=Ultimo pezzo|
 badge.last.aria=Ultimo pezzo disponibile|

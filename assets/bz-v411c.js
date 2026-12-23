@@ -1363,7 +1363,7 @@
       const response = await fetch(url);
       if (!response.ok) return;
       const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-      const upsell = q('.bb-rit', html);
+      const upsell = q('.bz-insieme, .bb-rit', html);
       if (upsell) {
         marker.replaceWith(upsell);
         product?.dispatchEvent(new Event('bz:ritual-loaded'));

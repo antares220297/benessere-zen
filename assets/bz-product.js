@@ -31,8 +31,6 @@
     const buttons = [...root.querySelectorAll('[data-atc]')];
     const mainButton = form.querySelector('[data-atc]');
     const mainLabel = mainButton?.querySelector('[data-atc-label]');
-    const demoOffer = root.dataset.demoOffer === '1' &&
-      new URLSearchParams(window.location.search).get('bz_demo_sconto') === '1';
     const errors = root.querySelectorAll('[data-bz-buy-status]');
     const thumbs = [...root.querySelectorAll('[data-bz-thumb]')];
     const stage = root.querySelector('#BzStage');
@@ -52,8 +50,6 @@
     let state = '';
     let submittedAriaLabel;
     let cartOpener;
-    let initializedPick;
-    let currentChecked = true;
 
     function money(cents) {
       return window.bzMoney(cents);
@@ -185,59 +181,28 @@
       if (!root.querySelector('[data-bz-upsell-url]')) linkReferences();
     }
 
-    function renderRitual() {
-      const ritual = root.querySelector('[data-bz-product-ritual]');
-      const pick = ritual?.querySelector('[data-bz-pick]');
-      const variant = root.querySelector(variantSelector);
-      if (!pick || !variant) return;
-
-      const current = pick.querySelector('[data-current]');
-      const checkbox = current.querySelector('.bz-pick__input');
-      const available = variant.dataset.available === 'true';
-      const availablePair = pick.querySelector('[data-bz-pair-handle] .bz-pick__input:not(:disabled)');
-      ritual.hidden = !available || !availablePair;
-      if (!checkbox.disabled) currentChecked = checkbox.checked;
-      checkbox.checked = available && currentChecked;
-      checkbox.disabled = !available;
-      current.classList.toggle('is-out', !available);
-
-      if (current.dataset.variant !== variant.value) {
-        const image = current.querySelector('.bz-pick__thumb img');
-        const imageId = variant.dataset.imageId || root.dataset.featuredImageId;
-        const thumb = thumbs.find(thumb => thumb.dataset.imageId === imageId);
-        const src = thumb?.querySelector('img')?.getAttribute('src') || thumb?.dataset.full;
-        if (image && src) {
-          image.removeAttribute('srcset');
-          image.removeAttribute('sizes');
-          image.src = src;
-        }
-      }
-      current.dataset.variant = variant.value;
-      current.dataset.price = variant.dataset.bzVariant;
-      current.querySelector('.bz-pick__price').textContent = available ? money(Number(current.dataset.price)) : 'Esaurito';
-
-      if (!window.bzPick) return;
-      if (initializedPick === pick) {
-        window.bzPick.paint(pick);
-        return;
-      }
-
-      window.bzPick.init(pick, {
-        selection() {
-          const inputs = [...pick.querySelectorAll('.bz-pick__input:not(:disabled)')];
-          const checked = inputs.filter(input => input.checked);
-          const full = checked.reduce((sum, input) => sum + Number(input.closest('.bz-pick__row').dataset.price), 0);
-          const discount = (ritual.dataset.offer === 'on' || demoOffer) && checked.length === inputs.length;
-          return { checked, full, discount, sum: discount ? Math.round(full * 0.9) : full };
-        },
-        format: money
+    function bindInsiemeAdds() {
+      root.querySelectorAll('[data-bz-insieme-add]').forEach(button => {
+        if (button.dataset.bound === '1') return;
+        button.dataset.bound = '1';
+        button.addEventListener('click', async () => {
+          const id = Number(button.dataset.bzInsiemeAdd);
+          if (!id || button.getAttribute('aria-busy') === 'true' || !window.bzAddItems) return;
+          button.setAttribute('aria-busy', 'true');
+          try {
+            const result = await window.bzAddItems([{ id, quantity: 1 }]);
+            if (result && (result.status || result.description || result.message)) throw result;
+          } catch (error) {
+            showError(text('error.add'));
+          } finally {
+            button.removeAttribute('aria-busy');
+          }
+        });
       });
-      pick._extra = checked => {
-        if (checked.length !== 3) return {};
-        const ids = checked.map(input => Number(input.closest('.bz-pick__row').dataset.variant)).sort((a, b) => a - b);
-        return { _bz_rituale: 'r-' + ids.join('-'), _bz_rituale_n: '3' };
-      };
-      initializedPick = pick;
+    }
+
+    function renderRitual() {
+      bindInsiemeAdds();
     }
 
     function render() {
@@ -252,13 +217,13 @@
       });
       if (price) price.textContent = money(unit);
 
-      const showTotal = quantity >= 2;
       const totalLabel = money(total);
       const productValues = { prodotto: productName, n: quantity, totale: totalLabel };
-      const label = text(showTotal ? 'atc.with_total' : 'atc.default', productValues);
+      const label = text('atc.default', productValues);
       let ariaId = 'atc.aria.default';
       if (!available) ariaId = 'atc.aria.sold_out';
-      else if (showTotal) ariaId = 'atc.aria.with_total_many';
+      else if (quantity >= 2) ariaId = 'atc.aria.with_total_many';
+      else ariaId = 'atc.aria.with_total_one';
       const ariaLabel = text(ariaId, productValues);
       const stateLabel = !available ? text('atc.sold_out') : state === 'done' ? text('atc.added') : '';
       if (mainLabel && state !== 'loading') mainLabel.textContent = stateLabel || label;
