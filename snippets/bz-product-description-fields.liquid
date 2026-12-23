@@ -47,52 +47,48 @@
   assign preview_tradition = preview_tradition | default: first_benefit
 
   assign preview_details = ''
-  assign preview_count = 0
-  assign priorities = 'formato|contenuto|materiale|misura/misure/dimensioni/diametro|provenienza/origine|peso'
-  assign priority_labels = priorities | replace: '|', '/' | split: '/'
-  assign groups = priorities | append: '|altre' | split: '|'
-  for group in groups
-    assign limit = 3
-    if group == 'altre'
-      assign limit = 2
+  assign preview_formato = ''
+  assign preview_misura = ''
+  assign preview_materiale = ''
+  for spec in specs
+    unless spec contains ':'
+      continue
+    endunless
+    assign raw_label = spec | split: ':' | first
+    assign label = raw_label | strip | downcase
+    assign prefix = raw_label | append: ':'
+    assign value = spec | remove_first: prefix | strip
+    if value == blank
+      continue
     endif
-    if preview_count >= limit
-      break
+    if preview_formato == blank
+      if label == 'formato' or label == 'contenuto' or label == 'capacità' or label == 'capacita'
+        assign preview_formato = value
+      endif
     endif
-    assign labels = group | split: '/'
-    for spec in specs
-      unless spec contains ':'
-        continue
-      endunless
-      assign raw_label = spec | split: ':' | first
-      assign label = raw_label | strip | downcase
-      if label == 'ingredienti' or label == 'inci' or label contains '(segue)'
-        continue
+    if preview_misura == blank
+      if label == 'dimensioni' or label == 'misura' or label == 'misure' or label == 'diametro'
+        assign preview_misura = value
       endif
-      if group == 'altre'
-        if priority_labels contains label
-          continue
-        endif
-      else
-        unless labels contains label
-          continue
-        endunless
+    endif
+    if preview_materiale == blank
+      if label == 'materiale' or label == 'profumazione'
+        assign preview_materiale = value
       endif
-      assign prefix = raw_label | append: ':'
-      assign value = spec | remove_first: prefix | strip
-      if value == blank
-        continue
-      endif
-      unless preview_details == blank
-        assign preview_details = preview_details | append: ' · '
-      endunless
-      assign preview_details = preview_details | append: value
-      assign preview_count = preview_count | plus: 1
-      if preview_count == limit
-        break
-      endif
-    endfor
+    endif
   endfor
+  if preview_formato != blank
+    assign preview_details = preview_formato
+  endif
+  if preview_misura != blank
+    if preview_details != blank
+      assign preview_details = preview_details | append: ' · '
+    endif
+    assign preview_details = preview_details | append: preview_misura
+  endif
+  if preview_details == blank and preview_materiale != blank
+    assign preview_details = preview_materiale
+  endif
   if preview_details == blank and notes != blank
     assign preview_details = notes | metafield_text | strip
   endif
@@ -199,37 +195,30 @@
   {%- endfor -%}
 {%- endcapture -%}
 
+{%- assign preview_details_esc = preview_details | escape -%}
+{%- capture preview_details_nbsp -%}{%- render 'bz-nbsp-units', text: preview_details_esc -%}{%- endcapture -%}
 {%- if description != blank or tradition_rows != blank or detail_rows != blank or notes != blank or care_faq != blank or product.metafields.custom.sicurezza_bz != blank -%}
   <div class="bzs bz-description bz-description--fields">
     {%- if description != blank -%}
-      <details class="bzs-item" open>
+      <details class="bzs-item">
         <summary class="bzs-head">
-          <h2 class="bzs-hd">Cos’è</h2>
+          <span class="bzs-hd">Cos’è</span>
           {{ chevron }}
-          <span class="bzs-pv" aria-hidden="true">{{ preview_description | escape_once }}</span>
+          <span class="bzs-pv bzs-pv--fade" aria-hidden="true">{{ preview_description | escape_once }}</span>
         </summary>
         <div class="bzs-prose">{{ description | metafield_tag }}</div>
         {%- render 'bz-product-care-faq', product: product, part: 'cose' %}
       </details>
     {%- endif -%}
 
-    {%- if tradition_rows != blank -%}
-      <details class="bzs-item" open>
-        <summary class="bzs-head">
-          <h2 class="bzs-hd">{% render 'bz-product-benefits-title', product: product %}</h2>
-          {{ chevron }}
-          <span class="bzs-pv" aria-hidden="true">{{ preview_tradition | escape }}</span>
-        </summary>
-        <ul class="bzs-tr" role="list">{{ tradition_rows }}</ul>
-      </details>
-    {%- endif -%}
-
     {%- if detail_rows != blank or notes != blank -%}
-      <details class="bzs-item" open>
+      <details class="bzs-item">
         <summary class="bzs-head">
-          <h2 class="bzs-hd">Dettagli</h2>
+          <span class="bzs-hd">Dettagli</span>
           {{ chevron }}
-          <span class="bzs-pv" aria-hidden="true">{{ preview_details | escape_once }}</span>
+          {%- if preview_details != blank -%}
+            <span class="bzs-pv bzs-pv--full" aria-hidden="true">{{ preview_details_nbsp }}</span>
+          {%- endif -%}
         </summary>
         <div class="bzs-details">
           {%- if detail_rows != blank -%}
@@ -251,16 +240,26 @@
         </div>
       </details>
     {%- endif -%}
-    {%- if product.metafields.custom.sicurezza_bz != blank -%}
-      <details class="bzs-item" open>
+
+    {%- if tradition_rows != blank -%}
+      <details class="bzs-item">
         <summary class="bzs-head">
-          <h2 class="bzs-hd">Sicurezza e avvertenze</h2>
+          <span class="bzs-hd">Nella tradizione</span>
+          {{ chevron }}
+        </summary>
+        <ul class="bzs-tr" role="list">{{ tradition_rows }}</ul>
+      </details>
+    {%- endif -%}
+
+    {%- if product.metafields.custom.sicurezza_bz != blank -%}
+      <details class="bzs-item">
+        <summary class="bzs-head">
+          <span class="bzs-hd">Sicurezza e avvertenze</span>
           {{ chevron }}
         </summary>
         <div class="bzs-prose">{{ product.metafields.custom.sicurezza_bz | escape | newline_to_br }}</div>
       </details>
     {%- endif -%}
-    {% render 'bz-trust', item: product %}
     {{ care_faq }}
   </div>
 {%- endif -%}

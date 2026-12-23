@@ -1,0 +1,26 @@
+{%- comment -%}
+  Clip a scannable fact to 52 characters on a word boundary.
+  @param {string} text
+{%- endcomment -%}
+{%- liquid
+  assign bz_clip = text | strip | replace: '  ', ' '
+  if bz_clip.size > 52
+    assign bz_cut = bz_clip | slice: 0, 52
+    assign bz_words = bz_cut | split: ' '
+    assign bz_rebuilt = ''
+    for bz_word in bz_words
+      unless forloop.last
+        if bz_rebuilt != blank
+          assign bz_rebuilt = bz_rebuilt | append: ' '
+        endif
+        assign bz_rebuilt = bz_rebuilt | append: bz_word
+      endunless
+    endfor
+    if bz_rebuilt != blank
+      assign bz_clip = bz_rebuilt
+    else
+      assign bz_clip = bz_cut | strip
+    endif
+  endif
+  echo bz_clip
+-%}

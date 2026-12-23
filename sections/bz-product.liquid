@@ -22,21 +22,7 @@
   {%- assign current = product.selected_or_first_available_variant -%}
   {%- capture display_name -%}{%- render 'bz-product-name', product: product -%}{%- endcapture -%}
   {%- comment -%}The recommendations request can lack editor context. Include the hidden footer so the parent page can reveal it only when its own Liquid flag permits the demo.{%- endcomment -%}
-  {%- liquid
-    assign bz_is_mala = false
-    assign bz_type = product.type | downcase | strip
-    if bz_type == 'mala'
-      assign bz_is_mala = true
-    endif
-    for bz_col in product.collections
-      if bz_col.handle == 'mala-tibetani'
-        assign bz_is_mala = true
-      endif
-    endfor
-  -%}
-  {%- unless bz_is_mala -%}
-  {%- render 'bz-product-upsell', product: product, current: current, family: famiglia_libro, section_id: section.id, show_offer: section.settings.mostra_sconto_insieme, include_demo_footer: true, main_name: display_name -%}
-  {%- endunless -%}
+  {%- render 'bz-product-upsell', product: product, current: current, family: famiglia_libro, section_id: section.id, heading: section.settings.insieme_heading, main_name: display_name -%}
 {%- else -%}
 {{ 'bz-tokens.css' | asset_url | stylesheet_tag }}
 {{ 'bz-home.css' | asset_url | stylesheet_tag }}
@@ -63,8 +49,7 @@
 {%- assign display_name_lower = display_name | downcase -%}
 {%- assign stage_image = current.featured_image | default: product.featured_image -%}
 <div class="bz bz-product" data-bz-product="{{ product.id }}" data-featured-image-id="{{ product.featured_image.id }}" data-bz-cart-total="{{ cart.total_price }}"{% if allow_demo_offer %} data-demo-offer="1"{% endif %}{% unless product.available %} data-sold-out="1"{% endunless %}>
-  {%- capture parent_collection_label -%}{% render 'bz-collection-label', handle: collection.handle, title: collection.title %}{%- endcapture -%}
-  {% render 'bz-breadcrumb', parent_label: parent_collection_label, parent_url: collection.url, current_label: display_name %}
+  {% render 'bz-breadcrumb', current_label: display_name, separator: '·' %}
 
   <section class="bz-pdp">
     <div class="bz-gal">
@@ -132,6 +117,7 @@
         <strong data-bz-price>{% render 'bz-money', cents: current.price %}</strong>
         <small>{% render 'bz-product-texts', id: 'price.tax' %}</small>
       </div>
+      {% render 'bz-product-facts', product: product %}
       {%- if product.variants.size > 1 -%}
         <div class="bz-variants" role="group" aria-label="{% render 'bz-product-texts', id: 'variant.group' %}">
           {%- for variant in product.variants -%}
@@ -149,7 +135,7 @@
         {%- if product.available -%}
         <div class="bb-row" id="bbRow">
           {% render 'bb-stepper', kind: 'main' %}
-          {% render 'bb-atc', available: current.available, name: display_name %}
+          {% render 'bb-atc', available: current.available, name: display_name, price: current.price %}
         </div>
         {%- liquid
           assign scarcity_qty = current.inventory_quantity | default: 0
@@ -174,7 +160,6 @@
           {%- endfor -%}]
         </script>
         <p class="bz-upsell__status" data-bz-buy-status hidden></p>
-        <p class="bz-buy__micro">BRT 1–3 gg · Gratis da 45 € · Reso 14 gg</p>
         <div class="bb-ship{% if projected_total >= threshold %} is-free{% endif %}" data-ship data-threshold="{{ threshold }}">
           <p class="bb-ship__t">
             {% render 'bb-icon', name: 'local_shipping' %}
@@ -213,8 +198,9 @@
         {%- endfor %}</p>
       {%- endif -%}
       {%- capture famiglia_libro -%}{%- render 'bz-libro-famiglia', product: product -%}{%- endcapture -%}
-      {%- capture ritual -%}{%- render 'bz-product-upsell', product: product, current: current, family: famiglia_libro, section_id: section.id, show_offer: section.settings.mostra_sconto_insieme, include_demo_footer: allow_demo_offer, main_name: display_name -%}{%- endcapture -%}
-      {%- capture care_faq -%}{%- render 'bz-product-care-faq', product: product, ship_euros: ship_euros, ritual: ritual -%}{%- endcapture -%}
+      {%- assign insieme_heading = section.settings.insieme_heading | default: 'Spesso comprati insieme' -%}
+      {%- capture ritual -%}{%- render 'bz-product-upsell', product: product, current: current, family: famiglia_libro, section_id: section.id, heading: insieme_heading, main_name: display_name -%}{%- endcapture -%}
+      {%- capture care_faq -%}{%- render 'bz-product-care-faq', product: product, ship_euros: ship_euros -%}{%- endcapture -%}
       {%- if product.metafields.custom.descrizione_bz != blank or product.metafields.custom.benefici_bz.value.size > 0 or product.metafields.custom.dettagli_bz.value.size > 0 or product.metafields.custom.note_bz != blank or product.metafields.custom.sicurezza_bz != blank -%}
         {%- render 'bz-product-description-fields', product: product, section_id: section.id, care_faq: care_faq -%}
       {%- else -%}
@@ -223,29 +209,14 @@
         {%- endif -%}
         {%- if care_faq != blank -%}
           <div class="bzs bz-description bz-description--fields">
-            {% render 'bz-trust', item: product %}
             {{ care_faq }}
           </div>
         {%- endif -%}
       {%- endif -%}
-      <p class="bz-buy__disclaimer">I significati appartengono alla tradizione e non sostituiscono il parere di un medico.</p>
-      {%- liquid
-        assign bz_is_mala = false
-        assign bz_type = product.type | downcase | strip
-        if bz_type == 'mala'
-          assign bz_is_mala = true
-        endif
-        for bz_col in product.collections
-          if bz_col.handle == 'mala-tibetani'
-            assign bz_is_mala = true
-          endif
-        endfor
-      -%}
       {%- if product.available -%}
-      {%- unless bz_is_mala -%}
       {{ ritual }}
-      {%- endunless -%}
       {%- endif -%}
+      <p class="bz-buy__disclaimer">I significati appartengono alla tradizione e non sostituiscono il parere di un medico.</p>
     </div>
   </section>
 
@@ -323,7 +294,7 @@
       <div class="bb-bottom__prices">
         <span class="bb-price" data-bottom-total aria-live="polite">{% render 'bz-money', cents: current.price %}</span>
       </div>
-      {% render 'bb-atc', available: current.available, name: display_name, form_id: main_form_id %}
+      {% render 'bb-atc', available: current.available, name: display_name, form_id: main_form_id, price: current.price %}
     </div>
     <p class="bz-upsell__status bb-bottom__error" data-bz-buy-status hidden></p>
   </div>
@@ -356,7 +327,8 @@
   "name": "Scheda prodotto",
   "class": "bz-home",
   "settings": [
-    { "type": "checkbox", "id": "mostra_sconto_insieme", "label": "Mostra il prezzo scontato −10% nel blocco rituale", "info": "Accendere solo quando lo sconto automatico −10% è attivo in Shopify.", "default": false },
+    { "type": "text", "id": "insieme_heading", "label": "Titolo abbinamenti", "default": "Spesso comprati insieme" },
+    { "type": "checkbox", "id": "mostra_sconto_insieme", "label": "Mostra il prezzo scontato −10% nel blocco abbinamenti", "info": "Non usato nella scheda prodotto. Accendere solo quando lo sconto automatico −10% è attivo in Shopify.", "default": false },
     { "type": "text", "id": "bento_title", "label": "Titolo grande", "info": "Non stampato. Il titolo in pagina è il metafield custom.bento_title.", "default": "La nappa" },
     { "type": "text", "id": "bento_accent", "label": "Corsivo", "info": "Non stampato. Il titolo in pagina è il metafield custom.bento_title.", "default": "chiude il giro" },
     { "type": "textarea", "id": "bento_text", "label": "Testo", "default": "Annodata a mano, con l'anello che separa il grano guru." },

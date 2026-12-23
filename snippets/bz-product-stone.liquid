@@ -1,0 +1,37 @@
+{%- comment -%}
+  Deterministic stone slug from tag, metafield, then title/handle/tags.
+  @param {product} product
+{%- endcomment -%}
+{%- liquid
+  assign bz_stone = ''
+  for bz_tag in product.tags
+    assign bz_tag_key = bz_tag | downcase | strip
+    if bz_tag_key contains 'pietra:'
+      assign bz_stone = bz_tag_key | remove_first: 'pietra:' | handleize
+      break
+    endif
+  endfor
+
+  if bz_stone == blank
+    assign bz_stone_obj = product.metafields.custom.pietre.value | first
+    assign bz_stone_obj = bz_stone_obj | default: product.metafields.custom.pietra.value
+    assign bz_stone = bz_stone_obj.system.handle | default: bz_stone_obj.handle | handleize
+  endif
+
+  if bz_stone == blank
+    assign bz_hay = product.title | append: ' ' | append: product.handle | append: ' ' | append: product.type | downcase
+    assign bz_tag_join = product.tags | join: ' ' | downcase
+    assign bz_hay = bz_hay | append: ' ' | append: bz_tag_join
+    assign bz_stone_pairs = 'ametista:ametista|quarzo-rosa:quarzo rosa|quarzo-rosa:quarzo-rosa|cristallo-di-rocca:cristallo di rocca|cristallo-di-rocca:cristallo-di-rocca|lapislazzuli:lapislazzuli|lapislazzuli:lapis lazuli|occhio-di-tigre:occhio di tigre|occhio-di-tigre:occhio-di-tigre|ossidiana:ossidiana|tormalina-nera:tormalina nera|tormalina-nera:tormalina|selenite:selenite|corniola:corniola|diaspro:diaspro|malachite:malachite|amazzonite:amazzonite|pirite:pirite|onice:onice|howlite:howlite|avventurina:avventurina|labradorite:labradorite|sodalite:sodalite|agata:agata|pietra-di-luna:pietra di luna|pietra-di-luna:pietra-di-luna|pietra-di-luna:pierre de lune|ambra:ambra|giada:giada|turchese:turchese|ematite:ematite|fluorite:fluorite|citrino:citrino|quarzo-citrino:quarzo citrino|quarzo-fumé:quarzo fum|quarzo-fume:quarzo fume|rodonite:rodonite|unakite:unakite|lepidolite:lepidolite|angelite:angelite|calcedonio:calcedonio|diaspro-rosso:diaspro rosso' | split: '|'
+    for bz_pair in bz_stone_pairs
+      assign bz_slug = bz_pair | split: ':' | first
+      assign bz_label = bz_pair | split: ':' | last
+      if bz_hay contains bz_label
+        assign bz_stone = bz_slug
+        break
+      endif
+    endfor
+  endif
+
+  echo bz_stone
+-%}
