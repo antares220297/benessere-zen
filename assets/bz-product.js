@@ -4,11 +4,7 @@
   function init(root) {
     const form = root.querySelector('form.bb-buy');
     if (!form) return;
-    root.querySelectorAll('.bz-description h2, .bz-description h3, .bz-description h4, .bz-brief, [data-bz-brief]').forEach(node => {
-      if (node.matches('.bz-brief, [data-bz-brief]') || /^[\s✨✔✅]*in breve\s*:?\s*$/i.test(node.textContent || '')) {
-        node.remove();
-      }
-    });
+    stripInBreve();
     if (root.dataset.soldOut === '1') {
       form.querySelector('[data-sold-product]')?.addEventListener('click', event => event.preventDefault());
       return;
@@ -216,8 +212,15 @@
 
     function stripInBreve() {
       root.querySelectorAll('.bz-description h2, .bz-description h3, .bz-description h4, .bz-brief, [data-bz-brief]').forEach(node => {
-        if (node.matches('.bz-brief, [data-bz-brief]') || /^[\s✨✔✅]*in breve\s*:?\s*$/i.test(node.textContent || '')) {
-          node.remove();
+        const briefHeading = /^[\s✨✔✅]*in breve\s*:?\s*$/i.test(node.textContent || '');
+        if (!node.matches('.bz-brief, [data-bz-brief]') && !briefHeading) return;
+        let next = node.nextElementSibling;
+        node.remove();
+        if (!briefHeading) return;
+        while (next && !/^H[2-4]$/.test(next.tagName)) {
+          const current = next;
+          next = next.nextElementSibling;
+          current.remove();
         }
       });
     }
