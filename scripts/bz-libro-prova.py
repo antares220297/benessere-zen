@@ -23,6 +23,11 @@ def fixture(slug):
     cover = re.search(r'copertina: "([^"]+)"', book)
     cover_name = cover[1] if cover else 'libro-copertina-comune.webp'
     shell = shell.replace('{{ copertina | asset_url }}', f'./assets/{cover_name}')
+    med = re.search(r'medaglione: "([^"]+)"', book)
+    med_name = med[1] if med else 'libro-ill-druse.webp'
+    shell = shell.replace('{{ incisione | asset_url }}', f'./assets/{med_name}')
+    shell = shell.replace('{% render \'bz-icon\', name: \'arrow_forward\', icon_class: \'ic\' %}', '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>')
+    shell = shell.replace('{% render \'bz-icon\', name: \'close\', icon_class: \'ic\' %}', '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>')
     def chapter_buttons(match):
         inner = match[1]
         break_at = r'{%- if forloop.index == 3 -%}(.*?){%- endif -%}'
@@ -39,7 +44,7 @@ def fixture(slug):
     assert not re.search(r'{[{%]', shell), slug
     return (f'<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<base href="{ROOT.as_uri()}/"><title>{escape(title)}</title><link rel="stylesheet" href="assets/bz-tokens.css">'
-            '<style>body{margin:0}main{background:var(--bz-bg);color:var(--bz-text);min-height:100vh}</style>'
+            '<style>body{margin:0}main{background:var(--bz-bg);color:var(--bz-text);min-height:100vh;--side:20px;padding-inline:var(--side)}</style>'
             f'<main class="bz">{shell}</main></html>')
 
 
@@ -76,7 +81,11 @@ def verify(browser, slug, width, mode):
     assert page.locator('.lb-ch').count() == 4
     if width in (430, 1440) and mode == 'html':
         page.locator('.lb').screenshot(path=OUT / f'{slug}-{width}-chiuso.png')
-    page.locator('.lb-open').click()
+    if page.locator('.lb-open').is_visible():
+        page.locator('.lb-open').click()
+    else:
+        page.locator('.lb-poster').click(force=True)
+        page.locator('.lb-stage').click(position={'x': 40, 'y': 40})
     page.wait_for_selector('.lb[data-state="open"]')
     if mode == '3d':
         page.wait_for_timeout(1500)
