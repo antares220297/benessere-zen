@@ -4,6 +4,11 @@
   function init(root) {
     const form = root.querySelector('form.bb-buy');
     if (!form) return;
+    root.querySelectorAll('.bz-description h2, .bz-description h3, .bz-description h4, .bz-brief, [data-bz-brief]').forEach(node => {
+      if (node.matches('.bz-brief, [data-bz-brief]') || /^[\s✨✔✅]*in breve\s*:?\s*$/i.test(node.textContent || '')) {
+        node.remove();
+      }
+    });
     if (root.dataset.soldOut === '1') {
       form.querySelector('[data-sold-product]')?.addEventListener('click', event => event.preventDefault());
       return;
@@ -198,6 +203,22 @@
             button.removeAttribute('aria-busy');
           }
         });
+      });
+    }
+
+    function syncAccordionChevrons() {
+      root.querySelectorAll('.bzs-item').forEach(item => {
+        const summary = item.querySelector('.bzs-head');
+        if (!summary) return;
+        summary.setAttribute('aria-expanded', item.open ? 'true' : 'false');
+      });
+    }
+
+    function stripInBreve() {
+      root.querySelectorAll('.bz-description h2, .bz-description h3, .bz-description h4, .bz-brief, [data-bz-brief]').forEach(node => {
+        if (node.matches('.bz-brief, [data-bz-brief]') || /^[\s✨✔✅]*in breve\s*:?\s*$/i.test(node.textContent || '')) {
+          node.remove();
+        }
       });
     }
 
@@ -413,6 +434,11 @@
     renderScarcity(root.querySelector(variantSelector));
     render();
     renderRitual();
+    syncAccordionChevrons();
+    stripInBreve();
+    root.querySelectorAll('.bzs-item').forEach(item => {
+      item.addEventListener('toggle', syncAccordionChevrons);
+    });
   }
 
   document.querySelectorAll('[data-bz-product]').forEach(init);

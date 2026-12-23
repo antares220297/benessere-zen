@@ -206,7 +206,8 @@
           {{ chevron }}
           <span class="bzs-pv bzs-pv--fade" aria-hidden="true">{{ preview_description | escape_once }}</span>
         </summary>
-        <div class="bzs-prose">{{ description | metafield_tag }}</div>
+        {%- assign description_html = description | metafield_tag | replace: '<h3>✨ In breve:</h3>', '' | replace: '<h3>In breve:</h3>', '' | replace: '<h3>In breve: </h3>', '' | replace: '<h3>In breve</h3>', '' | replace: '<h2>In breve:</h2>', '' | replace: '<h2>In breve</h2>', '' -%}
+        <div class="bzs-prose">{{ description_html }}</div>
         {%- render 'bz-product-care-faq', product: product, part: 'cose' %}
       </details>
     {%- endif -%}

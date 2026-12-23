@@ -1,6 +1,9 @@
 {%- comment -%}
   Fallback description accordion when dedicated metafields are empty.
 {%- endcomment -%}
+{%- liquid
+  assign description = description | replace: '<h3>✨ In breve:</h3>', '' | replace: '<h3>In breve:</h3>', '' | replace: '<h3>In breve: </h3>', '' | replace: '<h3>In breve</h3>', '' | replace: '<h3>In breve </h3>', '' | replace: '<h2>In breve:</h2>', '' | replace: '<h2>In breve</h2>', '' | replace: '<h4>In breve</h4>', ''
+-%}
 {%- assign description_text = description | strip_html | strip -%}
 {%- assign preview_description = description_text | split: '. ' | first | strip -%}
 <div class="bzs bz-description bz-description--fields" data-bz-description>

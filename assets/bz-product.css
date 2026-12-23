@@ -643,11 +643,47 @@ html .bzs .bzs-head:focus-visible {
   border-radius: 6px;
 }
 
+.bz-product .bz-brief,
+.bz-product [data-bz-brief] {
+  display: none !important;
+}
+
+.bz-facts__ic {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bz-insieme__add {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 169, 110, 0.45);
+}
+
+.bz-insieme__add:hover,
+.bz-insieme__add:active {
+  border-color: var(--bz-gold, #c9a96e);
+}
+
+.bz-insieme__add:active {
+  transform: scale(0.97);
+}
+
 .bzs-ch {
   display: block;
   justify-self: center;
   color: var(--bz-gold);
-  transition: transform var(--bz-dur-ui) var(--bz-ease-standard);
+  transition: transform 0.2s ease;
+}
+
+.bzs-item[open] > .bzs-head .bzs-ch,
+details[open] > summary .bzs-ch,
+.bzs-head[aria-expanded="true"] .bzs-ch,
+[aria-expanded="true"] .bzs-ch {
+  transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

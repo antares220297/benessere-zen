@@ -1,6 +1,6 @@
 {%- comment -%}
   Thin gold-ready outline icons for PDP facts. Stroke 1.5, no sparkle marks.
-  @param {string} name - scent | form | use
+  @param {string} name - drop | scent | crystal | smoke | mark | form | use
 {%- endcomment -%}
 <svg class="bz-facts__ic" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
   {%- case name -%}
@@ -9,6 +9,19 @@
       <path d="M4.8 8h14.4"/>
     {%- when 'use' -%}
       <path d="M20.2 13.1A8.2 8.2 0 1 1 10.9 3.8 6.4 6.4 0 0 0 20.2 13.1Z"/>
+    {%- when 'crystal' -%}
+      <path d="M12 2.8 19.4 8.2 16.6 21.2H7.4L4.6 8.2 12 2.8Z"/>
+      <path d="M4.6 8.2h14.8"/>
+      <path d="M12 2.8v18.4"/>
+      <path d="M8.1 8.2 12 21.2 15.9 8.2"/>
+    {%- when 'smoke' -%}
+      <path d="M8.2 20.2c1.4-1.6 1.4-3.1 0-4.7s-1.4-3.1 0-4.7 1.4-3.1 0-4.7"/>
+      <path d="M12 20.2c1.4-1.6 1.4-3.1 0-4.7s-1.4-3.1 0-4.7 1.4-3.1 0-4.7"/>
+      <path d="M15.8 20.2c1.4-1.6 1.4-3.1 0-4.7s-1.4-3.1 0-4.7 1.4-3.1 0-4.7"/>
+    {%- when 'mark' -%}
+      <circle cx="12" cy="12" r="7.2"/>
+      <path d="M12 8.4v4.1"/>
+      <path d="M12 15.6h.01"/>
     {%- else -%}
       <path d="M12 3.4c-2.8 3.7-5.6 6.1-5.6 9.4a5.6 5.6 0 0 0 11.2 0c0-3.3-2.8-5.7-5.6-9.4Z"/>
   {%- endcase -%}
