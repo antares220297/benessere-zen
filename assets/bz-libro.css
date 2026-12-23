@@ -93,7 +93,7 @@ html section.lb :where(.lb-stage, .lb-dlg-b) p{color:inherit;margin-top:0;max-wi
 .lb .pg--unillustrated .fr-f{margin-top:1.1em!important}
 
 section.lb .lb-ctrl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px}
-section.lb .lb-ctrl[hidden],section.lb .lb-chap[hidden]{display:none!important}
+section.lb .lb-ctrl[hidden],section.lb .lb-chap[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
 section.lb :is(.lb-nav,.lb-all,.lb-x){
   -webkit-appearance:none;appearance:none;position:static;z-index:auto;margin:0;padding:0;border:0;background:none;box-shadow:none;
   font:inherit;letter-spacing:normal;text-transform:none;transform:none;cursor:pointer;
@@ -192,7 +192,8 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 #libro .lb-all{min-height:44px}
 #libro .lb-gl,#libro .lb-gl canvas{touch-action:pan-y pinch-zoom}
 #libro .lb-chap{display:flex;margin:12px auto 0;padding-inline:var(--bz-margin,20px);max-width:100%}
-#libro .lb-chap[hidden]{display:none!important}
+#libro .lb-chap[hidden]{display:flex!important;visibility:hidden;pointer-events:none}
+#libro .lb-chap[hidden] .lb-ch{pointer-events:none}
 #libro .lb-ch{min-height:40px;height:40px}
 #libro .lb-ch::before{height:44px;margin-top:-22px}
 @media (max-width:767px){
