@@ -283,6 +283,13 @@
         "intro": "Due o tre pezzi che stanno bene con questo."
       }
     },
+    "bz_three_plane": {
+      "type": "bz-three-plane",
+      "settings": {
+        "tab_style": "pills",
+        "contrast_mode": "v6"
+      }
+    },
     "bz_related": {
       "type": "bz-related",
       "settings": {
@@ -296,6 +303,7 @@
   },
   "order": [
     "bz_product",
+    "bz_three_plane",
     "bz_libro",
     "bz_ritual",
     "bz_related"

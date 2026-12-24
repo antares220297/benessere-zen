@@ -1,0 +1,327 @@
+{%- comment -%}
+  Three-Plane Depth Stage.
+  No price and no add-to-cart: mobile conversion stays on #bbBottom.
+  Flagship defaults apply to ametista, incensi-satya-15g-ayurveda, power-bracelet-quarzo-rosa.
+  Trigger 1 stories are the approved v6 Copywriter text. Triggers 2–4 keep the approved labels;
+  their stories stay empty until the Copywriter file is supplied, and can be filled from section blocks.
+{%- endcomment -%}
+{%- liquid
+  assign tp_handle = product.handle | default: ''
+  assign tp_family = section.settings.family
+  assign tp_word = section.settings.word | strip
+  assign tp_meta_left = section.settings.meta_left | strip
+  assign tp_meta_right = section.settings.meta_right | strip
+  assign tp_fact_1_label = section.settings.fact_1_label | strip
+  assign tp_fact_1_value = section.settings.fact_1_value | strip
+  assign tp_fact_2_label = section.settings.fact_2_label | strip
+  assign tp_fact_2_value = section.settings.fact_2_value | strip
+  assign tp_cutout = section.settings.cutout
+  assign tp_show = false
+
+  if tp_handle == 'ametista'
+    assign tp_family = 'ametista'
+    if tp_word == blank
+      assign tp_word = 'AMETISTA'
+    endif
+    if tp_meta_left == blank
+      assign tp_meta_left = 'Pietre grezze'
+    endif
+    if tp_meta_right == blank
+      assign tp_meta_right = 'Dal lilla al viola'
+    endif
+    if tp_fact_1_label == blank
+      assign tp_fact_1_label = 'Pietra dura'
+    endif
+    if tp_fact_1_value == blank
+      assign tp_fact_1_value = 'Ametista naturale'
+    endif
+    if tp_fact_2_label == blank
+      assign tp_fact_2_label = 'Lavorazione'
+    endif
+    if tp_fact_2_value == blank
+      assign tp_fact_2_value = 'Grezza non levigata'
+    endif
+    assign tp_show = true
+  elsif tp_handle == 'incensi-satya-15g-ayurveda'
+    assign tp_family = 'incenso'
+    if tp_word == blank
+      assign tp_word = 'AYURVEDA'
+    endif
+    if tp_meta_left == blank
+      assign tp_meta_left = 'Incensi e rituali'
+    endif
+    if tp_meta_right == blank
+      assign tp_meta_right = '15 g'
+    endif
+    if tp_fact_1_label == blank
+      assign tp_fact_1_label = 'Origine'
+    endif
+    if tp_fact_1_value == blank
+      assign tp_fact_1_value = 'Arrotolato a mano in India'
+    endif
+    if tp_fact_2_label == blank
+      assign tp_fact_2_label = 'Confezione'
+    endif
+    if tp_fact_2_value == blank
+      assign tp_fact_2_value = 'Astuccio riciclabile'
+    endif
+    assign tp_show = true
+  elsif tp_handle == 'power-bracelet-quarzo-rosa'
+    assign tp_family = 'quarzo'
+    if tp_word == blank
+      assign tp_word = 'QUARZO'
+    endif
+    if tp_meta_left == blank
+      assign tp_meta_left = 'Gioielli e bracciali'
+    endif
+    if tp_meta_right == blank
+      assign tp_meta_right = 'Senza chiusura'
+    endif
+    if tp_fact_1_label == blank
+      assign tp_fact_1_label = 'Pietra'
+    endif
+    if tp_fact_1_value == blank
+      assign tp_fact_1_value = 'Quarzo Rosa naturale'
+    endif
+    if tp_fact_2_label == blank
+      assign tp_fact_2_label = 'Montatura'
+    endif
+    if tp_fact_2_value == blank
+      assign tp_fact_2_value = 'Filo elastico resistente'
+    endif
+    assign tp_show = true
+  elsif section.settings.enable_custom and tp_word != blank
+    assign tp_show = true
+  endif
+
+  if tp_family == blank
+    assign tp_family = 'ametista'
+  endif
+
+  assign tp_asset = 'bz-tp-ametista.png'
+  assign tp_w = 618
+  assign tp_h = 883
+  if tp_family == 'incenso'
+    assign tp_asset = 'bz-tp-incenso.png'
+    assign tp_w = 812
+    assign tp_h = 786
+  elsif tp_family == 'quarzo'
+    assign tp_asset = 'bz-tp-bracciale.png'
+    assign tp_w = 813
+    assign tp_h = 567
+  endif
+
+  assign tp_alt = product.title | default: tp_word
+  if product != blank
+    capture tp_alt
+      render 'bz-product-name', product: product
+    endcapture
+  endif
+-%}
+
+{%- if tp_show -%}
+  {{ 'bz-three-plane.css' | asset_url | stylesheet_tag }}
+  <div
+    class="bz-tp"
+    role="region"
+    data-bz-three-plane
+    data-family="{{ tp_family | escape }}"
+    data-tabs="{{ section.settings.tab_style | default: 'pills' | escape }}"
+    data-contrast="{{ section.settings.contrast_mode | default: 'v6' | escape }}"
+    {% if section.settings.stage_color != blank %}
+      style="--tp-stage: {{ section.settings.stage_color }}; --tp-stage-deep: {{ section.settings.stage_color }};"
+    {% endif %}
+    aria-label="{{ tp_alt | escape }}"
+  >
+    <div class="bz-tp__stage">
+      <div class="bz-tp__light" aria-hidden="true"></div>
+      <div class="bz-tp__grain" aria-hidden="true"></div>
+      <p class="bz-tp__meta">
+        <span>{{ tp_meta_left | escape }}</span>
+        <span>{{ tp_meta_right | escape }}</span>
+      </p>
+      <p class="bz-tp__word" aria-hidden="true">{{ tp_word | escape }}</p>
+      <div class="bz-tp__subject">
+        <div class="bz-tp__figure">
+          <span class="bz-tp__shadow" aria-hidden="true"></span>
+          {%- if tp_cutout != blank -%}
+            {{ tp_cutout | image_url: width: 900 | image_tag: alt: tp_alt, widths: '360, 540, 720, 900', sizes: '(min-width: 1100px) 360px, 78vw', loading: 'lazy' }}
+          {%- else -%}
+            <img
+              src="{{ tp_asset | asset_url }}"
+              alt="{{ tp_alt | escape }}"
+              width="{{ tp_w }}"
+              height="{{ tp_h }}"
+              loading="lazy"
+              decoding="async"
+            >
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+
+    <div class="bz-tp__cream">
+      <div class="bz-tp__tabs" role="tablist" aria-label="Racconto del prodotto">
+        <span class="bz-tp__indicator" aria-hidden="true"></span>
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            <button
+              class="bz-tp__tab"
+              type="button"
+              role="tab"
+              id="TpTab-{{ section.id }}-{{ block.id }}"
+              aria-controls="TpPanel-{{ section.id }}-{{ block.id }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.label | escape }}
+            </button>
+          {%- endfor -%}
+        {%- else -%}
+          {%- liquid
+            assign tp_labels = 'Origine e lavorazione|Come riconoscerla|Uso e cura pratica|Il consiglio di Simona' | split: '|'
+            if tp_family == 'incenso'
+              assign tp_label_inside = "Cosa c'è dentro"
+              assign tp_labels = 'Origine e lavorazione|' | append: tp_label_inside | append: '|Uso e cura pratica|Il consiglio di Simona' | split: '|'
+            elsif tp_family == 'quarzo'
+              assign tp_labels = 'Origine e lavorazione|Come riconoscerlo|Uso e cura pratica|Il consiglio di Simona' | split: '|'
+            endif
+          -%}
+          {%- for label in tp_labels -%}
+            <button
+              class="bz-tp__tab"
+              type="button"
+              role="tab"
+              id="TpTab-{{ section.id }}-{{ forloop.index }}"
+              aria-controls="TpPanel-{{ section.id }}-{{ forloop.index }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            >
+              {{ label | escape }}
+            </button>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      <div class="bz-tp__body">
+        <div class="bz-tp__panels">
+          {%- if section.blocks.size > 0 -%}
+            {%- for block in section.blocks -%}
+              <div
+                class="bz-tp__panel"
+                role="tabpanel"
+                id="TpPanel-{{ section.id }}-{{ block.id }}"
+                aria-labelledby="TpTab-{{ section.id }}-{{ block.id }}"
+                {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+              >
+                {%- if block.settings.body != blank -%}
+                  <p class="bz-tp__story">{{ block.settings.body | escape }}</p>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- liquid
+              assign tp_story_1 = ''
+              if tp_family == 'ametista'
+                assign tp_story_1 = 'È una pietra dura di Ametista naturale lasciata allo stato grezzo, senza levigature né trattamenti artificiali. Mantiene intatte le piccole facce e i profili della roccia così come si formano in natura, con la sua trasparenza autentica dal lilla chiaro al viola profondo.'
+              elsif tp_family == 'incenso'
+                assign tp_story_1 = 'Ogni bastoncino Satya è arrotolato a mano in India secondo la lavorazione artigianale tradizionale, con erbe, resine, spezie e oli essenziali puri. Non è un bastoncino industriale profumato a spruzzo: si sente dalla pienezza dell’aroma e dal profumo che resta naturale nella stanza.'
+              elsif tp_family == 'quarzo'
+                assign tp_story_1 = 'È realizzato con autentiche pietre naturali di Quarzo Rosa, selezionate e lavorate con precisione in perle tonde e lisce, poi montate su un filo elastico resistente. Nessun metallo a contatto con la pelle e nessuna chiusura scomoda: si infila in un attimo e si adatta al polso.'
+              endif
+            -%}
+            {%- for i in (1..4) -%}
+              <div
+                class="bz-tp__panel"
+                role="tabpanel"
+                id="TpPanel-{{ section.id }}-{{ i }}"
+                aria-labelledby="TpTab-{{ section.id }}-{{ i }}"
+                {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+              >
+                {%- if forloop.first and tp_story_1 != blank -%}
+                  <p class="bz-tp__story">{{ tp_story_1 | escape }}</p>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+        <dl class="bz-tp__facts">
+          <div class="bz-tp__fact">
+            <dt>{{ tp_fact_1_label | escape }}</dt>
+            <dd>{{ tp_fact_1_value | escape }}</dd>
+          </div>
+          <div class="bz-tp__fact">
+            <dt>{{ tp_fact_2_label | escape }}</dt>
+            <dd>{{ tp_fact_2_value | escape }}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <script src="{{ 'bz-three-plane.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Three-Plane Depth Stage",
+  "tag": "section",
+  "class": "bz-three-plane-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "checkbox", "id": "enable_custom", "label": "Mostra su questo prodotto", "default": false },
+    {
+      "type": "select",
+      "id": "family",
+      "label": "Famiglia",
+      "default": "ametista",
+      "options": [
+        { "value": "ametista", "label": "Ametista" },
+        { "value": "incenso", "label": "Incenso" },
+        { "value": "quarzo", "label": "Quarzo" }
+      ]
+    },
+    { "type": "text", "id": "word", "label": "Parola monumentale" },
+    { "type": "text", "id": "meta_left", "label": "Micro-dato sinistro" },
+    { "type": "text", "id": "meta_right", "label": "Micro-dato destro" },
+    { "type": "text", "id": "fact_1_label", "label": "Etichetta dato 1" },
+    { "type": "text", "id": "fact_1_value", "label": "Valore dato 1" },
+    { "type": "text", "id": "fact_2_label", "label": "Etichetta dato 2" },
+    { "type": "text", "id": "fact_2_value", "label": "Valore dato 2" },
+    { "type": "image_picker", "id": "cutout", "label": "Scontorno prodotto" },
+    { "type": "color", "id": "stage_color", "label": "Colore palco" },
+    {
+      "type": "select",
+      "id": "tab_style",
+      "label": "Trigger",
+      "default": "pills",
+      "options": [
+        { "value": "pills", "label": "Pillole" },
+        { "value": "hairline", "label": "Filetto" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "contrast_mode",
+      "label": "Contrasto palco",
+      "default": "v6",
+      "options": [
+        { "value": "aaa", "label": "Palco scurito per contrasto 7:1" },
+        { "value": "v6", "label": "Colori v6 originali" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trigger",
+      "name": "Trigger",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Etichetta" },
+        { "type": "textarea", "id": "body", "label": "Racconto" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Three-Plane Depth Stage" }]
+}
+{% endschema %}

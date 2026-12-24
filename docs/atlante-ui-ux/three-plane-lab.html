@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23624878'/></svg>">
+  <title>Three-Plane Depth Stage — design lab</title>
+  <link rel="stylesheet" href="../../assets/bz-tokens.css">
+  <link rel="stylesheet" href="../../assets/bz-three-plane.css">
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e7e1d6;
+      color: #1f1b18;
+      font-family: Figtree, "Figtree Fallback", Arial, sans-serif;
+    }
+    .lab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 16px;
+      background: #f5f2eb;
+      border-bottom: 1px solid rgba(31, 27, 24, 0.14);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .lab-bar button, .lab-bar label {
+      min-height: 44px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 14px;
+      background: #e7e1d6;
+      color: #1f1b18;
+      font: 500 14px/1 Figtree, sans-serif;
+      cursor: pointer;
+    }
+    .lab-bar button[aria-pressed="true"] {
+      background: #1f1b18;
+      color: #f5f2eb;
+    }
+    .lab-bar label { display: inline-flex; align-items: center; gap: 8px; }
+    .lab-stage { padding: 24px 0 120px; }
+    body.chrome-off .lab-bar { display: none; }
+    body.chrome-off .lab-stage { padding-top: 0; }
+    .lab-frame {
+      width: min(1440px, 100%);
+      margin: 0 auto;
+      background: #f5f2eb;
+    }
+    .lab-frame .bz-tp {
+      padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 32px);
+    }
+    @media (min-width: 1024px) {
+      .lab-frame .bz-tp { padding-bottom: 48px; }
+    }
+    .bb-bottom {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 70;
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
+      background: #f5f2eb;
+      border-top: 1px solid rgba(31, 27, 24, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+      font: 500 14px/1.3 Figtree, sans-serif;
+    }
+    .bb-bottom strong { font-weight: 500; }
+    @media (min-width: 1024px) {
+      .bb-bottom { height: 72px; }
+    }
+    [data-lab-panel][hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="lab-bar" role="toolbar" aria-label="Controlli del laboratorio">
+    <button type="button" data-show="ametista" aria-pressed="true">Ametista</button>
+    <button type="button" data-show="incenso" aria-pressed="false">Incenso</button>
+    <button type="button" data-show="quarzo" aria-pressed="false">Quarzo</button>
+    <button type="button" data-show="all" aria-pressed="false">Tutti</button>
+    <label>Trigger
+      <select id="labTabs">
+        <option value="pills">Pillole</option>
+        <option value="hairline">Filetto</option>
+      </select>
+    </label>
+    <label>Contrasto
+      <select id="labContrast">
+        <option value="v6">Colori v6</option>
+        <option value="aaa">Palco scurito</option>
+      </select>
+    </label>
+    <label>Parola
+      <select id="labWord">
+        <option value="sans">Figtree</option>
+        <option value="serif">Baskervville</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="labLight" checked> Luce studio</label>
+    <label><input type="checkbox" id="labGrain" checked> Grana</label>
+  </div>
+
+  <main class="lab-stage">
+    <div class="lab-frame" id="labFrame"></div>
+  </main>
+
+  <div class="bb-bottom" id="bbBottom" role="region" aria-label="Barra di acquisto">
+    <span>Barra fissa PDP</span>
+    <strong id="labPrice">6,00 €</strong>
+  </div>
+
+  <script src="../../assets/bz-three-plane.js" defer></script>
+  <script>
+    const products = {
+      ametista: {
+        family: "ametista",
+        word: "AMETISTA",
+        meta: ["Pietre grezze", "Dal lilla al viola"],
+        img: "../../assets/bz-tp-ametista.png",
+        w: 618, h: 883,
+        alt: "Ametista grezza",
+        price: "6,00 €",
+        labels: ["Origine e lavorazione", "Come riconoscerla", "Uso e cura pratica", "Il consiglio di Simona"],
+        story: "È una pietra dura di Ametista naturale lasciata allo stato grezzo, senza levigature né trattamenti artificiali. Mantiene intatte le piccole facce e i profili della roccia così come si formano in natura, con la sua trasparenza autentica dal lilla chiaro al viola profondo.",
+        facts: [["Pietra dura", "Ametista naturale"], ["Lavorazione", "Grezza non levigata"]]
+      },
+      incenso: {
+        family: "incenso",
+        word: "AYURVEDA",
+        meta: ["Incensi e rituali", "15 g"],
+        img: "../../assets/bz-tp-incenso.png",
+        w: 812, h: 786,
+        alt: "Incenso Satya Ayurveda 15 g",
+        price: "2,50 €",
+        labels: ["Origine e lavorazione", "Cosa c'è dentro", "Uso e cura pratica", "Il consiglio di Simona"],
+        story: "Ogni bastoncino Satya è arrotolato a mano in India secondo la lavorazione artigianale tradizionale, con erbe, resine, spezie e oli essenziali puri. Non è un bastoncino industriale profumato a spruzzo: si sente dalla pienezza dell’aroma e dal profumo che resta naturale nella stanza.",
+        facts: [["Origine", "Arrotolato a mano in India"], ["Confezione", "Astuccio riciclabile"]]
+      },
+      quarzo: {
+        family: "quarzo",
+        word: "QUARZO",
+        meta: ["Gioielli e bracciali", "Senza chiusura"],
+        img: "../../assets/bz-tp-bracciale.png",
+        w: 813, h: 567,
+        alt: "Braccialetto con Quarzo Rosa",
+        price: "13,90 €",
+        labels: ["Origine e lavorazione", "Come riconoscerlo", "Uso e cura pratica", "Il consiglio di Simona"],
+        story: "È realizzato con autentiche pietre naturali di Quarzo Rosa, selezionate e lavorate con precisione in perle tonde e lisce, poi montate su un filo elastico resistente. Nessun metallo a contatto con la pelle e nessuna chiusura scomoda: si infila in un attimo e si adatta al polso.",
+        facts: [["Pietra", "Quarzo Rosa naturale"], ["Montatura", "Filo elastico resistente"]]
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const state = {
+      show: params.get("show") || "ametista",
+      tabs: params.get("tabs") || "pills",
+      contrast: params.get("contrast") || "v6",
+      word: params.get("word") || "sans",
+      light: params.get("light") !== "flat",
+      grain: params.get("grain") !== "off"
+    };
+
+    function sectionMarkup(p, id) {
+      const tabs = p.labels.map((label, i) => `
+        <button class="bz-tp__tab" type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-panel-${i}" aria-selected="${i === 0 ? "true" : "false"}" tabindex="${i === 0 ? "0" : "-1"}">${label}</button>
+      `).join("");
+      const panels = p.labels.map((label, i) => `
+        <div class="bz-tp__panel" role="tabpanel" id="${id}-panel-${i}" aria-labelledby="${id}-tab-${i}" ${i === 0 ? "" : 'aria-hidden="true" inert'}>
+          ${i === 0 ? `<p class="bz-tp__story">${p.story}</p>` : ""}
+        </div>
+      `).join("");
+      return `
+        <section class="bz-tp" data-bz-three-plane data-family="${p.family}" data-tabs="${state.tabs}" data-contrast="${state.contrast}" data-word="${state.word}" data-light="${state.light ? "studio" : "flat"}" data-grain="${state.grain ? "on" : "off"}" aria-label="${p.alt}">
+          <div class="bz-tp__stage">
+            <div class="bz-tp__light" aria-hidden="true"></div>
+            <div class="bz-tp__grain" aria-hidden="true"></div>
+            <p class="bz-tp__meta"><span>${p.meta[0]}</span><span>${p.meta[1]}</span></p>
+            <p class="bz-tp__word" aria-hidden="true">${p.word}</p>
+            <div class="bz-tp__subject">
+              <div class="bz-tp__figure">
+                <span class="bz-tp__shadow" aria-hidden="true"></span>
+                <img src="${p.img}" alt="${p.alt}" width="${p.w}" height="${p.h}" decoding="async">
+              </div>
+            </div>
+          </div>
+          <div class="bz-tp__cream">
+            <div class="bz-tp__tabs" role="tablist" aria-label="Racconto del prodotto">
+              <span class="bz-tp__indicator" aria-hidden="true"></span>
+              ${tabs}
+            </div>
+            <div class="bz-tp__body">
+              <div class="bz-tp__panels">${panels}</div>
+              <dl class="bz-tp__facts">
+                <div class="bz-tp__fact"><dt>${p.facts[0][0]}</dt><dd>${p.facts[0][1]}</dd></div>
+                <div class="bz-tp__fact"><dt>${p.facts[1][0]}</dt><dd>${p.facts[1][1]}</dd></div>
+              </dl>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function render() {
+      const frame = document.getElementById("labFrame");
+      const keys = state.show === "all" ? ["ametista", "incenso", "quarzo"] : [state.show];
+      frame.innerHTML = keys.map((key) => `<div data-lab-panel="${key}">${sectionMarkup(products[key], key)}</div>`).join("");
+      document.getElementById("labPrice").textContent = products[keys[0]].price;
+      document.querySelectorAll("[data-show]").forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.show === state.show ? "true" : "false");
+      });
+      document.getElementById("labTabs").value = state.tabs;
+      document.getElementById("labContrast").value = state.contrast;
+      document.getElementById("labWord").value = state.word;
+      document.getElementById("labLight").checked = state.light;
+      document.getElementById("labGrain").checked = state.grain;
+      if (window.BZThreePlaneBoot) window.BZThreePlaneBoot();
+      else document.querySelectorAll("[data-bz-three-plane]").forEach((root) => {
+        root.dataset.tpReady = "";
+      });
+      document.dispatchEvent(new Event("bz-three-plane:refresh"));
+    }
+
+    document.querySelector(".lab-bar").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-show]");
+      if (!btn) return;
+      state.show = btn.dataset.show;
+      render();
+    });
+    document.getElementById("labTabs").addEventListener("change", (e) => { state.tabs = e.target.value; render(); });
+    document.getElementById("labContrast").addEventListener("change", (e) => { state.contrast = e.target.value; render(); });
+    document.getElementById("labWord").addEventListener("change", (e) => { state.word = e.target.value; render(); });
+    document.getElementById("labLight").addEventListener("change", (e) => { state.light = e.target.checked; render(); });
+    document.getElementById("labGrain").addEventListener("change", (e) => { state.grain = e.target.checked; render(); });
+
+    if (params.get("chrome") === "0") document.body.classList.add("chrome-off");
+    render();
+  </script>
+</body>
+</html>
