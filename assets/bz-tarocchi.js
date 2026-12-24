@@ -151,13 +151,12 @@
         ? `<img class="tc__art-image--${escape(card.slug)}" src="${escape(card.art)}" alt="" loading="lazy" decoding="async">`
         : '';
       const motto = card.motto ? `<span class="tc__bmotto">${escape(card.motto)}</span>` : '';
-      const count = card.countLabel ? `<span class="tc__count">${escape(card.countLabel)}</span>` : '';
       return `<span class="tc__glow" aria-hidden="true"></span><span class="tc__flip" aria-hidden="true">
 <span class="tc__face tc__front"><span class="tc__num"><i class="tc__bz"></i></span><span class="tc__art"><span class="tc__sym tc__sym--art">${art}</span></span>
 <span class="tc__cart"><span class="tc__title">${escape(card.title)}</span></span></span>
 <span class="tc__face tc__back"><span class="tc__seal"><img src="${escape(backs[deck])}" width="320" height="279" alt="" decoding="async"></span>
 <span class="tc__bgroup"><span class="tc__bname">${escape(plainTitle(card.title))}</span><span class="tc__brule"></span>
-${motto}${categoryMarkup(card.categories)}${count}</span></span></span>`;
+${motto}${categoryMarkup(card.categories)}</span></span></span>`;
     }
 
     /* Il fitting del retro conserva la tipografia del nome e del motto a carta girata. */
