@@ -242,19 +242,20 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 @media (prefers-reduced-motion:reduce){#libro.is-peek .lb-poster{animation:none;transform:none}}
 .lb.is-pbr .lb-poster{background:#1a1418 var(--lb-pbr-base) center/100% 100% no-repeat;box-shadow:.35em .7em 1.3em rgba(0,0,0,.55)}
 .lb.is-pbr .lb-poster::before{display:none}
-.lb.is-pbr .lb-poster .cv-frame{inset:7.4% 8.2% 8.2% 16.5%;border-color:#D4B373;box-shadow:0 0 0 .4px rgba(80,58,28,.35), inset 0 1px 0 rgba(255,236,196,.18)}
-.lb.is-pbr .lb-poster .cv-t{left:18%;right:10%;top:14%;color:#D4B373}
-.lb.is-pbr .lb-poster .cv-k,.lb.is-pbr .lb-poster .cv-n{color:#D4B373;text-shadow:0 1px 0 rgba(70,48,20,.35)}
-.lb.is-pbr .lb-poster .cv-med{left:56%;top:61%;width:38%;height:30%}
+.lb.is-pbr .lb-poster .cv-frame{inset:7.4% 8.2% 8.2% 16.5%;border-color:#E8CE90;box-shadow:0 0 0 .4px rgba(80,58,28,.35), inset 0 1px 0 rgba(255,236,196,.22)}
+.lb.is-pbr .lb-poster .cv-t{left:18%;right:10%;top:12.5%;color:#E8CE90}
+.lb.is-pbr .lb-poster .cv-k{font-size:1.35em;color:#E8CE90;text-shadow:0 1px 0 rgba(70,48,20,.28)}
+.lb.is-pbr .lb-poster .cv-n{font-size:1.35em;color:#E8CE90;text-shadow:0 1px 0 rgba(70,48,20,.28)}
+.lb.is-pbr .lb-poster .cv-med{left:54.3%;top:65%;width:56%;height:42%}
 .lb.is-pbr .lb-poster .cv-med img{opacity:0}
-.lb.is-pbr .lb-poster .cv-med::after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#E4C48A,#C9A96E 46%,#B8925C);-webkit-mask:var(--lb-pbr-foil) center/contain no-repeat;mask:var(--lb-pbr-foil) center/contain no-repeat}
+.lb.is-pbr .lb-poster .cv-med::after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#E8CE90,#D6B46E 48%,#C9A96E);-webkit-mask:var(--lb-pbr-foil) center/contain no-repeat;mask:var(--lb-pbr-foil) center/contain no-repeat;-webkit-mask-mode:luminance;mask-mode:luminance}
 .lb.is-pbr .lb-fore{width:11px;right:-11px;background:var(--lb-pbr-edges) center/100% 100% no-repeat;box-shadow:1px 0 0 rgba(70,52,34,.28)}
-.lb.is-pbr .lb-segno{width:20px;height:92px;background:
-  linear-gradient(115deg,rgba(255,226,214,.16),transparent 28%,rgba(255,255,255,.05) 52%,transparent 70%),
-  linear-gradient(90deg,#3A0C16,#5E1726 38%,#4A101C 68%,#3A0C16);
-  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 110' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M11 0c1.2 14-3.4 26 .4 40 3.2 12 8.6 18 6.2 32-.8 8-2.2 16-1.4 24l1.2 14 5.2-12.4L28 110l.6-16c.6-12-2.4-22 .8-34 3.4-12.6 7.2-20 4.2-34C31.4 14 26.2 8 27.2 0Z'/%3E%3C/svg%3E");
-  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 110' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M11 0c1.2 14-3.4 26 .4 40 3.2 12 8.6 18 6.2 32-.8 8-2.2 16-1.4 24l1.2 14 5.2-12.4L28 110l.6-16c.6-12-2.4-22 .8-34 3.4-12.6 7.2-20 4.2-34C31.4 14 26.2 8 27.2 0Z'/%3E%3C/svg%3E");
-  transform:translateX(-42%) rotate(-8deg)}
-.lb.is-pbr .lb-segno::before{left:28%;width:16%;height:62%;background:linear-gradient(180deg,rgba(255,232,220,.28),rgba(255,255,255,0))}
+.lb.is-pbr .lb-segno{width:42px;height:112px;background:
+  linear-gradient(118deg,rgba(255,226,214,.2),transparent 26%,rgba(255,255,255,.06) 50%,transparent 72%),
+  linear-gradient(100deg,#4A101C,#6B1B2E 40%,#4A101C 72%,#3A0C16);
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 120' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M16 0c1.4 16-4.2 28 .6 44 3.6 13 12.4 20 16.8 34 2.6 8.4 1.2 16.6-1.4 26.2L28.6 120l8.2-14.6L46 120l-1.2-18.4c-.8-12.4 3.6-22.2 1.2-34.6C42.8 50 34.6 40.4 32.2 26.2 30.4 15.2 33.6 8.2 34.8 0Z'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 120' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M16 0c1.4 16-4.2 28 .6 44 3.6 13 12.4 20 16.8 34 2.6 8.4 1.2 16.6-1.4 26.2L28.6 120l8.2-14.6L46 120l-1.2-18.4c-.8-12.4 3.6-22.2 1.2-34.6C42.8 50 34.6 40.4 32.2 26.2 30.4 15.2 33.6 8.2 34.8 0Z'/%3E%3C/svg%3E");
+  transform:translateX(-18%) rotate(11deg);transform-origin:42% 0}
+.lb.is-pbr .lb-segno::before{left:34%;width:14%;height:64%;background:linear-gradient(180deg,rgba(255,232,220,.32),rgba(255,255,255,0))}
 .lb .fr-eyebrow{margin:0 0 .45em;font:600 .64em/1.1 var(--bz-font-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--bz-gold-on-light,#7a5726)}
 .lb .fr-t--full{font-size:2.05em;line-height:1.04}
