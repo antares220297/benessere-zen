@@ -24,8 +24,18 @@
               {%- endunless -%}
               <p>{% render 'bz-money', cents: item.final_price %}</p>
               {% render 'bz-cart-line-controls', item: item, item_name: item_name %}
+              {%- if item.line_level_discount_allocations.size > 0 -%}
+                <ul class="bz-drawer__discounts">
+                  {%- for allocation in item.line_level_discount_allocations -%}
+                    <li>{{ allocation.discount_application.title | escape }} (−{% render 'bz-money', cents: allocation.amount %})</li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
             </div>
             <div class="item-controls">
+              {%- if item.original_line_price > item.final_line_price -%}
+                <s class="bz-line-price__was">{% render 'bz-money', cents: item.original_line_price %}</s>
+              {%- endif -%}
               <strong class="item-total">{% render 'bz-money', cents: item.final_line_price %}</strong>
             </div>
           </li>
@@ -46,6 +56,9 @@
           <span>{{ settings.bz_free_shipping_threshold | default: 45 | at_least: 1 }}&nbsp;€</span>
         </div>
       </div>
+      {%- if cart.total_discount > 0 -%}
+        <div class="cart-total"><span>Sconto</span><strong>−{% render 'bz-money', cents: cart.total_discount %}</strong></div>
+      {%- endif -%}
       <div class="cart-total"><span>Totale</span><strong id="cart-total">{% render 'bz-money', cents: cart.total_price %}</strong></div>
       <form class="cart-checkout-form" action="{{ routes.cart_url }}" method="post">
         <button class="btn gold checkout" type="submit" name="checkout">{% render 'bz-nav-label', label: 'Vai al pagamento' %}</button>

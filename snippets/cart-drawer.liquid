@@ -68,8 +68,18 @@
                 <small class="bz-drawer__variant">{{ item.variant.title | escape }}</small>
               {%- endunless -%}
               {% render 'bz-cart-line-controls', item: item, item_name: item_name %}
+              {%- if item.line_level_discount_allocations.size > 0 -%}
+                <ul class="bz-drawer__discounts">
+                  {%- for allocation in item.line_level_discount_allocations -%}
+                    <li>{{ allocation.discount_application.title | escape }} (−{% render 'bz-money', cents: allocation.amount %})</li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
             </div>
             <span class="bz-line-price">
+              {%- if item.original_line_price > item.final_line_price -%}
+                <s class="bz-line-price__was">{% render 'bz-money', cents: item.original_line_price %}</s>
+              {%- endif -%}
               {% render 'bz-money', cents: item.final_line_price %}
               {%- if item.quantity > 1 -%}
                 <small class="bz-line-price__each">{% render 'bz-money', cents: item.final_price %} cad.</small>
@@ -157,6 +167,13 @@
       </div>
 
       <footer class="bz-drawer__foot">
+        {%- if cart.cart_level_discount_applications.size > 0 -%}
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <p class="bz-drawer__discount"><span>{{ discount.title | escape }}</span><strong>−{% render 'bz-money', cents: discount.total_allocated_amount %}</strong></p>
+          {%- endfor -%}
+        {%- elsif cart.total_discount > 0 -%}
+          <p class="bz-drawer__discount"><span>Sconto</span><strong>−{% render 'bz-money', cents: cart.total_discount %}</strong></p>
+        {%- endif -%}
         <p><span>Subtotale</span><strong>{% render 'bz-money', cents: cart.total_price %}</strong></p>
         {%- if remaining > 0 -%}
           <small>IVA inclusa. Mancano {% render 'bz-money', cents: remaining %} alla spedizione gratuita. Oppure ritiro gratuito in negozio.</small>
