@@ -79,8 +79,8 @@
       assign tp_stage = '#1D3E78'
       assign tp_accent = '#16305E'
       assign tp_font = '80.4'
-      assign tp_w = 686
-      assign tp_h = 882
+      assign tp_w = 900
+      assign tp_h = 751
     when 'lavanda'
       assign tp_word = 'LAVANDA'
       assign tp_stage = '#1E593B'
@@ -100,8 +100,8 @@
       assign tp_stage = '#8F4D12'
       assign tp_accent = '#723D0E'
       assign tp_font = '43.8'
-      assign tp_w = 543
-      assign tp_h = 723
+      assign tp_w = 900
+      assign tp_h = 690
     when 'palo-santo'
       assign tp_word = 'PALO SANTO'
       assign tp_stage = '#7E3A24'
@@ -121,42 +121,42 @@
       assign tp_stage = '#7E3A24'
       assign tp_accent = '#642E1C'
       assign tp_font = '42.0'
-      assign tp_w = 525
-      assign tp_h = 821
+      assign tp_w = 900
+      assign tp_h = 747
     when 'resine-sacre'
       assign tp_word = 'RESINE SACRE'
       assign tp_stage = '#8F4D12'
       assign tp_accent = '#723D0E'
       assign tp_font = '58.6'
-      assign tp_w = 606
-      assign tp_h = 900
+      assign tp_w = 900
+      assign tp_h = 736
     when 'sangue-di-drago'
       assign tp_word = 'SANGUE DI DRAGO'
-      assign tp_stage = '#7D293B'
+      assign tp_stage = '#581A28'
       assign tp_accent = '#641F2E'
       assign tp_font = '44.7'
-      assign tp_w = 574
-      assign tp_h = 742
+      assign tp_w = 900
+      assign tp_h = 835
     when 'note-orientali'
       assign tp_word = 'NOTE ORIENTALI'
       assign tp_stage = '#7D293B'
       assign tp_accent = '#641F2E'
       assign tp_font = '50.3'
-      assign tp_w = 678
-      assign tp_h = 900
+      assign tp_w = 900
+      assign tp_h = 822
     when 'rosa-damascena'
       assign tp_word = 'ROSA DAMASCENA'
       assign tp_stage = '#7D293B'
       assign tp_accent = '#641F2E'
       assign tp_font = '43.1'
-      assign tp_w = 635
-      assign tp_h = 900
+      assign tp_w = 900
+      assign tp_h = 756
     when 'erbe-officinali'
       assign tp_word = 'ERBE OFFICINALI'
       assign tp_stage = '#1E593B'
       assign tp_accent = '#16462E'
       assign tp_font = '50.0'
-      assign tp_w = 550
+      assign tp_w = 869
       assign tp_h = 900
     when 'balsamiche'
       assign tp_word = 'NOTE BALSAMICHE'
@@ -198,20 +198,64 @@
       assign tp_stage = '#1D3E78'
       assign tp_accent = '#16305E'
       assign tp_font = '44.4'
-      assign tp_w = 489
-      assign tp_h = 704
+      assign tp_w = 900
+      assign tp_h = 751
     when 'geometria-sacra'
       assign tp_word = 'GEOMETRIA SACRA'
       assign tp_stage = '#2B2D30'
       assign tp_accent = '#1E2022'
       assign tp_font = '43.1'
-      assign tp_w = 554
-      assign tp_h = 900
+      assign tp_w = 900
+      assign tp_h = 874
   endcase
 
   if tp_word != blank
     assign tp_show = true
   endif
+
+  assign tp_opt = '221'
+  case tp_slug
+    when 'ametista'
+      assign tp_opt = '221'
+    when '7chakra'
+      assign tp_opt = '170'
+    when 'lavanda'
+      assign tp_opt = '222'
+    when 'legno-mango'
+      assign tp_opt = '219'
+    when 'dosha'
+      assign tp_opt = '176'
+    when 'palo-santo'
+      assign tp_opt = '198'
+    when 'salvia-bianca'
+      assign tp_opt = '222'
+    when 'sandalo'
+      assign tp_opt = '180'
+    when 'resine-sacre'
+      assign tp_opt = '166'
+    when 'sangue-di-drago'
+      assign tp_opt = '158'
+    when 'note-orientali'
+      assign tp_opt = '182'
+    when 'rosa-damascena'
+      assign tp_opt = '185'
+    when 'erbe-officinali'
+      assign tp_opt = '220'
+    when 'balsamiche'
+      assign tp_opt = '222'
+    when 'spezie-calde'
+      assign tp_opt = '219'
+    when 'sale-himalaya'
+      assign tp_opt = '205'
+    when 'cera-di-soia'
+      assign tp_opt = '202'
+    when 'pietra-ollare'
+      assign tp_opt = '178'
+    when 'ceramica-rame'
+      assign tp_opt = '186'
+    when 'geometria-sacra'
+      assign tp_opt = '158'
+  endcase
 
   assign tp_asset = 'bz-tp-' | append: tp_slug | append: '.webp'
   assign tp_label_2 = 'Come riconoscerlo'
@@ -241,7 +285,7 @@
     role="region"
     data-bz-three-plane
     data-block="{{ tp_slug | escape }}"
-    style="--bz-tp-stage: {{ tp_stage }}; --bz-tp-accent: {{ tp_accent }}; --tp-font430: {{ tp_font }};"
+    style="--bz-tp-stage: {{ tp_stage }}; --bz-tp-accent: {{ tp_accent }}; --tp-font430: {{ tp_font }}; --tp-h: {{ tp_opt }}px;"
     aria-label="{{ tp_word | escape }}"
   >
     <div class="bz-tp__stage">

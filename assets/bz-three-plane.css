@@ -15,8 +15,9 @@
   --bz-tp-stage: #5b3480;
   --bz-tp-accent: #4a276b;
   --tp-font430: 82.8;
+  --tp-h: 221px;
+  --tp-h-scale: clamp(0.74537, calc(0.74537 + (100vw - 320px) / 40px * 0.092593), 0.837963);
   --tp-stage-h: clamp(266px, calc(266px + (100vw - 320px) * 0.65), 292px);
-  --tp-spec-h: clamp(161px, calc(161px + (100vw - 320px) * 0.5), 181px);
   --tp-hang: clamp(16px, calc(16px + (100vw - 320px) * 0.05), 18px);
   --tp-gap: 36px;
   --tp-font: min(calc(var(--tp-font430) * 1px), calc(var(--tp-font430) * 100vw / 430));
@@ -37,8 +38,8 @@
 
 @media (min-width: 360px) {
   .bz-tp {
+    --tp-h-scale: clamp(0.837963, calc(0.837963 + (100vw - 360px) / 70px * 0.162037), 1);
     --tp-stage-h: clamp(292px, calc(292px + (100vw - 360px) * 0.742857), 344px);
-    --tp-spec-h: clamp(181px, calc(181px + (100vw - 360px) * 0.5), 216px);
     --tp-hang: clamp(18px, calc(18px + (100vw - 360px) * 0.028571), 20px);
     --tp-gap: 44px;
   }
@@ -46,8 +47,8 @@
 
 @media (min-width: 430px) {
   .bz-tp {
+    --tp-h-scale: 1;
     --tp-stage-h: 344px;
-    --tp-spec-h: 216px;
     --tp-hang: 20px;
     --tp-gap: 44px;
     --tp-font: calc(var(--tp-font430) * 1px);
@@ -86,13 +87,22 @@
   z-index: 2;
   display: block;
   width: auto;
-  height: var(--tp-spec-h);
-  max-width: calc(100% - 20px);
+  height: calc(var(--tp-h) * var(--tp-h-scale));
+  max-width: min(66.5vw, 264px);
   object-fit: contain;
   object-position: center bottom;
   transform: translateX(-50%);
   filter: none;
   box-shadow: none;
+}
+
+.bz-tp[data-block="sangue-di-drago"] .bz-tp__specimen {
+  filter: drop-shadow(0 10px 20px rgba(14, 6, 10, .45));
+}
+
+.bz-tp[data-block="7chakra"] .bz-tp__specimen,
+.bz-tp[data-block="ceramica-rame"] .bz-tp__specimen {
+  filter: drop-shadow(0 10px 14px rgba(20, 19, 18, .22));
 }
 
 .bz-tp__cream {
