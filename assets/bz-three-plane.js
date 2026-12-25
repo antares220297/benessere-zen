@@ -45,6 +45,68 @@
     });
   }
 
+  function measureBite(root) {
+    var word = root.querySelector(".bz-tp__word");
+    var img = root.querySelector(".bz-tp__subject img");
+    if (!word || !img || !img.complete || !img.naturalWidth) return null;
+    var wordRect = word.getBoundingClientRect();
+    var imgRect = img.getBoundingClientRect();
+    var cs = getComputedStyle(word);
+    var fontSize = parseFloat(cs.fontSize);
+    var lineHeight = parseFloat(cs.lineHeight);
+    var scaleY = cs.transform && cs.transform !== "none" ? new DOMMatrix(cs.transform).d : 1;
+    var lines = word.innerText.split("\n").map(function (line) {
+      return line.trim();
+    }).filter(Boolean);
+    if (!lines.length || !fontSize) return null;
+    var canvas = document.createElement("canvas");
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+    ctx.letterSpacing = cs.letterSpacing;
+    var last = ctx.measureText(lines[lines.length - 1]);
+    var ascent = last.fontBoundingBoxAscent || fontSize * 0.8;
+    var baseline = (lines.length - 1) * lineHeight + (lineHeight - fontSize) / 2 + ascent;
+    var inkBottom = wordRect.top + (baseline + (last.actualBoundingBoxDescent || 0)) * scaleY;
+
+    var ink = document.createElement("canvas");
+    ink.width = img.naturalWidth;
+    ink.height = img.naturalHeight;
+    var ictx = ink.getContext("2d");
+    if (!ictx) return null;
+    ictx.drawImage(img, 0, 0);
+    var pixels;
+    try {
+      pixels = ictx.getImageData(0, 0, ink.width, ink.height).data;
+    } catch (err) {
+      return null;
+    }
+    var firstOpaque = 0;
+    var found = false;
+    for (var y = 0; y < ink.height && !found; y++) {
+      for (var x = 0; x < ink.width; x++) {
+        if (pixels[(y * ink.width + x) * 4 + 3] > 24) {
+          firstOpaque = y;
+          found = true;
+          break;
+        }
+      }
+    }
+    var specimenTop = imgRect.top + (firstOpaque / ink.height) * imgRect.height;
+    return inkBottom - specimenTop;
+  }
+
+  function syncBite(root) {
+    var img = root.querySelector(".bz-tp__subject img");
+    if (!img) return;
+    img.style.removeProperty("height");
+    if (window.innerWidth > 360) return;
+    var bite = measureBite(root);
+    if (bite == null || (bite >= 16 && bite <= 24)) return;
+    var next = img.getBoundingClientRect().height + (20 - bite);
+    if (next > 0) img.style.setProperty("height", next + "px", "important");
+  }
+
   function fitWordmark(root) {
     var word = root.querySelector(".bz-tp__word");
     if (!word) return;
@@ -68,6 +130,11 @@
     var fontSize = parseFloat(cs.fontSize);
     if (maxWidth > available && maxWidth > 0 && fontSize > 0) {
       word.style.setProperty("font-size", (fontSize * available / maxWidth) + "px", "important");
+    }
+    syncBite(root);
+    var img = root.querySelector(".bz-tp__subject img");
+    if (img && !img.complete) {
+      img.addEventListener("load", function () { syncBite(root); }, { once: true });
     }
   }
 
