@@ -88,6 +88,36 @@
   font-weight: 400;
 }
 
+.bz-line-price__was {
+  color: #958d7f;
+  font-family: Figtree, "Figtree Fallback", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.bz-drawer__discounts {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  color: #c9a96e;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.bz-drawer__discount {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  color: #c9a96e;
+  font-size: 13px;
+}
+
+.bz-drawer__discount strong {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .bz-drawer__shop {
   display: flex;
   width: calc(100% - 44px);

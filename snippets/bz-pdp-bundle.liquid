@@ -1,0 +1,29 @@
+{%- comment -%}
+  Quantity bundle selector. Hidden until JS confirms tracked stock >= 2.
+  Quantity still lives on the product form input.
+{%- endcomment -%}
+{%- if settings.bz_bundle_enabled != false -%}
+  {%- assign bundle_2 = settings.bz_bundle_discount_2 | default: 5 -%}
+  {%- assign bundle_3 = settings.bz_bundle_discount_3 | default: 10 -%}
+  <fieldset class="bz-bundle" data-bz-bundle hidden>
+    <legend class="bb-sr">Quantità</legend>
+    <label class="bz-bundle__tile">
+      <input type="radio" name="bz-bundle-qty-{{ section.id }}" value="1" checked data-bz-bundle-qty>
+      <span class="bz-bundle__qty">1 pz</span>
+      <span class="bz-bundle__unit" data-bz-bundle-unit="1"></span>
+      <span class="bz-bundle__off" data-bz-bundle-off="1"></span>
+    </label>
+    <label class="bz-bundle__tile" data-bz-bundle-tile="2">
+      <input type="radio" name="bz-bundle-qty-{{ section.id }}" value="2" data-bz-bundle-qty>
+      <span class="bz-bundle__qty">2 pz</span>
+      <span class="bz-bundle__unit" data-bz-bundle-unit="2"></span>
+      <span class="bz-bundle__off" data-bz-bundle-off="2">−{{ bundle_2 }}%</span>
+    </label>
+    <label class="bz-bundle__tile" data-bz-bundle-tile="3">
+      <input type="radio" name="bz-bundle-qty-{{ section.id }}" value="3" data-bz-bundle-qty>
+      <span class="bz-bundle__qty">3 pz</span>
+      <span class="bz-bundle__unit" data-bz-bundle-unit="3"></span>
+      <span class="bz-bundle__off" data-bz-bundle-off="3">−{{ bundle_3 }}%</span>
+    </label>
+  </fieldset>
+{%- endif -%}

@@ -1,0 +1,39 @@
+{%- comment -%}
+  Estimated delivery row. Dates are filled in JS with Europe/Rome.
+{%- endcomment -%}
+{%- if settings.bz_delivery_enabled != false -%}
+  <p class="bz-eta" data-bz-eta hidden>
+    <span class="bz-eta__dot" aria-hidden="true"></span>
+    <span class="bz-eta__label">Consegna stimata:</span>
+    <span class="bz-eta__range" data-bz-eta-range></span>
+  </p>
+  <script type="application/json" data-bz-pdp-offer>
+    {
+      "deliveryEnabled": true,
+      "cutoff": {{ settings.bz_delivery_cutoff | default: 14 | json }},
+      "minDays": {{ settings.bz_delivery_min_days | default: 2 | json }},
+      "maxDays": {{ settings.bz_delivery_max_days | default: 3 | json }},
+      "closure": {% if settings.bz_delivery_closure %}true{% else %}false{% endif %},
+      "resumeDate": {{ settings.bz_delivery_resume_date | default: '' | json }},
+      "closureNotice": {{ settings.bz_delivery_closure_notice | default: '' | json }},
+      "bundleEnabled": {% if settings.bz_bundle_enabled != false %}true{% else %}false{% endif %},
+      "discount2": {{ settings.bz_bundle_discount_2 | default: 5 | json }},
+      "discount3": {{ settings.bz_bundle_discount_3 | default: 10 | json }}
+    }
+  </script>
+{%- elsif settings.bz_bundle_enabled != false -%}
+  <script type="application/json" data-bz-pdp-offer>
+    {
+      "deliveryEnabled": false,
+      "cutoff": 14,
+      "minDays": 2,
+      "maxDays": 3,
+      "closure": false,
+      "resumeDate": "",
+      "closureNotice": "",
+      "bundleEnabled": true,
+      "discount2": {{ settings.bz_bundle_discount_2 | default: 5 | json }},
+      "discount3": {{ settings.bz_bundle_discount_3 | default: 10 | json }}
+    }
+  </script>
+{%- endif -%}

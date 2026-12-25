@@ -43,6 +43,12 @@
     const scarcityText = scarcity?.querySelector('[data-bz-scarcity-text]');
     const inventoryNode = form.querySelector('[data-bz-variant-inventory]');
     const variantInventory = inventoryNode ? JSON.parse(inventoryNode.textContent) : [];
+    const offerApi = window.BzPdpOffer;
+    const offerNode = form.querySelector('[data-bz-pdp-offer]') || root.querySelector('[data-bz-pdp-offer]');
+    const offerConfig = offerNode ? JSON.parse(offerNode.textContent) : {};
+    const bundle = form.querySelector('[data-bz-bundle]');
+    const eta = form.querySelector('[data-bz-eta]');
+    const etaRange = eta?.querySelector('[data-bz-eta-range]');
     const price = root.querySelector('[data-bz-price]');
     const productName = form.dataset.name;
     const threshold = Number(ship?.dataset.threshold);
@@ -68,9 +74,79 @@
       const fromList = variantInventory.find(item => String(item.id) === String(control?.value));
       if (fromList) return fromList;
       return {
+        available: control?.dataset.available === 'true',
         inventory_management: control?.dataset.inventoryManagement || '',
+        inventory_policy: control?.dataset.inventoryPolicy || 'deny',
         inventory_quantity: Number(control?.dataset.inventoryQuantity || 0)
       };
+    }
+
+    function moneyPlain(cents) {
+      return money(cents).replace(/\u00a0/g, ' ');
+    }
+
+    function bundleActive() {
+      return Boolean(bundle && !bundle.hidden);
+    }
+
+    function selectedBundleQty() {
+      const checked = bundle?.querySelector('[data-bz-bundle-qty]:checked');
+      return Math.max(1, Math.min(3, Number(checked?.value) || 1));
+    }
+
+    function setBundleQty(quantity) {
+      if (!bundle) return;
+      const next = String(Math.max(1, Math.min(3, quantity)));
+      bundle.querySelectorAll('[data-bz-bundle-qty]').forEach(radio => {
+        radio.checked = radio.value === next;
+      });
+      if (input) input.value = next;
+    }
+
+    function renderBundle(control) {
+      if (!bundle || !offerApi) return 1;
+      const available = control?.dataset.available === 'true';
+      const info = inventoryFor(control);
+      const stock = offerApi.bundleCapacity(info, available);
+      const enabled = offerConfig.bundleEnabled !== false && stock >= 2;
+      bundle.hidden = !enabled;
+      form.classList.toggle('bb-buy--bundle', enabled);
+      if (!enabled) {
+        if (input && Number(input.value) > 1 && stock > 0 && stock < Number(input.value)) input.value = 1;
+        return Math.max(1, Math.min(99, Math.floor(input.valueAsNumber || 1)));
+      }
+      bundle.dataset.cols = stock === 2 ? '2' : '3';
+      const tile3 = bundle.querySelector('[data-bz-bundle-tile="3"]');
+      if (tile3) tile3.hidden = stock < 3;
+      let quantity = selectedBundleQty();
+      if (stock < quantity) quantity = 1;
+      setBundleQty(quantity);
+      const unit = Number(control?.dataset.bzVariant ?? form.dataset.unit);
+      [1, 2, 3].forEach(qty => {
+        const unitNode = bundle.querySelector('[data-bz-bundle-unit="' + qty + '"]');
+        if (!unitNode) return;
+        const unitPrice = offerApi.discountedUnit(unit, qty, offerConfig);
+        unitNode.textContent = moneyPlain(unitPrice) + '/pz';
+      });
+      return quantity;
+    }
+
+    function renderDelivery(control) {
+      if (!eta || !etaRange || !offerApi || offerConfig.deliveryEnabled === false) {
+        if (eta) eta.hidden = true;
+        return;
+      }
+      const available = control?.dataset.available === 'true';
+      if (!available) {
+        eta.hidden = true;
+        return;
+      }
+      const estimate = offerApi.deliveryEstimate(offerConfig);
+      eta.classList.toggle('is-notice', estimate.kind === 'notice');
+      const label = eta.querySelector('.bz-eta__label');
+      if (label) label.hidden = estimate.kind === 'notice';
+      etaRange.textContent = estimate.text;
+      eta.hidden = !estimate.text;
     }
 
     function renderScarcity(control) {
@@ -232,9 +308,13 @@
     function render() {
       const variant = root.querySelector(variantSelector);
       const available = variant?.dataset.available === 'true';
-      const quantity = mainQuantity();
+      renderBundle(variant);
+      renderDelivery(variant);
+      const quantity = bundleActive() ? selectedBundleQty() : mainQuantity();
       const unit = Number(variant?.dataset.bzVariant ?? form.dataset.unit);
-      const total = unit * quantity;
+      const total = bundleActive() && offerApi
+        ? offerApi.discountedLine(unit, quantity, offerConfig)
+        : unit * quantity;
       root.querySelectorAll('[data-step]').forEach(step => {
         const limitReached = step.dataset.step === '-1' ? quantity === 1 : quantity === 99;
         step.setAttribute('aria-disabled', String(limitReached));
@@ -243,7 +323,7 @@
 
       const totalLabel = money(total);
       const productValues = { prodotto: productName, n: quantity, totale: totalLabel };
-      const label = text('atc.default', productValues);
+      const label = text(bundleActive() ? 'atc.bundle' : 'atc.default', productValues);
       let ariaId = 'atc.aria.default';
       if (!available) ariaId = 'atc.aria.sold_out';
       else if (quantity >= 2) ariaId = 'atc.aria.with_total_many';
@@ -381,6 +461,7 @@
       if (lastPiece) lastPiece.hidden = radio.dataset.lastPiece !== 'true';
       renderScarcity(radio);
       showError('');
+      renderBundle(radio);
       render();
       renderRitual();
     });
@@ -434,6 +515,11 @@
     }
     observeBottom();
     resolveCareLinks();
+    bundle?.addEventListener('change', event => {
+      if (!event.target.matches('[data-bz-bundle-qty]')) return;
+      setBundleQty(Number(event.target.value) || 1);
+      render();
+    });
     renderScarcity(root.querySelector(variantSelector));
     render();
     renderRitual();
