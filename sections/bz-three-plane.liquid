@@ -36,17 +36,17 @@
       assign tp_ambra_gioiello = true
     endif
   endif
-  assign tp_sale_skip = false
-  if tp_hay contains 'lampadina' or tp_hay contains 'lampadine' or tp_hay contains 'ricambio' or tp_hay contains 'e14'
-    assign tp_sale_skip = true
-  elsif tp_hay contains 'cavo'
-    unless tp_hay contains 'lampada di sale' or tp_hay contains 'lampada-sale' or tp_hay contains 'sale himalay' or tp_hay contains 'sali himalay' or tp_hay contains 'sale-himalay'
-      assign tp_sale_skip = true
-    endunless
-  endif
   assign tp_sale_hit = false
   if tp_hay contains 'sale himalay' or tp_hay contains 'sali himalay' or tp_hay contains 'lampada di sale' or tp_hay contains 'sale-himalay' or tp_hay contains 'lampada-sale'
     assign tp_sale_hit = true
+  endif
+  assign tp_sale_skip = false
+  if tp_hay contains 'lampadina' or tp_hay contains 'lampadine' or tp_hay contains 'ricambio'
+    assign tp_sale_skip = true
+  elsif tp_hay contains 'e14' or tp_hay contains 'cavo'
+    unless tp_sale_hit
+      assign tp_sale_skip = true
+    endunless
   endif
   assign tp_note_ambra = false
   if tp_hay contains 'ambra' and tp_ambra_gioiello == false
