@@ -87,9 +87,14 @@ html .bz-scope .bz-tp h2.bz-tp__word {
   hyphens: manual;
 }
 
+/*
+  Figtree 800 uppercase ink ends ~16–22px above the CSS line-box bottom.
+  Drop the wordmark so the specimen bites the painted capitals, not the
+  empty descender band. Centering stays on left/right/width, never translateX.
+*/
 html .bz-scope .bz-tp .bz-tp__word.is-one-line,
 html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
-  top: clamp(38px, 10.5vw, 48px);
+  top: calc(clamp(38px, 10.5vw, 48px) + clamp(13px, 4vw, 17px));
   font-size: clamp(3.1rem, 18.5vw, 5.1rem) !important;
   line-height: 0.88 !important;
   transform: scaleY(1.16) !important;
@@ -97,7 +102,7 @@ html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
 
 html .bz-scope .bz-tp .bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
-  top: clamp(16px, 4.6vw, 22px);
+  top: calc(clamp(16px, 4.6vw, 22px) + clamp(13.5px, 4.1vw, 17px));
   font-size: clamp(2.85rem, 16.5vw, 4.6rem) !important;
   line-height: 0.84 !important;
   transform: scaleY(1.14) !important;
@@ -138,8 +143,9 @@ html .bz-scope .bz-tp .bz-tp__subject img {
 }
 
 /*
-  Specimen height is set per family so the painted top overlaps
-  15–26% of the bottom wordmark line. The shared clamp is the fallback.
+  Specimen height is set per family so the painted top meets the
+  last wordmark line. The wordmark drop then sets the real ink bite
+  to about 15–18px at 430px and 12–15px at 320px.
   Dosha is wider than 78% of a 320px stage at the height that overlap needs.
 */
 html .bz-scope .bz-tp[data-block="ametista"],
