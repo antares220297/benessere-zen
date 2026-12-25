@@ -116,7 +116,7 @@
         return '<div class="bz-tp__panel" role="tabpanel" id="TpPanel-' + i + '" aria-labelledby="TpTab-' + i + '"' + (i === 0 ? "" : ' aria-hidden="true" inert') + ">" + story + "</div>";
       }).join("");
       document.getElementById("mount").innerHTML =
-        '<div class="bz-tp" role="region" data-bz-three-plane data-block="' + b[0] + '" style="--bz-tp-stage:' + b[2] + ';--bz-tp-accent:' + b[3] + ';--tp-font430:' + b[4] + ';--tp-h:' + b[7] + 'px;" aria-label="' + b[1] + '">' +
+        '<div class="bz-tp" role="region" data-bz-three-plane data-block="' + b[0] + '" style="--bz-tp-stage:' + b[2] + ';--bz-tp-accent:' + b[3] + ';--tp-accent:' + b[3] + ';--tp-font430:' + b[4] + ';--tp-h:' + b[7] + 'px;" aria-label="' + b[1] + '">' +
           '<div class="bz-tp__stage">' +
             '<h2 class="bz-tp__word">' + b[1] + "</h2>" +
             '<img class="bz-tp__specimen" src="../../assets/bz-tp-' + b[0] + '.webp" alt="" width="' + b[5] + '" height="' + b[6] + '">' +

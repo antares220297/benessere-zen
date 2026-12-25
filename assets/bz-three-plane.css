@@ -14,6 +14,7 @@
   --bz-tp-cream: #f5f2eb;
   --bz-tp-stage: #5b3480;
   --bz-tp-accent: #4a276b;
+  --tp-accent: var(--bz-tp-accent);
   --tp-font430: 82.8;
   --tp-h: 221px;
   --tp-h-scale: clamp(0.74537, calc(0.74537 + (100vw - 320px) / 40px * 0.092593), 0.837963);
@@ -196,5 +197,67 @@
 @media (prefers-reduced-motion: reduce) {
   .bz-tp__tab {
     transition: none;
+  }
+}
+
+/*
+  Lower half only. Static #f5f2eb / #2b2d30 stay in force for browsers
+  that cannot derive the family tint. No glow.
+*/
+@supports (color: oklch(from red l c h)) and (color: color-mix(in oklch, red, black)) {
+  .bz-tp__cream {
+    background: color-mix(in oklch, #f5f2eb 93%, var(--tp-accent));
+    color: oklch(from var(--tp-accent) 0.30 min(c, 0.09) h);
+  }
+
+  .bz-tp__tab {
+    background: color-mix(in oklch, #f5f2eb 86%, var(--tp-accent));
+    border-color: oklch(from var(--tp-accent) 0.52 min(c, 0.08) h);
+  }
+
+  .bz-tp__cream :is(h3, .bz-tp__story) {
+    color: oklch(from var(--tp-accent) 0.30 min(c, 0.09) h);
+  }
+
+  /*
+    The charcoal family accent is nearly neutral. In Chromium, color-mix(in oklch)
+    treats that low chroma as a powerless hue and paints it magenta. Mix that
+    family in oklab so the lower half stays stone, not pink.
+  */
+  .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"]) .bz-tp__cream {
+    background: color-mix(in oklab, #f5f2eb 93%, var(--tp-accent));
+  }
+
+  .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"]) .bz-tp__tab:not([aria-selected="true"]) {
+    background: color-mix(in oklab, #f5f2eb 86%, var(--tp-accent));
+  }
+
+  .bz-tp__tab[aria-selected="true"] {
+    background: var(--bz-tp-stage);
+    border-color: var(--bz-tp-stage);
+    color: #ffffff;
+  }
+}
+
+@media (forced-colors: active) {
+  .bz-tp__cream {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .bz-tp__tab {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+
+  .bz-tp__cream :is(h3, .bz-tp__story) {
+    color: CanvasText;
+  }
+
+  .bz-tp__tab[aria-selected="true"] {
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
   }
 }
