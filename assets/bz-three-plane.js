@@ -75,36 +75,53 @@
     var ictx = ink.getContext("2d");
     if (!ictx) return null;
     ictx.drawImage(img, 0, 0);
-    var pixels;
+    var pixels = null;
     try {
       pixels = ictx.getImageData(0, 0, ink.width, ink.height).data;
     } catch (err) {
-      return null;
+      pixels = null;
     }
     var firstOpaque = 0;
-    var found = false;
-    for (var y = 0; y < ink.height && !found; y++) {
-      for (var x = 0; x < ink.width; x++) {
-        if (pixels[(y * ink.width + x) * 4 + 3] > 24) {
-          firstOpaque = y;
-          found = true;
-          break;
+    if (pixels) {
+      var found = false;
+      for (var y = 0; y < ink.height && !found; y++) {
+        for (var x = 0; x < ink.width; x++) {
+          if (pixels[(y * ink.width + x) * 4 + 3] >= 12) {
+            firstOpaque = y;
+            found = true;
+            break;
+          }
         }
       }
     }
-    var specimenTop = imgRect.top + (firstOpaque / ink.height) * imgRect.height;
+    // object-fit: contain + object-position: bottom. The painted subject
+    // sits on the box bottom; a taller box only adds empty space above it
+    // when max-width has already capped the drawn width.
+    var drawnH = Math.min(imgRect.height, imgRect.width * (img.naturalHeight / img.naturalWidth));
+    var drawnTop = imgRect.bottom - drawnH;
+    var specimenTop = drawnTop + (firstOpaque / ink.height) * drawnH;
     return inkBottom - specimenTop;
   }
 
-  function syncBite(root) {
+  function clearBiteAdjust(root) {
     var img = root.querySelector(".bz-tp__subject img");
-    if (!img) return;
-    img.style.removeProperty("height");
-    if (window.innerWidth > 360) return;
+    var stage = root.querySelector(".bz-tp__stage");
+    if (img) {
+      img.style.removeProperty("height");
+      img.style.removeProperty("max-width");
+    }
+    if (stage) stage.style.removeProperty("height");
+  }
+
+  function syncBite(root) {
+    var stage = root.querySelector(".bz-tp__stage");
+    clearBiteAdjust(root);
+    if (!stage || window.innerWidth > 360) return;
+    if (root.getBoundingClientRect().width > 340) return;
     var bite = measureBite(root);
     if (bite == null || (bite >= 16 && bite <= 24)) return;
-    var next = img.getBoundingClientRect().height + (20 - bite);
-    if (next > 0) img.style.setProperty("height", next + "px", "important");
+    var next = stage.getBoundingClientRect().height - (20 - bite);
+    if (next > 0) stage.style.setProperty("height", next + "px");
   }
 
   function fitWordmark(root) {

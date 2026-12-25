@@ -292,46 +292,19 @@ html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
 }
 
 /*
-  Specimen height is tuned to the viewport, while the wordmark is fitted
-  to the card. On the PDP the card is inset, so at <=360px a long line
-  shrinks and its ink rises away from a specimen that stayed put.
-  430px and desktop keep the rules above unchanged.
+  On a narrow inset card the specimen can hit max-width: 78%.
+  object-fit: contain then keeps the painted subject at the bottom of
+  the image box, so a taller box does not raise the wood.
+  88% lets a width-capped specimen use its tuned height again.
+  430px and desktop keep the 78% cap.
 */
 @media (max-width: 360px) {
   @container bz-tp (max-width: 340px) {
-    html .bz-scope .bz-tp[data-block="ametista"],
-    html .bz-scope .bz-tp[data-block="lavanda"] {
-      --tp-specimen-h: 220px;
-    }
-    html .bz-scope .bz-tp[data-block="7chakra"],
-    html .bz-scope .bz-tp[data-block="legno-mango"],
-    html .bz-scope .bz-tp[data-block="dosha"],
-    html .bz-scope .bz-tp[data-block="palo-santo"],
-    html .bz-scope .bz-tp[data-block="salvia-bianca"],
-    html .bz-scope .bz-tp[data-block="resine-sacre"],
-    html .bz-scope .bz-tp[data-block="sangue-di-drago"],
-    html .bz-scope .bz-tp[data-block="note-orientali"],
-    html .bz-scope .bz-tp[data-block="erbe-officinali"],
-    html .bz-scope .bz-tp[data-block="spezie-calde"],
-    html .bz-scope .bz-tp[data-block="sale-himalaya"],
-    html .bz-scope .bz-tp[data-block="cera-di-soia"],
-    html .bz-scope .bz-tp[data-block="pietra-ollare"],
-    html .bz-scope .bz-tp[data-block="ceramica-rame"],
-    html .bz-scope .bz-tp[data-block="geometria-sacra"] {
-      --tp-specimen-h: 199.5px;
-    }
-    html .bz-scope .bz-tp[data-block="sandalo"] { --tp-specimen-h: 202px; }
-    html .bz-scope .bz-tp[data-block="rosa-damascena"] { --tp-specimen-h: 206.5px; }
-    html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-specimen-h: 205.9px; }
-
-    html .bz-scope .bz-tp {
-      --tp-bite-gain: 0.32;
-    }
-    html .bz-scope .bz-tp:has(.bz-tp__word.is-one-line) {
-      --tp-bite-gain: 0.17;
-    }
     html .bz-scope .bz-tp .bz-tp__subject img {
-      height: calc(var(--tp-specimen-h, 199.5px) + max(0px, (320px - 100cqi) * var(--tp-bite-gain, 0.32)));
+      max-width: 88%;
+    }
+    html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
+      max-width: 92%;
     }
   }
 }
