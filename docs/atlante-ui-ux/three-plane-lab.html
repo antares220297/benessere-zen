@@ -93,7 +93,7 @@
       ["spezie-calde","SPEZIE CALDE","#8F4D12","#723D0E",60.1,587,895,219,"Cosa c'è dentro",""],
       ["sale-himalaya","SALE HIMALAYA","#7E3A24","#642E1C",51.5,619,900,205,"Come riconoscerlo",""],
       ["cera-di-soia","CERA DI SOIA","#8F4D12","#723D0E",62.5,482,635,202,"Come riconoscerlo",""],
-      ["pietra-ollare","PIETRA OLLARE","#2B2D30","#1E2022",54.2,414,538,178,"Come riconoscerlo",""],
+      ["pietra-ollare","PIETRA OLLARE","#2B2D30","#1E2022",54.2,414,538,178,"Come riconoscerla","È una pietra naturale morbida da lavorare, chiamata anche steatite, che viene intagliata e lucidata a mano per realizzare brucia essenze e portaincensi robusti. Resiste bene al calore della fiamma e delle braci, così puoi usarla tutti i giorni con tranquillità.","Al tatto la pietra ollare è pesante, compatta e leggermente saponosa, molto più liscia e calda rispetto alla resina o alla plastica. I motivi incisi, come il Mandala o l'Albero della Vita, sono scavati direttamente nella pietra e restano nitidi nel tempo.","Lasciala sempre raffreddare del tutto prima di spostarla o pulirla, perché la pietra trattiene il calore a lungo. Per togliere la cenere o i residui di olio bastano acqua tiepida e un panno morbido, senza spugne abrasive né detersivi aggressivi.","La consiglio a chi accende spesso incensi, legnetti di Palo Santo o oli essenziali e cerca una base solida che non teme il calore. Si abbina benissimo ai bastoncini Satya, ai legnetti di Palo Santo naturale oppure agli oli essenziali puri."],
       ["ceramica-rame","CERAMICA E RAME","#1D3E78","#16305E",44.4,900,751,186,"Come riconoscerlo",""],
       ["geometria-sacra","GEOMETRIA SACRA","#2B2D30","#1E2022",43.1,900,874,158,"Come riconoscerlo",""]
     ];
@@ -112,7 +112,8 @@
         return '<button class="bz-tp__tab" type="button" role="tab" id="TpTab-' + i + '" aria-controls="TpPanel-' + i + '" aria-selected="' + (i === 0 ? "true" : "false") + '" tabindex="' + (i === 0 ? "0" : "-1") + '">' + label + "</button>";
       }).join("");
       var panels = labels.map(function (_, i) {
-        var story = i === 0 && b[9] ? '<p class="bz-tp__story">' + b[9] + "</p>" : "";
+        var storyText = b[9 + i] || "";
+        var story = storyText ? '<p class="bz-tp__story">' + storyText + "</p>" : "";
         return '<div class="bz-tp__panel" role="tabpanel" id="TpPanel-' + i + '" aria-labelledby="TpTab-' + i + '"' + (i === 0 ? "" : ' aria-hidden="true" inert') + ">" + story + "</div>";
       }).join("");
       document.getElementById("mount").innerHTML =

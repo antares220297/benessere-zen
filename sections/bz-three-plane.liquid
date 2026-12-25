@@ -4,8 +4,9 @@
   mobile conversion stays on #bbBottom.
   A product renders only when its cardine material maps to one of the 20
   manifest blocks. Otherwise the section outputs nothing.
-  Trigger 1 for ametista keeps the approved Copywriter story. Other stories
-  stay empty until approved copy is supplied, and can be filled from section blocks.
+  Trigger 1 for ametista keeps the approved Copywriter story. Pietra ollare
+  uses the four approved Copywriter stories. Other stories stay empty until
+  approved copy is supplied, and can be filled from section blocks.
 {%- endcomment -%}
 {%- liquid
   assign tp_show = false
@@ -259,15 +260,23 @@
 
   assign tp_asset = 'bz-tp-' | append: tp_slug | append: '.webp'
   assign tp_label_2 = 'Come riconoscerlo'
-  if tp_slug == 'ametista'
+  if tp_slug == 'ametista' or tp_slug == 'pietra-ollare'
     assign tp_label_2 = 'Come riconoscerla'
   elsif tp_slug == 'lavanda' or tp_slug == 'palo-santo' or tp_slug == 'salvia-bianca' or tp_slug == 'sandalo' or tp_slug == 'resine-sacre' or tp_slug == 'sangue-di-drago' or tp_slug == 'note-orientali' or tp_slug == 'rosa-damascena' or tp_slug == 'erbe-officinali' or tp_slug == 'balsamiche' or tp_slug == 'spezie-calde' or tp_slug == 'dosha'
     assign tp_label_2 = "Cosa c'è dentro"
   endif
 
   assign tp_story_1 = ''
+  assign tp_story_2 = ''
+  assign tp_story_3 = ''
+  assign tp_story_4 = ''
   if tp_slug == 'ametista'
     assign tp_story_1 = 'È una pietra dura di Ametista naturale lasciata allo stato grezzo, senza levigature né trattamenti artificiali. Mantiene intatte le piccole facce e i profili della roccia così come si formano in natura, con la sua trasparenza autentica dal lilla chiaro al viola profondo.'
+  elsif tp_slug == 'pietra-ollare'
+    assign tp_story_1 = 'È una pietra naturale morbida da lavorare, chiamata anche steatite, che viene intagliata e lucidata a mano per realizzare brucia essenze e portaincensi robusti. Resiste bene al calore della fiamma e delle braci, così puoi usarla tutti i giorni con tranquillità.'
+    assign tp_story_2 = "Al tatto la pietra ollare è pesante, compatta e leggermente saponosa, molto più liscia e calda rispetto alla resina o alla plastica. I motivi incisi, come il Mandala o l'Albero della Vita, sono scavati direttamente nella pietra e restano nitidi nel tempo."
+    assign tp_story_3 = 'Lasciala sempre raffreddare del tutto prima di spostarla o pulirla, perché la pietra trattiene il calore a lungo. Per togliere la cenere o i residui di olio bastano acqua tiepida e un panno morbido, senza spugne abrasive né detersivi aggressivi.'
+    assign tp_story_4 = 'La consiglio a chi accende spesso incensi, legnetti di Palo Santo o oli essenziali e cerca una base solida che non teme il calore. Si abbina benissimo ai bastoncini Satya, ai legnetti di Palo Santo naturale oppure agli oli essenziali puri.'
   endif
 
   assign tp_alt = product.title | default: tp_word
@@ -353,6 +362,18 @@
           {%- endfor -%}
         {%- else -%}
           {%- for i in (1..4) -%}
+            {%- liquid
+              assign tp_story = ''
+              if i == 1
+                assign tp_story = tp_story_1
+              elsif i == 2
+                assign tp_story = tp_story_2
+              elsif i == 3
+                assign tp_story = tp_story_3
+              elsif i == 4
+                assign tp_story = tp_story_4
+              endif
+            -%}
             <div
               class="bz-tp__panel"
               role="tabpanel"
@@ -360,8 +381,8 @@
               aria-labelledby="TpTab-{{ section.id }}-{{ i }}"
               {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
             >
-              {%- if forloop.first and tp_story_1 != blank -%}
-                <p class="bz-tp__story">{{ tp_story_1 | escape }}</p>
+              {%- if tp_story != blank -%}
+                <p class="bz-tp__story">{{ tp_story | escape }}</p>
               {%- endif -%}
             </div>
           {%- endfor -%}
