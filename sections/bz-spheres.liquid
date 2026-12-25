@@ -1,7 +1,9 @@
 <div class="bz-spheres">
-  <h2 class="bz-spheres__title">Cosa trovi da noi</h2>
+  <div class="bz-spheres__head">
+    <h2 class="bz-spheres__title">Cosa trovi da noi</h2>
+    <a class="bz-spheres__all" href="{{ routes.all_products_collection_url }}">Vedi tutto</a>
+  </div>
   {% render 'bz-category-row', blocks: section.blocks, label: 'Cosa trovi da noi' %}
-  <a class="bz-spheres__all" href="{{ routes.all_products_collection_url }}">Vedi tutti i prodotti →</a>
 </div>
 {% schema %}
 {
