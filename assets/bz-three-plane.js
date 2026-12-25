@@ -5,6 +5,7 @@
     tabs.forEach(function (tab, index) {
       var on = tab === next;
       tab.setAttribute("aria-selected", on ? "true" : "false");
+      tab.classList.toggle("is-active", on);
       tab.tabIndex = on ? 0 : -1;
       if (panels[index]) {
         panels[index].setAttribute("aria-hidden", on ? "false" : "true");

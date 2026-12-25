@@ -10,213 +10,272 @@
   background: #141312;
 }
 
-.bz-tp {
+html .bz-scope .bz-tp,
+html .bz-scope .bz-tp *,
+html .bz-scope .bz-tp *::before,
+html .bz-scope .bz-tp *::after {
+  font-family: "Figtree", sans-serif !important;
+}
+
+html .bz-scope .bz-tp {
   --bz-tp-cream: #f5f2eb;
   --bz-tp-stage: #5b3480;
   --bz-tp-accent: #4a276b;
   --tp-accent: var(--bz-tp-accent);
-  --tp-font430: 82.8;
   --tp-h: 221px;
   --tp-h-scale: clamp(0.74537, calc(0.74537 + (100vw - 320px) / 40px * 0.092593), 0.837963);
   --tp-stage-h: clamp(266px, calc(266px + (100vw - 320px) * 0.65), 292px);
-  --tp-hang: clamp(16px, calc(16px + (100vw - 320px) * 0.05), 18px);
-  --tp-gap: 36px;
-  --tp-font: min(calc(var(--tp-font430) * 1px), calc(var(--tp-font430) * 100vw / 430));
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
   background: var(--bz-tp-cream);
-  color: #2b2d30;
-  font-family: Figtree, "Figtree Fallback", system-ui, sans-serif;
+  color: #23201e;
+  font-family: "Figtree", sans-serif !important;
+  font-weight: 400;
+  font-style: normal;
 }
 
-.bz-tp *,
-.bz-tp *::before,
-.bz-tp *::after {
+html .bz-scope .bz-tp *,
+html .bz-scope .bz-tp *::before,
+html .bz-scope .bz-tp *::after {
   box-sizing: border-box;
 }
 
 @media (min-width: 360px) {
-  .bz-tp {
+  html .bz-scope .bz-tp {
     --tp-h-scale: clamp(0.837963, calc(0.837963 + (100vw - 360px) / 70px * 0.162037), 1);
     --tp-stage-h: clamp(292px, calc(292px + (100vw - 360px) * 0.742857), 344px);
-    --tp-hang: clamp(18px, calc(18px + (100vw - 360px) * 0.028571), 20px);
-    --tp-gap: 44px;
   }
 }
 
 @media (min-width: 430px) {
-  .bz-tp {
+  html .bz-scope .bz-tp {
     --tp-h-scale: 1;
     --tp-stage-h: 344px;
-    --tp-hang: 20px;
-    --tp-gap: 44px;
-    --tp-font: calc(var(--tp-font430) * 1px);
   }
 }
 
-.bz-tp__stage {
+html .bz-scope .bz-tp .bz-tp__stage {
   position: relative;
   height: var(--tp-stage-h);
   background: var(--bz-tp-stage);
   overflow: visible;
 }
 
-.bz-tp__word {
-  position: relative;
+html .bz-scope .bz-tp .bz-tp__word,
+html .bz-scope .bz-tp h2.bz-tp__word {
+  position: absolute;
+  top: 36px;
+  left: 50%;
   z-index: 1;
-  margin: 0;
-  padding: 18px 10px 0;
-  max-width: 100%;
-  text-align: center;
-  font-family: Figtree, "Figtree Fallback", system-ui, sans-serif;
-  font-weight: 800;
-  font-size: var(--tp-font);
-  line-height: 0.94;
-  letter-spacing: -0.025em;
-  text-transform: uppercase;
-  color: #f5f2eb;
-  opacity: 0.88;
+  margin: 0 !important;
+  padding: 0;
+  width: max-content;
+  max-width: none;
+  transform: translateX(-50%);
   white-space: nowrap;
+  text-align: center;
+  text-wrap: nowrap;
+  font-family: "Figtree", sans-serif !important;
+  font-weight: 800 !important;
+  /*
+    Figtree 800 is wider than the first clamp draft. These values keep
+    about 17px of side margin at 320, 360 and 430px.
+  */
+  font-size: clamp(37.4px, 11.7vw, 54px) !important;
+  line-height: 0.86 !important;
+  letter-spacing: -0.03em !important;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.88) !important;
+  hyphens: manual;
 }
 
-.bz-tp__specimen {
+html .bz-scope .bz-tp[data-word="one"] .bz-tp__word,
+html .bz-scope .bz-tp[data-word="one"] h2.bz-tp__word {
+  font-size: clamp(60.5px, 18.9vw, 82.6px) !important;
+}
+
+html .bz-scope .bz-tp[data-word="one7"] .bz-tp__word,
+html .bz-scope .bz-tp[data-word="one7"] h2.bz-tp__word {
+  font-size: clamp(62.51px, 19.535vw, 86px) !important;
+}
+
+html .bz-scope .bz-tp[data-word="short2"] .bz-tp__word,
+html .bz-scope .bz-tp[data-word="short2"] h2.bz-tp__word {
+  font-size: clamp(46px, 14.5vw, 79px) !important;
+}
+
+html .bz-scope .bz-tp[data-word="long"] .bz-tp__word,
+html .bz-scope .bz-tp[data-word="long"] h2.bz-tp__word {
+  font-size: clamp(37.4px, 11.7vw, 54px) !important;
+}
+
+html .bz-scope .bz-tp[data-word="tight"] .bz-tp__word,
+html .bz-scope .bz-tp[data-word="tight"] h2.bz-tp__word {
+  font-size: clamp(30.5px, 9.55vw, 44px) !important;
+}
+
+html .bz-scope .bz-tp .bz-tp__subject {
   position: absolute;
-  left: 50%;
-  bottom: calc(-1 * var(--tp-hang));
-  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: -20px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 3;
+  pointer-events: none;
+}
+
+html .bz-scope .bz-tp .bz-tp__subject img {
   display: block;
   width: auto;
   height: calc(var(--tp-h) * var(--tp-h-scale));
   max-width: min(66.5vw, 264px);
   object-fit: contain;
   object-position: center bottom;
-  transform: translateX(-50%);
-  filter: none;
+  filter: drop-shadow(0 10px 12px rgba(15, 10, 6, 0.22));
   box-shadow: none;
 }
 
-.bz-tp[data-block="sangue-di-drago"] .bz-tp__specimen {
-  filter: drop-shadow(0 10px 20px rgba(14, 6, 10, .45));
-}
-
-.bz-tp[data-block="7chakra"] .bz-tp__specimen,
-.bz-tp[data-block="ceramica-rame"] .bz-tp__specimen {
-  filter: drop-shadow(0 10px 14px rgba(20, 19, 18, .22));
-}
-
-.bz-tp__cream {
-  padding: var(--tp-gap) 16px 32px;
+html .bz-scope .bz-tp .bz-tp__body {
+  padding: 44px 22px 32px;
   background: var(--bz-tp-cream);
+  color: #23201e;
 }
 
-.bz-tp__tabs {
+html .bz-scope .bz-tp .bz-tp__tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
+  margin: 0 0 20px;
 }
 
-.bz-tp__tab {
+html .bz-scope .bz-tp button.bz-tp__tab {
   appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
   min-height: 44px;
   margin: 0;
-  padding: 8px 10px;
+  padding: 0 8px;
   border: 1px solid #e2ddd3;
   border-radius: 999px;
   background: #f0ece3;
-  color: #2b2d30;
-  font-family: Figtree, "Figtree Fallback", system-ui, sans-serif;
+  color: #23201e;
+  font-family: "Figtree", sans-serif !important;
   font-weight: 500;
-  font-size: 13px;
-  line-height: 1.2;
+  font-size: 14px;
+  line-height: 1.15;
   text-align: center;
+  text-transform: none;
+  white-space: normal;
   cursor: pointer;
 }
 
-.bz-tp__tab[aria-selected="true"] {
-  background: var(--bz-tp-stage);
-  border-color: var(--bz-tp-stage);
-  color: #ffffff;
+html .bz-scope .bz-tp button.bz-tp__tab.is-active,
+html .bz-scope .bz-tp button.bz-tp__tab[aria-selected="true"] {
+  background: var(--bz-tp-accent);
+  border-color: var(--bz-tp-accent);
+  color: #f5f2eb;
   font-weight: 500;
 }
 
-.bz-tp__tab:focus-visible {
+html .bz-scope .bz-tp button.bz-tp__tab:focus-visible {
   outline: 2px solid var(--bz-tp-accent);
   outline-offset: 2px;
 }
 
-.bz-tp__body {
-  padding-top: 20px;
-  min-height: calc(20px + 6.4em);
-}
-
-.bz-tp__panel {
-  min-height: 6.4em;
-}
-
-.bz-tp__panel[aria-hidden="true"] {
+html .bz-scope .bz-tp .bz-tp__panel[aria-hidden="true"] {
   display: none;
 }
 
-.bz-tp__story {
-  margin: 0;
-  color: #2b2d30;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.45;
+html .bz-scope .bz-tp h3.bz-tp__h3 {
+  margin: 0 0 6px !important;
+  font-family: "Figtree", sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.015em !important;
+  color: #23201e !important;
+  text-wrap: pretty;
+  hyphens: manual;
 }
 
-.bz-tp__story + .bz-tp__story {
-  margin-top: 6px;
+html .bz-scope .bz-tp p.bz-tp__p {
+  margin: 0 0 16px !important;
+  max-width: none;
+  font-family: "Figtree", sans-serif !important;
+  font-size: 15px !important;
+  font-weight: 400;
+  line-height: 1.52 !important;
+  color: #3a3531 !important;
+  text-wrap: pretty;
+}
+
+html .bz-scope .bz-tp .bz-tp__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(35, 32, 30, 0.14);
+}
+
+html .bz-scope .bz-tp .bz-tp__fact-k {
+  margin: 0 0 3px !important;
+  max-width: none;
+  font-family: "Figtree", sans-serif !important;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #6b635c;
+}
+
+html .bz-scope .bz-tp .bz-tp__fact-v {
+  margin: 0 !important;
+  max-width: none;
+  font-family: "Figtree", sans-serif !important;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #23201e;
 }
 
 @media (max-width: 360px) {
-  .bz-tp {
-    --tp-gap: 38px;
-  }
-
-  .bz-tp__cream {
-    padding-left: 12px;
-    padding-right: 12px;
-  }
-
-  .bz-tp__tab {
-    font-size: 12px;
+  html .bz-scope .bz-tp button.bz-tp__tab {
     padding-left: 6px;
     padding-right: 6px;
   }
 }
 
 @media (max-width: 899px) {
-  .bz-tp__cream {
+  html .bz-scope .bz-tp .bz-tp__body {
     padding-bottom: calc(32px + 64px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bz-tp__tab {
+  html .bz-scope .bz-tp button.bz-tp__tab {
     transition: none;
   }
 }
 
 /*
-  Lower half only. Static #f5f2eb / #2b2d30 stay in force for browsers
+  Lower half only. Static #f5f2eb / #f0ece3 stay in force for browsers
   that cannot derive the family tint. No glow.
 */
 @supports (color: oklch(from red l c h)) and (color: color-mix(in oklch, red, black)) {
-  .bz-tp__cream {
+  html .bz-scope .bz-tp .bz-tp__body {
     background: color-mix(in oklch, #f5f2eb 93%, var(--tp-accent));
-    color: oklch(from var(--tp-accent) 0.30 min(c, 0.09) h);
   }
 
-  .bz-tp__tab {
+  html .bz-scope .bz-tp button.bz-tp__tab {
     background: color-mix(in oklch, #f5f2eb 86%, var(--tp-accent));
     border-color: oklch(from var(--tp-accent) 0.52 min(c, 0.08) h);
-  }
-
-  .bz-tp__cream :is(h3, .bz-tp__story) {
-    color: oklch(from var(--tp-accent) 0.30 min(c, 0.09) h);
   }
 
   /*
@@ -224,38 +283,42 @@
     treats that low chroma as a powerless hue and paints it magenta. Mix that
     family in oklab so the lower half stays stone, not pink.
   */
-  .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"]) .bz-tp__cream {
+  html .bz-scope .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"]) .bz-tp__body {
     background: color-mix(in oklab, #f5f2eb 93%, var(--tp-accent));
   }
 
-  .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"]) .bz-tp__tab:not([aria-selected="true"]) {
+  html .bz-scope .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"]) button.bz-tp__tab:not(.is-active):not([aria-selected="true"]) {
     background: color-mix(in oklab, #f5f2eb 86%, var(--tp-accent));
   }
 
-  .bz-tp__tab[aria-selected="true"] {
-    background: var(--bz-tp-stage);
-    border-color: var(--bz-tp-stage);
-    color: #ffffff;
+  html .bz-scope .bz-tp button.bz-tp__tab.is-active,
+  html .bz-scope .bz-tp button.bz-tp__tab[aria-selected="true"] {
+    background: var(--bz-tp-accent);
+    border-color: var(--bz-tp-accent);
+    color: #f5f2eb;
   }
 }
 
 @media (forced-colors: active) {
-  .bz-tp__cream {
+  html .bz-scope .bz-tp .bz-tp__body {
     background: Canvas;
     color: CanvasText;
   }
 
-  .bz-tp__tab {
+  html .bz-scope .bz-tp button.bz-tp__tab {
     background: ButtonFace;
     border-color: ButtonText;
     color: ButtonText;
   }
 
-  .bz-tp__cream :is(h3, .bz-tp__story) {
-    color: CanvasText;
+  html .bz-scope .bz-tp h3.bz-tp__h3,
+  html .bz-scope .bz-tp p.bz-tp__p,
+  html .bz-scope .bz-tp .bz-tp__fact-v {
+    color: CanvasText !important;
   }
 
-  .bz-tp__tab[aria-selected="true"] {
+  html .bz-scope .bz-tp button.bz-tp__tab.is-active,
+  html .bz-scope .bz-tp button.bz-tp__tab[aria-selected="true"] {
     background: Highlight;
     border-color: Highlight;
     color: HighlightText;

@@ -1,11 +1,14 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="bz-scope">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23141312'/></svg>">
   <title>Three-Plane v12.2 — design lab</title>
+  <link rel="stylesheet" href="../../assets/theme.css">
   <link rel="stylesheet" href="../../assets/bz-tokens.css">
+  <link rel="stylesheet" href="../../assets/bz-v411c.css">
+  <link rel="stylesheet" href="../../assets/bz-ds.css">
   <link rel="stylesheet" href="../../assets/bz-three-plane.css">
   <style>
     * { box-sizing: border-box; }
@@ -63,7 +66,7 @@
     }
   </style>
 </head>
-<body>
+<body class="bz-scope">
   <div class="lab-bar">
     <label for="block">Blocco</label>
     <select id="block"></select>
@@ -81,7 +84,7 @@
       ["lavanda","LAVANDA","#1E593B","#16462E",84.0,696,900,222,"Cosa c'è dentro",""],
       ["legno-mango","LEGNO MANGO","#7D293B","#641F2E",53.9,561,900,219,"Come riconoscerlo",""],
       ["dosha","EQUILIBRIO DOSHA","#8F4D12","#723D0E",43.8,900,690,176,"Cosa c'è dentro",""],
-      ["palo-santo","PALO SANTO","#7E3A24","#642E1C",64.0,642,788,198,"Cosa c'è dentro",""],
+      ["palo-santo","PALO SANTO","#7E3A24","#642E1C",64.0,642,788,198,"Cosa c'è dentro","Il palo santo è il legno di un albero delle foreste secche dell’America tropicale. Invecchiando, il cuore del legno si fa ricco di oli e, bruciando, manda un profumo dolce e balsamico.","Il palo santo si trova soprattutto in legnetti, da bruciare uno alla volta. Dallo stesso legno si fanno i grani di un mala, e ci sono anche gli spray che portano il profumo in casa senza fumo.","Accendi la punta e lascia ardere il legnetto per qualche secondo, poi spegni la fiamma: il legno continua a fare un filo di fumo fino a spegnersi. Appoggialo su un piattino che non teme il calore e non lasciarlo acceso in una stanza vuota.","Lo consiglio a chi vuole il profumo del legno in casa, con il legnetto oppure con lo spray senza fumo. Tieni il legnetto lontano da bambini e animali, e non lasciarlo incustodito mentre brucia."],
       ["salvia-bianca","SALVIA BIANCA","#1E593B","#16462E",53.0,583,789,222,"Cosa c'è dentro",""],
       ["sandalo","LEGNO DI SANDALO","#7E3A24","#642E1C",42.0,900,747,180,"Cosa c'è dentro",""],
       ["resine-sacre","RESINE SACRE","#8F4D12","#723D0E",58.6,900,736,166,"Cosa c'è dentro",""],
@@ -108,21 +111,26 @@
       var b = BLOCKS[index];
       document.getElementById("pdp-title").textContent = b[1];
       var labels = ["Origine e lavorazione", b[8], "Uso e cura pratica", "Il consiglio di Simona"];
+      var wordKey = "long";
+      var parts = b[1].split(" ");
+      if (parts.length === 1) wordKey = b[1].length === 7 ? "one7" : "one";
+      else if (b[1].length <= 10) wordKey = "short2";
+      else if (b[1].length >= 14) wordKey = "tight";
       var tabs = labels.map(function (label, i) {
-        return '<button class="bz-tp__tab" type="button" role="tab" id="TpTab-' + i + '" aria-controls="TpPanel-' + i + '" aria-selected="' + (i === 0 ? "true" : "false") + '" tabindex="' + (i === 0 ? "0" : "-1") + '">' + label + "</button>";
+        return '<button class="bz-tp__tab' + (i === 0 ? " is-active" : "") + '" type="button" role="tab" id="TpTab-' + i + '" aria-controls="TpPanel-' + i + '" aria-selected="' + (i === 0 ? "true" : "false") + '" tabindex="' + (i === 0 ? "0" : "-1") + '">' + label + "</button>";
       }).join("");
-      var panels = labels.map(function (_, i) {
+      var panels = labels.map(function (label, i) {
         var storyText = b[9 + i] || "";
-        var story = storyText ? '<p class="bz-tp__story">' + storyText + "</p>" : "";
+        var story = storyText ? '<h3 class="bz-tp__h3">' + label + '</h3><p class="bz-tp__p">' + storyText + "</p>" : "";
         return '<div class="bz-tp__panel" role="tabpanel" id="TpPanel-' + i + '" aria-labelledby="TpTab-' + i + '"' + (i === 0 ? "" : ' aria-hidden="true" inert') + ">" + story + "</div>";
       }).join("");
       document.getElementById("mount").innerHTML =
-        '<div class="bz-tp" role="region" data-bz-three-plane data-block="' + b[0] + '" style="--bz-tp-stage:' + b[2] + ';--bz-tp-accent:' + b[3] + ';--tp-accent:' + b[3] + ';--tp-font430:' + b[4] + ';--tp-h:' + b[7] + 'px;" aria-label="' + b[1] + '">' +
+        '<div class="bz-tp" role="region" data-bz-three-plane data-block="' + b[0] + '" data-word="' + wordKey + '" style="--bz-tp-stage:' + b[2] + ';--bz-tp-accent:' + b[3] + ';--tp-accent:' + b[3] + ';--tp-h:' + b[7] + 'px;" aria-label="' + b[1] + '">' +
           '<div class="bz-tp__stage">' +
             '<h2 class="bz-tp__word">' + b[1] + "</h2>" +
-            '<img class="bz-tp__specimen" src="../../assets/bz-tp-' + b[0] + '.webp" alt="" width="' + b[5] + '" height="' + b[6] + '">' +
+            '<div class="bz-tp__subject"><img src="../../assets/bz-tp-' + b[0] + '.webp" alt="" width="' + b[5] + '" height="' + b[6] + '"></div>' +
           "</div>" +
-          '<div class="bz-tp__cream"><div class="bz-tp__tabs" role="tablist" aria-label="Racconto del prodotto">' + tabs + '</div><div class="bz-tp__body">' + panels + "</div></div>" +
+          '<div class="bz-tp__body"><div class="bz-tp__tabs" role="tablist" aria-label="Racconto del prodotto">' + tabs + '</div><div class="bz-tp__panels">' + panels + "</div></div>" +
         "</div>";
       if (window.BZThreePlaneBoot) window.BZThreePlaneBoot();
       document.dispatchEvent(new Event("bz-three-plane:refresh"));
