@@ -127,6 +127,8 @@
         if (!unitNode) return;
         const unitPrice = offerApi.discountedUnit(unit, qty, offerConfig);
         unitNode.textContent = moneyPlain(unitPrice) + '/pz';
+        const compareNode = bundle.querySelector('[data-bz-bundle-compare="' + qty + '"]');
+        if (compareNode) compareNode.textContent = moneyPlain(unit);
       });
       return quantity;
     }
