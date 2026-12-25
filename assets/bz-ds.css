@@ -2256,7 +2256,7 @@ html .bz-page-home .bz-spheres__title {
 html .bz-page-home .bz-spheres .category-row {
   display: flex;
   flex-wrap: nowrap;
-  align-items: start;
+  align-items: flex-start;
   justify-content: flex-start;
   padding: 0;
   margin: 0;
@@ -2301,17 +2301,19 @@ html .bz-page-home .bz-spheres .category-row a:focus-visible {
 }
 html .bz-page-home .bz-spheres .category-row .bz-sphere__name {
   display: block;
-  width: auto;
-  max-width: none;
-  margin: 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(100%, var(--cat-size, 120px));
+  margin: 0 auto;
   overflow: visible;
   font-family: var(--bz-font-sans);
   font-size: inherit;
   font-weight: 500;
-  line-height: 1.2;
+  line-height: 1.25;
   color: var(--bz-text, #eee7db);
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  text-wrap: balance;
 }
 html .bz-page-home .bz-spheres__all {
   display: inline-flex;
@@ -2334,6 +2336,12 @@ html .bz-page-home .bz-spheres__all {
 html .bz-page-home .bz-spheres__all:focus-visible {
   outline: var(--bz-focus-width, 2px) solid var(--bz-gold, #c9a96e);
   outline-offset: 2px;
+}
+html .bz-page-home .bz-spheres .category-row,
+html .bz-page-home .bz-spheres .category-row.is-overflowing,
+html .bz-page-home .bz-spheres .category-row.is-overflowing:not(.is-end) {
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 @media (max-width: 767.98px) {
   html .bz-page-home .bz-spheres {
@@ -2361,6 +2369,11 @@ html .bz-page-home .bz-spheres__all:focus-visible {
     mask-image: none;
     -webkit-mask-image: none;
   }
+  html .bz-page-home .bz-spheres .category-row.is-overflowing,
+  html .bz-page-home .bz-spheres .category-row.is-overflowing:not(.is-end) {
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
   html .bz-page-home .bz-spheres .category-row::-webkit-scrollbar {
     display: none;
   }
@@ -2377,8 +2390,15 @@ html .bz-page-home .bz-spheres__all:focus-visible {
 @media (min-width: 768px) {
   html main.bz-page-home > .shopify-section > .bz-spheres,
   html .bz-page-home .bz-spheres {
+    --cat-size: 120px;
+    max-width: 1120px;
+    margin-inline: auto;
     padding-top: 24px;
     padding-bottom: 12px;
+    padding-inline: var(--bz-margin, 28px);
+  }
+  html .bz-page-home .bz-spheres__head {
+    padding-inline: 0;
   }
   html .bz-page-home .bz-spheres__title {
     font-size: 28px !important;
@@ -2386,6 +2406,7 @@ html .bz-page-home .bz-spheres__all:focus-visible {
   html .bz-page-home .bz-spheres .category-row {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: flex-start;
     column-gap: 16px;
     overflow: visible;
     scroll-snap-type: none;
@@ -2405,14 +2426,20 @@ html .bz-page-home .bz-spheres__all:focus-visible {
   }
 }
 @media (min-width: 1024px) {
+  html main.bz-page-home > .shopify-section > .bz-spheres,
   html .bz-page-home .bz-spheres {
+    --cat-size: 120px;
     max-width: 1120px;
     margin-inline: auto;
+    padding-inline: var(--bz-margin, 28px);
+  }
+  html .bz-page-home .bz-spheres__head {
+    padding-inline: calc((100% - 5 * 24px - 6 * 120px) / 12);
   }
   html .bz-page-home .bz-spheres .category-row {
     column-gap: 24px;
-    max-width: 1120px;
-    margin-inline: auto;
+    max-width: none;
+    margin-inline: 0;
   }
   html .bz-page-home .bz-spheres .category-row img {
     width: 120px;
