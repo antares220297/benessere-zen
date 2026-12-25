@@ -286,8 +286,7 @@
     "bz_three_plane": {
       "type": "bz-three-plane",
       "settings": {
-        "tab_style": "pills",
-        "contrast_mode": "v6"
+        "enable_custom": false
       }
     },
     "bz_related": {

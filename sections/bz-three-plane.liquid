@@ -1,114 +1,229 @@
 {%- comment -%}
-  Three-Plane Depth Stage.
-  No price and no add-to-cart: mobile conversion stays on #bbBottom.
-  Flagship defaults apply to ametista, incensi-satya-15g-ayurveda, power-bracelet-quarzo-rosa.
-  Trigger 1 stories are the approved v6 Copywriter text. Triggers 2–4 keep the approved labels;
-  their stories stay empty until the Copywriter file is supplied, and can be filled from section blocks.
+  Three-Plane Depth Stage v12.2.
+  Light editorial island on the dark PDP. No price and no add-to-cart:
+  mobile conversion stays on #bbBottom.
+  A product renders only when its cardine material maps to one of the 20
+  manifest blocks. Otherwise the section outputs nothing.
+  Trigger 1 for ametista keeps the approved Copywriter story. Other stories
+  stay empty until approved copy is supplied, and can be filled from section blocks.
 {%- endcomment -%}
 {%- liquid
-  assign tp_handle = product.handle | default: ''
-  assign tp_family = section.settings.family
-  assign tp_word = section.settings.word | strip
-  assign tp_meta_left = section.settings.meta_left | strip
-  assign tp_meta_right = section.settings.meta_right | strip
-  assign tp_fact_1_label = section.settings.fact_1_label | strip
-  assign tp_fact_1_value = section.settings.fact_1_value | strip
-  assign tp_fact_2_label = section.settings.fact_2_label | strip
-  assign tp_fact_2_value = section.settings.fact_2_value | strip
-  assign tp_cutout = section.settings.cutout
   assign tp_show = false
+  assign tp_slug = ''
+  assign tp_word = ''
+  assign tp_stage = ''
+  assign tp_accent = ''
+  assign tp_font = ''
+  assign tp_w = 0
+  assign tp_h = 0
 
-  if tp_handle == 'ametista'
-    assign tp_family = 'ametista'
-    if tp_word == blank
+  assign tp_hay = product.title | append: ' ' | append: product.handle | downcase
+  assign tp_tags = product.tags | join: ',' | downcase
+
+  if tp_tags contains 'pietra-ollare' or tp_hay contains 'pietra ollare' or tp_hay contains 'pietra-ollare'
+    assign tp_slug = 'pietra-ollare'
+  elsif tp_tags contains 'legno-mango' or tp_hay contains 'legno di mango' or tp_hay contains 'legno mango' or tp_hay contains 'legno-mango'
+    assign tp_slug = 'legno-mango'
+  elsif tp_hay contains 'sale himalay' or tp_hay contains 'sali himalay' or tp_hay contains 'lampada di sale' or tp_hay contains 'sale-himalay' or tp_hay contains 'lampada-sale'
+    assign tp_slug = 'sale-himalaya'
+  elsif tp_tags contains 'ceramica' or tp_hay contains 'ceramica' or tp_hay contains 'rame'
+    assign tp_slug = 'ceramica-rame'
+  elsif tp_hay contains 'ametista'
+    assign tp_slug = 'ametista'
+  elsif tp_hay contains 'fiore della vita' or tp_hay contains 'fiore-della-vita' or tp_hay contains 'metatron'
+    assign tp_slug = 'geometria-sacra'
+  elsif tp_hay contains 'palo santo' or tp_hay contains 'palo-santo'
+    assign tp_slug = 'palo-santo'
+  elsif tp_hay contains 'salvia bianca' or tp_hay contains 'salvia-bianca'
+    assign tp_slug = 'salvia-bianca'
+  elsif tp_hay contains 'sandalo'
+    assign tp_slug = 'sandalo'
+  elsif tp_hay contains 'sangue di drago' or tp_hay contains 'sangue-di-drago'
+    assign tp_slug = 'sangue-di-drago'
+  elsif tp_hay contains 'rosa damascena' or tp_hay contains 'rosa-damascena'
+    assign tp_slug = 'rosa-damascena'
+  elsif tp_hay contains 'lavanda'
+    assign tp_slug = 'lavanda'
+  elsif tp_hay contains '7 chakra' or tp_hay contains 'sette chakra' or tp_hay contains '7-chakra'
+    assign tp_slug = '7chakra'
+  elsif tp_hay contains 'dosha' or tp_hay contains 'tridosha' or tp_hay contains 'vata' or tp_hay contains 'pitta' or tp_hay contains 'kapha'
+    assign tp_slug = 'dosha'
+  elsif tp_hay contains 'franchincenso' or tp_hay contains 'incenso e mirra' or tp_hay contains 'mirra e franchincenso' or tp_hay contains 'resine'
+    assign tp_slug = 'resine-sacre'
+  elsif tp_hay contains 'eucalipto' or tp_hay contains 'balsamic'
+    assign tp_slug = 'balsamiche'
+  elsif tp_hay contains 'cannella'
+    assign tp_slug = 'spezie-calde'
+  elsif tp_hay contains 'erbe officinali' or tp_hay contains '18 erbe' or tp_hay contains 'erbe ayurved'
+    assign tp_slug = 'erbe-officinali'
+  elsif tp_hay contains 'patchouli' or tp_hay contains 'oud' or tp_hay contains 'oppio' or tp_hay contains 'nag champa' or tp_hay contains 'ambra'
+    assign tp_slug = 'note-orientali'
+  elsif tp_hay contains 'cera di soia' or tp_hay contains 'cera-di-soia' or tp_hay contains 'soia'
+    assign tp_slug = 'cera-di-soia'
+  endif
+
+  if section.settings.enable_custom and section.settings.block_slug != blank
+    assign tp_slug = section.settings.block_slug
+  endif
+
+  case tp_slug
+    when 'ametista'
       assign tp_word = 'AMETISTA'
-    endif
-    if tp_meta_left == blank
-      assign tp_meta_left = 'Pietre grezze'
-    endif
-    if tp_meta_right == blank
-      assign tp_meta_right = 'Dal lilla al viola'
-    endif
-    if tp_fact_1_label == blank
-      assign tp_fact_1_label = 'Pietra dura'
-    endif
-    if tp_fact_1_value == blank
-      assign tp_fact_1_value = 'Ametista naturale'
-    endif
-    if tp_fact_2_label == blank
-      assign tp_fact_2_label = 'Lavorazione'
-    endif
-    if tp_fact_2_value == blank
-      assign tp_fact_2_value = 'Grezza non levigata'
-    endif
-    assign tp_show = true
-  elsif tp_handle == 'incensi-satya-15g-ayurveda'
-    assign tp_family = 'incenso'
-    if tp_word == blank
-      assign tp_word = 'AYURVEDA'
-    endif
-    if tp_meta_left == blank
-      assign tp_meta_left = 'Incensi e rituali'
-    endif
-    if tp_meta_right == blank
-      assign tp_meta_right = '15 g'
-    endif
-    if tp_fact_1_label == blank
-      assign tp_fact_1_label = 'Origine'
-    endif
-    if tp_fact_1_value == blank
-      assign tp_fact_1_value = 'Arrotolato a mano in India'
-    endif
-    if tp_fact_2_label == blank
-      assign tp_fact_2_label = 'Confezione'
-    endif
-    if tp_fact_2_value == blank
-      assign tp_fact_2_value = 'Astuccio riciclabile'
-    endif
-    assign tp_show = true
-  elsif tp_handle == 'power-bracelet-quarzo-rosa'
-    assign tp_family = 'quarzo'
-    if tp_word == blank
-      assign tp_word = 'QUARZO'
-    endif
-    if tp_meta_left == blank
-      assign tp_meta_left = 'Gioielli e bracciali'
-    endif
-    if tp_meta_right == blank
-      assign tp_meta_right = 'Senza chiusura'
-    endif
-    if tp_fact_1_label == blank
-      assign tp_fact_1_label = 'Pietra'
-    endif
-    if tp_fact_1_value == blank
-      assign tp_fact_1_value = 'Quarzo Rosa naturale'
-    endif
-    if tp_fact_2_label == blank
-      assign tp_fact_2_label = 'Montatura'
-    endif
-    if tp_fact_2_value == blank
-      assign tp_fact_2_value = 'Filo elastico resistente'
-    endif
-    assign tp_show = true
-  elsif section.settings.enable_custom and tp_word != blank
+      assign tp_stage = '#5B3480'
+      assign tp_accent = '#4A276B'
+      assign tp_font = '82.8'
+      assign tp_w = 618
+      assign tp_h = 883
+    when '7chakra'
+      assign tp_word = '7 CHAKRA'
+      assign tp_stage = '#1D3E78'
+      assign tp_accent = '#16305E'
+      assign tp_font = '80.4'
+      assign tp_w = 686
+      assign tp_h = 882
+    when 'lavanda'
+      assign tp_word = 'LAVANDA'
+      assign tp_stage = '#1E593B'
+      assign tp_accent = '#16462E'
+      assign tp_font = '84.0'
+      assign tp_w = 696
+      assign tp_h = 900
+    when 'legno-mango'
+      assign tp_word = 'LEGNO MANGO'
+      assign tp_stage = '#7D293B'
+      assign tp_accent = '#641F2E'
+      assign tp_font = '53.9'
+      assign tp_w = 561
+      assign tp_h = 900
+    when 'dosha'
+      assign tp_word = 'EQUILIBRIO DOSHA'
+      assign tp_stage = '#8F4D12'
+      assign tp_accent = '#723D0E'
+      assign tp_font = '43.8'
+      assign tp_w = 543
+      assign tp_h = 723
+    when 'palo-santo'
+      assign tp_word = 'PALO SANTO'
+      assign tp_stage = '#7E3A24'
+      assign tp_accent = '#642E1C'
+      assign tp_font = '64.0'
+      assign tp_w = 642
+      assign tp_h = 788
+    when 'salvia-bianca'
+      assign tp_word = 'SALVIA BIANCA'
+      assign tp_stage = '#1E593B'
+      assign tp_accent = '#16462E'
+      assign tp_font = '53.0'
+      assign tp_w = 583
+      assign tp_h = 789
+    when 'sandalo'
+      assign tp_word = 'LEGNO DI SANDALO'
+      assign tp_stage = '#7E3A24'
+      assign tp_accent = '#642E1C'
+      assign tp_font = '42.0'
+      assign tp_w = 525
+      assign tp_h = 821
+    when 'resine-sacre'
+      assign tp_word = 'RESINE SACRE'
+      assign tp_stage = '#8F4D12'
+      assign tp_accent = '#723D0E'
+      assign tp_font = '58.6'
+      assign tp_w = 606
+      assign tp_h = 900
+    when 'sangue-di-drago'
+      assign tp_word = 'SANGUE DI DRAGO'
+      assign tp_stage = '#7D293B'
+      assign tp_accent = '#641F2E'
+      assign tp_font = '44.7'
+      assign tp_w = 574
+      assign tp_h = 742
+    when 'note-orientali'
+      assign tp_word = 'NOTE ORIENTALI'
+      assign tp_stage = '#7D293B'
+      assign tp_accent = '#641F2E'
+      assign tp_font = '50.3'
+      assign tp_w = 678
+      assign tp_h = 900
+    when 'rosa-damascena'
+      assign tp_word = 'ROSA DAMASCENA'
+      assign tp_stage = '#7D293B'
+      assign tp_accent = '#641F2E'
+      assign tp_font = '43.1'
+      assign tp_w = 635
+      assign tp_h = 900
+    when 'erbe-officinali'
+      assign tp_word = 'ERBE OFFICINALI'
+      assign tp_stage = '#1E593B'
+      assign tp_accent = '#16462E'
+      assign tp_font = '50.0'
+      assign tp_w = 550
+      assign tp_h = 900
+    when 'balsamiche'
+      assign tp_word = 'NOTE BALSAMICHE'
+      assign tp_stage = '#1E593B'
+      assign tp_accent = '#16462E'
+      assign tp_font = '43.5'
+      assign tp_w = 524
+      assign tp_h = 853
+    when 'spezie-calde'
+      assign tp_word = 'SPEZIE CALDE'
+      assign tp_stage = '#8F4D12'
+      assign tp_accent = '#723D0E'
+      assign tp_font = '60.1'
+      assign tp_w = 587
+      assign tp_h = 895
+    when 'sale-himalaya'
+      assign tp_word = 'SALE HIMALAYA'
+      assign tp_stage = '#7E3A24'
+      assign tp_accent = '#642E1C'
+      assign tp_font = '51.5'
+      assign tp_w = 619
+      assign tp_h = 900
+    when 'cera-di-soia'
+      assign tp_word = 'CERA DI SOIA'
+      assign tp_stage = '#8F4D12'
+      assign tp_accent = '#723D0E'
+      assign tp_font = '62.5'
+      assign tp_w = 482
+      assign tp_h = 635
+    when 'pietra-ollare'
+      assign tp_word = 'PIETRA OLLARE'
+      assign tp_stage = '#2B2D30'
+      assign tp_accent = '#1E2022'
+      assign tp_font = '54.2'
+      assign tp_w = 414
+      assign tp_h = 538
+    when 'ceramica-rame'
+      assign tp_word = 'CERAMICA E RAME'
+      assign tp_stage = '#1D3E78'
+      assign tp_accent = '#16305E'
+      assign tp_font = '44.4'
+      assign tp_w = 489
+      assign tp_h = 704
+    when 'geometria-sacra'
+      assign tp_word = 'GEOMETRIA SACRA'
+      assign tp_stage = '#2B2D30'
+      assign tp_accent = '#1E2022'
+      assign tp_font = '43.1'
+      assign tp_w = 554
+      assign tp_h = 900
+  endcase
+
+  if tp_word != blank
     assign tp_show = true
   endif
 
-  if tp_family == blank
-    assign tp_family = 'ametista'
+  assign tp_asset = 'bz-tp-' | append: tp_slug | append: '.webp'
+  assign tp_label_2 = 'Come riconoscerlo'
+  if tp_slug == 'ametista'
+    assign tp_label_2 = 'Come riconoscerla'
+  elsif tp_slug == 'lavanda' or tp_slug == 'palo-santo' or tp_slug == 'salvia-bianca' or tp_slug == 'sandalo' or tp_slug == 'resine-sacre' or tp_slug == 'sangue-di-drago' or tp_slug == 'note-orientali' or tp_slug == 'rosa-damascena' or tp_slug == 'erbe-officinali' or tp_slug == 'balsamiche' or tp_slug == 'spezie-calde' or tp_slug == 'dosha'
+    assign tp_label_2 = "Cosa c'è dentro"
   endif
 
-  assign tp_asset = 'bz-tp-ametista.png'
-  assign tp_w = 618
-  assign tp_h = 883
-  if tp_family == 'incenso'
-    assign tp_asset = 'bz-tp-incenso.png'
-    assign tp_w = 812
-    assign tp_h = 786
-  elsif tp_family == 'quarzo'
-    assign tp_asset = 'bz-tp-bracciale.png'
-    assign tp_w = 813
-    assign tp_h = 567
+  assign tp_story_1 = ''
+  if tp_slug == 'ametista'
+    assign tp_story_1 = 'È una pietra dura di Ametista naturale lasciata allo stato grezzo, senza levigature né trattamenti artificiali. Mantiene intatte le piccole facce e i profili della roccia così come si formano in natura, con la sua trasparenza autentica dal lilla chiaro al viola profondo.'
   endif
 
   assign tp_alt = product.title | default: tp_word
@@ -125,44 +240,25 @@
     class="bz-tp"
     role="region"
     data-bz-three-plane
-    data-family="{{ tp_family | escape }}"
-    data-tabs="{{ section.settings.tab_style | default: 'pills' | escape }}"
-    data-contrast="{{ section.settings.contrast_mode | default: 'v6' | escape }}"
-    {% if section.settings.stage_color != blank %}
-      style="--tp-stage: {{ section.settings.stage_color }}; --tp-stage-deep: {{ section.settings.stage_color }};"
-    {% endif %}
-    aria-label="{{ tp_alt | escape }}"
+    data-block="{{ tp_slug | escape }}"
+    style="--bz-tp-stage: {{ tp_stage }}; --bz-tp-accent: {{ tp_accent }}; --tp-font430: {{ tp_font }};"
+    aria-label="{{ tp_word | escape }}"
   >
     <div class="bz-tp__stage">
-      <div class="bz-tp__light" aria-hidden="true"></div>
-      <div class="bz-tp__grain" aria-hidden="true"></div>
-      <p class="bz-tp__meta">
-        <span>{{ tp_meta_left | escape }}</span>
-        <span>{{ tp_meta_right | escape }}</span>
-      </p>
-      <p class="bz-tp__word" aria-hidden="true">{{ tp_word | escape }}</p>
-      <div class="bz-tp__subject">
-        <div class="bz-tp__figure">
-          <span class="bz-tp__shadow" aria-hidden="true"></span>
-          {%- if tp_cutout != blank -%}
-            {{ tp_cutout | image_url: width: 900 | image_tag: alt: tp_alt, widths: '360, 540, 720, 900', sizes: '(min-width: 1100px) 360px, 78vw', loading: 'lazy' }}
-          {%- else -%}
-            <img
-              src="{{ tp_asset | asset_url }}"
-              alt="{{ tp_alt | escape }}"
-              width="{{ tp_w }}"
-              height="{{ tp_h }}"
-              loading="lazy"
-              decoding="async"
-            >
-          {%- endif -%}
-        </div>
-      </div>
+      <h2 class="bz-tp__word">{{ tp_word | escape }}</h2>
+      <img
+        class="bz-tp__specimen"
+        src="{{ tp_asset | asset_url }}"
+        alt="{{ tp_alt | escape }}"
+        width="{{ tp_w }}"
+        height="{{ tp_h }}"
+        loading="lazy"
+        decoding="async"
+      >
     </div>
 
     <div class="bz-tp__cream">
       <div class="bz-tp__tabs" role="tablist" aria-label="Racconto del prodotto">
-        <span class="bz-tp__indicator" aria-hidden="true"></span>
         {%- if section.blocks.size > 0 -%}
           {%- for block in section.blocks -%}
             <button
@@ -179,15 +275,7 @@
             </button>
           {%- endfor -%}
         {%- else -%}
-          {%- liquid
-            assign tp_labels = 'Origine e lavorazione|Come riconoscerla|Uso e cura pratica|Il consiglio di Simona' | split: '|'
-            if tp_family == 'incenso'
-              assign tp_label_inside = "Cosa c'è dentro"
-              assign tp_labels = 'Origine e lavorazione|' | append: tp_label_inside | append: '|Uso e cura pratica|Il consiglio di Simona' | split: '|'
-            elsif tp_family == 'quarzo'
-              assign tp_labels = 'Origine e lavorazione|Come riconoscerlo|Uso e cura pratica|Il consiglio di Simona' | split: '|'
-            endif
-          -%}
+          {%- assign tp_labels = 'Origine e lavorazione|' | append: tp_label_2 | append: '|Uso e cura pratica|Il consiglio di Simona' | split: '|' -%}
           {%- for label in tp_labels -%}
             <button
               class="bz-tp__tab"
@@ -205,57 +293,35 @@
       </div>
 
       <div class="bz-tp__body">
-        <div class="bz-tp__panels">
-          {%- if section.blocks.size > 0 -%}
-            {%- for block in section.blocks -%}
-              <div
-                class="bz-tp__panel"
-                role="tabpanel"
-                id="TpPanel-{{ section.id }}-{{ block.id }}"
-                aria-labelledby="TpTab-{{ section.id }}-{{ block.id }}"
-                {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
-              >
-                {%- if block.settings.body != blank -%}
-                  <p class="bz-tp__story">{{ block.settings.body | escape }}</p>
-                {%- endif -%}
-              </div>
-            {%- endfor -%}
-          {%- else -%}
-            {%- liquid
-              assign tp_story_1 = ''
-              if tp_family == 'ametista'
-                assign tp_story_1 = 'È una pietra dura di Ametista naturale lasciata allo stato grezzo, senza levigature né trattamenti artificiali. Mantiene intatte le piccole facce e i profili della roccia così come si formano in natura, con la sua trasparenza autentica dal lilla chiaro al viola profondo.'
-              elsif tp_family == 'incenso'
-                assign tp_story_1 = 'Ogni bastoncino Satya è arrotolato a mano in India secondo la lavorazione artigianale tradizionale, con erbe, resine, spezie e oli essenziali puri. Non è un bastoncino industriale profumato a spruzzo: si sente dalla pienezza dell’aroma e dal profumo che resta naturale nella stanza.'
-              elsif tp_family == 'quarzo'
-                assign tp_story_1 = 'È realizzato con autentiche pietre naturali di Quarzo Rosa, selezionate e lavorate con precisione in perle tonde e lisce, poi montate su un filo elastico resistente. Nessun metallo a contatto con la pelle e nessuna chiusura scomoda: si infila in un attimo e si adatta al polso.'
-              endif
-            -%}
-            {%- for i in (1..4) -%}
-              <div
-                class="bz-tp__panel"
-                role="tabpanel"
-                id="TpPanel-{{ section.id }}-{{ i }}"
-                aria-labelledby="TpTab-{{ section.id }}-{{ i }}"
-                {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
-              >
-                {%- if forloop.first and tp_story_1 != blank -%}
-                  <p class="bz-tp__story">{{ tp_story_1 | escape }}</p>
-                {%- endif -%}
-              </div>
-            {%- endfor -%}
-          {%- endif -%}
-        </div>
-        <dl class="bz-tp__facts">
-          <div class="bz-tp__fact">
-            <dt>{{ tp_fact_1_label | escape }}</dt>
-            <dd>{{ tp_fact_1_value | escape }}</dd>
-          </div>
-          <div class="bz-tp__fact">
-            <dt>{{ tp_fact_2_label | escape }}</dt>
-            <dd>{{ tp_fact_2_value | escape }}</dd>
-          </div>
-        </dl>
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            <div
+              class="bz-tp__panel"
+              role="tabpanel"
+              id="TpPanel-{{ section.id }}-{{ block.id }}"
+              aria-labelledby="TpTab-{{ section.id }}-{{ block.id }}"
+              {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+            >
+              {%- if block.settings.body != blank -%}
+                <p class="bz-tp__story">{{ block.settings.body | escape }}</p>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..4) -%}
+            <div
+              class="bz-tp__panel"
+              role="tabpanel"
+              id="TpPanel-{{ section.id }}-{{ i }}"
+              aria-labelledby="TpTab-{{ section.id }}-{{ i }}"
+              {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+            >
+              {%- if forloop.first and tp_story_1 != blank -%}
+                <p class="bz-tp__story">{{ tp_story_1 | escape }}</p>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
       </div>
     </div>
   </div>
@@ -269,45 +335,33 @@
   "class": "bz-three-plane-section",
   "enabled_on": { "templates": ["product"] },
   "settings": [
-    { "type": "checkbox", "id": "enable_custom", "label": "Mostra su questo prodotto", "default": false },
+    { "type": "checkbox", "id": "enable_custom", "label": "Forza un blocco su questo prodotto", "default": false },
     {
       "type": "select",
-      "id": "family",
-      "label": "Famiglia",
+      "id": "block_slug",
+      "label": "Blocco",
       "default": "ametista",
       "options": [
         { "value": "ametista", "label": "Ametista" },
-        { "value": "incenso", "label": "Incenso" },
-        { "value": "quarzo", "label": "Quarzo" }
-      ]
-    },
-    { "type": "text", "id": "word", "label": "Parola monumentale" },
-    { "type": "text", "id": "meta_left", "label": "Micro-dato sinistro" },
-    { "type": "text", "id": "meta_right", "label": "Micro-dato destro" },
-    { "type": "text", "id": "fact_1_label", "label": "Etichetta dato 1" },
-    { "type": "text", "id": "fact_1_value", "label": "Valore dato 1" },
-    { "type": "text", "id": "fact_2_label", "label": "Etichetta dato 2" },
-    { "type": "text", "id": "fact_2_value", "label": "Valore dato 2" },
-    { "type": "image_picker", "id": "cutout", "label": "Scontorno prodotto" },
-    { "type": "color", "id": "stage_color", "label": "Colore palco" },
-    {
-      "type": "select",
-      "id": "tab_style",
-      "label": "Trigger",
-      "default": "pills",
-      "options": [
-        { "value": "pills", "label": "Pillole" },
-        { "value": "hairline", "label": "Filetto" }
-      ]
-    },
-    {
-      "type": "select",
-      "id": "contrast_mode",
-      "label": "Contrasto palco",
-      "default": "v6",
-      "options": [
-        { "value": "aaa", "label": "Palco scurito per contrasto 7:1" },
-        { "value": "v6", "label": "Colori v6 originali" }
+        { "value": "7chakra", "label": "7 Chakra" },
+        { "value": "lavanda", "label": "Lavanda" },
+        { "value": "legno-mango", "label": "Legno mango" },
+        { "value": "dosha", "label": "Equilibrio dosha" },
+        { "value": "palo-santo", "label": "Palo santo" },
+        { "value": "salvia-bianca", "label": "Salvia bianca" },
+        { "value": "sandalo", "label": "Legno di sandalo" },
+        { "value": "resine-sacre", "label": "Resine sacre" },
+        { "value": "sangue-di-drago", "label": "Sangue di drago" },
+        { "value": "note-orientali", "label": "Note orientali" },
+        { "value": "rosa-damascena", "label": "Rosa damascena" },
+        { "value": "erbe-officinali", "label": "Erbe officinali" },
+        { "value": "balsamiche", "label": "Note balsamiche" },
+        { "value": "spezie-calde", "label": "Spezie calde" },
+        { "value": "sale-himalaya", "label": "Sale Himalaya" },
+        { "value": "cera-di-soia", "label": "Cera di soia" },
+        { "value": "pietra-ollare", "label": "Pietra ollare" },
+        { "value": "ceramica-rame", "label": "Ceramica e rame" },
+        { "value": "geometria-sacra", "label": "Geometria sacra" }
       ]
     }
   ],
