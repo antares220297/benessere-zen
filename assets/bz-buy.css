@@ -97,7 +97,7 @@ html .bz-scope .bb-buy .bz-scarcity[hidden]{display:none!important}
 .bz-eta__text{min-width:0}
 .bz-eta__label{color:var(--bz-text-2)}
 .bz-eta__range{font-weight:500;color:var(--bz-text,#eee7db);font-variant-numeric:tabular-nums}
-@media (max-width:350px){.bz-eta{font-size:12px}}
+@media (max-width:350px){html .bz-scope p.bz-eta{font-size:12px}}
 @media (max-width:359px){.bz-bundle__unit{font-size:13px}}
 .bb-ship{margin-top:var(--bz-sp-16);padding:14px 0 16px;border-top:1px solid var(--bz-line);border-bottom:1px solid var(--bz-line)}
 .bb-ship__t{display:flex;align-items:center;justify-content:flex-start;gap:var(--bz-sp-8);margin:0;font:400 14px/1.5 var(--bz-font-sans);color:var(--bz-text-2);text-align:left}
