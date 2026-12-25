@@ -274,6 +274,20 @@
     assign tp_word_key = 'tight'
   endif
 
+  assign tp_word_line = 'is-one-line'
+  assign tp_word_head = tp_word
+  assign tp_word_tail = ''
+  if tp_word_parts.size > 1
+    assign tp_word_line = 'is-two-lines'
+    assign tp_word_head = tp_word_parts.first
+    for tp_part in tp_word_parts offset: 1
+      if tp_word_tail != blank
+        assign tp_word_tail = tp_word_tail | append: ' '
+      endif
+      assign tp_word_tail = tp_word_tail | append: tp_part
+    endfor
+  endif
+
   assign tp_asset = 'bz-tp-' | append: tp_slug | append: '.webp'
   assign tp_label_2 = 'Come riconoscerlo'
   if tp_slug == 'ametista' or tp_slug == 'pietra-ollare'
@@ -829,7 +843,13 @@
     aria-label="{{ tp_word | escape }}"
   >
     <div class="bz-tp__stage">
-      <h2 class="bz-tp__word">{{ tp_word | escape }}</h2>
+      <h2 class="bz-tp__word {{ tp_word_line }}">
+        {%- if tp_word_tail != blank -%}
+          {{ tp_word_head | escape }}<br>{{ tp_word_tail | escape }}
+        {%- else -%}
+          {{ tp_word_head | escape }}
+        {%- endif -%}
+      </h2>
       <div class="bz-tp__subject">
         <img
           src="{{ tp_asset | asset_url }}"

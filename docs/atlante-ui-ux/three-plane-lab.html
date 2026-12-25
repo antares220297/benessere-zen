@@ -116,6 +116,8 @@
       if (parts.length === 1) wordKey = b[1].length === 7 ? "one7" : "one";
       else if (b[1].length <= 10) wordKey = "short2";
       else if (b[1].length >= 14) wordKey = "tight";
+      var wordClass = parts.length > 1 ? "is-two-lines" : "is-one-line";
+      var wordHtml = parts.length > 1 ? parts[0] + "<br>" + parts.slice(1).join(" ") : b[1];
       var tabs = labels.map(function (label, i) {
         return '<button class="bz-tp__tab' + (i === 0 ? " is-active" : "") + '" type="button" role="tab" id="TpTab-' + i + '" aria-controls="TpPanel-' + i + '" aria-selected="' + (i === 0 ? "true" : "false") + '" tabindex="' + (i === 0 ? "0" : "-1") + '">' + label + "</button>";
       }).join("");
@@ -127,7 +129,7 @@
       document.getElementById("mount").innerHTML =
         '<div class="bz-tp" role="region" data-bz-three-plane data-block="' + b[0] + '" data-word="' + wordKey + '" style="--bz-tp-stage:' + b[2] + ';--bz-tp-accent:' + b[3] + ';--tp-accent:' + b[3] + ';--tp-h:' + b[7] + 'px;" aria-label="' + b[1] + '">' +
           '<div class="bz-tp__stage">' +
-            '<h2 class="bz-tp__word">' + b[1] + "</h2>" +
+            '<h2 class="bz-tp__word ' + wordClass + '">' + wordHtml + "</h2>" +
             '<div class="bz-tp__subject"><img src="../../assets/bz-tp-' + b[0] + '.webp" alt="" width="' + b[5] + '" height="' + b[6] + '"></div>' +
           "</div>" +
           '<div class="bz-tp__body"><div class="bz-tp__tabs" role="tablist" aria-label="Racconto del prodotto">' + tabs + '</div><div class="bz-tp__panels">' + panels + "</div></div>" +

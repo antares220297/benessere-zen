@@ -58,71 +58,67 @@ html .bz-scope .bz-tp *::after {
 
 html .bz-scope .bz-tp .bz-tp__stage {
   position: relative;
-  height: var(--tp-stage-h);
+  height: clamp(290px, 76vw, 345px);
   background: var(--bz-tp-stage);
   overflow: visible;
+  z-index: 0;
 }
 
 html .bz-scope .bz-tp .bz-tp__word,
 html .bz-scope .bz-tp h2.bz-tp__word {
   position: absolute;
-  top: 36px;
   left: 0;
   right: 0;
   z-index: 1;
   margin: 0 !important;
-  padding: 0;
-  padding-inline: 0;
+  padding: 0 10px;
   width: 100%;
   max-width: none;
-  transform: none;
+  pointer-events: none;
   white-space: nowrap;
   text-align: center;
   text-wrap: nowrap;
   font-family: "Figtree", sans-serif !important;
   font-weight: 800 !important;
-  /*
-    Figtree 800 is wider than the first clamp draft. These values keep
-    about 17px of side margin at 320, 360 and 430px.
-  */
-  font-size: clamp(37.4px, 11.7vw, 54px) !important;
-  line-height: 0.86 !important;
-  letter-spacing: -0.03em !important;
+  letter-spacing: -0.04em !important;
   text-transform: uppercase;
-  color: rgba(245, 242, 235, 0.88) !important;
+  color: rgba(245, 242, 235, 0.90) !important;
+  transform-origin: top center;
   hyphens: manual;
 }
 
-html .bz-scope .bz-tp[data-word="one"] .bz-tp__word,
-html .bz-scope .bz-tp[data-word="one"] h2.bz-tp__word {
-  font-size: clamp(60.5px, 18.9vw, 82.6px) !important;
+html .bz-scope .bz-tp .bz-tp__word.is-one-line,
+html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
+  top: clamp(38px, 10.5vw, 48px);
+  font-size: clamp(3.1rem, 18.5vw, 5.1rem) !important;
+  line-height: 0.88 !important;
+  transform: scaleY(1.16) !important;
 }
 
-html .bz-scope .bz-tp[data-word="one7"] .bz-tp__word,
-html .bz-scope .bz-tp[data-word="one7"] h2.bz-tp__word {
-  font-size: clamp(62.51px, 19.535vw, 86px) !important;
+html .bz-scope .bz-tp .bz-tp__word.is-two-lines,
+html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
+  top: clamp(16px, 4.6vw, 22px);
+  font-size: clamp(2.85rem, 16.5vw, 4.6rem) !important;
+  line-height: 0.84 !important;
+  transform: scaleY(1.14) !important;
 }
 
-html .bz-scope .bz-tp[data-word="short2"] .bz-tp__word,
-html .bz-scope .bz-tp[data-word="short2"] h2.bz-tp__word {
-  font-size: clamp(46px, 14.5vw, 79px) !important;
+/* DAMASCENA and BALSAMICHE are wider than the stage at the shared two-line size. */
+html .bz-scope .bz-tp[data-block="rosa-damascena"] .bz-tp__word.is-two-lines,
+html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines {
+  font-size: clamp(48.5px, 15.2vw, 66.6px) !important;
 }
 
-html .bz-scope .bz-tp[data-word="long"] .bz-tp__word,
-html .bz-scope .bz-tp[data-word="long"] h2.bz-tp__word {
-  font-size: clamp(37.4px, 11.7vw, 54px) !important;
-}
-
-html .bz-scope .bz-tp[data-word="tight"] .bz-tp__word,
-html .bz-scope .bz-tp[data-word="tight"] h2.bz-tp__word {
-  font-size: clamp(30.5px, 9.55vw, 44px) !important;
+html .bz-scope .bz-tp[data-block="balsamiche"] .bz-tp__word.is-two-lines,
+html .bz-scope .bz-tp[data-block="balsamiche"] h2.bz-tp__word.is-two-lines {
+  font-size: clamp(48.7px, 15.3vw, 67px) !important;
 }
 
 html .bz-scope .bz-tp .bz-tp__subject {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -20px;
+  bottom: clamp(-24px, -5.6vw, -20px);
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -133,12 +129,99 @@ html .bz-scope .bz-tp .bz-tp__subject {
 html .bz-scope .bz-tp .bz-tp__subject img {
   display: block;
   width: auto;
-  height: calc(var(--tp-h) * var(--tp-h-scale));
-  max-width: min(66.5vw, 264px);
+  height: var(--tp-specimen-h, clamp(205px, 57vw, 250px));
+  max-width: 78%;
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 10px 12px rgba(15, 10, 6, 0.22));
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.24));
   box-shadow: none;
+}
+
+/*
+  Specimen height is set per family so the painted top overlaps
+  15–26% of the bottom wordmark line. The shared clamp is the fallback.
+  Dosha is wider than 78% of a 320px stage at the height that overlap needs.
+*/
+html .bz-scope .bz-tp[data-block="ametista"],
+html .bz-scope .bz-tp[data-block="lavanda"] {
+  --tp-specimen-h: 220px;
+}
+html .bz-scope .bz-tp[data-block="7chakra"],
+html .bz-scope .bz-tp[data-block="legno-mango"],
+html .bz-scope .bz-tp[data-block="dosha"],
+html .bz-scope .bz-tp[data-block="palo-santo"],
+html .bz-scope .bz-tp[data-block="salvia-bianca"],
+html .bz-scope .bz-tp[data-block="sandalo"],
+html .bz-scope .bz-tp[data-block="resine-sacre"],
+html .bz-scope .bz-tp[data-block="sangue-di-drago"],
+html .bz-scope .bz-tp[data-block="note-orientali"],
+html .bz-scope .bz-tp[data-block="erbe-officinali"],
+html .bz-scope .bz-tp[data-block="spezie-calde"],
+html .bz-scope .bz-tp[data-block="sale-himalaya"],
+html .bz-scope .bz-tp[data-block="cera-di-soia"],
+html .bz-scope .bz-tp[data-block="pietra-ollare"],
+html .bz-scope .bz-tp[data-block="ceramica-rame"],
+html .bz-scope .bz-tp[data-block="geometria-sacra"] {
+  --tp-specimen-h: 199.5px;
+}
+html .bz-scope .bz-tp[data-block="rosa-damascena"] { --tp-specimen-h: 206.5px; }
+html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-specimen-h: 205.9px; }
+html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
+  max-width: 86%;
+}
+
+@media (min-width: 360px) {
+  html .bz-scope .bz-tp[data-block="ametista"],
+  html .bz-scope .bz-tp[data-block="lavanda"] {
+    --tp-specimen-h: clamp(213px, calc(213px + (100vw - 360px) * 0.3), 234px);
+  }
+  html .bz-scope .bz-tp[data-block="7chakra"],
+  html .bz-scope .bz-tp[data-block="legno-mango"],
+  html .bz-scope .bz-tp[data-block="dosha"],
+  html .bz-scope .bz-tp[data-block="palo-santo"],
+  html .bz-scope .bz-tp[data-block="salvia-bianca"],
+  html .bz-scope .bz-tp[data-block="sandalo"],
+  html .bz-scope .bz-tp[data-block="resine-sacre"],
+  html .bz-scope .bz-tp[data-block="sangue-di-drago"],
+  html .bz-scope .bz-tp[data-block="note-orientali"],
+  html .bz-scope .bz-tp[data-block="erbe-officinali"],
+  html .bz-scope .bz-tp[data-block="spezie-calde"],
+  html .bz-scope .bz-tp[data-block="sale-himalaya"],
+  html .bz-scope .bz-tp[data-block="cera-di-soia"],
+  html .bz-scope .bz-tp[data-block="pietra-ollare"],
+  html .bz-scope .bz-tp[data-block="ceramica-rame"],
+  html .bz-scope .bz-tp[data-block="geometria-sacra"] {
+    --tp-specimen-h: clamp(186.5px, calc(186.5px + (100vw - 360px) * 0.229), 202.5px);
+  }
+  html .bz-scope .bz-tp[data-block="rosa-damascena"] {
+    --tp-specimen-h: clamp(195.2px, calc(195.2px + (100vw - 360px) * 0.253), 212.9px);
+  }
+  html .bz-scope .bz-tp[data-block="balsamiche"] {
+    --tp-specimen-h: clamp(194.3px, calc(194.3px + (100vw - 360px) * 0.254), 212.1px);
+  }
+}
+
+@media (min-width: 430px) {
+  html .bz-scope .bz-tp[data-block="ametista"] { --tp-specimen-h: 234.4px; }
+  html .bz-scope .bz-tp[data-block="lavanda"] { --tp-specimen-h: 234.1px; }
+  html .bz-scope .bz-tp[data-block="7chakra"],
+  html .bz-scope .bz-tp[data-block="resine-sacre"],
+  html .bz-scope .bz-tp[data-block="ceramica-rame"] { --tp-specimen-h: 202px; }
+  html .bz-scope .bz-tp[data-block="legno-mango"],
+  html .bz-scope .bz-tp[data-block="sale-himalaya"] { --tp-specimen-h: 202.5px; }
+  html .bz-scope .bz-tp[data-block="dosha"],
+  html .bz-scope .bz-tp[data-block="note-orientali"] { --tp-specimen-h: 202.4px; }
+  html .bz-scope .bz-tp[data-block="palo-santo"],
+  html .bz-scope .bz-tp[data-block="salvia-bianca"] { --tp-specimen-h: 203px; }
+  html .bz-scope .bz-tp[data-block="sandalo"] { --tp-specimen-h: 202.3px; }
+  html .bz-scope .bz-tp[data-block="sangue-di-drago"] { --tp-specimen-h: 202.1px; }
+  html .bz-scope .bz-tp[data-block="erbe-officinali"],
+  html .bz-scope .bz-tp[data-block="geometria-sacra"] { --tp-specimen-h: 201.8px; }
+  html .bz-scope .bz-tp[data-block="spezie-calde"] { --tp-specimen-h: 202.7px; }
+  html .bz-scope .bz-tp[data-block="cera-di-soia"] { --tp-specimen-h: 203.5px; }
+  html .bz-scope .bz-tp[data-block="pietra-ollare"] { --tp-specimen-h: 203.9px; }
+  html .bz-scope .bz-tp[data-block="rosa-damascena"] { --tp-specimen-h: 212.9px; }
+  html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-specimen-h: 212.1px; }
 }
 
 html .bz-scope .bz-tp .bz-tp__body {
