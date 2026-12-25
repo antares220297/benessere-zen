@@ -29,10 +29,6 @@
       assign piece_count = 0
       assign shot = block.settings.image
       assign asset = block.settings.image_asset
-      if home and block.settings.label == 'Intuizione'
-        assign shot = blank
-        assign asset = blank
-      endif
       assign caption_title = block.settings.caption_title
       assign caption_accent = block.settings.caption_accent
       if home
