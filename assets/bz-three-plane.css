@@ -14,7 +14,7 @@ html .bz-scope .bz-tp,
 html .bz-scope .bz-tp *,
 html .bz-scope .bz-tp *::before,
 html .bz-scope .bz-tp *::after {
-  font-family: "Figtree", sans-serif !important;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
 }
 
 html .bz-scope .bz-tp {
@@ -25,13 +25,18 @@ html .bz-scope .bz-tp {
   --tp-h: 221px;
   --tp-h-scale: clamp(0.74537, calc(0.74537 + (100vw - 320px) / 40px * 0.092593), 0.837963);
   --tp-stage-h: clamp(266px, calc(266px + (100vw - 320px) * 0.65), 292px);
+  --tp-line-em: 5.2;
+  --tp-word-gutter: 12px;
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
-  overflow-x: clip;
+  container-type: inline-size;
+  container-name: bz-tp;
+  overflow: hidden;
+  border-radius: 20px;
   background: var(--bz-tp-cream);
   color: #23201e;
-  font-family: "Figtree", sans-serif !important;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
   font-weight: 400;
   font-style: normal;
 }
@@ -64,6 +69,12 @@ html .bz-scope .bz-tp .bz-tp__stage {
   z-index: 0;
 }
 
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp .bz-tp__stage {
+    height: clamp(290px, 76cqi, 345px);
+  }
+}
+
 html .bz-scope .bz-tp .bz-tp__word,
 html .bz-scope .bz-tp h2.bz-tp__word {
   position: absolute;
@@ -71,7 +82,7 @@ html .bz-scope .bz-tp h2.bz-tp__word {
   right: 0;
   z-index: 1;
   margin: 0 !important;
-  padding: 0 10px;
+  padding: 0 var(--tp-word-gutter);
   width: 100%;
   max-width: none;
   pointer-events: none;
@@ -95,7 +106,10 @@ html .bz-scope .bz-tp h2.bz-tp__word {
 html .bz-scope .bz-tp .bz-tp__word.is-one-line,
 html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
   top: calc(clamp(38px, 10.5vw, 48px) + clamp(13px, 4vw, 17px));
-  font-size: clamp(3.1rem, 18.5vw, 5.1rem) !important;
+  font-size: min(
+    clamp(3.1rem, 18.5vw, 5.1rem),
+    calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+  ) !important;
   line-height: 0.88 !important;
   transform: scaleY(1.16) !important;
 }
@@ -103,20 +117,90 @@ html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
 html .bz-scope .bz-tp .bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
   top: calc(clamp(16px, 4.6vw, 22px) + clamp(13.5px, 4.1vw, 17px));
-  font-size: clamp(2.85rem, 16.5vw, 4.6rem) !important;
+  font-size: min(
+    clamp(2.85rem, 16.5vw, 4.6rem),
+    calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+  ) !important;
   line-height: 0.84 !important;
   transform: scaleY(1.14) !important;
 }
 
-/* DAMASCENA and BALSAMICHE are wider than the stage at the shared two-line size. */
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp .bz-tp__word.is-one-line,
+  html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
+    top: calc(clamp(38px, 10.5cqi, 48px) + clamp(13px, 4cqi, 17px));
+    font-size: min(
+      clamp(3.1rem, 18.5cqi, 5.1rem),
+      calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+    ) !important;
+  }
+
+  html .bz-scope .bz-tp .bz-tp__word.is-two-lines,
+  html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
+    top: calc(clamp(16px, 4.6cqi, 22px) + clamp(13.5px, 4.1cqi, 17px));
+    font-size: min(
+      clamp(2.85rem, 16.5cqi, 4.6rem),
+      calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+    ) !important;
+  }
+}
+
+/* Longest painted line, in ems of Figtree 800 at -0.04em tracking. */
+html .bz-scope .bz-tp[data-block="ametista"] { --tp-line-em: 4.72; }
+html .bz-scope .bz-tp[data-block="7chakra"] { --tp-line-em: 4.14; }
+html .bz-scope .bz-tp[data-block="lavanda"] { --tp-line-em: 4.58; }
+html .bz-scope .bz-tp[data-block="legno-mango"] { --tp-line-em: 3.77; }
+html .bz-scope .bz-tp[data-block="dosha"] { --tp-line-em: 5.28; }
+html .bz-scope .bz-tp[data-block="palo-santo"] { --tp-line-em: 3.37; }
+html .bz-scope .bz-tp[data-block="salvia-bianca"] { --tp-line-em: 3.71; }
+html .bz-scope .bz-tp[data-block="sandalo"] { --tp-line-em: 5.82; }
+html .bz-scope .bz-tp[data-block="resine-sacre"] { --tp-line-em: 3.33; }
+html .bz-scope .bz-tp[data-block="sangue-di-drago"] { --tp-line-em: 4.59; }
+html .bz-scope .bz-tp[data-block="note-orientali"] { --tp-line-em: 4.95; }
+html .bz-scope .bz-tp[data-block="rosa-damascena"] { --tp-line-em: 6.22; }
+html .bz-scope .bz-tp[data-block="erbe-officinali"] { --tp-line-em: 5.28; }
+html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-line-em: 6.17; }
+html .bz-scope .bz-tp[data-block="spezie-calde"] { --tp-line-em: 3.16; }
+html .bz-scope .bz-tp[data-block="sale-himalaya"] { --tp-line-em: 5.05; }
+html .bz-scope .bz-tp[data-block="cera-di-soia"] { --tp-line-em: 3.45; }
+html .bz-scope .bz-tp[data-block="pietra-ollare"] { --tp-line-em: 3.69; }
+html .bz-scope .bz-tp[data-block="ceramica-rame"] { --tp-line-em: 5.11; }
+html .bz-scope .bz-tp[data-block="geometria-sacra"] { --tp-line-em: 5.60; }
+
+/* DAMASCENA and BALSAMICHE stay on the shared two-line clamp; the em fit
+   above keeps a 12px gutter even when those lines are the longest. */
 html .bz-scope .bz-tp[data-block="rosa-damascena"] .bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines {
-  font-size: clamp(48.5px, 15.2vw, 66.6px) !important;
+  font-size: min(
+    clamp(48.5px, 15.2vw, 66.6px),
+    calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+  ) !important;
 }
 
 html .bz-scope .bz-tp[data-block="balsamiche"] .bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp[data-block="balsamiche"] h2.bz-tp__word.is-two-lines {
-  font-size: clamp(48.7px, 15.3vw, 67px) !important;
+  font-size: min(
+    clamp(48.7px, 15.3vw, 67px),
+    calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+  ) !important;
+}
+
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp[data-block="rosa-damascena"] .bz-tp__word.is-two-lines,
+  html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines {
+    font-size: min(
+      clamp(48.5px, 15.2cqi, 66.6px),
+      calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+    ) !important;
+  }
+
+  html .bz-scope .bz-tp[data-block="balsamiche"] .bz-tp__word.is-two-lines,
+  html .bz-scope .bz-tp[data-block="balsamiche"] h2.bz-tp__word.is-two-lines {
+    font-size: min(
+      clamp(48.7px, 15.3cqi, 67px),
+      calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+    ) !important;
+  }
 }
 
 html .bz-scope .bz-tp .bz-tp__subject {
@@ -157,7 +241,6 @@ html .bz-scope .bz-tp[data-block="legno-mango"],
 html .bz-scope .bz-tp[data-block="dosha"],
 html .bz-scope .bz-tp[data-block="palo-santo"],
 html .bz-scope .bz-tp[data-block="salvia-bianca"],
-html .bz-scope .bz-tp[data-block="sandalo"],
 html .bz-scope .bz-tp[data-block="resine-sacre"],
 html .bz-scope .bz-tp[data-block="sangue-di-drago"],
 html .bz-scope .bz-tp[data-block="note-orientali"],
@@ -170,6 +253,7 @@ html .bz-scope .bz-tp[data-block="ceramica-rame"],
 html .bz-scope .bz-tp[data-block="geometria-sacra"] {
   --tp-specimen-h: 199.5px;
 }
+html .bz-scope .bz-tp[data-block="sandalo"] { --tp-specimen-h: 202px; }
 html .bz-scope .bz-tp[data-block="rosa-damascena"] { --tp-specimen-h: 206.5px; }
 html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-specimen-h: 205.9px; }
 html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
@@ -204,6 +288,24 @@ html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
   }
   html .bz-scope .bz-tp[data-block="balsamiche"] {
     --tp-specimen-h: clamp(194.3px, calc(194.3px + (100vw - 360px) * 0.254), 212.1px);
+  }
+}
+
+/*
+  On a narrow inset card the specimen can hit max-width: 78%.
+  object-fit: contain then keeps the painted subject at the bottom of
+  the image box, so a taller box does not raise the wood.
+  88% lets a width-capped specimen use its tuned height again.
+  430px and desktop keep the 78% cap.
+*/
+@media (max-width: 360px) {
+  @container bz-tp (max-width: 340px) {
+    html .bz-scope .bz-tp .bz-tp__subject img {
+      max-width: 88%;
+    }
+    html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
+      max-width: 92%;
+    }
   }
 }
 
@@ -257,7 +359,7 @@ html .bz-scope .bz-tp button.bz-tp__tab {
   border-radius: 999px;
   background: #f0ece3;
   color: #23201e;
-  font-family: "Figtree", sans-serif !important;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
   font-weight: 500;
   font-size: 14px;
   line-height: 1.15;
@@ -286,11 +388,11 @@ html .bz-scope .bz-tp .bz-tp__panel[aria-hidden="true"] {
 
 html .bz-scope .bz-tp h3.bz-tp__h3 {
   margin: 0 0 6px !important;
-  font-family: "Figtree", sans-serif !important;
-  font-size: 22px !important;
-  font-weight: 700 !important;
-  line-height: 1.22 !important;
-  letter-spacing: -0.015em !important;
+  font-family: var(--bz-font-serif, "Baskervville", Georgia, serif) !important;
+  font-size: clamp(1.5rem, 6.2vw, 1.8rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.01em !important;
   color: #23201e !important;
   text-wrap: pretty;
   hyphens: manual;
@@ -299,7 +401,7 @@ html .bz-scope .bz-tp h3.bz-tp__h3 {
 html .bz-scope .bz-tp p.bz-tp__p {
   margin: 0 0 16px !important;
   max-width: none;
-  font-family: "Figtree", sans-serif !important;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
   font-size: 15px !important;
   font-weight: 400;
   line-height: 1.52 !important;
@@ -319,7 +421,7 @@ html .bz-scope .bz-tp .bz-tp__facts {
 html .bz-scope .bz-tp .bz-tp__fact-k {
   margin: 0 0 3px !important;
   max-width: none;
-  font-family: "Figtree", sans-serif !important;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
   font-size: 12px;
   font-weight: 400;
   line-height: 1.3;
@@ -329,7 +431,7 @@ html .bz-scope .bz-tp .bz-tp__fact-k {
 html .bz-scope .bz-tp .bz-tp__fact-v {
   margin: 0 !important;
   max-width: none;
-  font-family: "Figtree", sans-serif !important;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
