@@ -1,0 +1,1041 @@
+{%- comment -%}
+  Three-Plane Depth Stage v12.2.
+  Light editorial island on the dark PDP. No price and no add-to-cart:
+  mobile conversion stays on #bbBottom.
+  A product renders only when its cardine material maps to one of the 20
+  manifest blocks. Otherwise the section outputs nothing.
+  Ametista trigger 1 and the four pietra ollare stories stay the approved
+  Copywriter text. The other families use the practical facts already
+  published in the Grimorio and on the product pages.
+  Figtree is forced on the island so theme heading rules cannot switch it
+  to Baskervville.
+{%- endcomment -%}
+{%- liquid
+  assign tp_show = false
+  assign tp_slug = ''
+  assign tp_word = ''
+  assign tp_stage = ''
+  assign tp_accent = ''
+  assign tp_font = ''
+  assign tp_w = 0
+  assign tp_h = 0
+
+  assign tp_hay = product.title | append: ' ' | append: product.handle | downcase
+  assign tp_tags = product.tags | join: ',' | downcase
+
+  if tp_tags contains 'pietra-ollare' or tp_hay contains 'pietra ollare' or tp_hay contains 'pietra-ollare'
+    assign tp_slug = 'pietra-ollare'
+  elsif tp_tags contains 'legno-mango' or tp_hay contains 'legno di mango' or tp_hay contains 'legno mango' or tp_hay contains 'legno-mango'
+    assign tp_slug = 'legno-mango'
+  elsif tp_hay contains 'sale himalay' or tp_hay contains 'sali himalay' or tp_hay contains 'lampada di sale' or tp_hay contains 'sale-himalay' or tp_hay contains 'lampada-sale'
+    assign tp_slug = 'sale-himalaya'
+  elsif tp_tags contains 'ceramica' or tp_hay contains 'ceramica' or tp_hay contains 'rame'
+    assign tp_slug = 'ceramica-rame'
+  elsif tp_hay contains 'ametista'
+    assign tp_slug = 'ametista'
+  elsif tp_hay contains 'fiore della vita' or tp_hay contains 'fiore-della-vita' or tp_hay contains 'metatron'
+    assign tp_slug = 'geometria-sacra'
+  elsif tp_hay contains 'palo santo' or tp_hay contains 'palo-santo'
+    assign tp_slug = 'palo-santo'
+  elsif tp_hay contains 'salvia bianca' or tp_hay contains 'salvia-bianca'
+    assign tp_slug = 'salvia-bianca'
+  elsif tp_hay contains 'sandalo'
+    assign tp_slug = 'sandalo'
+  elsif tp_hay contains 'sangue di drago' or tp_hay contains 'sangue-di-drago'
+    assign tp_slug = 'sangue-di-drago'
+  elsif tp_hay contains 'rosa damascena' or tp_hay contains 'rosa-damascena'
+    assign tp_slug = 'rosa-damascena'
+  elsif tp_hay contains 'lavanda'
+    assign tp_slug = 'lavanda'
+  elsif tp_hay contains '7 chakra' or tp_hay contains 'sette chakra' or tp_hay contains '7-chakra'
+    assign tp_slug = '7chakra'
+  elsif tp_hay contains 'dosha' or tp_hay contains 'tridosha' or tp_hay contains 'vata' or tp_hay contains 'pitta' or tp_hay contains 'kapha'
+    assign tp_slug = 'dosha'
+  elsif tp_hay contains 'franchincenso' or tp_hay contains 'incenso e mirra' or tp_hay contains 'mirra e franchincenso' or tp_hay contains 'resine'
+    assign tp_slug = 'resine-sacre'
+  elsif tp_hay contains 'eucalipto' or tp_hay contains 'balsamic'
+    assign tp_slug = 'balsamiche'
+  elsif tp_hay contains 'cannella'
+    assign tp_slug = 'spezie-calde'
+  elsif tp_hay contains 'erbe officinali' or tp_hay contains '18 erbe' or tp_hay contains 'erbe ayurved'
+    assign tp_slug = 'erbe-officinali'
+  elsif tp_hay contains 'patchouli' or tp_hay contains 'oud' or tp_hay contains 'oppio' or tp_hay contains 'nag champa' or tp_hay contains 'ambra'
+    assign tp_slug = 'note-orientali'
+  elsif tp_hay contains 'cera di soia' or tp_hay contains 'cera-di-soia' or tp_hay contains 'soia'
+    assign tp_slug = 'cera-di-soia'
+  endif
+
+  if section.settings.enable_custom and section.settings.block_slug != blank
+    assign tp_slug = section.settings.block_slug
+  endif
+
+  case tp_slug
+    when 'ametista'
+      assign tp_word = 'AMETISTA'
+      assign tp_stage = '#5B3480'
+      assign tp_accent = '#4A276B'
+      assign tp_font = '82.8'
+      assign tp_w = 618
+      assign tp_h = 883
+    when '7chakra'
+      assign tp_word = '7 CHAKRA'
+      assign tp_stage = '#1D3E78'
+      assign tp_accent = '#16305E'
+      assign tp_font = '80.4'
+      assign tp_w = 900
+      assign tp_h = 751
+    when 'lavanda'
+      assign tp_word = 'LAVANDA'
+      assign tp_stage = '#1E593B'
+      assign tp_accent = '#16462E'
+      assign tp_font = '84.0'
+      assign tp_w = 696
+      assign tp_h = 900
+    when 'legno-mango'
+      assign tp_word = 'LEGNO MANGO'
+      assign tp_stage = '#7D293B'
+      assign tp_accent = '#641F2E'
+      assign tp_font = '53.9'
+      assign tp_w = 561
+      assign tp_h = 900
+    when 'dosha'
+      assign tp_word = 'EQUILIBRIO DOSHA'
+      assign tp_stage = '#8F4D12'
+      assign tp_accent = '#723D0E'
+      assign tp_font = '43.8'
+      assign tp_w = 900
+      assign tp_h = 690
+    when 'palo-santo'
+      assign tp_word = 'PALO SANTO'
+      assign tp_stage = '#7E3A24'
+      assign tp_accent = '#642E1C'
+      assign tp_font = '64.0'
+      assign tp_w = 642
+      assign tp_h = 788
+    when 'salvia-bianca'
+      assign tp_word = 'SALVIA BIANCA'
+      assign tp_stage = '#1E593B'
+      assign tp_accent = '#16462E'
+      assign tp_font = '53.0'
+      assign tp_w = 583
+      assign tp_h = 789
+    when 'sandalo'
+      assign tp_word = 'LEGNO DI SANDALO'
+      assign tp_stage = '#7E3A24'
+      assign tp_accent = '#642E1C'
+      assign tp_font = '42.0'
+      assign tp_w = 900
+      assign tp_h = 747
+    when 'resine-sacre'
+      assign tp_word = 'RESINE SACRE'
+      assign tp_stage = '#8F4D12'
+      assign tp_accent = '#723D0E'
+      assign tp_font = '58.6'
+      assign tp_w = 900
+      assign tp_h = 736
+    when 'sangue-di-drago'
+      assign tp_word = 'SANGUE DI DRAGO'
+      assign tp_stage = '#581A28'
+      assign tp_accent = '#641F2E'
+      assign tp_font = '44.7'
+      assign tp_w = 900
+      assign tp_h = 835
+    when 'note-orientali'
+      assign tp_word = 'NOTE ORIENTALI'
+      assign tp_stage = '#7D293B'
+      assign tp_accent = '#641F2E'
+      assign tp_font = '50.3'
+      assign tp_w = 900
+      assign tp_h = 822
+    when 'rosa-damascena'
+      assign tp_word = 'ROSA DAMASCENA'
+      assign tp_stage = '#7D293B'
+      assign tp_accent = '#641F2E'
+      assign tp_font = '43.1'
+      assign tp_w = 900
+      assign tp_h = 756
+    when 'erbe-officinali'
+      assign tp_word = 'ERBE OFFICINALI'
+      assign tp_stage = '#1E593B'
+      assign tp_accent = '#16462E'
+      assign tp_font = '50.0'
+      assign tp_w = 869
+      assign tp_h = 900
+    when 'balsamiche'
+      assign tp_word = 'NOTE BALSAMICHE'
+      assign tp_stage = '#1E593B'
+      assign tp_accent = '#16462E'
+      assign tp_font = '43.5'
+      assign tp_w = 524
+      assign tp_h = 853
+    when 'spezie-calde'
+      assign tp_word = 'SPEZIE CALDE'
+      assign tp_stage = '#8F4D12'
+      assign tp_accent = '#723D0E'
+      assign tp_font = '60.1'
+      assign tp_w = 587
+      assign tp_h = 895
+    when 'sale-himalaya'
+      assign tp_word = 'SALE HIMALAYA'
+      assign tp_stage = '#7E3A24'
+      assign tp_accent = '#642E1C'
+      assign tp_font = '51.5'
+      assign tp_w = 619
+      assign tp_h = 900
+    when 'cera-di-soia'
+      assign tp_word = 'CERA DI SOIA'
+      assign tp_stage = '#8F4D12'
+      assign tp_accent = '#723D0E'
+      assign tp_font = '62.5'
+      assign tp_w = 482
+      assign tp_h = 635
+    when 'pietra-ollare'
+      assign tp_word = 'PIETRA OLLARE'
+      assign tp_stage = '#2B2D30'
+      assign tp_accent = '#1E2022'
+      assign tp_font = '54.2'
+      assign tp_w = 414
+      assign tp_h = 538
+    when 'ceramica-rame'
+      assign tp_word = 'CERAMICA E RAME'
+      assign tp_stage = '#1D3E78'
+      assign tp_accent = '#16305E'
+      assign tp_font = '44.4'
+      assign tp_w = 900
+      assign tp_h = 751
+    when 'geometria-sacra'
+      assign tp_word = 'GEOMETRIA SACRA'
+      assign tp_stage = '#2B2D30'
+      assign tp_accent = '#1E2022'
+      assign tp_font = '43.1'
+      assign tp_w = 900
+      assign tp_h = 874
+  endcase
+
+  if tp_word != blank
+    assign tp_show = true
+  endif
+
+  assign tp_opt = '221'
+  case tp_slug
+    when 'ametista'
+      assign tp_opt = '221'
+    when '7chakra'
+      assign tp_opt = '170'
+    when 'lavanda'
+      assign tp_opt = '222'
+    when 'legno-mango'
+      assign tp_opt = '219'
+    when 'dosha'
+      assign tp_opt = '176'
+    when 'palo-santo'
+      assign tp_opt = '198'
+    when 'salvia-bianca'
+      assign tp_opt = '222'
+    when 'sandalo'
+      assign tp_opt = '180'
+    when 'resine-sacre'
+      assign tp_opt = '166'
+    when 'sangue-di-drago'
+      assign tp_opt = '158'
+    when 'note-orientali'
+      assign tp_opt = '182'
+    when 'rosa-damascena'
+      assign tp_opt = '185'
+    when 'erbe-officinali'
+      assign tp_opt = '220'
+    when 'balsamiche'
+      assign tp_opt = '222'
+    when 'spezie-calde'
+      assign tp_opt = '219'
+    when 'sale-himalaya'
+      assign tp_opt = '205'
+    when 'cera-di-soia'
+      assign tp_opt = '202'
+    when 'pietra-ollare'
+      assign tp_opt = '178'
+    when 'ceramica-rame'
+      assign tp_opt = '186'
+    when 'geometria-sacra'
+      assign tp_opt = '158'
+  endcase
+
+  assign tp_word_key = 'long'
+  assign tp_word_parts = tp_word | split: ' '
+  assign tp_word_chars = tp_word | size
+  if tp_word_parts.size == 1
+    assign tp_word_key = 'one'
+    if tp_word_chars == 7
+      assign tp_word_key = 'one7'
+    endif
+  elsif tp_word_chars <= 10
+    assign tp_word_key = 'short2'
+  elsif tp_word_chars >= 14
+    assign tp_word_key = 'tight'
+  endif
+
+  assign tp_word_line = 'is-one-line'
+  assign tp_word_head = tp_word
+  assign tp_word_tail = ''
+  if tp_word_parts.size > 1
+    assign tp_word_line = 'is-two-lines'
+    assign tp_word_head = tp_word_parts.first
+    for tp_part in tp_word_parts offset: 1
+      if tp_word_tail != blank
+        assign tp_word_tail = tp_word_tail | append: ' '
+      endif
+      assign tp_word_tail = tp_word_tail | append: tp_part
+    endfor
+  endif
+
+  assign tp_asset = 'bz-tp-' | append: tp_slug | append: '.webp'
+  assign tp_label_2 = 'Come riconoscerlo'
+  if tp_slug == 'ametista' or tp_slug == 'pietra-ollare'
+    assign tp_label_2 = 'Come riconoscerla'
+  elsif tp_slug == 'lavanda' or tp_slug == 'palo-santo' or tp_slug == 'salvia-bianca' or tp_slug == 'sandalo' or tp_slug == 'resine-sacre' or tp_slug == 'sangue-di-drago' or tp_slug == 'note-orientali' or tp_slug == 'rosa-damascena' or tp_slug == 'erbe-officinali' or tp_slug == 'balsamiche' or tp_slug == 'spezie-calde' or tp_slug == 'dosha'
+    assign tp_label_2 = "Cosa c'è dentro"
+  endif
+
+  assign tp_story_1 = ''
+  assign tp_story_2 = ''
+  assign tp_story_3 = ''
+  assign tp_story_4 = ''
+  assign tp_h3_1 = ''
+  assign tp_h3_2 = ''
+  assign tp_h3_3 = ''
+  assign tp_h3_4 = ''
+  assign tp_f1_k1 = ''
+  assign tp_f1_v1 = ''
+  assign tp_f1_k2 = ''
+  assign tp_f1_v2 = ''
+  assign tp_f2_k1 = ''
+  assign tp_f2_v1 = ''
+  assign tp_f2_k2 = ''
+  assign tp_f2_v2 = ''
+  assign tp_f3_k1 = ''
+  assign tp_f3_v1 = ''
+  assign tp_f3_k2 = ''
+  assign tp_f3_v2 = ''
+  assign tp_f4_k1 = ''
+  assign tp_f4_v1 = ''
+  assign tp_f4_k2 = ''
+  assign tp_f4_v2 = ''
+  case tp_slug
+    when 'ametista'
+      assign tp_h3_1 = 'Ametista naturale, allo stato grezzo'
+      assign tp_story_1 = 'È una pietra dura di Ametista naturale lasciata allo stato grezzo, senza levigature né trattamenti artificiali. Mantiene intatte le piccole facce e i profili della roccia così come si formano in natura, con la sua trasparenza autentica dal lilla chiaro al viola profondo.'
+      assign tp_f1_k1 = 'Pietra dura'
+      assign tp_f1_v1 = 'Ametista naturale'
+      assign tp_f1_k2 = 'Lavorazione'
+      assign tp_f1_v2 = 'Grezza non levigata'
+      assign tp_h3_2 = 'Dal lilla al viola'
+      assign tp_story_2 = 'Il pezzo è grezzo, di tre o quattro centimetri, con la sua matrice grigio-bruna. Il colore va dal lilla chiaro al viola profondo, e ogni pietra tiene le facce della roccia così come si è formata.'
+      assign tp_f2_k1 = 'Misura'
+      assign tp_f2_v1 = '3–4 cm'
+      assign tp_f2_k2 = 'Colore'
+      assign tp_f2_v2 = 'Dal lilla al viola'
+      assign tp_h3_3 = 'Tienila all’ombra'
+      assign tp_story_3 = 'Al sole forte, col tempo, il viola si schiarisce: meglio tenerla all’ombra. Per la polvere basta un panno morbido e asciutto, senza detergenti.'
+      assign tp_f3_k1 = 'Luce'
+      assign tp_f3_v1 = 'Meglio all’ombra'
+      assign tp_f3_k2 = 'Pulizia'
+      assign tp_f3_v2 = 'Panno morbido e asciutto'
+      assign tp_h3_4 = 'Un pezzo grezzo da tenere vicino'
+      assign tp_story_4 = 'La consiglio a chi cerca una pietra vera, non levigata, da tenere sul tavolo o sul comodino. La foto mostra il tipo di pietra: il pezzo che ricevi può avere una forma diversa.'
+      assign tp_f4_k1 = 'Forma'
+      assign tp_f4_v1 = 'Grezza, pezzo unico'
+      assign tp_f4_k2 = 'Dove'
+      assign tp_f4_v2 = 'Tavolo o comodino'
+    when 'palo-santo'
+      assign tp_h3_1 = 'Un legno che profuma'
+      assign tp_story_1 = 'Il palo santo è il legno di un albero delle foreste secche dell’America tropicale. Invecchiando, il cuore del legno si fa ricco di oli e, bruciando, manda un profumo dolce e balsamico.'
+      assign tp_f1_k1 = 'Legno'
+      assign tp_f1_v1 = 'Palo santo'
+      assign tp_f1_k2 = 'Profumo'
+      assign tp_f1_v2 = 'Dolce e balsamico'
+      assign tp_h3_2 = 'Legnetti, grani e spray'
+      assign tp_story_2 = 'Il palo santo si trova soprattutto in legnetti, da bruciare uno alla volta. Dallo stesso legno si fanno i grani di un mala, e ci sono anche gli spray che portano il profumo in casa senza fumo.'
+      assign tp_f2_k1 = 'Legnetti'
+      assign tp_f2_v1 = 'Circa 10 cm'
+      assign tp_f2_k2 = 'Confezione'
+      assign tp_f2_v2 = '3 o 4 legnetti, 25 g'
+      assign tp_h3_3 = 'Una fiamma breve'
+      assign tp_story_3 = 'Accendi la punta e lascia ardere il legnetto per qualche secondo, poi spegni la fiamma: il legno continua a fare un filo di fumo fino a spegnersi. Appoggialo su un piattino che non teme il calore e non lasciarlo acceso in una stanza vuota.'
+      assign tp_f3_k1 = 'Supporto'
+      assign tp_f3_v1 = 'Piattino resistente al calore'
+      assign tp_f3_k2 = 'Dopo il fumo'
+      assign tp_f3_v2 = 'Apri la finestra'
+      assign tp_h3_4 = 'Il legnetto, oppure lo spray'
+      assign tp_story_4 = 'Lo consiglio a chi vuole il profumo del legno in casa, con il legnetto oppure con lo spray senza fumo. Tieni il legnetto lontano da bambini e animali, e non lasciarlo incustodito mentre brucia.'
+      assign tp_f4_k1 = 'Formati'
+      assign tp_f4_v1 = 'Legnetti o spray'
+      assign tp_f4_k2 = 'Attenzione'
+      assign tp_f4_v2 = 'Lontano da bambini e animali'
+    when 'pietra-ollare'
+      assign tp_h3_1 = 'Pietra ollare, anche steatite'
+      assign tp_story_1 = 'È una pietra naturale morbida da lavorare, chiamata anche steatite, che viene intagliata e lucidata a mano per realizzare brucia essenze e portaincensi robusti. Resiste bene al calore della fiamma e delle braci, così puoi usarla tutti i giorni con tranquillità.'
+      assign tp_f1_k1 = 'Materiale'
+      assign tp_f1_v1 = 'Steatite'
+      assign tp_f1_k2 = 'Lavorazione'
+      assign tp_f1_v2 = 'Intagliata e lucidata a mano'
+      assign tp_h3_2 = 'Pesante, compatta, saponosa'
+      assign tp_story_2 = "Al tatto la pietra ollare è pesante, compatta e leggermente saponosa, molto più liscia e calda rispetto alla resina o alla plastica. I motivi incisi, come il Mandala o l'Albero della Vita, sono scavati direttamente nella pietra e restano nitidi nel tempo."
+      assign tp_f2_k1 = 'Al tatto'
+      assign tp_f2_v1 = 'Liscia e calda'
+      assign tp_f2_k2 = 'Motivi'
+      assign tp_f2_v2 = 'Scavati nella pietra'
+      assign tp_h3_3 = 'Lasciala raffreddare'
+      assign tp_story_3 = 'Lasciala sempre raffreddare del tutto prima di spostarla o pulirla, perché la pietra trattiene il calore a lungo. Per togliere la cenere o i residui di olio bastano acqua tiepida e un panno morbido, senza spugne abrasive né detersivi aggressivi.'
+      assign tp_f3_k1 = 'Pulizia'
+      assign tp_f3_v1 = 'Acqua tiepida e panno morbido'
+      assign tp_f3_k2 = 'Da evitare'
+      assign tp_f3_v2 = 'Spugne abrasive e detersivi'
+      assign tp_h3_4 = 'Una base che non teme il calore'
+      assign tp_story_4 = 'La consiglio a chi accende spesso incensi, legnetti di Palo Santo o oli essenziali e cerca una base solida che non teme il calore. Si abbina benissimo ai bastoncini Satya, ai legnetti di Palo Santo naturale oppure agli oli essenziali puri.'
+      assign tp_f4_k1 = 'Si abbina'
+      assign tp_f4_v1 = 'Satya, Palo Santo, oli essenziali'
+      assign tp_f4_k2 = 'Uso'
+      assign tp_f4_v2 = 'Incensi, legnetti e oli'
+    when '7chakra'
+      assign tp_h3_1 = 'Pietra ollare intagliata a mano'
+      assign tp_story_1 = 'Il brucia incensi dei 7 Chakra è in pietra ollare, fatto a mano, con i simboli intagliati nella pietra. Tiene bastoncini e coni, e raccoglie la cenere mentre l’incenso brucia.'
+      assign tp_f1_k1 = 'Materiale'
+      assign tp_f1_v1 = 'Pietra ollare'
+      assign tp_f1_k2 = 'Motivo'
+      assign tp_f1_v2 = 'Simboli dei 7 Chakra'
+      assign tp_h3_2 = 'Come riconoscerlo'
+      assign tp_story_2 = 'La pietra è naturale, pesante e compatta, e i simboli sono scavati direttamente nella superficie. Il formato rotondo tiene sia i bastoncini sia i coni.'
+      assign tp_f2_k1 = 'Adatto a'
+      assign tp_f2_v1 = 'Bastoncini e coni'
+      assign tp_f2_k2 = 'Lavorazione'
+      assign tp_f2_v2 = 'Fatto a mano'
+      assign tp_h3_3 = 'Cenere e calore'
+      assign tp_story_3 = 'Appoggialo su una superficie stabile, lontano da tessuti e da correnti d’aria. Quando si è raffreddato, togli la cenere con un panno morbido, senza spugne abrasive.'
+      assign tp_f3_k1 = 'Piano'
+      assign tp_f3_v1 = 'Superficie stabile'
+      assign tp_f3_k2 = 'Pulizia'
+      assign tp_f3_v2 = 'Panno morbido, da freddo'
+      assign tp_h3_4 = 'Per bastoncini e coni'
+      assign tp_story_4 = 'Lo consiglio a chi accende bastoncini o coni e vuole un piano in pietra che tenga l’incenso dritto. Si abbina ai bastoncini e ai coni che già usi in casa.'
+      assign tp_f4_k1 = 'Uso'
+      assign tp_f4_v1 = 'Bastoncini e coni'
+      assign tp_f4_k2 = 'Materiale'
+      assign tp_f4_v2 = 'Pietra ollare'
+    when 'lavanda'
+      assign tp_h3_1 = 'Il profumo della lavanda'
+      assign tp_story_1 = 'La lavanda arriva in casa come olio essenziale, come fragranza o dentro un cuscino di semi. Il profumo è quello del fiore, fresco e riconoscibile, senza bisogno di coprirlo con altre note.'
+      assign tp_f1_k1 = 'Pianta'
+      assign tp_f1_v1 = 'Lavanda'
+      assign tp_f1_k2 = 'Formati'
+      assign tp_f1_v2 = 'Olio, fragranza, cuscino'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'Nell’olio essenziale c’è il profumo distillato della pianta. Nel cuscino i semi di grano tengono il calore o il fresco, e l’olio di lavanda resta nell’imbottitura.'
+      assign tp_f2_k1 = 'Olio'
+      assign tp_f2_v1 = 'Profumo della pianta'
+      assign tp_f2_k2 = 'Cuscino'
+      assign tp_f2_v2 = 'Semi di grano e lavanda'
+      assign tp_h3_3 = 'Poche gocce, mai puro sulla pelle'
+      assign tp_story_3 = 'L’olio essenziale si usa a gocce nel diffusore o nel brucia essenze. Non va puro sulla pelle: se lo usi sul corpo, diluiscilo in un olio vettore e tienilo lontano dagli occhi.'
+      assign tp_f3_k1 = 'Diffusore'
+      assign tp_f3_v1 = 'Poche gocce'
+      assign tp_f3_k2 = 'Pelle'
+      assign tp_f3_v2 = 'Solo diluito'
+      assign tp_h3_4 = 'Per la stanza o per il cuscino'
+      assign tp_story_4 = 'La consiglio a chi vuole il profumo della lavanda in casa, nel diffusore oppure nel cuscino da usare caldo o freddo. Per il cuscino segui i tempi del microonde e non superare il minuto indicato.'
+      assign tp_f4_k1 = 'Stanza'
+      assign tp_f4_v1 = 'Diffusore o brucia essenze'
+      assign tp_f4_k2 = 'Cuscino'
+      assign tp_f4_v2 = 'Caldo o freddo'
+    when 'legno-mango'
+      assign tp_h3_1 = 'Legno di mango intagliato a mano'
+      assign tp_story_1 = 'Il legno di mango è un legno naturale, intagliato a mano per fare brucia incensi e piccoli piani da tavolo. Tiene il bastoncino e raccoglie la cenere, e resta anche un oggetto da lasciare in vista.'
+      assign tp_f1_k1 = 'Materiale'
+      assign tp_f1_v1 = 'Legno di mango'
+      assign tp_f1_k2 = 'Lavorazione'
+      assign tp_f1_v2 = 'Intagliato a mano'
+      assign tp_h3_2 = 'Come riconoscerlo'
+      assign tp_story_2 = 'Il legno ha una venatura calda e un peso leggero rispetto alla pietra. Gli intagli sono nel legno stesso, non stampati sopra.'
+      assign tp_f2_k1 = 'Aspetto'
+      assign tp_f2_v1 = 'Venatura del legno'
+      assign tp_f2_k2 = 'Uso'
+      assign tp_f2_v2 = 'Bastoncini di incenso'
+      assign tp_h3_3 = 'Cenere e legno asciutto'
+      assign tp_story_3 = 'Appoggialo su un piano stabile e svuota la cenere quando è fredda. Puliscilo con un panno appena umido e asciugalo subito: il legno non va lasciato a bagno.'
+      assign tp_f3_k1 = 'Pulizia'
+      assign tp_f3_v1 = 'Panno appena umido'
+      assign tp_f3_k2 = 'Da evitare'
+      assign tp_f3_v2 = 'Acqua a lungo'
+      assign tp_h3_4 = 'Per i bastoncini di tutti i giorni'
+      assign tp_story_4 = 'Lo consiglio a chi accende bastoncini e cerca un piano in legno, più leggero della pietra. Si abbina ai bastoncini corti e a quelli lunghi, purché la cenere cada sul legno e non sul tavolo.'
+      assign tp_f4_k1 = 'Si abbina'
+      assign tp_f4_v1 = 'Bastoncini di incenso'
+      assign tp_f4_k2 = 'Peso'
+      assign tp_f4_v2 = 'Più leggero della pietra'
+    when 'dosha'
+      assign tp_h3_1 = 'Tre dosha, tre profumi'
+      assign tp_story_1 = 'Nella tradizione ayurvedica i dosha sono tre: vata, pitta e kapha. In negozio li trovi su incensi, candele e oli pensati per un dosha, con un profumo scelto per quella linea.'
+      assign tp_f1_k1 = 'Dosha'
+      assign tp_f1_v1 = 'Vata, pitta, kapha'
+      assign tp_f1_k2 = 'Formati'
+      assign tp_f1_v2 = 'Incensi, candele, oli'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'Ogni linea porta il nome del dosha e una miscela di erbe, resine o oli. L’etichetta del prodotto dice quale dosha accompagna e quali note sentirai.'
+      assign tp_f2_k1 = 'Etichetta'
+      assign tp_f2_v1 = 'Dosha e note'
+      assign tp_f2_k2 = 'Miscela'
+      assign tp_f2_v2 = 'Erbe, resine o oli'
+      assign tp_h3_3 = 'Segui il formato che hai scelto'
+      assign tp_story_3 = 'L’incenso si accende sulla punta, poi si spegne la fiamma e si lascia la brace su un supporto resistente al calore. L’olio da massaggio si stende sulla pelle; l’olio essenziale, invece, non va puro sulla pelle.'
+      assign tp_f3_k1 = 'Incenso'
+      assign tp_f3_v1 = 'Supporto resistente al calore'
+      assign tp_f3_k2 = 'Olio essenziale'
+      assign tp_f3_v2 = 'Non puro sulla pelle'
+      assign tp_h3_4 = 'Scegli il dosha sull’etichetta'
+      assign tp_story_4 = 'Lo consiglio a chi vuole un profumo già legato a vata, pitta o kapha, senza dover comporre la miscela. Controlla sull’etichetta il dosha e il modo d’uso del formato che hai in mano.'
+      assign tp_f4_k1 = 'Scelta'
+      assign tp_f4_v1 = 'Il dosha in etichetta'
+      assign tp_f4_k2 = 'Uso'
+      assign tp_f4_v2 = 'Quello del formato'
+    when 'salvia-bianca'
+      assign tp_h3_1 = 'Foglie chiare della California'
+      assign tp_story_1 = 'La salvia bianca è un arbusto della California e della Bassa California, con foglie chiare coperte di peli sottili. Basta sfregarle perché lascino uscire oli e resine dal profumo forte.'
+      assign tp_f1_k1 = 'Pianta'
+      assign tp_f1_v1 = 'Salvia bianca'
+      assign tp_f1_k2 = 'Origine'
+      assign tp_f1_v2 = 'California'
+      assign tp_h3_2 = 'Mazzetti, spray e incensi'
+      assign tp_story_2 = 'Uno smudge è un mazzetto di foglie secche legate strette, da bruciare piano. Ci sono anche gli spray, fatti d’acqua, profumi e oli essenziali, e i bastoncini al profumo di salvia bianca.'
+      assign tp_f2_k1 = 'Mazzetti'
+      assign tp_f2_v1 = 'Da 15 a 20 g'
+      assign tp_f2_k2 = 'Spray'
+      assign tp_f2_v2 = '100 ml, senza fuoco'
+      assign tp_h3_3 = 'Fumo breve, poi la finestra'
+      assign tp_story_3 = 'Accendi il mazzetto, spegni la fiamma e lascia solo il fumo, sopra un piattino resistente al calore. Non lasciarlo incustodito, e quando hai finito apri la finestra. Lo spray si usa nell’aria, lontano dagli occhi.'
+      assign tp_f3_k1 = 'Mazzetto'
+      assign tp_f3_v1 = 'Piattino resistente al calore'
+      assign tp_f3_k2 = 'Spray'
+      assign tp_f3_v2 = 'Nell’aria, non sugli occhi'
+      assign tp_h3_4 = 'Mazzetto o spray, secondo la stanza'
+      assign tp_story_4 = 'La consiglio a chi vuole il profumo erbaceo della salvia, con il mazzetto se può fare fumo, oppure con lo spray dove il fuoco non va bene. Tieni il mazzetto acceso lontano da bambini e animali.'
+      assign tp_f4_k1 = 'Con fumo'
+      assign tp_f4_v1 = 'Mazzetto'
+      assign tp_f4_k2 = 'Senza fuoco'
+      assign tp_f4_v2 = 'Spray'
+    when 'sandalo'
+      assign tp_h3_1 = 'Il legno di sandalo'
+      assign tp_story_1 = 'Il sandalo è un legno profumato, usato negli incensi e nelle fragranze. Il suo odore è caldo e legnoso, e resta nella stanza anche dopo che il bastoncino si è spento.'
+      assign tp_f1_k1 = 'Legno'
+      assign tp_f1_v1 = 'Sandalo'
+      assign tp_f1_k2 = 'Profumo'
+      assign tp_f1_v2 = 'Caldo e legnoso'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'Nei bastoncini il sandalo sta insieme a resine e piante, spesso intorno a un’anima di bambù. Nelle fragranze il profumo è in una boccetta, da usare nel diffusore e non sulla pelle.'
+      assign tp_f2_k1 = 'Bastoncini'
+      assign tp_f2_v1 = 'Resine, piante, bambù'
+      assign tp_f2_k2 = 'Fragranza'
+      assign tp_f2_v2 = 'Per il diffusore'
+      assign tp_h3_3 = 'Una fiammella, poi la brace'
+      assign tp_story_3 = 'Accendi la punta, lascia la fiamma qualche secondo, poi spegnila e lascia la brace su un portaincenso. Non lasciare il bastoncino incustodito, e tieni lontano bambini e animali.'
+      assign tp_f3_k1 = 'Supporto'
+      assign tp_f3_v1 = 'Portaincenso'
+      assign tp_f3_k2 = 'Durata'
+      assign tp_f3_v2 = 'Circa 40 minuti'
+      assign tp_h3_4 = 'Per una stanza raccolta'
+      assign tp_story_4 = 'Lo consiglio a chi cerca un profumo legnoso, caldo, da accendere la sera. Un bastoncino basta per una stanza: quando è finito, apri la finestra e svuota la cenere fredda.'
+      assign tp_f4_k1 = 'Formato'
+      assign tp_f4_v1 = 'Bastoncini o fragranza'
+      assign tp_f4_k2 = 'Dopo'
+      assign tp_f4_v2 = 'Aria e cenere fredda'
+    when 'resine-sacre'
+      assign tp_h3_1 = 'Olibano, mirra e resine'
+      assign tp_story_1 = 'Le resine sacre sono l’olibano, la mirra e le altre resine che si bruciano da secoli. L’olibano è la resina della boswellia: si incide la corteccia, esce un succo chiaro e all’aria indurisce.'
+      assign tp_f1_k1 = 'Resine'
+      assign tp_f1_v1 = 'Olibano e mirra'
+      assign tp_f1_k2 = 'Pianta'
+      assign tp_f1_v2 = 'Boswellia, per l’olibano'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'Negli incensi ayurvedici la resina sta insieme a polveri di legno, erbe e un bastoncino di bambù. La confezione può avere bastoncini, coni e un piccolo portaincenso.'
+      assign tp_f2_k1 = 'Miscela'
+      assign tp_f2_v1 = 'Resine, erbe, bambù'
+      assign tp_f2_k2 = 'Formati'
+      assign tp_f2_v2 = 'Bastoncini e coni'
+      assign tp_h3_3 = 'Brace su un supporto stabile'
+      assign tp_story_3 = 'Accendi l’estremità, spegni la fiamma e lascia ardere su un supporto resistente al calore, in una stanza arieggiata. Non lasciare incustodito, e non inalare il fumo da vicino.'
+      assign tp_f3_k1 = 'Aria'
+      assign tp_f3_v1 = 'Stanza ventilata'
+      assign tp_f3_k2 = 'Supporto'
+      assign tp_f3_v2 = 'Resistente al calore'
+      assign tp_h3_4 = 'Per chi ama il profumo di resina'
+      assign tp_story_4 = 'Le consiglio a chi cerca un profumo di resina, più fondo di un legno o di un fiore. Bastoncino o cono, l’importante è il supporto e una finestra socchiusa.'
+      assign tp_f4_k1 = 'Profumo'
+      assign tp_f4_v1 = 'Di resina'
+      assign tp_f4_k2 = 'Uso'
+      assign tp_f4_v2 = 'Bastoncino o cono'
+    when 'sangue-di-drago'
+      assign tp_h3_1 = 'Una resina rossa'
+      assign tp_story_1 = 'Il sangue di drago è una resina rossa. Nella tradizione medievale portava il nome del sangue di un drago, e oggi la trovi negli incensi e in alcune fragranze per la casa.'
+      assign tp_f1_k1 = 'Materiale'
+      assign tp_f1_v1 = 'Resina rossa'
+      assign tp_f1_k2 = 'Formati'
+      assign tp_f1_v2 = 'Incenso e fragranza'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'Nei bastoncini la resina è impastata con altre piante, spesso a mano. Il profumo è intenso e resinoso, diverso dal sandalo e dalla salvia.'
+      assign tp_f2_k1 = 'Profumo'
+      assign tp_f2_v1 = 'Intenso e resinoso'
+      assign tp_f2_k2 = 'Bastoncini'
+      assign tp_f2_v2 = 'Circa 20 per confezione'
+      assign tp_h3_3 = 'Stesso gesto dell’incenso'
+      assign tp_story_3 = 'Accendi la punta, spegni la fiamma e lascia la brace sul portaincenso. La cenere si toglie solo quando è fredda, e la stanza va arieggiata a fine uso.'
+      assign tp_f3_k1 = 'Supporto'
+      assign tp_f3_v1 = 'Portaincenso'
+      assign tp_f3_k2 = 'Cenere'
+      assign tp_f3_v2 = 'Solo da fredda'
+      assign tp_h3_4 = 'Per un profumo più deciso'
+      assign tp_story_4 = 'Lo consiglio a chi vuole una resina dal carattere forte, non un fiore leggero. Accendine uno alla volta, e tieni il bastoncino lontano da tende e correnti d’aria.'
+      assign tp_f4_k1 = 'Intensità'
+      assign tp_f4_v1 = 'Profumo deciso'
+      assign tp_f4_k2 = 'Quantità'
+      assign tp_f4_v2 = 'Un bastoncino alla volta'
+    when 'note-orientali'
+      assign tp_h3_1 = 'Nag champa, oud, patchouli'
+      assign tp_story_1 = 'Le note orientali raccolgono profumi dolci, legnosi e un po’ speziati: nag champa, oud, patchouli, ambra, oppio. Arrivano come incenso o come fragranza da diffusore.'
+      assign tp_f1_k1 = 'Note'
+      assign tp_f1_v1 = 'Dolci, legnose, speziate'
+      assign tp_f1_k2 = 'Formati'
+      assign tp_f1_v2 = 'Incenso o fragranza'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'Nella fragranza c’è una miscela di oli essenziali, di solito in boccetta da 10 ml, pensata per diffusori e brucia essenze. Nell’incenso le stesse note stanno nel bastoncino.'
+      assign tp_f2_k1 = 'Fragranza'
+      assign tp_f2_v1 = 'Miscela di oli, 10 ml'
+      assign tp_f2_k2 = 'Uso'
+      assign tp_f2_v2 = 'Diffusore o brucia essenze'
+      assign tp_h3_3 = 'Poche gocce, stanza arieggiata'
+      assign tp_story_3 = 'Nel brucia essenze metti acqua e poche gocce, con una candelina sotto. Non usare la fragranza pura sulla pelle. Se accendi un bastoncino, tienilo sul portaincenso fino a cenere fredda.'
+      assign tp_f3_k1 = 'Gocce'
+      assign tp_f3_v1 = 'Poche, in acqua'
+      assign tp_f3_k2 = 'Pelle'
+      assign tp_f3_v2 = 'Non usare la fragranza'
+      assign tp_h3_4 = 'Per chi ama i profumi da tempio'
+      assign tp_story_4 = 'Le consiglio a chi cerca un profumo dolce e legnoso, come il nag champa, da tenere in casa la sera. Parti da poche gocce: queste note riempiono la stanza in fretta.'
+      assign tp_f4_k1 = 'Esempio'
+      assign tp_f4_v1 = 'Nag champa'
+      assign tp_f4_k2 = 'Dose'
+      assign tp_f4_v2 = 'Poche gocce'
+    when 'rosa-damascena'
+      assign tp_h3_1 = 'L’acqua di rosa damascena'
+      assign tp_story_1 = 'La rosa damascena entra nei detergenti e nei profumi come idrolato, l’acqua che resta dopo la distillazione dei fiori. Il profumo è quello del fiore, più leggero di un olio essenziale.'
+      assign tp_f1_k1 = 'Fiore'
+      assign tp_f1_v1 = 'Rosa damascena'
+      assign tp_f1_k2 = 'Forma'
+      assign tp_f1_v2 = 'Idrolato'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'Nel latte detergente l’idrolato di rosa damascena sta insieme ad aloe, oli e vitamine. L’elenco completo è sull’etichetta INCI del flacone.'
+      assign tp_f2_k1 = 'In formula'
+      assign tp_f2_v1 = 'Idrolato di rosa'
+      assign tp_f2_k2 = 'Elenco'
+      assign tp_f2_v2 = 'INCI sul flacone'
+      assign tp_h3_3 = 'Sul viso, poi si risciacqua'
+      assign tp_story_3 = 'Stendi il latte su un dischetto o sulle dita, massaggia viso e collo, poi togli con acqua tiepida. Chiudi il flacone e tienilo lontano dal sole diretto. Dopo l’apertura vale il periodo indicato dal simbolo PAO.'
+      assign tp_f3_k1 = 'Uso'
+      assign tp_f3_v1 = 'Viso e collo'
+      assign tp_f3_k2 = 'Dopo l’apertura'
+      assign tp_f3_v2 = 'Periodo PAO in etichetta'
+      assign tp_h3_4 = 'Per una detersione delicata'
+      assign tp_story_4 = 'La consiglio a chi vuole togliere il trucco e le impurità senza un detergente aggressivo. Se la pelle è molto sensibile, prova prima su una piccola zona.'
+      assign tp_f4_k1 = 'Gesto'
+      assign tp_f4_v1 = 'Detersione del viso'
+      assign tp_f4_k2 = 'Pelle sensibile'
+      assign tp_f4_v2 = 'Prova su una piccola zona'
+    when 'erbe-officinali'
+      assign tp_h3_1 = 'Erbe e oli nelle saponette'
+      assign tp_story_1 = 'Le erbe officinali entrano nelle saponette artigianali insieme agli oli. Una saponetta può profumare di salvia e chiodi di garofano, con una base vegetale e un cartoncino intorno.'
+      assign tp_f1_k1 = 'Formato'
+      assign tp_f1_v1 = 'Saponetta artigianale'
+      assign tp_f1_k2 = 'Profumi'
+      assign tp_f1_v2 = 'Erbe e oli essenziali'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'La base lava, le erbe e gli oli danno il profumo. L’elenco degli ingredienti è sulla confezione: alcune formule sono vegane, e il peso è intorno ai 100 g.'
+      assign tp_f2_k1 = 'Peso'
+      assign tp_f2_v1 = 'Circa 100 g'
+      assign tp_f2_k2 = 'Ingredienti'
+      assign tp_f2_v2 = 'In etichetta'
+      assign tp_h3_3 = 'Asciutta tra un uso e l’altro'
+      assign tp_story_3 = 'Usala con acqua, poi lasciala scolare su un portasapone, così non si scioglie in fretta. Tienila lontana dal bordo della vasca se in casa ci sono bambini piccoli.'
+      assign tp_f3_k1 = 'Dopo l’uso'
+      assign tp_f3_v1 = 'Lascia scolare'
+      assign tp_f3_k2 = 'Dove'
+      assign tp_f3_v2 = 'Portasapone asciutto'
+      assign tp_h3_4 = 'Per il lavabo di tutti i giorni'
+      assign tp_story_4 = 'Le consiglio a chi vuole una saponetta profumata di erbe, da tenere sul lavabo. Scegli il profumo che ti piace annusare: salvia, lavanda o un’altra erba della stessa linea.'
+      assign tp_f4_k1 = 'Uso'
+      assign tp_f4_v1 = 'Mani e corpo'
+      assign tp_f4_k2 = 'Scelta'
+      assign tp_f4_v2 = 'Il profumo che preferisci'
+    when 'balsamiche'
+      assign tp_h3_1 = 'Note balsamiche, come l’eucalipto'
+      assign tp_story_1 = 'Le note balsamiche sono fresche e pungenti, come quelle dell’eucalipto. Le trovi nell’olio essenziale puro e negli incensi dal profumo erbaceo e balsamico.'
+      assign tp_f1_k1 = 'Nota'
+      assign tp_f1_v1 = 'Balsamica'
+      assign tp_f1_k2 = 'Esempio'
+      assign tp_f1_v2 = 'Eucalipto'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'L’olio essenziale di eucalipto è puro, in boccetta da 10 ml. Bastano alcune gocce nel diffusore. Non è una fragranza già diluita.'
+      assign tp_f2_k1 = 'Olio'
+      assign tp_f2_v1 = 'Puro al 100%'
+      assign tp_f2_k2 = 'Boccetta'
+      assign tp_f2_v2 = '10 ml'
+      assign tp_h3_3 = 'Mai puro sulla pelle'
+      assign tp_story_3 = 'Usa poche gocce nel diffusore. Sulla pelle non va puro: diluiscilo in un olio vettore e tienilo lontano dagli occhi. Chiudi bene la boccetta dopo l’uso.'
+      assign tp_f3_k1 = 'Diffusore'
+      assign tp_f3_v1 = 'Alcune gocce'
+      assign tp_f3_k2 = 'Pelle'
+      assign tp_f3_v2 = 'Solo con olio vettore'
+      assign tp_h3_4 = 'Per una stanza che sa di fresco'
+      assign tp_story_4 = 'Le consiglio a chi cerca un profumo balsamico, più fresco della lavanda o del sandalo. Parti da due o tre gocce: l’eucalipto si sente subito.'
+      assign tp_f4_k1 = 'Carattere'
+      assign tp_f4_v1 = 'Fresco e balsamico'
+      assign tp_f4_k2 = 'Dose'
+      assign tp_f4_v2 = 'Poche gocce'
+    when 'spezie-calde'
+      assign tp_h3_1 = 'Cannella, e le spezie calde'
+      assign tp_story_1 = 'Le spezie calde portano in casa il profumo della cannella, e a volte di arancia e zenzero. Le trovi negli incensi, nelle fragranze e in alcuni detergenti profumati.'
+      assign tp_f1_k1 = 'Spezia'
+      assign tp_f1_v1 = 'Cannella'
+      assign tp_f1_k2 = 'Note vicine'
+      assign tp_f1_v2 = 'Arancia e zenzero'
+      assign tp_h3_2 = 'Cosa c’è dentro'
+      assign tp_story_2 = 'Il profumo arriva dagli oli essenziali della spezia, dichiarati in etichetta. Nel gel doccia la cannella sta insieme ad altre note e a una base lavante.'
+      assign tp_f2_k1 = 'Fonte'
+      assign tp_f2_v1 = 'Oli essenziali'
+      assign tp_f2_k2 = 'Elenco'
+      assign tp_f2_v2 = 'In etichetta'
+      assign tp_h3_3 = 'Secondo il prodotto che hai'
+      assign tp_story_3 = 'Il bastoncino si accende e si posa sul portaincenso. Il gel doccia si usa sulla pelle umida e si risciacqua. La fragranza da ambiente non va sulla pelle.'
+      assign tp_f3_k1 = 'Incenso'
+      assign tp_f3_v1 = 'Sul portaincenso'
+      assign tp_f3_k2 = 'Fragranza'
+      assign tp_f3_v2 = 'Solo per l’ambiente'
+      assign tp_h3_4 = 'Per chi ama i profumi caldi'
+      assign tp_story_4 = 'Le consiglio a chi d’inverno cerca un profumo di cannella, più caldo di un agrume o di un fiore. Scegli il formato che userai davvero: incenso, diffusore o doccia.'
+      assign tp_f4_k1 = 'Carattere'
+      assign tp_f4_v1 = 'Caldo e speziato'
+      assign tp_f4_k2 = 'Scelta'
+      assign tp_f4_v2 = 'Il formato che userai'
+    when 'sale-himalaya'
+      assign tp_h3_1 = 'Sale dell’Himalaya'
+      assign tp_story_1 = 'Il sale himalayano è un sale naturale, scavato e lavorato in pezzi per lampade e portacandele. Ogni pezzo ha una forma e una tonalità sue, dal rosa chiaro all’ambra.'
+      assign tp_f1_k1 = 'Materiale'
+      assign tp_f1_v1 = 'Sale himalayano'
+      assign tp_f1_k2 = 'Aspetto'
+      assign tp_f1_v2 = 'Rosa e ambra'
+      assign tp_h3_2 = 'Come riconoscerlo'
+      assign tp_story_2 = 'Il sale è traslucido e, con una luce dentro, diventa caldo e ambrato. La superficie può essere irregolare: fa parte del pezzo, non è un difetto di stampa.'
+      assign tp_f2_k1 = 'Luce'
+      assign tp_f2_v1 = 'Calda e ambrata'
+      assign tp_f2_k2 = 'Pezzo'
+      assign tp_f2_v2 = 'Forma naturale'
+      assign tp_h3_3 = 'Asciutto, lontano dall’acqua'
+      assign tp_story_3 = 'Il sale assorbe l’umidità: tienilo in un posto asciutto e non lavarlo sotto il rubinetto. Se si inumidisce, asciugalo con un panno e lascialo all’aria. La candelina va nel foro, su un piano stabile.'
+      assign tp_f3_k1 = 'Acqua'
+      assign tp_f3_v1 = 'Non lavare sotto il rubinetto'
+      assign tp_f3_k2 = 'Candelina'
+      assign tp_f3_v2 = 'Nel foro, piano stabile'
+      assign tp_h3_4 = 'Una luce piccola, la sera'
+      assign tp_story_4 = 'Lo consiglio a chi vuole una luce calda sul mobile, con un lumino dentro il sale. Non lasciare la candelina accesa se esci di casa.'
+      assign tp_f4_k1 = 'Uso'
+      assign tp_f4_v1 = 'Portalumino'
+      assign tp_f4_k2 = 'Quando'
+      assign tp_f4_v2 = 'Solo se sei in casa'
+    when 'cera-di-soia'
+      assign tp_h3_1 = 'Cera di soia e stoppino'
+      assign tp_story_1 = 'Quasi tutte queste candele sono di cera di soia, una cera vegetale. La fiamma scioglie la cera vicino allo stoppino, lo stoppino la tira su e la brucia, e la candela si consuma dall’alto.'
+      assign tp_f1_k1 = 'Cera'
+      assign tp_f1_v1 = 'Soia'
+      assign tp_f1_k2 = 'Stoppino'
+      assign tp_f1_v2 = 'Spesso in legno'
+      assign tp_h3_2 = 'Come riconoscerla'
+      assign tp_story_2 = 'La cera di soia è chiara e opaca, diversa dalla paraffina lucida. Alcune candele uniscono la soia alla palma o al burro di cocco, e l’etichetta lo dice.'
+      assign tp_f2_k1 = 'Aspetto'
+      assign tp_f2_v1 = 'Chiara e opaca'
+      assign tp_f2_k2 = 'Miscele'
+      assign tp_f2_v2 = 'A volte palma o cocco'
+      assign tp_h3_3 = 'Stoppino corto, mai incustodita'
+      assign tp_story_3 = 'Taglia lo stoppino a pochi millimetri prima di ogni accensione. Non lasciarla accesa incustodita, non più di quattro ore di fila, e tienila lontano da bambini e animali. Quando resta circa un centimetro di cera, spegnila.'
+      assign tp_f3_k1 = 'Stoppino'
+      assign tp_f3_v1 = 'Da accorciare'
+      assign tp_f3_k2 = 'Tempo'
+      assign tp_f3_v2 = 'Non più di quattro ore'
+      assign tp_h3_4 = 'Una candela per la sera'
+      assign tp_story_4 = 'La consiglio a chi vuole una candela di cera vegetale, da accendere in una stanza dove sei presente. Dopo l’uso cambia l’aria, e aspetta che la cera sia ferma prima di spostarla.'
+      assign tp_f4_k1 = 'Cera'
+      assign tp_f4_v1 = 'Vegetale, di soia'
+      assign tp_f4_k2 = 'Dopo'
+      assign tp_f4_v2 = 'Cambia l’aria'
+    when 'ceramica-rame'
+      assign tp_h3_1 = 'Ceramica, e a volte rame'
+      assign tp_story_1 = 'I portaincensi in ceramica tengono il bastoncino o il legnetto e proteggono il tavolo dal calore. Alcuni diffusori uniscono ferro e rame, con una base di legno.'
+      assign tp_f1_k1 = 'Materiali'
+      assign tp_f1_v1 = 'Ceramica, ferro e rame'
+      assign tp_f1_k2 = 'Funzione'
+      assign tp_f1_v2 = 'Tenere il fumo e la cenere'
+      assign tp_h3_2 = 'Come riconoscerlo'
+      assign tp_story_2 = 'La ceramica è smaltata e fredda al tatto, il rame è più caldo di colore. Il foro o il piano d’appoggio dicono se il pezzo è per bastoncini, coni o legnetti.'
+      assign tp_f2_k1 = 'Ceramica'
+      assign tp_f2_v1 = 'Smaltata'
+      assign tp_f2_k2 = 'Rame'
+      assign tp_f2_v2 = 'Colore caldo'
+      assign tp_h3_3 = 'Piano stabile, cenere fredda'
+      assign tp_story_3 = 'Posalo su una superficie piana, lontano da tende e correnti d’aria. Svuota la cenere solo quando è fredda. La ceramica si pulisce con un panno umido; il rame non va lucidato con prodotti aggressivi.'
+      assign tp_f3_k1 = 'Piano'
+      assign tp_f3_v1 = 'Superficie piana'
+      assign tp_f3_k2 = 'Pulizia'
+      assign tp_f3_v2 = 'Panno umido, da freddo'
+      assign tp_h3_4 = 'Per chi non vuole cenere sul legno'
+      assign tp_story_4 = 'Lo consiglio a chi accende bastoncini o legnetti e vuole un appoggio stabile, più facile da pulire del legno nudo. Controlla se il foro è per il palo santo o per l’incenso, così il pezzo sta dritto.'
+      assign tp_f4_k1 = 'Uso'
+      assign tp_f4_v1 = 'Bastoncini o legnetti'
+      assign tp_f4_k2 = 'Controllo'
+      assign tp_f4_v2 = 'Il foro giusto'
+    when 'geometria-sacra'
+      assign tp_h3_1 = 'Fiore della Vita e altri segni'
+      assign tp_story_1 = 'La geometria sacra raccoglie segni come il Fiore della Vita, intagliati o disegnati su portalumini, legno e pietra. Il pezzo serve anche da luce piccola o da appoggio, non solo da decoro.'
+      assign tp_f1_k1 = 'Segno'
+      assign tp_f1_v1 = 'Fiore della Vita'
+      assign tp_f1_k2 = 'Supporti'
+      assign tp_f1_v2 = 'Legno, pietra, portalumino'
+      assign tp_h3_2 = 'Come riconoscerlo'
+      assign tp_story_2 = 'Il disegno è fatto di cerchi che si ripetono, non di una stampa sbiadita. Sul portalumino il Fiore della Vita sta sul fronte, e il foro tiene il lumino.'
+      assign tp_f2_k1 = 'Disegno'
+      assign tp_f2_v1 = 'Cerchi ripetuti'
+      assign tp_f2_k2 = 'Misura tipo'
+      assign tp_f2_v2 = 'Circa 8 × 8 cm'
+      assign tp_h3_3 = 'Lumino fermo, pezzo asciutto'
+      assign tp_story_3 = 'Metti il lumino nel foro e posa il pezzo su un piano stabile. Non lasciare la fiamma incustodita. Pulisci con un panno asciutto: se il supporto è legno o pietra, evita di lasciarlo a bagno.'
+      assign tp_f3_k1 = 'Fiamma'
+      assign tp_f3_v1 = 'Mai incustodita'
+      assign tp_f3_k2 = 'Pulizia'
+      assign tp_f3_v2 = 'Panno asciutto'
+      assign tp_h3_4 = 'Un segno da tenere in vista'
+      assign tp_story_4 = 'Lo consiglio a chi vuole un portalumino con un disegno geometrico, da accendere la sera sul mobile. Scegli il materiale che già ti piace in casa: legno, pietra o il pezzo decorativo.'
+      assign tp_f4_k1 = 'Uso'
+      assign tp_f4_v1 = 'Portalumino o decoro'
+      assign tp_f4_k2 = 'Quando'
+      assign tp_f4_v2 = 'La sera, in casa'
+  endcase
+
+  assign tp_alt = product.title | default: tp_word
+  if product != blank
+    capture tp_alt
+      render 'bz-product-name', product: product
+    endcapture
+  endif
+-%}
+
+{%- if tp_show -%}
+  {{ 'bz-three-plane.css' | asset_url | stylesheet_tag }}
+  <div
+    class="bz-tp"
+    role="region"
+    data-bz-three-plane
+    data-block="{{ tp_slug | escape }}"
+    data-word="{{ tp_word_key | escape }}"
+    style="--bz-tp-stage: {{ tp_stage }}; --bz-tp-accent: {{ tp_accent }}; --tp-accent: {{ tp_accent }}; --tp-h: {{ tp_opt }}px;"
+    aria-label="{{ tp_word | escape }}"
+  >
+    <div class="bz-tp__stage">
+      <h2 class="bz-tp__word {{ tp_word_line }}">
+        {%- if tp_word_tail != blank -%}
+          {{ tp_word_head | escape }}<br>{{ tp_word_tail | escape }}
+        {%- else -%}
+          {{ tp_word_head | escape }}
+        {%- endif -%}
+      </h2>
+      <div class="bz-tp__subject">
+        <img
+          src="{{ tp_asset | asset_url }}"
+          alt="{{ tp_alt | escape }}"
+          width="{{ tp_w }}"
+          height="{{ tp_h }}"
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+    </div>
+
+    <div class="bz-tp__body">
+      <div class="bz-tp__tabs" role="tablist" aria-label="Racconto del prodotto">
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            <button
+              class="bz-tp__tab{% if forloop.first %} is-active{% endif %}"
+              type="button"
+              role="tab"
+              id="TpTab-{{ section.id }}-{{ block.id }}"
+              aria-controls="TpPanel-{{ section.id }}-{{ block.id }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.label | escape }}
+            </button>
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign tp_labels = 'Origine e lavorazione|' | append: tp_label_2 | append: '|Uso e cura pratica|Il consiglio di Simona' | split: '|' -%}
+          {%- for label in tp_labels -%}
+            <button
+              class="bz-tp__tab{% if forloop.first %} is-active{% endif %}"
+              type="button"
+              role="tab"
+              id="TpTab-{{ section.id }}-{{ forloop.index }}"
+              aria-controls="TpPanel-{{ section.id }}-{{ forloop.index }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            >
+              {{ label | escape }}
+            </button>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      <div class="bz-tp__panels">
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            <div
+              class="bz-tp__panel"
+              role="tabpanel"
+              id="TpPanel-{{ section.id }}-{{ block.id }}"
+              aria-labelledby="TpTab-{{ section.id }}-{{ block.id }}"
+              {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+            >
+              {%- if block.settings.body != blank -%}
+                {%- if block.settings.label != blank -%}
+                  <h3 class="bz-tp__h3">{{ block.settings.label | escape }}</h3>
+                {%- endif -%}
+                <p class="bz-tp__p">{{ block.settings.body | escape }}</p>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..4) -%}
+            {%- liquid
+              assign tp_story = ''
+              assign tp_heading = ''
+              assign tp_fact_k1 = ''
+              assign tp_fact_v1 = ''
+              assign tp_fact_k2 = ''
+              assign tp_fact_v2 = ''
+              if i == 1
+                assign tp_story = tp_story_1
+                assign tp_heading = tp_h3_1
+                assign tp_fact_k1 = tp_f1_k1
+                assign tp_fact_v1 = tp_f1_v1
+                assign tp_fact_k2 = tp_f1_k2
+                assign tp_fact_v2 = tp_f1_v2
+              elsif i == 2
+                assign tp_story = tp_story_2
+                assign tp_heading = tp_h3_2
+                assign tp_fact_k1 = tp_f2_k1
+                assign tp_fact_v1 = tp_f2_v1
+                assign tp_fact_k2 = tp_f2_k2
+                assign tp_fact_v2 = tp_f2_v2
+              elsif i == 3
+                assign tp_story = tp_story_3
+                assign tp_heading = tp_h3_3
+                assign tp_fact_k1 = tp_f3_k1
+                assign tp_fact_v1 = tp_f3_v1
+                assign tp_fact_k2 = tp_f3_k2
+                assign tp_fact_v2 = tp_f3_v2
+              elsif i == 4
+                assign tp_story = tp_story_4
+                assign tp_heading = tp_h3_4
+                assign tp_fact_k1 = tp_f4_k1
+                assign tp_fact_v1 = tp_f4_v1
+                assign tp_fact_k2 = tp_f4_k2
+                assign tp_fact_v2 = tp_f4_v2
+              endif
+            -%}
+            <div
+              class="bz-tp__panel"
+              role="tabpanel"
+              id="TpPanel-{{ section.id }}-{{ i }}"
+              aria-labelledby="TpTab-{{ section.id }}-{{ i }}"
+              {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+            >
+              {%- if tp_heading != blank -%}
+                <h3 class="bz-tp__h3">{{ tp_heading | escape }}</h3>
+              {%- endif -%}
+              {%- if tp_story != blank -%}
+                <p class="bz-tp__p">{{ tp_story | escape }}</p>
+              {%- endif -%}
+              {%- if tp_fact_k1 != blank and tp_fact_v1 != blank and tp_fact_k2 != blank and tp_fact_v2 != blank -%}
+                <div class="bz-tp__facts">
+                  <div>
+                    <p class="bz-tp__fact-k">{{ tp_fact_k1 | escape }}</p>
+                    <p class="bz-tp__fact-v">{{ tp_fact_v1 | escape }}</p>
+                  </div>
+                  <div>
+                    <p class="bz-tp__fact-k">{{ tp_fact_k2 | escape }}</p>
+                    <p class="bz-tp__fact-v">{{ tp_fact_v2 | escape }}</p>
+                  </div>
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+  <script src="{{ 'bz-three-plane.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Three-Plane Depth Stage",
+  "tag": "section",
+  "class": "bz-three-plane-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "checkbox", "id": "enable_custom", "label": "Forza un blocco su questo prodotto", "default": false },
+    {
+      "type": "select",
+      "id": "block_slug",
+      "label": "Blocco",
+      "default": "ametista",
+      "options": [
+        { "value": "ametista", "label": "Ametista" },
+        { "value": "7chakra", "label": "7 Chakra" },
+        { "value": "lavanda", "label": "Lavanda" },
+        { "value": "legno-mango", "label": "Legno mango" },
+        { "value": "dosha", "label": "Equilibrio dosha" },
+        { "value": "palo-santo", "label": "Palo santo" },
+        { "value": "salvia-bianca", "label": "Salvia bianca" },
+        { "value": "sandalo", "label": "Legno di sandalo" },
+        { "value": "resine-sacre", "label": "Resine sacre" },
+        { "value": "sangue-di-drago", "label": "Sangue di drago" },
+        { "value": "note-orientali", "label": "Note orientali" },
+        { "value": "rosa-damascena", "label": "Rosa damascena" },
+        { "value": "erbe-officinali", "label": "Erbe officinali" },
+        { "value": "balsamiche", "label": "Note balsamiche" },
+        { "value": "spezie-calde", "label": "Spezie calde" },
+        { "value": "sale-himalaya", "label": "Sale Himalaya" },
+        { "value": "cera-di-soia", "label": "Cera di soia" },
+        { "value": "pietra-ollare", "label": "Pietra ollare" },
+        { "value": "ceramica-rame", "label": "Ceramica e rame" },
+        { "value": "geometria-sacra", "label": "Geometria sacra" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trigger",
+      "name": "Trigger",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Etichetta" },
+        { "type": "textarea", "id": "body", "label": "Racconto" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Three-Plane Depth Stage" }]
+}
+{% endschema %}

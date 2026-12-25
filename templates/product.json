@@ -148,10 +148,6 @@
         "det-4"
       ]
     },
-    "bz_libro": {
-      "type": "bz-libro",
-      "settings": {}
-    },
     "bz_ritual": {
       "type": "bz-ritual",
       "blocks": {
@@ -283,6 +279,12 @@
         "intro": "Due o tre pezzi che stanno bene con questo."
       }
     },
+    "bz_three_plane": {
+      "type": "bz-three-plane",
+      "settings": {
+        "enable_custom": false
+      }
+    },
     "bz_related": {
       "type": "bz-related",
       "settings": {
@@ -296,7 +298,7 @@
   },
   "order": [
     "bz_product",
-    "bz_libro",
+    "bz_three_plane",
     "bz_ritual",
     "bz_related"
   ]
