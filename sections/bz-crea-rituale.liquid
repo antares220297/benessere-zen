@@ -1,0 +1,220 @@
+{{ 'bz-crea-rituale.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign ship_euros = settings.bz_free_shipping_threshold | default: 45 | at_least: 1
+  assign discount_2 = settings.bz_bundle_discount_2 | default: 5
+  assign discount_3 = settings.bz_bundle_discount_3 | default: 10
+  assign hero_image = section.settings.hero_image
+  assign hero_asset = section.settings.hero_asset | default: 'bz-rituale-sera.jpg'
+-%}
+
+<section
+  class="bz-crea"
+  id="bz-crea-{{ section.id }}"
+  data-bz-crea
+  data-ship="{{ ship_euros }}"
+  data-discount-2="{{ discount_2 }}"
+  data-discount-3="{{ discount_3 }}"
+  style="--paper:#F5F2EB;--ink:#24201B;--meta:#4A433B;--line:rgba(36,32,27,.24);"
+>
+  <header class="hero">
+    {%- if hero_image != blank -%}
+      {{ hero_image | image_url: width: 1800 | image_tag: class: 'hero__photo', widths: '800, 1200, 1600, 1800', sizes: '100vw', loading: 'eager', fetchpriority: 'high', preload: true, alt: section.settings.hero_alt }}
+    {%- else -%}
+      <img
+        class="hero__photo"
+        src="{{ hero_asset | asset_url }}"
+        alt="{{ section.settings.hero_alt | escape }}"
+        width="1600"
+        height="900"
+        loading="eager"
+        fetchpriority="high"
+      >
+    {%- endif -%}
+    <span class="hero__veil" aria-hidden="true"></span>
+    <div class="hero__copy">
+      <h1><span>Crea il tuo</span><em>rituale</em></h1>
+      <p>Incensi, pietre e accessori scelti da te.</p>
+    </div>
+  </header>
+
+  <div class="sheet">
+    <div class="ledger" aria-label="Soglie del rituale">
+      <div class="tier" data-need="2">
+        <span>2 pezzi</span>
+        <span class="pct">−{{ discount_2 }}%</span>
+      </div>
+      <div class="tier" data-need="3">
+        <span>3 pezzi o più</span>
+        <span class="pct">−{{ discount_3 }}%</span>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Categorie del rituale">
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'category' -%}
+          <button
+            type="button"
+            class="tab{% if forloop.first %} is-active{% endif %}"
+            role="tab"
+            id="bz-crea-tab-{{ block.id }}"
+            aria-controls="bz-crea-panel-{{ block.id }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            data-tab="{{ block.id }}"
+            {{ block.shopify_attributes }}
+          >{{ block.settings.label | escape }}</button>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'category' -%}
+        {%- assign coll = block.settings.collection -%}
+        <div
+          class="grid{% if forloop.first %} is-active{% endif %}"
+          role="tabpanel"
+          id="bz-crea-panel-{{ block.id }}"
+          aria-labelledby="bz-crea-tab-{{ block.id }}"
+          data-panel="{{ block.id }}"
+          {% unless forloop.first %}hidden{% endunless %}
+        >
+          {%- if coll != blank -%}
+            {%- paginate coll.products by 24 -%}
+              {%- for product in coll.products -%}
+                {%- assign variant = product.selected_or_first_available_variant -%}
+                {%- capture display_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
+                {%- assign card_image = product.featured_image -%}
+                <article
+                  class="card"
+                  data-product
+                  data-handle="{{ product.handle | escape }}"
+                  data-id="{{ product.id }}"
+                  data-variant="{{ variant.id }}"
+                  data-price="{{ variant.price }}"
+                  data-available="{% if product.available %}1{% else %}0{% endif %}"
+                  data-variants="{{ product.variants.size }}"
+                  data-title="{{ display_name | strip | escape }}"
+                  data-note="{{ product.type | escape }}"
+                  data-image="{% if card_image %}{{ card_image | image_url: width: 800 }}{% endif %}"
+                >
+                  <button type="button" class="card__media" data-open aria-label="Apri {{ display_name | strip | escape }}">
+                    {%- if card_image -%}
+                      {%- if forloop.index <= 2 and forloop.parentloop.first -%}
+                        {{ card_image | image_url: width: 800 | image_tag: widths: '320, 480, 640, 800', sizes: '(min-width: 1024px) 280px, 46vw', loading: 'eager', alt: display_name }}
+                      {%- else -%}
+                        {{ card_image | image_url: width: 800 | image_tag: widths: '320, 480, 640, 800', sizes: '(min-width: 1024px) 280px, 46vw', loading: 'lazy', alt: display_name }}
+                      {%- endif -%}
+                    {%- endif -%}
+                  </button>
+                  <button type="button" class="card__title" data-open>{{ display_name | strip | escape }}</button>
+                  {%- if product.type != blank -%}
+                    <p class="card__note">{{ product.type | escape }}</p>
+                  {%- endif -%}
+                  <div class="card__row">
+                    <span class="card__price">{{ variant.price | money }}</span>
+                    {%- if product.available -%}
+                      <button type="button" class="add" data-add>Aggiungi</button>
+                      <div class="qty" data-qty hidden>
+                        <button type="button" data-dec aria-label="Togli un pezzo">−</button>
+                        <span data-qty-value>1</span>
+                        <button type="button" data-inc aria-label="Aggiungi un pezzo">+</button>
+                      </div>
+                    {%- else -%}
+                      <span class="card__sold">Esaurito</span>
+                    {%- endif -%}
+                  </div>
+                  <script type="application/json" data-variants-json>
+                    [
+                      {%- for v in product.variants -%}
+                        {
+                          "id": {{ v.id | json }},
+                          "title": {{ v.title | json }},
+                          "price": {{ v.price | json }},
+                          "available": {{ v.available | json }},
+                          "image": {% if v.featured_image %}{{ v.featured_image | image_url: width: 800 | json }}{% elsif card_image %}{{ card_image | image_url: width: 800 | json }}{% else %}null{% endif %}
+                        }{% unless forloop.last %},{% endunless %}
+                      {%- endfor -%}
+                    ]
+                  </script>
+                </article>
+              {%- endfor -%}
+            {%- endpaginate -%}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  <dialog class="qv" data-qv closedby="any" aria-labelledby="bz-crea-qv-title-{{ section.id }}">
+    <button type="button" class="qv__close" data-qv-close aria-label="Chiudi">×</button>
+    <img class="qv__photo" data-qv-photo alt="" width="800" height="250">
+    <div class="qv__body">
+      <h2 id="bz-crea-qv-title-{{ section.id }}" data-qv-title></h2>
+      <p class="qv__price" data-qv-price></p>
+      <div class="qv__details" data-qv-details></div>
+      <label class="qv__variant" data-qv-variant-wrap hidden>
+        <span>Variante</span>
+        <select data-qv-variant></select>
+      </label>
+      <button type="button" class="qv__cta" data-qv-add>Aggiungi al rituale</button>
+    </div>
+  </dialog>
+
+  <aside class="bar" data-bar>
+    <div class="bar__inner">
+      <div class="r1">
+        <p class="bar__copy" data-copy>Scegli 2 pezzi per il −{{ discount_2 }}%</p>
+        <div class="thumbs" data-thumbs></div>
+      </div>
+      <div class="ticks" aria-hidden="true">
+        <span class="tick" data-tick="2">2 pz −{{ discount_2 }}%</span>
+        <span class="tick" data-tick="3">3 pz −{{ discount_3 }}%</span>
+        <span class="tick" data-tick="ship">{{ ship_euros }} €</span>
+      </div>
+      <div class="bar__foot">
+        <div class="totals" data-totals hidden>
+          <s data-compare></s>
+          <strong data-sale></strong>
+          <span class="save" data-save></span>
+        </div>
+        <button type="button" class="cta" data-cart disabled>Aggiungi al carrello</button>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<script src="{{ 'bz-crea-rituale.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Crea il tuo rituale",
+  "tag": "section",
+  "class": "bz-crea-section",
+  "settings": [
+    { "type": "image_picker", "id": "hero_image", "label": "Foto di apertura" },
+    { "type": "text", "id": "hero_asset", "label": "Foto in assets, se manca la foto", "default": "bz-rituale-sera.jpg" },
+    { "type": "text", "id": "hero_alt", "label": "Testo alternativo della foto", "default": "Incenso, pietre e candele su un tavolo scuro" }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Categoria",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Nome", "default": "Incensi, Palo Santo e Smudge" },
+        { "type": "collection", "id": "collection", "label": "Collezione" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Crea il tuo rituale",
+      "blocks": [
+        { "type": "category", "settings": { "label": "Incensi, Palo Santo e Smudge" } },
+        { "type": "category", "settings": { "label": "Pietre" } },
+        { "type": "category", "settings": { "label": "Accessori" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
