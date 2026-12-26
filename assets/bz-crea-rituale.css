@@ -355,6 +355,11 @@ main.bz-main.theme-template-suffix-crea-il-tuo-rituale {
   cursor: pointer;
 }
 
+.bz-crea .bz-cr-add[hidden],
+.bz-crea [hidden] {
+  display: none !important;
+}
+
 .bz-crea .qty {
   display: inline-flex;
   align-items: center;
