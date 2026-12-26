@@ -24,7 +24,6 @@
   var routesRoot = (window.Shopify && Shopify.routes && Shopify.routes.root) || "/";
 
   function money(cents) {
-    if (window.bzMoney) return window.bzMoney(cents);
     var amount = Math.abs(Number(cents) || 0);
     var whole = Math.floor(amount / 100);
     var rest = String(amount % 100).padStart(2, "0");
@@ -189,7 +188,7 @@
     bar.setAttribute("data-level", level);
     if (count === 0) copyEl.textContent = "Scegli 2 pezzi per il −" + discount2 + "%";
     else if (count === 1) copyEl.textContent = "Aggiungi 1 pezzo per il −" + discount2 + "%";
-    else if (count === 2) copyEl.textContent = "−" + discount2 + "% attivo · aggiungi 1 pezzo per il −" + discount3 + "%";
+    else if (count === 2) copyEl.textContent = "−" + discount2 + "% attivo, aggiungi 1 pezzo per il −" + discount3 + "%";
     else copyEl.textContent = "−" + discount3 + "% attivo sul tuo rituale";
 
     thumbsEl.innerHTML = "";
@@ -446,6 +445,11 @@
     }).then(function () {
       if (pieceCount() >= 2) cartBtn.disabled = false;
     });
+  });
+
+  root.querySelectorAll("[data-product]").forEach(function (card) {
+    var priceEl = card.querySelector(".card__price");
+    if (priceEl) priceEl.textContent = money(card.getAttribute("data-price"));
   });
 
   window.addEventListener("resize", setBarPad);

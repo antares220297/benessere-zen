@@ -88,6 +88,13 @@
               {%- for product in coll.products -%}
                 {%- assign variant = product.selected_or_first_available_variant -%}
                 {%- assign display_name = product.title | strip -%}
+                {%- assign price_whole = variant.price | divided_by: 100 -%}
+                {%- assign price_cents = variant.price | modulo: 100 -%}
+                {%- if price_cents < 10 -%}
+                  {%- assign price_cents_label = price_cents | prepend: '0' -%}
+                {%- else -%}
+                  {%- assign price_cents_label = price_cents -%}
+                {%- endif -%}
                 {%- assign card_image = product.featured_image -%}
                 <article
                   class="card"
@@ -116,7 +123,7 @@
                     <p class="card__note">{{ product.type | escape }}</p>
                   {%- endif -%}
                   <div class="card__row">
-                    <span class="card__price">{{ variant.price | money }}</span>
+                    <span class="card__price">{{ price_whole }},{{ price_cents_label }} €</span>
                     {%- if product.available -%}
                       <button type="button" class="bz-cr-add" data-add>Aggiungi</button>
                       <div class="qty" data-qty hidden>
