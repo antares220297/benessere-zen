@@ -157,7 +157,8 @@ html .bz-scope .bz-tp[data-block="sandalo"] { --tp-line-em: 5.82; }
 html .bz-scope .bz-tp[data-block="resine-sacre"] { --tp-line-em: 3.33; }
 html .bz-scope .bz-tp[data-block="sangue-di-drago"] { --tp-line-em: 4.59; }
 html .bz-scope .bz-tp[data-block="note-orientali"] { --tp-line-em: 4.95; }
-html .bz-scope .bz-tp[data-block="rosa-damascena"] { --tp-line-em: 6.22; }
+html .bz-scope .bz-tp[data-block="rosa-damascena"],
+html .bz-scope .bz-tp[data-block="rosa"] { --tp-line-em: 6.22; }
 html .bz-scope .bz-tp[data-block="erbe-officinali"] { --tp-line-em: 5.28; }
 html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-line-em: 6.17; }
 html .bz-scope .bz-tp[data-block="spezie-calde"] { --tp-line-em: 3.16; }
@@ -167,10 +168,28 @@ html .bz-scope .bz-tp[data-block="pietra-ollare"] { --tp-line-em: 3.69; }
 html .bz-scope .bz-tp[data-block="ceramica-rame"] { --tp-line-em: 5.11; }
 html .bz-scope .bz-tp[data-block="geometria-sacra"] { --tp-line-em: 5.60; }
 
+/*
+  Eleven-character wordmarks stay inside the 12px gutter at 320px.
+  11.2vw is 35.84px at 320, so the 38px floor is the painted size.
+*/
+html .bz-scope .bz-tp h2.bz-tp__word.is-one-line[data-wm-len="11"],
+html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines[data-wm-len="11"] {
+  font-size: clamp(38px, 11.2vw, 54px) !important;
+}
+
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp h2.bz-tp__word.is-one-line[data-wm-len="11"],
+  html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines[data-wm-len="11"] {
+    font-size: clamp(38px, 11.2cqi, 54px) !important;
+  }
+}
+
 /* DAMASCENA and BALSAMICHE stay on the shared two-line clamp; the em fit
    above keeps a 12px gutter even when those lines are the longest. */
 html .bz-scope .bz-tp[data-block="rosa-damascena"] .bz-tp__word.is-two-lines,
-html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines {
+html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines,
+html .bz-scope .bz-tp[data-block="rosa"] .bz-tp__word.is-two-lines,
+html .bz-scope .bz-tp[data-block="rosa"] h2.bz-tp__word.is-two-lines {
   font-size: min(
     clamp(48.5px, 15.2vw, 66.6px),
     calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
@@ -187,7 +206,9 @@ html .bz-scope .bz-tp[data-block="balsamiche"] h2.bz-tp__word.is-two-lines {
 
 @supports (width: 1cqi) {
   html .bz-scope .bz-tp[data-block="rosa-damascena"] .bz-tp__word.is-two-lines,
-  html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines {
+  html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines,
+  html .bz-scope .bz-tp[data-block="rosa"] .bz-tp__word.is-two-lines,
+  html .bz-scope .bz-tp[data-block="rosa"] h2.bz-tp__word.is-two-lines {
     font-size: min(
       clamp(48.5px, 15.2cqi, 66.6px),
       calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
@@ -254,7 +275,8 @@ html .bz-scope .bz-tp[data-block="geometria-sacra"] {
   --tp-specimen-h: 199.5px;
 }
 html .bz-scope .bz-tp[data-block="sandalo"] { --tp-specimen-h: 202px; }
-html .bz-scope .bz-tp[data-block="rosa-damascena"] { --tp-specimen-h: 206.5px; }
+html .bz-scope .bz-tp[data-block="rosa-damascena"],
+html .bz-scope .bz-tp[data-block="rosa"] { --tp-specimen-h: 206.5px; }
 html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-specimen-h: 205.9px; }
 html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
   max-width: 86%;
@@ -283,7 +305,8 @@ html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
   html .bz-scope .bz-tp[data-block="geometria-sacra"] {
     --tp-specimen-h: clamp(186.5px, calc(186.5px + (100vw - 360px) * 0.229), 202.5px);
   }
-  html .bz-scope .bz-tp[data-block="rosa-damascena"] {
+  html .bz-scope .bz-tp[data-block="rosa-damascena"],
+  html .bz-scope .bz-tp[data-block="rosa"] {
     --tp-specimen-h: clamp(195.2px, calc(195.2px + (100vw - 360px) * 0.253), 212.9px);
   }
   html .bz-scope .bz-tp[data-block="balsamiche"] {
@@ -328,7 +351,8 @@ html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
   html .bz-scope .bz-tp[data-block="spezie-calde"] { --tp-specimen-h: 202.7px; }
   html .bz-scope .bz-tp[data-block="cera-di-soia"] { --tp-specimen-h: 203.5px; }
   html .bz-scope .bz-tp[data-block="pietra-ollare"] { --tp-specimen-h: 203.9px; }
-  html .bz-scope .bz-tp[data-block="rosa-damascena"] { --tp-specimen-h: 212.9px; }
+  html .bz-scope .bz-tp[data-block="rosa-damascena"],
+  html .bz-scope .bz-tp[data-block="rosa"] { --tp-specimen-h: 212.9px; }
   html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-specimen-h: 212.1px; }
 }
 
@@ -476,11 +500,11 @@ html .bz-scope .bz-tp .bz-tp__fact-v {
     treats that low chroma as a powerless hue and paints it magenta. Mix that
     family in oklab so the lower half stays stone, not pink.
   */
-  html .bz-scope .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"]) .bz-tp__body {
+  html .bz-scope .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"], [data-tone="charcoal"]) .bz-tp__body {
     background: color-mix(in oklab, #f5f2eb 93%, var(--tp-accent));
   }
 
-  html .bz-scope .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"]) button.bz-tp__tab:not(.is-active):not([aria-selected="true"]) {
+  html .bz-scope .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"], [data-tone="charcoal"]) button.bz-tp__tab:not(.is-active):not([aria-selected="true"]) {
     background: color-mix(in oklab, #f5f2eb 86%, var(--tp-accent));
   }
 
