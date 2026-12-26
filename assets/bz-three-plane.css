@@ -63,15 +63,23 @@ html .bz-scope .bz-tp *::after {
 
 html .bz-scope .bz-tp .bz-tp__stage {
   position: relative;
-  height: clamp(290px, 76vw, 345px);
+  height: clamp(284px, 76vw, 336px);
   background: var(--bz-tp-stage);
   overflow: visible;
   z-index: 0;
 }
 
+html .bz-scope .bz-tp .bz-tp__stage:has(.is-two-lines) {
+  height: clamp(318px, 84vw, 368px);
+}
+
 @supports (width: 1cqi) {
   html .bz-scope .bz-tp .bz-tp__stage {
-    height: clamp(290px, 76cqi, 345px);
+    height: clamp(284px, 76cqi, 336px);
+  }
+
+  html .bz-scope .bz-tp .bz-tp__stage:has(.is-two-lines) {
+    height: clamp(318px, 84cqi, 368px);
   }
 }
 
@@ -105,30 +113,30 @@ html .bz-scope .bz-tp h2.bz-tp__word {
 */
 html .bz-scope .bz-tp .bz-tp__word.is-one-line,
 html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
-  top: calc(clamp(38px, 10.5vw, 48px) + clamp(13px, 4vw, 17px));
+  top: clamp(30px, 8.8vw, 42px);
   font-size: min(
     clamp(3.1rem, 18.5vw, 5.1rem),
     calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
   ) !important;
   line-height: 0.88 !important;
-  transform: scaleY(1.16) !important;
+  transform: scaleY(1.12) !important;
 }
 
 html .bz-scope .bz-tp .bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
-  top: calc(clamp(16px, 4.6vw, 22px) + clamp(13.5px, 4.1vw, 17px));
+  top: clamp(16px, 4.4vw, 22px);
   font-size: min(
-    clamp(2.85rem, 16.5vw, 4.6rem),
+    clamp(2.55rem, 14.8vw, 4.1rem),
     calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
   ) !important;
-  line-height: 0.84 !important;
-  transform: scaleY(1.14) !important;
+  line-height: 0.86 !important;
+  transform: scaleY(1.10) !important;
 }
 
 @supports (width: 1cqi) {
   html .bz-scope .bz-tp .bz-tp__word.is-one-line,
   html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
-    top: calc(clamp(38px, 10.5cqi, 48px) + clamp(13px, 4cqi, 17px));
+    top: clamp(30px, 8.8cqi, 42px);
     font-size: min(
       clamp(3.1rem, 18.5cqi, 5.1rem),
       calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
@@ -137,9 +145,9 @@ html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
 
   html .bz-scope .bz-tp .bz-tp__word.is-two-lines,
   html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
-    top: calc(clamp(16px, 4.6cqi, 22px) + clamp(13.5px, 4.1cqi, 17px));
+    top: clamp(16px, 4.4cqi, 22px);
     font-size: min(
-      clamp(2.85rem, 16.5cqi, 4.6rem),
+      clamp(2.55rem, 14.8cqi, 4.1rem),
       calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
     ) !important;
   }
@@ -189,17 +197,11 @@ html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines[data-wm-len="11"] {
 html .bz-scope .bz-tp[data-block="rosa-damascena"] .bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp[data-block="rosa"] .bz-tp__word.is-two-lines,
-html .bz-scope .bz-tp[data-block="rosa"] h2.bz-tp__word.is-two-lines {
-  font-size: min(
-    clamp(48.5px, 15.2vw, 66.6px),
-    calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
-  ) !important;
-}
-
+html .bz-scope .bz-tp[data-block="rosa"] h2.bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp[data-block="balsamiche"] .bz-tp__word.is-two-lines,
 html .bz-scope .bz-tp[data-block="balsamiche"] h2.bz-tp__word.is-two-lines {
   font-size: min(
-    clamp(48.7px, 15.3vw, 67px),
+    clamp(2.55rem, 14.8vw, 4.1rem),
     calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
   ) !important;
 }
@@ -208,17 +210,11 @@ html .bz-scope .bz-tp[data-block="balsamiche"] h2.bz-tp__word.is-two-lines {
   html .bz-scope .bz-tp[data-block="rosa-damascena"] .bz-tp__word.is-two-lines,
   html .bz-scope .bz-tp[data-block="rosa-damascena"] h2.bz-tp__word.is-two-lines,
   html .bz-scope .bz-tp[data-block="rosa"] .bz-tp__word.is-two-lines,
-  html .bz-scope .bz-tp[data-block="rosa"] h2.bz-tp__word.is-two-lines {
-    font-size: min(
-      clamp(48.5px, 15.2cqi, 66.6px),
-      calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
-    ) !important;
-  }
-
+  html .bz-scope .bz-tp[data-block="rosa"] h2.bz-tp__word.is-two-lines,
   html .bz-scope .bz-tp[data-block="balsamiche"] .bz-tp__word.is-two-lines,
   html .bz-scope .bz-tp[data-block="balsamiche"] h2.bz-tp__word.is-two-lines {
     font-size: min(
-      clamp(48.7px, 15.3cqi, 67px),
+      clamp(2.55rem, 14.8cqi, 4.1rem),
       calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
     ) !important;
   }
@@ -239,12 +235,26 @@ html .bz-scope .bz-tp .bz-tp__subject {
 html .bz-scope .bz-tp .bz-tp__subject img {
   display: block;
   width: auto;
-  height: var(--tp-specimen-h, clamp(205px, 57vw, 250px));
+  height: var(--tp-specimen-h, clamp(206px, 57vw, 232px));
   max-width: 78%;
   object-fit: contain;
   object-position: center bottom;
   filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.24));
   box-shadow: none;
+}
+
+html .bz-scope .bz-tp .bz-tp__stage:has(.is-two-lines) .bz-tp__subject img {
+  height: var(--tp-specimen-h, clamp(220px, 60vw, 246px));
+}
+
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp .bz-tp__subject img {
+    height: var(--tp-specimen-h, clamp(206px, 57cqi, 232px));
+  }
+
+  html .bz-scope .bz-tp .bz-tp__stage:has(.is-two-lines) .bz-tp__subject img {
+    height: var(--tp-specimen-h, clamp(220px, 60cqi, 246px));
+  }
 }
 
 /*
@@ -285,7 +295,7 @@ html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
 @media (min-width: 360px) {
   html .bz-scope .bz-tp[data-block="ametista"],
   html .bz-scope .bz-tp[data-block="lavanda"] {
-    --tp-specimen-h: clamp(213px, calc(213px + (100vw - 360px) * 0.3), 234px);
+    --tp-specimen-h: clamp(213px, calc(213px + (100vw - 360px) * 0.3), 232px);
   }
   html .bz-scope .bz-tp[data-block="7chakra"],
   html .bz-scope .bz-tp[data-block="legno-mango"],
@@ -333,8 +343,8 @@ html .bz-scope .bz-tp[data-block="dosha"] .bz-tp__subject img {
 }
 
 @media (min-width: 430px) {
-  html .bz-scope .bz-tp[data-block="ametista"] { --tp-specimen-h: 234.4px; }
-  html .bz-scope .bz-tp[data-block="lavanda"] { --tp-specimen-h: 234.1px; }
+  html .bz-scope .bz-tp[data-block="ametista"] { --tp-specimen-h: 232px; }
+  html .bz-scope .bz-tp[data-block="lavanda"] { --tp-specimen-h: 232px; }
   html .bz-scope .bz-tp[data-block="7chakra"],
   html .bz-scope .bz-tp[data-block="resine-sacre"],
   html .bz-scope .bz-tp[data-block="ceramica-rame"] { --tp-specimen-h: 202px; }
