@@ -10,6 +10,12 @@
   background: #141312;
 }
 
+@media (max-width: 899px) {
+  .bz-three-plane-section {
+    padding-bottom: calc(24px + 64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 html .bz-scope .bz-tp,
 html .bz-scope .bz-tp *,
 html .bz-scope .bz-tp *::before,
@@ -244,7 +250,7 @@ html .bz-scope .bz-tp .bz-tp__stage:has(.is-two-lines) .bz-tp__subject img {
 }
 
 html .bz-scope .bz-tp .bz-tp__body {
-  padding: clamp(36px, 11cqi, 58px) 22px 32px;
+  padding: clamp(36px, 11cqi, 56px) 24px 28px;
   background: var(--bz-tp-cream);
   color: #23201e;
 }
@@ -252,8 +258,8 @@ html .bz-scope .bz-tp .bz-tp__body {
 html .bz-scope .bz-tp .bz-tp__tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin: 0 0 20px;
+  gap: 8px;
+  margin: 0 0 24px;
 }
 
 html .bz-scope .bz-tp button.bz-tp__tab {
@@ -298,7 +304,7 @@ html .bz-scope .bz-tp .bz-tp__panel[aria-hidden="true"] {
 }
 
 html .bz-scope .bz-tp h3.bz-tp__h3 {
-  margin: 0 0 6px !important;
+  margin: 0 0 8px !important;
   font-family: var(--bz-font-serif, "Baskervville", Georgia, serif) !important;
   font-size: clamp(1.5rem, 6.2vw, 1.8rem) !important;
   font-weight: 400 !important;
@@ -310,12 +316,12 @@ html .bz-scope .bz-tp h3.bz-tp__h3 {
 }
 
 html .bz-scope .bz-tp p.bz-tp__p {
-  margin: 0 0 16px !important;
+  margin: 0 0 20px !important;
   max-width: none;
   font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
-  font-size: 15px !important;
+  font-size: 16px !important;
   font-weight: 400;
-  line-height: 1.52 !important;
+  line-height: 1.5 !important;
   color: #3a3531 !important;
   text-wrap: pretty;
 }
@@ -325,12 +331,12 @@ html .bz-scope .bz-tp .bz-tp__facts {
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin: 0;
-  padding-top: 12px;
+  padding-top: 16px;
   border-top: 1px solid rgba(35, 32, 30, 0.14);
 }
 
 html .bz-scope .bz-tp .bz-tp__fact-k {
-  margin: 0 0 3px !important;
+  margin: 0 0 4px !important;
   max-width: none;
   font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
   font-size: 12px;
@@ -353,12 +359,6 @@ html .bz-scope .bz-tp .bz-tp__fact-v {
   html .bz-scope .bz-tp button.bz-tp__tab {
     padding-left: 6px;
     padding-right: 6px;
-  }
-}
-
-@media (max-width: 899px) {
-  html .bz-scope .bz-tp .bz-tp__body {
-    padding-bottom: calc(32px + 64px + env(safe-area-inset-bottom, 0px));
   }
 }
 
