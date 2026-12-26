@@ -1,0 +1,42 @@
+{
+  "sections": {
+    "main": {
+      "type": "bz-crea-rituale",
+      "blocks": {
+        "cat-incensi": {
+          "type": "category",
+          "settings": {
+            "label": "Incensi, Palo Santo e Smudge",
+            "collection": "incensi-e-brucia-incensi"
+          }
+        },
+        "cat-pietre": {
+          "type": "category",
+          "settings": {
+            "label": "Pietre",
+            "collection": "pietre-burattate"
+          }
+        },
+        "cat-accessori": {
+          "type": "category",
+          "settings": {
+            "label": "Accessori",
+            "collection": "candele-e-brucia-candele"
+          }
+        }
+      },
+      "block_order": [
+        "cat-incensi",
+        "cat-pietre",
+        "cat-accessori"
+      ],
+      "settings": {
+        "hero_asset": "bz-rituale-sera.jpg",
+        "hero_alt": "Incenso, pietre e candele su un tavolo scuro"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}
