@@ -11,10 +11,17 @@
       {%- capture sphere_live -%}{% render 'bz-collection-live', collection: coll %}{%- endcapture -%}
       {%- if sphere_live contains 'hide' -%}{%- continue -%}{%- endif -%}
       {%- assign image_coll = block.settings.image_collection | default: coll -%}
-      {%- assign sphere_image = block.settings.image | default: image_coll.image | default: image_coll.products.first.featured_image -%}
+      {%- assign sphere_alt = block.settings.label | default: coll.title | escape -%}
       <a href="{{ coll.url | default: routes.all_products_collection_url }}" {{ block.shopify_attributes }}>
-        {%- if sphere_image != blank -%}
-          {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '(min-width: 768px) 120px, 30vw', width: 106, height: 106 }}
+        {%- if block.settings.image != blank -%}
+          {{ block.settings.image | image_url: width: 240 | image_tag: alt: sphere_alt, loading: 'lazy', widths: '120, 180, 240', sizes: '(min-width: 768px) 120px, 30vw', width: 106, height: 106 }}
+        {%- elsif block.settings.asset_image != blank -%}
+          <img src="{{ block.settings.asset_image | asset_url }}" width="400" height="400" loading="lazy" decoding="async" alt="{{ sphere_alt }}">
+        {%- else -%}
+          {%- assign sphere_image = image_coll.image | default: image_coll.products.first.featured_image -%}
+          {%- if sphere_image != blank -%}
+            {{ sphere_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy', widths: '120, 180, 240', sizes: '(min-width: 768px) 120px, 30vw', width: 106, height: 106 }}
+          {%- endif -%}
         {%- endif -%}
         {%- if block.settings.caption != blank -%}
           <span class="bz-sphere__name">{{ block.settings.label | escape }}<br><span class="nw">Palo Santo&nbsp;·</span> <span class="nw">Smudge</span></span>

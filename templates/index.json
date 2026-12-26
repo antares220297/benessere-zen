@@ -66,7 +66,8 @@
           "settings": {
             "label": "Bracciali",
             "collection": "bracciali",
-            "image_collection": "gioielli-con-pietre"
+            "image_collection": "gioielli-con-pietre",
+            "asset_image": "cosa-trovi-bracciali.webp"
           }
         },
         "s2": {
@@ -74,37 +75,40 @@
           "settings": {
             "label": "Ciondoli",
             "collection": "ciondoli",
-            "image_collection": "ciondoli"
+            "image_collection": "ciondoli",
+            "asset_image": "cosa-trovi-ciondoli.webp"
           }
         },
         "s3": {
           "type": "sphere",
           "settings": {
-            "label": "Incensi",
+            "label": "Incensi, Palo Santo e Smudge",
             "collection": "incensi-e-brucia-incensi",
-            "image": "shopify://shop_images/FullSizeRender_96290843-b2c5-4e10-a693-057b92d4b174.jpg",
-            "caption": "Palo Santo · Smudge"
+            "asset_image": "cosa-trovi-incensi.webp"
           }
         },
         "s4": {
           "type": "sphere",
           "settings": {
             "label": "Pietre",
-            "collection": "pietre-burattate"
+            "collection": "pietre-burattate",
+            "asset_image": "cosa-trovi-pietre.webp"
           }
         },
         "s5": {
           "type": "sphere",
           "settings": {
             "label": "Ayurveda",
-            "collection": "ayurveda"
+            "collection": "ayurveda",
+            "asset_image": "cosa-trovi-ayurveda.webp"
           }
         },
         "s6": {
           "type": "sphere",
           "settings": {
             "label": "Porta oggetti",
-            "collection": "scatole-porta-gioielli"
+            "collection": "scatole-porta-gioielli",
+            "asset_image": "cosa-trovi-porta-oggetti.webp"
           }
         }
       },
