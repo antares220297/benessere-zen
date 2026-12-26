@@ -31,7 +31,7 @@
   <article class="art-pcard">
     <div class="art-pcard__media">
       {%- if product.featured_image != blank -%}
-        {{ product.featured_image | image_url: width: 300 | image_tag: alt: photo_alt, widths: '160, 300', sizes: '96px', loading: 'lazy', width: 300, height: 300 }}
+        {{ product.featured_image | image_url: width: 300 | image_tag: alt: photo_alt, widths: '160, 300', sizes: '96px', loading: 'lazy', width: 300, height: 300, data-bz-vt-product: product.handle }}
       {%- endif -%}
     </div>
     <div class="art-pcard__body">
@@ -51,7 +51,7 @@
   <article class="bz-card bz-product-tile art-card {{ name_class }}">
     <div class="bz-card__photo bz-product-tile__media">
       {%- if product.featured_image != blank -%}
-        {{ product.featured_image | image_url: width: 600 | image_tag: alt: photo_alt, class: 'bz-card__img', widths: '240, 400, 600', sizes: '(min-width: 768px) 240px, 180px', loading: 'lazy', width: 600, height: 600 }}
+        {{ product.featured_image | image_url: width: 600 | image_tag: alt: photo_alt, class: 'bz-card__img', widths: '240, 400, 600', sizes: '(min-width: 768px) 240px, 180px', loading: 'lazy', width: 600, height: 600, data-bz-vt-product: product.handle }}
       {%- else -%}
         <span class="bz-vh">{{ display_name | escape }}</span>
       {%- endif -%}
@@ -72,7 +72,7 @@
 <article class="bz-card bz-product-tile {{ name_class }}{% unless template.name == 'collection' %} bz-section-product{% endunless %}{% unless product.available %} is-sold{% endunless %}">
   <a class="bz-card__photo bz-product-tile__media" href="{{ product.url }}">
     {%- if product.featured_image != blank -%}
-      {{ product.featured_image | image_url: width: 800 | image_tag: alt: display_name, class: 'bz-card__img', widths: '240, 400, 600, 800', sizes: '(min-width: 860px) 18vw, 46vw', loading: loading, width: 400, height: 400 }}
+      {{ product.featured_image | image_url: width: 800 | image_tag: alt: display_name, class: 'bz-card__img', widths: '240, 400, 600, 800', sizes: '(min-width: 860px) 18vw, 46vw', loading: loading, width: 400, height: 400, data-bz-vt-product: product.handle }}
     {%- else -%}
       <span class="bz-vh">{{ display_name | escape }}</span>
     {%- endif -%}

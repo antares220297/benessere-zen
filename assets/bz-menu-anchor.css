@@ -1,0 +1,47 @@
+/* Mobile menu anchored to the hamburger: scale + opacity only. */
+
+.bz-header-section #bz-mobile {
+  transition: visibility 0s 190ms, background-color 190ms ease-out;
+}
+
+.bz-header-section.is-menu-open #bz-mobile {
+  transition: visibility 0s 0s, background-color 190ms ease-out;
+}
+
+.bz-header-section .menu-dialog {
+  transform-origin: top right;
+  transform: scale(0.92);
+  opacity: 0;
+  transition:
+    transform 190ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 190ms ease-out;
+}
+
+.bz-header-section.is-menu-open .menu-dialog {
+  transform: scale(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .bz-scope .bz-header-section #bz-mobile,
+  html .bz-scope .bz-header-section .menu-dialog {
+    transform: none !important;
+    transition: opacity 120ms linear !important;
+  }
+
+  html .bz-scope .bz-header-section .menu-dialog {
+    opacity: 0;
+  }
+
+  html .bz-scope .bz-header-section.is-menu-open .menu-dialog {
+    opacity: 1;
+  }
+
+  html .bz-scope .bz-header-section #bz-mobile {
+    transition: visibility 0s 120ms, opacity 120ms linear !important;
+  }
+
+  html .bz-scope .bz-header-section.is-menu-open #bz-mobile {
+    transition: visibility 0s 0s, opacity 120ms linear !important;
+  }
+}

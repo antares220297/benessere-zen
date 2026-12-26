@@ -66,7 +66,7 @@
   <a class="bz-product-tile__link" href="{{ card.url }}">
     <div class="bz-product-tile__media">
       {%- if card.featured_image != blank -%}
-        {{ card.featured_image | image_url: width: 800 | image_tag: decoding: 'async', alt: display_name, loading: 'lazy', widths: '240, 400, 640, 800', sizes: image_sizes, width: card.featured_image.width, height: card.featured_image.height }}
+        {{ card.featured_image | image_url: width: 800 | image_tag: decoding: 'async', alt: display_name, loading: 'lazy', widths: '240, 400, 640, 800', sizes: image_sizes, width: card.featured_image.width, height: card.featured_image.height, data-bz-vt-product: card.handle }}
       {%- endif -%}
       {%- render 'bz-card-stock', available: card.available, variant: variant -%}
     </div>

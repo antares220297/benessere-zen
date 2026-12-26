@@ -1,0 +1,9 @@
+{% doc %}
+  Cross-document View Transitions for the product photo morph.
+  Loads the shared CSS and a parser-blocking script so pageswap/pagereveal
+  can assign a unique view-transition-name before snapshots.
+{% enddoc %}
+{{ 'bz-view-transitions.css' | asset_url | stylesheet_tag }}
+{% comment %}theme-check-disable ParserBlockingScript{% endcomment %}
+<script src="{{ 'bz-view-transitions.js' | asset_url }}" blocking="render"></script>
+{% comment %}theme-check-enable ParserBlockingScript{% endcomment %}
