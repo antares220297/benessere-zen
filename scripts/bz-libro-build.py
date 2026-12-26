@@ -150,12 +150,13 @@ def fleuron():
 def render_book(slug, book):
     title = book['titolo_copertina']
     front = book['frontespizio']
-    cover_name = 'libro-copertina.webp' if slug == 'ametista' else 'libro-copertina-comune.webp'
+    cover_name = 'libro-copertina-comune.webp'
     cover = asset(cover_name)
+    med_name = 'libro-ill-druse.webp' if slug == 'ametista' else f'libro-ill-{slug}-front.webp'
     end = '<div class="pg pg--hard pg--end pg--{}" data-n="{}" aria-hidden="true"><div class="end"></div></div>'
     front_cls = '' if front.get('illustrazione') else ' pg--unillustrated'
     pages = [
-        f'<div class="pg pg--cover pg--hard" data-n="0" aria-hidden="true"><div class="cv"><img class="cv-img" src="{cover}" alt="" width="768" height="1024" loading="lazy"><p class="cv-t">{escape(title)}</p></div></div>',
+        f'<div class="pg pg--cover pg--hard" data-n="0" aria-hidden="true"><div class="cv"><span class="cv-med" aria-hidden="true"><img src="{asset(med_name)}" alt="" width="640" height="640" loading="lazy" decoding="async"></span><p class="cv-t"><span class="cv-k">Il libro</span><span class="cv-n">{escape(title)}</span></p></div></div>',
         end.format('l', 1),
         f'<div class="pg pg--text pg--r pg--front{front_cls}" data-n="2"><div class="pg-in"><div class="pg-body">'
         f'<h3 class="fr-k">{escape(front["sopratitolo"])}</h3><p class="fr-t">{escape(front["titolo"])}</p><p class="fr-s">{escape(front["sottotitolo"])}</p>'
@@ -204,10 +205,8 @@ def render_book(slug, book):
         pages.append('<div class="pg pg--blank pg--l" aria-hidden="true"></div>')
         n += 1
     pages.append(end.format('r', n))
-    pages.append(f'<div class="pg pg--cover pg--back pg--hard" data-n="{n+1}" aria-hidden="true"><div class="cv"><img class="cv-img" src="{cover}" alt="" width="768" height="1024" loading="lazy"></div></div>')
-    args = [f'titolo: "{title}"']
-    if slug == 'ametista':
-        args.append(f'copertina: "{cover_name}"')
+    pages.append(f'<div class="pg pg--cover pg--back pg--hard" data-n="{n+1}" aria-hidden="true"><div class="cv"></div></div>')
+    args = [f'medaglione: "{med_name}"', f'titolo: "{title}"']
     args.extend(f'capitolo_{i}: "{chapter["linguetta"]}"' for i, chapter in enumerate(book['capitoli'], 1))
     return '{% capture pagine %}\n' + '\n'.join(pages) + '\n{% endcapture %}\n' + (
         "{% render 'bz-libro-interno', pagine: pagine, " + ', '.join(args) + ' %}\n'
@@ -251,15 +250,21 @@ def main():
     lines = [
         '{%- liquid',
         "  assign famiglia = ''",
+        "  assign handle_prodotto = product.handle | default: ''",
+        "  if handle_prodotto contains 'roll-on' or handle_prodotto contains 'olio' or handle_prodotto contains 'oli-profumati' or handle_prodotto contains 'set-oli-essenziali' or handle_prodotto contains 'fragranza-'",
+        "    assign famiglia = 'oli-e-profumi'",
+        '  endif',
         '  assign pietre_libro = product.metafields.custom.pietre.value',
-        '  if pietre_libro != blank',
+        '  if famiglia == blank and pietre_libro != blank',
         '    assign principale = pietre_libro | first',
         '  endif',
         '  assign handle_pietra = principale.system.handle | default: principale.handle',
-        '  case handle_pietra',
-        f'    when {stone_families}',
-        '      assign famiglia = handle_pietra',
-        '  endcase',
+        '  if famiglia == blank',
+        '    case handle_pietra',
+        f'      when {stone_families}',
+        '        assign famiglia = handle_pietra',
+        '    endcase',
+        '  endif',
         '  if famiglia == blank',
         '    case product.handle',
     ]
@@ -268,6 +273,8 @@ def main():
         handles = sorted({row['handle'] for row in rows if row['family_slug'] == family})
         assert handles and mapped.isdisjoint(handles)
         mapped.update(handles)
+        if family in STONE_FAMILIES:
+            handles = [handle for handle in handles if 'roll-on' not in handle]
         for start in range(0, len(handles), 5):
             lines.extend(('      when ' + ', '.join(f"'{handle}'" for handle in handles[start:start+5]),
                           f"        assign famiglia = '{family}'"))
