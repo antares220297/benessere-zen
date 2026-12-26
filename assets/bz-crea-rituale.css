@@ -101,7 +101,7 @@
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 0;
+  padding: 0 0 152px;
 }
 
 .bz-crea .ledger {
@@ -196,6 +196,28 @@
 
 .bz-crea .grid.is-active {
   display: grid;
+}
+
+.bz-crea .more {
+  display: block;
+  width: calc(100% - 40px);
+  min-height: 44px;
+  margin: 8px 20px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-color: rgba(36, 32, 27, 0.58);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.bz-crea .more[hidden] {
+  display: none;
 }
 
 .bz-crea .card {
@@ -613,6 +635,18 @@
   cursor: default;
 }
 
+.bz-crea .bar__err {
+  margin: 6px 0 0;
+  font-family: var(--serif);
+  font-size: 13px;
+  line-height: 1.3;
+  color: #EEE7DB;
+}
+
+.bz-crea .bar__err[hidden] {
+  display: none;
+}
+
 .bz-crea .tab:focus-visible,
 .bz-crea .add:focus-visible,
 .bz-crea .qty button:focus-visible,
@@ -620,7 +654,8 @@
 .bz-crea .qv__cta:focus-visible,
 .bz-crea .qv__close:focus-visible,
 .bz-crea .card__media:focus-visible,
-.bz-crea .card__title:focus-visible {
+.bz-crea .card__title:focus-visible,
+.bz-crea .more:focus-visible {
   outline: 2px solid #C9A96E;
   outline-offset: 2px;
 }
@@ -640,6 +675,7 @@
   .bz-crea .tier { font-size: 20px; }
   .bz-crea .tabs { gap: 18px; padding: 0 16px; }
   .bz-crea .grid { column-gap: 12px; padding: 0 16px; }
+  .bz-crea .more { width: calc(100% - 32px); margin-left: 16px; margin-right: 16px; }
   .bz-crea .card__title { font-size: 15px; }
   .bz-crea .qv__photo { height: 220px; }
   .bz-crea .bar { padding-left: 16px; padding-right: 16px; }

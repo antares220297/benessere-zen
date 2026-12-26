@@ -70,16 +70,20 @@
     {%- for block in section.blocks -%}
       {%- if block.type == 'category' -%}
         {%- assign coll = block.settings.collection -%}
+        {%- assign panel_first = forloop.first -%}
+        {%- if coll != blank -%}
+          {%- paginate coll.products by 24 -%}
         <div
-          class="grid{% if forloop.first %} is-active{% endif %}"
+          class="grid{% if panel_first %} is-active{% endif %}"
           role="tabpanel"
           id="bz-crea-panel-{{ block.id }}"
           aria-labelledby="bz-crea-tab-{{ block.id }}"
           data-panel="{{ block.id }}"
-          {% unless forloop.first %}hidden{% endunless %}
+          data-collection="{{ coll.handle | escape }}"
+          data-page="{{ paginate.current_page }}"
+          data-pages="{{ paginate.pages }}"
+          {% unless panel_first %}hidden{% endunless %}
         >
-          {%- if coll != blank -%}
-            {%- paginate coll.products by 24 -%}
               {%- for product in coll.products -%}
                 {%- assign variant = product.selected_or_first_available_variant -%}
                 {%- capture display_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
@@ -138,9 +142,26 @@
                   </script>
                 </article>
               {%- endfor -%}
-            {%- endpaginate -%}
-          {%- endif -%}
         </div>
+            {%- if paginate.pages > 1 -%}
+              <button
+                type="button"
+                class="more{% if panel_first %} is-active{% endif %}"
+                data-more="{{ block.id }}"
+                {% unless panel_first %}hidden{% endunless %}
+              >Mostra altri</button>
+            {%- endif -%}
+          {%- endpaginate -%}
+        {%- else -%}
+        <div
+          class="grid{% if panel_first %} is-active{% endif %}"
+          role="tabpanel"
+          id="bz-crea-panel-{{ block.id }}"
+          aria-labelledby="bz-crea-tab-{{ block.id }}"
+          data-panel="{{ block.id }}"
+          {% unless panel_first %}hidden{% endunless %}
+        ></div>
+        {%- endif -%}
       {%- endif -%}
     {%- endfor -%}
   </div>
@@ -179,6 +200,7 @@
         </div>
         <button type="button" class="cta" data-cart disabled>Aggiungi al carrello</button>
       </div>
+      <p class="bar__err" data-cart-error hidden role="alert"></p>
     </div>
   </aside>
 </section>
