@@ -1,5 +1,5 @@
 /* «Il libro» · prototipo WebGL 20/11/2026. Il libro vero è disegnato da three.js (assets/libro-3d.min.js, caricato solo vicino alla sezione).
-   Qui: poster del libro chiuso, nastro fotografico, linguette, pagine HTML (SEO, riduzione del movimento, niente WebGL), testo intero.
+   Qui: poster del libro chiuso, segnalibro, linguette, pagine HTML (SEO, riduzione del movimento, niente WebGL), testo intero.
    Le nostre animazioni DOM usano solo transform e opacity. Nessun SVG decorativo. */
 @font-face{font-family:"IM Fell English";src:url(libro-im-fell-english-latin-400.woff2?v=1) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"IM Fell English";src:url(libro-im-fell-english-latin-400-italic.woff2?v=1) format("woff2");font-weight:400;font-style:italic;font-display:swap}
@@ -17,23 +17,29 @@
 .lb-hint-o{display:none}.lb:not([data-state="closed"]) .lb-hint-c{display:none}.lb:not([data-state="closed"]) .lb-hint-o{display:inline}
 
 /* palco: largo quanto la pagina (a pieno schermo su mobile), alto quanto serve */
-.lb-stage{position:relative;width:var(--sw);height:var(--sh);margin:8px 0 0 calc(50% - var(--sw) / 2);font-size:var(--fs);outline:none;-webkit-tap-highlight-color:transparent}
+.lb-stage{position:relative;width:var(--sw);height:var(--sh);margin:8px 0 52px calc(50% - var(--sw) / 2);font-size:var(--fs);outline:none;-webkit-tap-highlight-color:transparent}
 .lb-stage:focus-visible{outline:2px solid var(--bz-gold);outline-offset:-2px;border-radius:8px}
 .lb-gl{position:absolute;inset:0;z-index:1}
 .lb-poster{position:absolute;z-index:2;pointer-events:none;transition:opacity 500ms linear}
 .lb.is-3d .lb-poster{opacity:0}
 .lb.is-plain:not([data-state="closed"]) .lb-poster{opacity:0}
 
-/* nastro fotografico (WebP con trasparenza), poggiato sulla copertina */
-.lb-ribbon,.lb-open{position:absolute;left:var(--cx);top:var(--cy);width:var(--cw);height:var(--ch);z-index:4}
-.lb-ribbon{pointer-events:none}
-.lb-ribbon>*{position:absolute;display:block;max-width:none;transition:transform 620ms cubic-bezier(.3,.6,.3,1),opacity 480ms linear}
-.lb-ribbon{--k:calc(var(--cw) * .000625);overflow:hidden;border-radius:0 .2em .2em 0}
-/* nastro in obliquo sul piatto (−60°): entra dal taglio inferiore ed esce da quello superiore, così non passa mai sulle linguette */ .lb .rb-rot{position:absolute;left:50%;top:50%;width:calc(var(--ch) * 1.3);height:calc(var(--k) * 114);margin:calc(var(--k) * -57) 0 0 calc(var(--ch) * -.65);transform:rotate(-60deg)} .lb .rb-rot .rb-band{position:absolute;display:block;top:0!important;height:100%!important;transition:transform 620ms cubic-bezier(.3,.6,.3,1),opacity 480ms linear} .lb .rb-band{top:calc(56% - var(--k) * 57);height:calc(var(--k) * 114);background:url(libro-nastro-fascia2.webp?v=1) center/200% 100% no-repeat;filter:drop-shadow(0 .1em .14em rgba(0,0,0,.5))} .lb .rb-band--l{left:-.6%;width:50.8%;transform-origin:left center;background-position:left center} .lb .rb-band--r{right:-.6%;width:50.8%;transform-origin:right center;background-position:right center} .lb .rb-knot{left:calc(50% - var(--k) * 174);top:calc(50% - var(--k) * 57);transform:rotate(-34deg);transform-origin:48% 16%;width:calc(var(--k) * 360);height:calc(var(--k) * 354)} .lb .rb-knot img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 .12em .16em rgba(0,0,0,.5));transform-origin:48% 16%;transition:transform 560ms cubic-bezier(.3,.6,.3,1),opacity 420ms linear} .lb.is-untying .rb-nodo{transform:translateY(10%) rotate(-7deg) scale(.72);opacity:0} .lb.is-untying .rb-band--l{transform:translateX(-14%) scaleX(.3);opacity:0;transition-delay:150ms} .lb.is-untying .rb-band--r{transform:translateX(14%) scaleX(.3);opacity:0;transition-delay:150ms}
-.lb:not([data-state="closed"]) .lb-ribbon{visibility:hidden}
+/* copertina chiusa: area di tocco e segnalibro di seta bordeaux */
+.lb-open{position:absolute;left:var(--cx);top:var(--cy);width:var(--cw);height:var(--ch);z-index:4}
 .lb:not([data-state="closed"]) .lb-open{display:none}
 .lb-open{border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lb .lb-open:focus-visible{outline:2px solid var(--bz-gold);outline-offset:4px;border-radius:6px}
+@media (hover:hover) and (min-width:768px){
+  #libro[data-state="closed"] .lb-open:hover{transform:translateY(-3px)}
+  #libro[data-state="closed"]:has(.lb-open:hover) .lb-poster,
+  #libro[data-state="closed"]:has(.lb-open:hover) .lb-gl{transform:translateY(-3px);transition:transform 180ms ease}
+}
+#libro .lb-bookmark{position:absolute;z-index:2;pointer-events:none;width:20px;height:38px;top:calc(var(--cy) + var(--ch));left:var(--bm-x,calc(var(--cx) + var(--cw) * .28));transform:translateX(-50%);background:linear-gradient(180deg,rgba(12,6,8,.65),transparent 10px),linear-gradient(90deg,#552032 0%,#7B314A 46%,#552032 100%);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+#libro:not([data-state="closed"]) .lb-bookmark{height:40px}
+@media (max-width:767px){
+  .lb-stage{margin-bottom:44px}
+  #libro .lb-bookmark,#libro:not([data-state="closed"]) .lb-bookmark{width:18px;height:32px}
+}
 
 /* linguette: nastri di seta fotografici, bottoni veri; con il libro chiuso seguono la copertina */
 .lb-tabs{position:absolute;left:var(--tx);top:var(--ty);width:var(--pw);height:var(--ph);z-index:3;pointer-events:none;transition:transform 1150ms cubic-bezier(.65,0,.35,1),opacity 300ms linear}
@@ -60,7 +66,7 @@ html section.lb :where(.lb-stage, .lb-dlg-b) p{color:inherit;margin-top:0;max-wi
   radial-gradient(130% 100% at 40% 45%,transparent 62%,rgba(120,86,42,.16))} .lb.is-portrait .pg--l::after{background:linear-gradient(90deg,rgba(70,46,20,.30),rgba(84,58,28,.07) 6%,transparent 15%),radial-gradient(130% 100% at 60% 45%,transparent 62%,rgba(120,86,42,.16))} .lb .pg-in{position:absolute;inset:0;padding:2.15em 1.45em 2.2em 1.85em;display:flex;flex-direction:column;color:#2e2119;font-family:"IM Fell English",Baskervville,"Baskervville Fallback",Georgia,serif} .lb .pg--l .pg-in{padding-left:1.45em;padding-right:1.85em} .lb.is-portrait .pg--l .pg-in{padding-left:1.85em;padding-right:1.45em} .lb .pg-rh{position:absolute;top:1.05em;left:0;right:0;margin:0;text-align:center;font-size:.8em;letter-spacing:.03em;font-style:italic;color:#8b6c4c} .lb .pg-fo{position:absolute;bottom:.95em;left:0;right:0;margin:0;text-align:center;font-size:.72em;color:#7b5f43;font-variant-numeric:oldstyle-nums} .lb .pg-body{font-size:1em;line-height:1.36;text-align:justify;-webkit-hyphens:manual;hyphens:manual;text-wrap:pretty;hanging-punctuation:first} .lb .pg-body p{margin:0 0 .45em} .lb .pg-cap{margin:.1em 0 .15em!important;text-align:center;font-size:.9em;letter-spacing:.03em;font-style:italic;color:#9a3a2b} .lb .pg-h{margin:0 0 .5em;text-align:center;font:400 1.5em/1.1 "Pirata One","IM Fell English",serif!important;color:#9a3a2b;text-wrap:balance;-webkit-hyphens:manual;hyphens:manual} .lb .pg-h4{margin:0 0 .35em;font:400 1.2em/1.15 "Pirata One","IM Fell English",serif!important;color:#9a3a2b;text-align:left} .lb .dc::first-letter{float:left;font-family:"BZ Fraktur","Pirata One",serif;font-size:3.3em;line-height:.8;margin:.07em .09em 0 0;color:#9a3a2b;font-weight:400;text-shadow:.03em .03em 0 rgba(154,58,43,.35)} .lb .pg-fig{margin:.35em auto .15em;text-align:center} .lb .pg-fig img{display:block;margin:0 auto;width:auto;max-width:100%;height:auto;max-height:10.6em;mix-blend-mode:multiply} .lb .pg-fig figcaption{margin-top:.2em;font-size:.76em;font-style:italic;line-height:1.25;color:#6d5640;text-align:center} .lb .pg-dl{margin:.15em 0 .6em;border-top:1px solid rgba(139,108,76,.4)} .lb .pg-dl div{display:flex;justify-content:space-between;gap:.8em;padding:.22em 0;border-bottom:1px dotted rgba(139,108,76,.55)} .lb .pg-dl dt{font-size:.74em;letter-spacing:.14em;text-transform:uppercase;color:#9a3a2b;padding-top:.22em;white-space:nowrap} .lb .pg-dl dd{margin:0;font-style:italic;text-align:right} .lb .pg-ul{margin:.2em 0 0;padding:0;list-style:none} .lb .pg-ul li{position:relative;margin:0 0 .5em;padding-left:1.05em;text-align:left} .lb .pg-ul li::before{content:"¶";position:absolute;left:0;top:0;color:#9a3a2b} .lb .pg-note{margin-top:.7em!important;padding:.35em 0 .35em .7em;border-left:1px solid rgba(154,58,43,.6);font-style:italic;font-size:.92em;color:#7a3a2c;text-align:left} .lb .pg-ex{margin-top:1.2em!important;text-align:center!important;font-style:italic;color:#6e2d5c} .lb .pg-ex::before{content:"";display:block;width:4em;height:1px;margin:0 auto .7em;background:rgba(110,45,92,.5)} .lb .pg .ph{font-family:var(--bz-font-sans);font-size:.62em;letter-spacing:0;white-space:nowrap;vertical-align:.15em}
 /* frontespizio */ .lb .pg--front .pg-in{padding-top:2.4em;justify-content:center} .lb .pg--front .pg-body{text-align:center;-webkit-hyphens:manual;hyphens:manual} .lb .fr-k{letter-spacing:.03em;color:#9a3a2b} .lb .fr-t{margin:.05em 0 0!important;font-family:"Pirata One","IM Fell English",serif;font-size:2.6em;line-height:1;color:#9a3a2b} .lb .fr-s{font-style:italic;color:#6d5640} .lb .fig--front img{max-height:17em}
 /* [g9b] frontespizio senza indice: titolo arioso, illustrazione al centro ottico, fregio tipografico (IM Fell Flowers 2, OFL) in fondo */ .lb .pg--front .pg-body{display:flex;flex-direction:column;flex:1} .lb .pg--front .fr-s{margin-top:.5em} .lb .pg--front .fig--front{margin:auto 0 !important;padding:.6em 0 1em} .lb .fr-f{display:flex;align-items:center;justify-content:center;gap:.6em;height:1.2em;margin:.4em 0 0!important;color:#9a3a2b} .lb .fr-f span{display:block;font-family:"BZ Fleuron";font-size:2.6em;line-height:1;height:1em;transform:translateY(.33em)} .lb .fr-f::before, .lb .fr-f::after{content:"";width:2.2em;height:1px;background:rgba(154,58,43,.55)}
-/* copertina, sguardie */ .lb .pg--cover{background:#2b1832} .lb .cv{position:absolute;inset:0;border-radius:0 .32em .32em 0;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset .45em 0 .6em -.2em rgba(0,0,0,.55),inset -1px 0 0 rgba(255,220,160,.12)} .lb .cv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .lb .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.08) 4%,rgba(255,235,200,.06) 5.2%,transparent 8%),linear-gradient(160deg,rgba(255,230,190,.10),transparent 40%,rgba(0,0,0,.22));pointer-events:none} .lb .cv-t{position:absolute;left:0;right:0;top:15.5%;margin:0;text-align:center;font:italic 400 1.62em/1 "IM Fell English",Baskervville,"Baskervville Fallback",serif;letter-spacing:.02em} .lb .cv-t span{background:linear-gradient(180deg,#f1dca6,#c9a96e 45%,#8f6f3a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 -1px 0 rgba(255,236,190,.18))} .lb .pg--back .cv{border-radius:.32em 0 0 .32em} .lb .pg--back .cv-img{transform:scaleX(-1)} .lb .end{position:absolute;inset:0;background:#5b4b55 url(libro-sguardia.webp?v=1) center/cover} .lb .pg--l .end{box-shadow:inset -.9em 0 1.2em -.6em rgba(0,0,0,.45),inset .5em 0 0 #2b1832} .lb .pg--r .end{box-shadow:inset .9em 0 1.2em -.6em rgba(0,0,0,.45),inset -.5em 0 0 #2b1832} .lb .pg-h::after{content:"";display:block;width:2.2em;height:1px;margin:.35em auto 0;background:rgba(154,58,43,.75)} .lb .pg-in{font-size:var(--fs)} .lb .fig--sm img{max-height:7.4em} .lb .fig--fin{margin-top:.6em} .lb .fig--fin img{max-height:5.6em}
+/* copertina, sguardie */ .lb .pg--cover{background:#2b1832} .lb .cv{position:absolute;inset:0;border-radius:0 .32em .32em 0;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),inset .45em 0 .6em -.2em rgba(0,0,0,.55),inset -1px 0 0 rgba(255,220,160,.12)} .lb .cv-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover} .lb .cv::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(0,0,0,.08) 4%,rgba(255,235,200,.06) 5.2%,transparent 8%),linear-gradient(160deg,rgba(255,230,190,.10),transparent 40%,rgba(0,0,0,.22));pointer-events:none} .lb .cv-t{position:absolute;left:0;right:0;top:15.5%;margin:0;text-align:center;font:italic 400 1.62em/1 "IM Fell English",Baskervville,"Baskervville Fallback",serif;letter-spacing:.02em;color:#eace98;text-shadow:0 1px 1px rgba(14,8,12,.55)} .lb .cv-t span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#eace98;-webkit-text-fill-color:#eace98;filter:none;text-shadow:0 1px 1px rgba(14,8,12,.55)} .lb .pg--back .cv{border-radius:.32em 0 0 .32em} .lb .pg--back .cv-img{transform:scaleX(-1)} .lb .end{position:absolute;inset:0;background:#5b4b55 url(libro-sguardia.webp?v=1) center/cover} .lb .pg--l .end{box-shadow:inset -.9em 0 1.2em -.6em rgba(0,0,0,.45),inset .5em 0 0 #2b1832} .lb .pg--r .end{box-shadow:inset .9em 0 1.2em -.6em rgba(0,0,0,.45),inset -.5em 0 0 #2b1832} .lb .pg-h::after{content:"";display:block;width:2.2em;height:1px;margin:.35em auto 0;background:rgba(154,58,43,.75)} .lb .pg-in{font-size:var(--fs)} .lb .fig--sm img{max-height:7.4em} .lb .fig--fin{margin-top:.6em} .lb .fig--fin img{max-height:5.6em}
 /* comandi */
 section.lb .lb-ctrl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px}
 /* Prevale sul reset .bz-scope, sui pulsanti Eurus e sul focus globale. */
@@ -69,7 +75,7 @@ section.lb :is(.lb-nav,.lb-all,.lb-x){
   font:inherit;letter-spacing:normal;text-transform:none;transform:none;cursor:pointer;
 }
 section.lb :is(.lb-nav,.lb-x){display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%}
-section.lb .lb-nav{border:1px solid var(--bz-line-2);color:var(--bz-text)}
+section.lb .lb-nav{width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,169,110,.36);background:rgba(26,23,20,.82);color:var(--bz-text)}
 section.lb .lb-nav:disabled{opacity:.35;cursor:default}
 section.lb .lb-all{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;color:var(--bz-gold);font:500 14px/1 var(--bz-font-sans)}
 section.lb :is(.lb-nav,.lb-all,.lb-x) .ic{width:20px;height:20px;fill:currentColor;flex:none}
@@ -94,10 +100,10 @@ section.lb .lb-x{color:#3b1f3f}
 
 /* senza JS: le pagine una sotto l'altra, leggibili */
 .lb:not(.is-enhanced)-stage{width:auto;height:auto;margin-left:0}
-.lb:not(.is-enhanced)-gl,.lb:not(.is-enhanced)-ribbon,.lb:not(.is-enhanced)-open,.lb:not(.is-enhanced)-tabs,.lb:not(.is-enhanced)-ctrl,.lb:not(.is-enhanced)-poster{display:none}
+.lb:not(.is-enhanced)-gl,.lb:not(.is-enhanced)-open,.lb:not(.is-enhanced)-tabs,.lb:not(.is-enhanced)-ctrl,.lb:not(.is-enhanced)-poster,.lb:not(.is-enhanced) .lb-bookmark{display:none}
 .lb:not(.is-enhanced)-flip{position:static;width:auto;height:auto}
 .lb:not(.is-enhanced)-flip .pg{position:relative;width:auto;max-width:520px;height:auto;margin:0 auto 12px;opacity:1;visibility:visible}.lb:not(.is-enhanced) .pg-in{position:relative}.lb:not(.is-enhanced) .pg--hard{display:none}
-@media (prefers-reduced-motion:reduce){.lb-tabs,.lb-ribbon>*, .lb .rb-knot img{transition:opacity 220ms linear!important;transform:none!important}.lb[data-state="closed"] .lb-tabs{transform:translateX(var(--tdx))!important}}
+@media (prefers-reduced-motion:reduce){.lb-tabs{transition:opacity 220ms linear!important;transform:none!important}.lb[data-state="closed"] .lb-tabs{transform:translateX(var(--tdx))!important}}
 
 /* WebGL: i segnapagina veri sono nella scena (incollati ai fogli); i bottoni restano, invisibili, sopra di loro */
 .lb:not(.is-plain) .lb-tabs{left:0;top:0;width:100%;height:100%;transform:none!important;transition:none}
@@ -175,10 +181,6 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 .lb:not(.is-enhanced) .lb-stage .pg--blank,.lb:not(.is-enhanced) .lb-chap,.lb:not(.is-enhanced) .lb-lead{display:none}
 .lb.is-3d .lb-flip .pg--text{visibility:visible;white-space:normal}
 .lb.is-plain .lb-tabs{z-index:5}
-@media (prefers-reduced-motion:reduce){.lb .rb-rot{transform:rotate(-60deg)!important}}
-.lb.is-reduced .rb-rot{transform:rotate(-60deg)!important}
-.lb.is-reduced .lb-ribbon>*,.lb.is-reduced .rb-band,.lb.is-reduced .rb-knot img{transition:opacity 220ms linear!important}
-.lb.is-reduced.is-untying .rb-band,.lb.is-reduced.is-untying .rb-nodo{transform:none;transition-delay:0s}
 
 /* Mantiene le dissolvenze del libro con movimento ridotto anche sopra il reset globale di bz-ds.css. */
 @media (prefers-reduced-motion:reduce){
@@ -189,14 +191,14 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 
 #libro{scroll-margin-top:calc(var(--lb-sticky-h,var(--bz-sticky-h,120px)) + var(--bz-sp-8,8px))}
 
-/* Copertine complete, CTA di apertura, pillole capitolo e palco sopra la barra. */
-#libro.lb{--bb-bottom-height:calc(64px + env(safe-area-inset-bottom,0px));padding-bottom:calc(var(--bb-bottom-height) + 36px)}
-@media (min-width:768px){#libro.lb{padding-bottom:calc(var(--bz-sticky-h,84px) + 36px)}}
-@media (min-width:1024px){#libro.lb{--bb-bottom-height:72px}}
+/* Copertine complete, segnalibro e palco sopra la barra. */
+#libro.lb{--bb-bottom-height:calc(64px + env(safe-area-inset-bottom, 0px));padding-bottom:calc(var(--bb-bottom-height) + 40px)}
+@media (min-width:1024px){#libro.lb{--bb-bottom-height:72px;padding-bottom:calc(var(--bb-bottom-height) + 32px)}}
 #libro .lb-lead{max-width:36em}
 #libro .cv-t{display:flex;flex-direction:column;align-items:center;gap:.28em;top:11%}
-#libro .cv-k{display:block;font:600 .62em/1 var(--bz-font-sans,Figtree,sans-serif);letter-spacing:.22em;text-transform:uppercase;color:#f3e2b0;background:none;-webkit-text-fill-color:#f3e2b0;filter:none}
-#libro .cv-n{display:block;filter:none}
+#libro .cv-t,#libro .cv-t span,#libro .cv-k,#libro .cv-n{color:#eace98;-webkit-text-fill-color:#eace98;background:none;filter:none;text-shadow:0 1px 1px rgba(14,8,12,.55)}
+#libro .cv-k{display:block;font:600 .62em/1 var(--bz-font-sans,Figtree,sans-serif);letter-spacing:.22em;text-transform:uppercase}
+#libro .cv-n{display:block}
 #libro .lb-poster .cv-t{top:10.5%;width:72%;inset-inline:14%;font-size:1.28em}
 #libro .cv-med{position:absolute;left:50%;top:54%;width:40%;height:46%;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;border:2px solid #c9a96e;background:#f3ead6;box-shadow:0 1px 0 rgba(255,236,190,.35),0 8px 16px rgba(20,10,8,.28);z-index:1}
 #libro .cv-med img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
@@ -207,22 +209,29 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 #libro.is-3d .lb-fore{display:none}
 #libro .lb-poster{overflow:visible;box-shadow:none}
 #libro.is-3d .lb-poster{opacity:0;visibility:hidden;transition:none!important}
-#libro .lb-cta{position:absolute;z-index:6;left:calc(var(--cx) + var(--cw) * .16);width:calc(var(--cw) * .68);top:calc(var(--cy) + var(--ch) * .84);min-height:44px;margin:0;padding:0 16px;border:0;border-radius:999px;background:#c9a96e;color:#17140f;font:600 15px/1 var(--bz-font-sans,Figtree,sans-serif);letter-spacing:.01em;cursor:pointer;box-shadow:0 1px 0 rgba(255,236,190,.35)}
-#libro .lb-cta[hidden],#libro.is-untying .lb-cta,#libro:not([data-state="closed"]) .lb-cta{display:none}
-#libro .lb-cta:focus-visible{outline:2px solid #eee7db;outline-offset:3px}
-#libro .lb-pos{display:inline-flex;align-items:center;justify-content:center;gap:0;margin:0;min-height:44px;color:var(--bz-text,#eee7db);font:500 14px/1 var(--bz-font-sans,Figtree,sans-serif);white-space:nowrap}
-#libro .lb-pos-sep{padding-inline:.42em;color:var(--bz-text-2,#cdc4b4)}
-#libro .lb-all{min-height:44px}
+#libro .lb-pos{margin:0;min-width:96px;text-align:center;color:var(--bz-text, #eee7db);font:500 14px/1 var(--bz-font-sans, Figtree, sans-serif);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#libro .lb-pos-sep{display:none}
+#libro .lb-all{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--bz-gold, #c9a96e);font:500 13.5px/1 var(--bz-font-sans, Figtree, sans-serif);cursor:pointer}
 #libro.is-plain .lb-tabs{left:var(--tx);top:var(--ty);width:var(--pw);height:var(--ph)}
 #libro .lb-gl,#libro .lb-gl canvas{touch-action:pan-y pinch-zoom}
 #libro .lb-chap{display:flex;margin:12px auto 0;padding-inline:var(--bz-margin,20px);max-width:100%}
-#libro .lb-ch{min-height:40px;height:40px}
-#libro .lb-ch::before{height:44px;margin-top:-22px}
+@media (min-width:768px){
+  #libro .lb-chap{display:none}
+  #libro .lb-ctrl{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:12px}
+  #libro .lb-all{margin-left:8px}
+}
 @media (max-width:767px){
   #libro .lb-tabs{display:none}
-  #libro .lb-chap{position:relative;z-index:8;flex-wrap:wrap;justify-content:center;gap:8px;padding-inline:16px;pointer-events:auto}
-  #libro .lb-ch{position:relative;z-index:8;pointer-events:auto}
+  #libro .lb-chap{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:18px auto 0;padding:0 16px 12px;border-bottom:1px solid rgba(201, 169, 110, .14);position:relative;z-index:8;pointer-events:auto}
+  #libro .lb-ch{position:relative;height:44px;min-height:44px;padding:0 2px;border:0;border-radius:0;background:transparent;font:italic 400 14px/1 "IM Fell English", var(--bz-font-serif, Georgia), serif;color:#a89f92;z-index:8;pointer-events:auto}
+  #libro .lb-ch[aria-current]{background:transparent;color:#f4ede2;font-weight:400}
+  #libro .lb-ch[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1.5px;background:var(--bz-gold, #c9a96e)}
+  #libro .lb-ch::before{display:none}
+  #libro .lb-ch:hover,#libro .lb-ch:active,#libro .lb-ch[aria-current]:active{border:0;background:transparent}
   #libro .lb-stage{margin-left:calc(50% - var(--sw) / 2)}
+  #libro .lb-ctrl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;max-width:340px;margin:14px auto 0;gap:0}
+  #libro .lb-pos{flex:1}
+  #libro .lb-all{flex:1 0 100%;justify-content:center;margin-top:4px}
 }
 @media (min-width:768px){
   #libro:not(.is-plain) .tab{background:transparent;box-shadow:none;color:transparent;border-radius:4px}
@@ -231,11 +240,9 @@ body:has(.bz-product) #libro.lb::before{top:96px}
 }
 @media (prefers-reduced-motion:no-preference){
   #libro.is-peek .lb-poster{animation:lb-peek 400ms cubic-bezier(.22,.7,.3,1)}
-  #libro.is-peek .rb-knot{animation:lb-peek-knot 400ms cubic-bezier(.22,.7,.3,1)}
 }
 @keyframes lb-peek{0%,100%{transform:none}45%{transform:translate(7px,3px)}}
-@keyframes lb-peek-knot{0%,100%{transform:none}45%{transform:translate(7px,6px)}}
-@media (prefers-reduced-motion:reduce){#libro.is-peek .lb-poster,#libro.is-peek .rb-knot{animation:none;transform:none}}
+@media (prefers-reduced-motion:reduce){#libro.is-peek .lb-poster{animation:none;transform:none}}
 .lb .fr-eyebrow {
   margin: 0 0 .45em;
   font: 600 .64em/1.1 var(--bz-font-sans);
