@@ -1,0 +1,108 @@
+{%- comment -%}
+  Frammento per la tendina. /search?q=…&type=product&options[prefix]=last&section_id=bz-psearch
+  I conteggi sono i prodotti della ricerca, uno per gruppo.
+{%- endcomment -%}
+{%- liquid
+  assign q = search.terms | strip
+  assign search_url = routes.search_url | append: '?q=' | append: q | url_param_escape | append: '&type=product&options[prefix]=last'
+-%}
+<div data-ps-payload data-terms="{{ q | escape }}">
+  {%- paginate search.results by 250 -%}
+    {%- assign pietre_n = 0 -%}
+    {%- assign gioielli_n = 0 -%}
+    {%- assign oggetti_n = 0 -%}
+    {%- for product in search.results -%}
+      {%- if product.object_type != 'product' -%}{%- continue -%}{%- endif -%}
+      {%- capture tally_group -%}{% render 'bz-search-groups', type: product.type %}{%- endcapture -%}
+      {%- assign tally_group = tally_group | strip -%}
+      {%- case tally_group -%}
+        {%- when 'pietre' -%}{%- assign pietre_n = pietre_n | plus: 1 -%}
+        {%- when 'gioielli' -%}{%- assign gioielli_n = gioielli_n | plus: 1 -%}
+        {%- else -%}{%- assign oggetti_n = oggetti_n | plus: 1 -%}
+      {%- endcase -%}
+    {%- endfor -%}
+    {%- assign total = pietre_n | plus: gioielli_n | plus: oggetti_n -%}
+    {%- assign groups_with = 0 -%}
+    {%- if pietre_n > 0 -%}{%- assign groups_with = groups_with | plus: 1 -%}{%- endif -%}
+    {%- if gioielli_n > 0 -%}{%- assign groups_with = groups_with | plus: 1 -%}{%- endif -%}
+    {%- if oggetti_n > 0 -%}{%- assign groups_with = groups_with | plus: 1 -%}{%- endif -%}
+    {%- assign row_limit = 3 -%}
+    {%- if groups_with == 1 -%}{%- assign row_limit = 5 -%}{%- endif -%}
+    {%- assign bz_ph_ps_pos = 0 -%}
+    <span hidden data-counts="{{ pietre_n }}|{{ gioielli_n }}|{{ oggetti_n }}"></span>
+    {%- if total > 0 -%}
+      <div class="ps-groups" data-n="{{ groups_with }}">
+        {%- assign group_keys = 'pietre|Pietre|pietre_n,gioielli|Gioielli|gioielli_n,oggetti|Oggetti|oggetti_n' | split: ',' -%}
+        {%- for spec in group_keys -%}
+          {%- assign spec_parts = spec | split: '|' -%}
+          {%- assign group_key = spec_parts[0] -%}
+          {%- assign group_label = spec_parts[1] -%}
+          {%- case group_key -%}
+            {%- when 'pietre' -%}{%- assign group_count = pietre_n -%}
+            {%- when 'gioielli' -%}{%- assign group_count = gioielli_n -%}
+            {%- else -%}{%- assign group_count = oggetti_n -%}
+          {%- endcase -%}
+          {%- if group_count > 0 -%}
+            {%- capture group_rows -%}
+              {%- assign shown = 0 -%}
+              {%- for product in search.results -%}
+                {%- if shown >= row_limit or product.object_type != 'product' or product.available == false -%}{%- continue -%}{%- endif -%}
+                {%- capture product_group -%}{% render 'bz-search-groups', type: product.type %}{%- endcapture -%}
+                {%- assign product_group = product_group | strip -%}
+                {%- if product_group != group_key -%}{%- continue -%}{%- endif -%}
+                {%- assign shown = shown | plus: 1 -%}
+                {%- assign bz_ph_ps_pos = bz_ph_ps_pos | plus: 1 -%}
+                {%- capture display_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
+                <a class="ps-row" role="option" tabindex="-1" id="psr-{{ group_key }}-{{ shown }}" href="{{ product.url }}" aria-selected="false" data-ph-position="{{ bz_ph_ps_pos }}">
+                  {%- if product.featured_image -%}
+                    {{ product.featured_image | image_url: width: 128 | image_tag: alt: '', widths: '96, 128', sizes: '48px', width: 48, height: 48, loading: 'lazy' }}
+                  {%- else -%}
+                    <span class="ps-photo"></span>
+                  {%- endif -%}
+                  <span class="ps-name">{% render 'bz-search-mark', name: display_name, query: q %}</span>
+                  <span class="ps-price">{% render 'bz-money', cents: product.price %}</span>
+                </a>
+              {%- endfor -%}
+              {%- for product in search.results -%}
+                {%- if shown >= row_limit or product.object_type != 'product' or product.available -%}{%- continue -%}{%- endif -%}
+                {%- capture product_group -%}{% render 'bz-search-groups', type: product.type %}{%- endcapture -%}
+                {%- assign product_group = product_group | strip -%}
+                {%- if product_group != group_key -%}{%- continue -%}{%- endif -%}
+                {%- assign shown = shown | plus: 1 -%}
+                {%- assign bz_ph_ps_pos = bz_ph_ps_pos | plus: 1 -%}
+                {%- capture display_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
+                <a class="ps-row is-sold" role="option" tabindex="-1" id="psr-{{ group_key }}-{{ shown }}" href="{{ product.url }}" aria-selected="false" data-ph-position="{{ bz_ph_ps_pos }}">
+                  {%- if product.featured_image -%}
+                    {{ product.featured_image | image_url: width: 128 | image_tag: alt: '', widths: '96, 128', sizes: '48px', width: 48, height: 48, loading: 'lazy' }}
+                  {%- else -%}
+                    <span class="ps-photo"></span>
+                  {%- endif -%}
+                  <span class="ps-name">{% render 'bz-search-mark', name: display_name, query: q %}</span>
+                  <span class="ps-sold">Esaurito</span>
+                </a>
+              {%- endfor -%}
+            {%- endcapture -%}
+            {%- assign group_rows = group_rows | strip -%}
+            {%- if group_rows != blank -%}
+              <div class="ps-group" role="group" aria-labelledby="psg-{{ group_key }}">
+                <p class="ps-label" id="psg-{{ group_key }}">{{ group_label }} <span>{{ group_count }}</span></p>
+                {{ group_rows }}
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      <a class="ps-all" role="option" id="psr-all" href="{{ search_url }}" aria-selected="false">
+        {%- if total == 1 -%}Vedi il risultato{%- else -%}Vedi tutti i {{ total }} risultati{%- endif -%}
+        {% render 'bz-icon', name: 'arrow_forward', icon_class: 'ps-all-icon' %}
+      </a>
+    {%- endif -%}
+  {%- endpaginate -%}
+</div>
+{% schema %}
+{
+  "name": "Ricerca veloce",
+  "settings": [],
+  "enabled_on": { "templates": ["search"] }
+}
+{% endschema %}

@@ -1976,7 +1976,14 @@
         "id": "bz_free_shipping_threshold",
         "label": "Soglia spedizione gratuita",
         "info": "In euro. La barra, l'annuncio e la card usano solo questo numero. La tariffa di spedizione in Shopify deve essere la stessa cifra, altrimenti il checkout non coincide con la barra.",
-        "default": 50
+        "default": 45
+      },
+      {
+        "type": "product_list",
+        "id": "bz_drawer_mala_products",
+        "label": "Abbinalo con: prodotti per i mala",
+        "info": "Nel carrello laterale, se c'è un mala, questi prodotti (massimo 3) vengono prima degli altri. Se lasci vuoto si usano i due piatti e la ciotola di selenite.",
+        "limit": 3
       },
       {
         "type": "textarea",
@@ -2964,7 +2971,7 @@
         "type": "text",
         "id": "bz_phone",
         "label": "Telefono",
-        "default": "+39 347 088 3168"
+        "default": "+39 393 799 2157"
       },
       {
         "type": "text",
@@ -2979,12 +2986,6 @@
         "default": "https://maps.google.com/?q=Via+Marcello+Provenzali+1+44042+Cento"
       },
       {
-        "type": "number",
-        "id": "bz_free_shipping",
-        "label": "Spedizione gratuita da (€)",
-        "default": 50
-      },
-      {
         "type": "text",
         "id": "bz_express_rate",
         "label": "Costo Express",
@@ -2993,8 +2994,7 @@
       {
         "type": "text",
         "id": "bz_hours_mon",
-        "label": "Lunedì",
-        "default": "09:30-12:30,16:00-19:30"
+        "label": "Lunedì"
       },
       {
         "type": "text",
@@ -3012,7 +3012,7 @@
         "type": "text",
         "id": "bz_hours_thu",
         "label": "Giovedì",
-        "default": "09:00-13:00"
+        "default": "09:30-12:30,16:00-19:30"
       },
       {
         "type": "text",
@@ -3030,19 +3030,108 @@
         "type": "text",
         "id": "bz_hours_sun",
         "label": "Domenica",
-        "info": "Vuoto finché non arrivano gli orari. Non scrivere «chiuso»."
+        "info": "Lascia vuoto per indicare che il negozio è chiuso."
       },
       {
         "type": "text",
         "id": "bz_sunday_note",
-        "label": "Testo domenica senza orari",
-        "default": "Dal 1 dicembre aperti anche la domenica"
+        "label": "Nota orari di dicembre",
+        "default": "Dal 1 al 24 dicembre aperti tutti i giorni, domenica e lunedì compresi"
       },
       {
         "type": "textarea",
         "id": "bz_hours_exceptions",
         "label": "Eccezioni",
         "info": "Una per riga: 2026-12-25 closed oppure 2026-12-24 09:00-13:00"
+      },
+      {
+        "type": "header",
+        "content": "Consegna stimata in scheda prodotto"
+      },
+      {
+        "type": "checkbox",
+        "id": "bz_delivery_enabled",
+        "label": "Mostra la consegna stimata",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "bz_delivery_cutoff",
+        "label": "Ora limite (Europe/Rome)",
+        "info": "Dopo quest'ora, o nel weekend e nei festivi, la preparazione parte il giorno lavorativo successivo.",
+        "min": 0,
+        "max": 23,
+        "step": 1,
+        "unit": "h",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "bz_delivery_min_days",
+        "label": "Giorni lavorativi minimi",
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "default": 2
+      },
+      {
+        "type": "range",
+        "id": "bz_delivery_max_days",
+        "label": "Giorni lavorativi massimi",
+        "min": 1,
+        "max": 15,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "type": "checkbox",
+        "id": "bz_delivery_closure",
+        "label": "Modalità chiusura / ferie",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "bz_delivery_resume_date",
+        "label": "Ripresa spedizioni (AAAA-MM-GG)",
+        "info": "Con la chiusura attiva, i giorni lavorativi si contano da questa data."
+      },
+      {
+        "type": "text",
+        "id": "bz_delivery_closure_notice",
+        "label": "Avviso di chiusura",
+        "info": "Se compilato, sostituisce l'intervallo di date durante la chiusura."
+      },
+      {
+        "type": "header",
+        "content": "Selettore quantità 1 / 2 / 3"
+      },
+      {
+        "type": "checkbox",
+        "id": "bz_bundle_enabled",
+        "label": "Mostra il selettore 1 / 2 / 3 pezzi",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "bz_bundle_discount_2",
+        "label": "Sconto 2 pezzi (%)",
+        "info": "Allinea questo valore allo sconto automatico Shopify.",
+        "min": 0,
+        "max": 30,
+        "step": 1,
+        "unit": "%",
+        "default": 5
+      },
+      {
+        "type": "range",
+        "id": "bz_bundle_discount_3",
+        "label": "Sconto 3 pezzi (%)",
+        "info": "Allinea questo valore allo sconto automatico Shopify.",
+        "min": 0,
+        "max": 40,
+        "step": 1,
+        "unit": "%",
+        "default": 10
       }
     ]
   }

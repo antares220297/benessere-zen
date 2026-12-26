@@ -1,0 +1,10 @@
+{%- assign crumbs_separator = separator | default: '•' -%}
+<nav class="crumbs" aria-label="Percorso">
+  <ol>
+    <li><a href="{{ routes.root_url }}">Home</a></li>
+    {%- if parent_label != blank and parent_url != blank -%}
+      <li><span class="crumbs__separator" aria-hidden="true">{{ crumbs_separator }}</span><a href="{{ parent_url | escape }}">{{ parent_label | escape }}</a></li>
+    {%- endif -%}
+    <li><span class="crumbs__separator" aria-hidden="true">{{ crumbs_separator }}</span><span aria-current="page">{{ current_label | escape }}</span></li>
+  </ol>
+</nav>

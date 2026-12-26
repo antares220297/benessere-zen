@@ -1,0 +1,50 @@
+{% doc %}
+  Care, safety and shipping copy for the PDP technical accordions.
+  @param {product} product - Product whose care family is resolved
+  @param {string} [part] - care, ship, or cose (legacy no-op)
+  @param {number} [ship_euros] - Free-shipping threshold in euros
+{% enddoc %}
+{%- if part == 'cose' -%}
+{%- elsif part == 'ship' -%}
+  {%- assign ship_euros = ship_euros | default: settings.bz_free_shipping_threshold | default: 45 | at_least: 1 -%}
+  <div class="bzs-prose bb-faq">
+    <h3>Quanto costa la spedizione e quando arriva?</h3>
+    <p>Corriere BRT in tutta Italia, isole incluse, con consegna di solito entro 3 giorni lavorativi. Costa 5,90 € ed è gratuita per ordini da {{ ship_euros }} €.</p>
+    <h3>Come funziona il reso?</h3>
+    <p>Hai 14 giorni di calendario dalla ricezione per il recesso: scrivi a info@benesserezen.shop con il numero d'ordine. Il prodotto deve rientrare integro e non usato, i cosmetici solo sigillati, con spedizione di reso a carico del cliente e rimborso entro 14 giorni di calendario; trovi il testo completo nell'<a href="/policies/refund-policy">informativa sui rimborsi</a>.</p>
+  </div>
+{%- else -%}
+  {%- capture family -%}{%- render 'bz-product-care-family', product: product -%}{%- endcapture -%}
+  {%- liquid
+    assign family = family | strip
+    assign show_care = false
+    if family == '1' or family == '2' or family == '3' or family == '5' or family == '5a' or family == '7b'
+      assign show_care = true
+    endif
+  -%}
+  {%- if show_care or product.metafields.custom.sicurezza_bz != blank -%}
+    <div class="bzs-prose bb-faq">
+      {%- if family == '1' -%}
+        <h3>Come si pulisce e conserva questa pietra?</h3>
+        <p>Togli la polvere con un panno morbido e asciutto; evita acqua e sale sulle pietre porose come selenite, malachite, pirite e lapislazzuli, e tieni ametista e quarzo rosa lontani dal sole diretto.</p>
+      {%- elsif family == '2' -%}
+        <h3>Posso bagnarlo o metterlo sotto la doccia?</h3>
+        <p>Meglio toglierlo prima della doccia, del mare, della piscina e prima di mettere creme o profumi, così filo elastico, metallo e pietre non si rovinano. Per tenerlo pulito basta un panno morbido e asciutto.</p>
+        <h3>La catenina è compresa? Che taglia hanno i bracciali?</h3>
+        <p>I bracciali sono elastici in taglia unica. I ciondoli arrivano con l'occhiello già montato e la catenina o il cordino si prendono a parte, salvo diversa indicazione sul prodotto.</p>
+      {%- elsif family == '3' or family == '5' or family == '5a' -%}
+        <h3>Quanto dura dopo l'apertura e come si conserva?</h3>
+        <p>Sulla confezione trovi il simbolo del vasetto aperto con i mesi di durata dopo l'apertura. Tienilo ben chiuso in un luogo fresco e asciutto, lontano da luce diretta e fonti di calore.</p>
+        <h3>Posso usarlo se ho la pelle sensibile o allergie?</h3>
+        <p>Controlla sempre l'elenco degli ingredienti prima dell'uso. Sono cosmetici e prodotti per la cura quotidiana, non farmaci: in caso di allergie note o gravidanza chiedi prima parere al medico.</p>
+      {%- elsif family == '7b' -%}
+        <h3>Come si pulisce e mantiene una lampada di sale?</h3>
+        <p>Passa sulla superficie solo un panno morbido e asciutto, senza mai usare acqua o detergenti che sciolgono il sale. Se la stanza è umida, tieni la lampada accesa qualche ora al giorno oppure appoggiala su un piattino protettivo per evitare che l'umidità rovini il mobile.</p>
+      {%- endif -%}
+      {%- if product.metafields.custom.sicurezza_bz != blank -%}
+        <h3>Avvertenze</h3>
+        <p>{{ product.metafields.custom.sicurezza_bz | escape | newline_to_br }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endif -%}

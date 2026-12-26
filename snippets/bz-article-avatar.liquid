@@ -1,0 +1,18 @@
+{% doc %}
+  Round author portrait. Uses Foto autrice when set, otherwise the shop mark.
+  @param {image} [photo] - Theme setting image
+  @param {boolean} [large] - 72px in the author box; 48px in the byline
+{% enddoc %}
+{%- liquid
+  assign avatar_size = 48
+  if large
+    assign avatar_size = 72
+  endif
+-%}
+<span class="art-avatar{% if large %} art-avatar--lg{% endif %}" aria-hidden="true">
+  {%- if photo != blank -%}
+    {{ photo | image_url: width: 288 | image_tag: alt: '', width: avatar_size, height: avatar_size, loading: 'lazy', widths: '96, 144, 288', sizes: '72px' }}
+  {%- else -%}
+    <img src="{{ 'simbolo-negozio.png' | asset_url }}" alt="" width="{{ avatar_size }}" height="{{ avatar_size }}" loading="lazy" decoding="async">
+  {%- endif -%}
+</span>

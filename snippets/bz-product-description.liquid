@@ -1,0 +1,39 @@
+{% doc %}
+  Fallback PDP sheet when dedicated description metafields are empty.
+  @param {string} description - Product description HTML
+  @param {string} section_id - Section id for the description body
+  @param {product} product - Current product
+  @param {number} [ship_euros] - Free-shipping threshold in euros
+{% enddoc %}
+{%- liquid
+  assign description = description | replace: '<h3>✨ In breve:</h3>', '' | replace: '<h3>In breve:</h3>', '' | replace: '<h3>In breve: </h3>', '' | replace: '<h3>In breve</h3>', '' | replace: '<h3>In breve </h3>', '' | replace: '<h2>In breve:</h2>', '' | replace: '<h2>In breve</h2>', '' | replace: '<h4>In breve</h4>', ''
+-%}
+{%- capture care_body -%}{%- render 'bz-product-care-faq', product: product, part: 'care' -%}{%- endcapture -%}
+{%- assign care_body = care_body | strip -%}
+{%- if description != blank or care_body != blank -%}
+<div class="bzs bz-description bz-description--fields" data-bz-description>
+  {%- if description != blank -%}
+    <div class="bzs-cose">
+      <div class="bzs-prose bz-description__body rte" id="BzDescription-{{ section_id }}">{{ description }}</div>
+    </div>
+  {%- endif -%}
+  <div class="bzs-tech">
+    {%- if care_body != blank -%}
+      <details class="bzs-item">
+        <summary class="bzs-head">
+          <span class="bzs-hd">Cura, uso e avvertenze</span>
+          {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
+        </summary>
+        {{ care_body }}
+      </details>
+    {%- endif -%}
+    <details class="bzs-item">
+      <summary class="bzs-head">
+        <span class="bzs-hd">Spedizione e reso</span>
+        {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
+      </summary>
+      {%- render 'bz-product-care-faq', product: product, part: 'ship', ship_euros: ship_euros -%}
+    </details>
+  </div>
+</div>
+{%- endif -%}

@@ -1,0 +1,84 @@
+{%- comment -%}
+  Clip a scannable fact on a word or · segment boundary.
+  @param {string} text
+{%- endcomment -%}
+{%- liquid
+  assign bz_clip = text | strip | replace: '  ', ' '
+  assign bz_limit = 52
+
+  if bz_clip contains ' · '
+    assign bz_parts = bz_clip | split: ' · '
+    assign bz_joined = ''
+    for bz_part in bz_parts
+      assign bz_piece = bz_part | strip
+      if bz_piece == blank
+        continue
+      endif
+      if bz_joined == blank
+        assign bz_joined = bz_piece
+      else
+        assign bz_try = bz_joined | append: ' · ' | append: bz_piece
+        if bz_try.size <= bz_limit
+          assign bz_joined = bz_try
+        else
+          break
+        endif
+      endif
+    endfor
+    if bz_joined != blank
+      assign bz_clip = bz_joined
+    endif
+  endif
+
+  if bz_clip.size > bz_limit
+    assign bz_cut = bz_clip | slice: 0, bz_limit
+    assign bz_words = bz_cut | split: ' '
+    assign bz_rebuilt = ''
+    for bz_word in bz_words
+      unless forloop.last
+        if bz_rebuilt != blank
+          assign bz_rebuilt = bz_rebuilt | append: ' '
+        endif
+        assign bz_rebuilt = bz_rebuilt | append: bz_word
+      endunless
+    endfor
+    if bz_rebuilt != blank
+      assign bz_clip = bz_rebuilt
+    else
+      assign bz_clip = bz_cut | strip
+    endif
+  endif
+
+  assign bz_guard = 0
+  for bz_trim in (1..12)
+    assign bz_guard = bz_guard | plus: 1
+    assign bz_clip = bz_clip | strip
+    if bz_clip == blank
+      break
+    endif
+    assign bz_last = bz_clip | slice: -1, 1
+    assign bz_tail2 = ''
+    if bz_clip.size >= 2
+      assign bz_tail2 = bz_clip | slice: -2, 2
+    endif
+    assign bz_trimmed = false
+    if bz_last == '·' or bz_last == '–' or bz_last == '-' or bz_last == '(' or bz_last == ',' or bz_last == ':' or bz_last == 'x' or bz_last == 'X' or bz_last == '×'
+      if bz_last == 'x' or bz_last == 'X' or bz_last == '×'
+        if bz_tail2 == ' x' or bz_tail2 == ' X' or bz_tail2 == ' ×'
+          assign bz_keep = bz_clip.size | minus: 2
+          assign bz_clip = bz_clip | slice: 0, bz_keep
+          assign bz_trimmed = true
+        endif
+      else
+        assign bz_keep = bz_clip.size | minus: 1
+        assign bz_clip = bz_clip | slice: 0, bz_keep
+        assign bz_trimmed = true
+      endif
+    endif
+    unless bz_trimmed
+      break
+    endunless
+  endfor
+
+  echo bz_clip | strip
+-%}

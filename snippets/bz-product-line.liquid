@@ -1,0 +1,35 @@
+{%- comment -%}
+  Deterministic product line slug from tag or known brand names.
+  @param {product} product
+{%- endcomment -%}
+{%- liquid
+  assign bz_line = ''
+  for bz_tag in product.tags
+    assign bz_tag_key = bz_tag | downcase | strip
+    if bz_tag_key contains 'linea:'
+      assign bz_line = bz_tag_key | remove_first: 'linea:' | handleize
+      break
+    endif
+  endfor
+
+  if bz_line == blank
+    assign bz_hay = product.title | append: ' ' | append: product.handle | append: ' ' | append: product.vendor | downcase
+    assign bz_tag_join = product.tags | join: ' ' | downcase
+    assign bz_hay = bz_hay | append: ' ' | append: bz_tag_join
+    if bz_hay contains 'hop hare' or bz_hay contains 'hop-hare' or bz_hay contains 'hope hare' or bz_hay contains 'hope-hare'
+      assign bz_line = 'hop-hare'
+    elsif bz_hay contains 'golden nag' or bz_hay contains 'golden-nag'
+      assign bz_line = 'golden-nag'
+    elsif bz_hay contains 'aromafume'
+      assign bz_line = 'aromafume'
+    elsif bz_hay contains 'stamford'
+      assign bz_line = 'stamford'
+    elsif bz_hay contains 'banjara'
+      assign bz_line = 'banjara'
+    elsif bz_hay contains 'satya'
+      assign bz_line = 'satya'
+    endif
+  endif
+
+  echo bz_line
+-%}

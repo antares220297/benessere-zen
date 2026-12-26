@@ -2,7 +2,8 @@
 .bz-tarocchi .tc,.bz-tarocchi .tc *{box-sizing:border-box}
 .bz-tarocchi .tc{--acc:#c9a96e;--gold:#c9a96e;--goldl:#e3cb95;--ink:#14110e;
   width:var(--cw,140px);aspect-ratio:2/3;}
-.bz-tarocchi .tc__flip{position:relative;display:block;width:100%;height:100%;container-type:size;transform-style:preserve-3d;
+.bz-tarocchi .tc__flip{position:relative;display:block;width:100%;height:100%;container-type:size;
+  -webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform;
   transform:perspective(calc(var(--cw,140px) * 6)) rotateY(0deg);transition:transform var(--bz-dur-flip) var(--bz-ease-flip);transition-delay:var(--fd,0ms)}
 /* carta scelta (hover col mouse, fuoco da tastiera, tocco): esce dal mazzo e gira sull'asse Y mostrando il retro con le pietre */
 .bz-tarocchi .tc.is-active .tc__flip{transform:perspective(calc(var(--cw,140px) * 6)) rotateY(180deg)}
@@ -20,7 +21,7 @@
 /* un filetto interno (carte uniformate: niente rombi agli angoli, niente secondo filetto) */
 .bz-tarocchi .tc__front::before{content:"";position:absolute;inset:3.6cqw;border:1px solid rgba(201,169,110,.42);border-radius:2.6cqw;pointer-events:none}
 .bz-tarocchi .tc__num{position:relative;display:flex;align-items:center;justify-content:center;gap:3cqw;margin-top:1cqw;
-  font:400 9.5cqw/1 var(--serif,Baskervville,Georgia,serif);letter-spacing:.12em;color:var(--goldl)}
+  font:400 9.5cqw/1 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);letter-spacing:.12em;color:var(--goldl)}
 .bz-tarocchi .tc__num::before,.bz-tarocchi .tc__num::after{content:"";width:9cqw;height:1px;background:linear-gradient(90deg,transparent,rgba(201,169,110,.8))}
 .bz-tarocchi .tc__num::after{transform:scaleX(-1)}
 /* marchio BZ (ensō e figura dal logo ufficiale, ricolorato con l'oro della carta via maschera) al posto del numero.
@@ -42,18 +43,7 @@
 .bz-tarocchi .tc__cart{--cpad:max(2.5px,2.5cqw);position:relative;width:calc(100% + 6cqw);margin-inline:-3cqw;padding:3.4cqw var(--cpad) 3.2cqw;border-top:1px solid rgba(201,169,110,.5);border-bottom:1px solid rgba(201,169,110,.5)}
 .bz-tarocchi .tc__cart::before,.bz-tarocchi .tc__cart::after{content:"";position:absolute;left:50%;width:2.6cqw;height:2.6cqw;background:var(--goldl);transform:translate(-50%,-50%) rotate(45deg)}
 .bz-tarocchi .tc__cart::before{top:0}.bz-tarocchi .tc__cart::after{top:100%}
-/* titolo: stesso corpo su tutte le 14 carte e spazio SEMPRE riservato a due righe (2 × 1,16em), centrato in verticale:
-   «Agitazione e rabbia» e «Tristezza e poco slancio» vanno a capo senza spingere il cartiglio né toccare pietre o cornice */
-/* corpo del nome uguale per tutte le carte del mazzo, deciso dalla parola più lunga («Concentrazione»: larga 7,0 em in Baskervville; 7,2 con margine):
-   - deve stare intera su una riga nel cartiglio:            (90cqw − 2·cpad) / 7,2
-   - da 768 in su, sulla carta coperta deve stare nella striscia scoperta (passo 0,79 × carta − 5cqw di bordo − cpad − 4px):
-                                                              (74cqw − 4px − cpad) / 7,2
-   - mai più grande di prima (11,2cqw). Niente sillabazione, niente parole spezzate. */
-/* nome: almeno 9,5px quando il cartiglio lo consente (carte piccole a 360) */
-.bz-tarocchi .tc__title{--tfit:calc((90cqw - 2 * var(--cpad)) / 7.2);display:flex;align-items:center;justify-content:center;min-height:2.32em;
-  font:400 max(min(9.5px,var(--tfit)),min(11.2cqw,var(--tfit)))/1.16 var(--serif,Baskervville,Georgia,serif);color:#f3ead8;text-wrap:balance;white-space:pre-line;hyphens:none;overflow-wrap:normal;word-break:normal}
-@media (min-width:768px){.bz-tarocchi .tc__title{font-size:min(11.2cqw,var(--tfit),calc((74cqw - 4px - var(--cpad)) / 7.2))}}
-.bz-tarocchi .tc__motto{display:block;margin-top:1.6cqw;font:italic 400 7.4cqw/1.2 var(--serif,Baskervville,Georgia,serif);color:rgba(227,203,149,.82)}
+.bz-tarocchi .tc__motto{display:block;margin-top:1.6cqw;font:italic 400 7.4cqw/1.2 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);color:rgba(227,203,149,.82)}
 .bz-tarocchi.no-motti .tc__motto{display:none}
 /* pietre: 10px; su carte sotto i ~72px scenderebbero fino a 7cqw per restare dentro la carta (oggi la carta più piccola è 79,5px: sempre 10px) */
 /* ---------- RETRO v3 (19/11 23:30, ultimo giro): griglia vera ----------
@@ -78,19 +68,19 @@
 .bz-tarocchi .tc__back .tc__seal img{display:block;width:100%;height:auto}
 .bz-tarocchi .tc__bgroup{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--g);width:100%;min-height:0}
 .bz-tarocchi .tc__bname{display:block;white-space:pre-line;text-wrap:balance;
-  font:500 max(calc(10.5px / var(--sa,1)),min(11.7cqw,calc(86cqw / 6.75)))/1.1 var(--serif,Baskervville,Georgia,serif);letter-spacing:.01em;color:var(--goldl)}
+  font:500 max(calc(10.5px / var(--sa,1)),min(11.7cqw,calc(86cqw / 6.75)))/1.1 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);letter-spacing:.01em;color:var(--goldl)}
 .bz-tarocchi .tc__brule{display:block;position:relative;flex:0 0 auto;width:calc(var(--u) * 11);height:1px;background:linear-gradient(90deg,transparent,rgba(227,203,149,.85),transparent)}
 .bz-tarocchi .tc__brule::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u) * .6);height:calc(var(--u) * .6);background:var(--goldl);transform:translate(-50%,-50%) rotate(45deg)}
 .bz-tarocchi .tc__brule--plain{width:calc(var(--u) * 7);background:linear-gradient(90deg,transparent,rgba(227,203,149,.6),transparent)}
 .bz-tarocchi .tc__brule--plain::after{content:none}
 .bz-tarocchi .tc__stones{display:flex;flex-direction:column;align-items:center;
-  font:500 max(calc(10px / var(--sa,1)),7cqw)/1.18 var(--sans,Figtree,Arial,sans-serif);letter-spacing:.01em;color:#eee7db;text-wrap:balance;hyphens:none;overflow-wrap:normal}
+  font:500 max(calc(10px / var(--sa,1)),7cqw)/1.18 var(--sans,Figtree,"Figtree Fallback",Arial,sans-serif);letter-spacing:.01em;color:#eee7db;text-wrap:balance;hyphens:none;overflow-wrap:normal}
 .bz-tarocchi .tc__stones{opacity:0;transition:opacity var(--bz-dur-menu) ease}
 .bz-tarocchi .tc.is-active .tc__stones{opacity:1;transition-delay:calc(var(--fd,0ms) + var(--face-swap))}
 .bz-tarocchi .tc__stones > span{display:block}
 .bz-tarocchi .tc__stones > span + span::before{content:"";display:block;width:calc(var(--u) * .45);height:calc(var(--u) * .45);margin:calc(var(--u) * .4) auto;background:rgba(227,203,149,.8);transform:rotate(45deg)}
-.bz-tarocchi .tc__bmotto{display:block;font:italic 400 max(calc(9.5px / var(--sa,1)),6.4cqw)/1.18 var(--serif,Baskervville,Georgia,serif);color:rgba(227,203,149,.85);text-wrap:balance}
-.bz-tarocchi .tc__brand{display:block;font:400 max(calc(6.5px / var(--sa,1)),4.4cqw)/1 var(--serif,Baskervville,Georgia,serif);letter-spacing:.3em;padding-left:.3em;white-space:nowrap;text-transform:uppercase;color:rgba(227,203,149,.62)}
+.bz-tarocchi .tc__bmotto{display:block;font:italic 400 max(calc(9.5px / var(--sa,1)),6.4cqw)/1.18 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);color:rgba(227,203,149,.85);text-wrap:balance}
+.bz-tarocchi .tc__brand{display:block;font:400 max(calc(6.5px / var(--sa,1)),4.4cqw)/1 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);letter-spacing:.3em;padding-left:.3em;white-space:nowrap;text-transform:uppercase;color:rgba(227,203,149,.62)}
 @media (max-width:767.98px){
   .bz-tarocchi .tc__back{--m:calc(var(--u) * 2);--g:calc(var(--u) * .85)}
   .bz-tarocchi .tc__back .tc__seal{width:20cqw}
@@ -103,10 +93,11 @@
 }
 
 /* ---------- stati: alone della carta attiva ---------- */
-.bz-tarocchi .tc__glow{position:absolute;inset:-1px;border-radius:7px;pointer-events:none;opacity:0;transition:opacity var(--glow-duration) ease;
-  box-shadow:0 0 0 1px rgba(227,203,149,.9),0 0 26px 2px color-mix(in srgb,var(--acc) 55%,rgba(201,169,110,.5)),0 24px 44px -14px rgba(0,0,0,.9)}
-/* l'alone non gira con la carta: si accende a flip quasi finito e si spegne subito quando la carta viene lasciata */
-.bz-tarocchi .tc.is-active .tc__glow{opacity:1;transition:opacity var(--glow-duration) ease calc(var(--bz-dur-fan) - 80ms)}
+.bz-tarocchi .tc__glow{position:absolute;inset:-18%;border-radius:50%;border:none;pointer-events:none;opacity:0;
+  box-shadow:none;transition:opacity 280ms ease;
+  background:radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--acc) 36%, rgba(201, 169, 110, 0.24)) 0%, rgba(201, 169, 110, 0.08) 42%, transparent 70%)}
+/* aura radiale senza spigoli: si accende dopo il flip, così il rettangolo 2D non compare durante la rotazione */
+.bz-tarocchi .tc.is-active .tc__glow{opacity:0.9;transition:opacity 320ms ease calc(var(--fd, 0ms) + var(--bz-dur-flip) * 0.55)}
 /* reduced motion: niente flip, il retro compare in dissolvenza sopra il fronte */
 @media (prefers-reduced-motion:reduce){
   .bz-tarocchi .tc__flip,.bz-tarocchi .tc.is-active .tc__flip{transform:none!important;transition:none!important}
@@ -143,8 +134,8 @@
   --disc-comunicazione:  oklch(0.38 0.055 258); /* lapislazzuli, acquamarina */
   --disc-intuizione:     oklch(0.38 0.045 308); /* labradorite, pietra di luna */
   --disc-purificazione:  oklch(0.39 0.016  85); /* selenite, quarzo latteo: perla */
-  --disc-insicurezza:    #543e1f;               /* diaspro giallo, calcite miele, septaria: miele (disco dell'asset) */
-  --disc-blocco:         #314a32;               /* unakite, ossidiana neve, avventurina arancione: verde unakite (disco dell'asset) */
+  --disc-insicurezza:    oklch(.38 .048 92);    /* diaspro giallo, calcite miele, septaria */
+  --disc-blocco:         oklch(.38 .045 152);   /* unakite, ossidiana neve, avventurina arancione */
 }
 .bz-tarocchi .tc--agitazione{--acc:var(--disc-agitazione)}.bz-tarocchi .tc--tristezza{--acc:var(--disc-tristezza)}.bz-tarocchi .tc--paura{--acc:var(--disc-paura)}
 .bz-tarocchi .tc--confusione{--acc:var(--disc-confusione)}.bz-tarocchi .tc--amore{--acc:var(--disc-amore)}.bz-tarocchi .tc--abbondanza{--acc:var(--disc-abbondanza)}
@@ -166,11 +157,8 @@
 .bz-tarocchi .tc__front .tc__num{margin-top:0}
 /* disco 74cqw della carta: l'area è larga 92cqw, quindi 74/92 = 80,4% dell'area = 62k con k = 1,2973cqw (dell'area);
    l'area prende l'altezza che avanza (almeno 78cqw) e il disco ci sta al centro */
-.bz-tarocchi .tc__art{flex:1 0 78cqw;margin:1.5cqw 0 1cqw;--k:min(1.2973cqw,1.6129cqh)}
+.bz-tarocchi .tc__art{flex:1 1 78cqw;margin:1.5cqw 0 1cqw;--k:min(1.2973cqw,1.6129cqh)}
 .bz-tarocchi .tc__cart{--cpad:1.5cqw;width:100%;margin-inline:0;padding:2.6cqw var(--cpad) 2.6cqw}
-.bz-tarocchi .tc__title{--tfit:calc((92cqw - 2 * var(--cpad)) / 7.2);font-size:max(min(9.5px,var(--tfit)),min(12cqw,var(--tfit)))}
-@media (min-width:768px){.bz-tarocchi .tc__title{font-size:max(min(9.5px,var(--tfit)),min(12cqw,var(--tfit),calc((74cqw - 4px - var(--cpad)) / 7.2)))}}
-
 
 /* 19/11 23:10: su mobile la carta è 3:5 come nel riferimento di Michael (ricerca/iphone-michael-2302/riferimento.png, Gioia 146×242) */
 @media (max-width:767.98px){.bz-tarocchi .deck .tc{aspect-ratio:3/5}}
@@ -179,7 +167,7 @@
    1) backface nascosto anche sui figli (WebKit non lo eredita sugli strati composti come img con filter) e preserve-3d col prefisso;
    2) rete di sicurezza: a metà rotazione (90°: con la curva cubic-bezier(.3,.7,.2,1) da la faccia cambia a circa il 19,3% della durata, dopo il ritardo --fd) il fronte sparisce a scatto e il retro compare, al ritorno l'inverso.
    Solo opacity/visibility a scatto, nessuna nuova animazione. */
-.bz-tarocchi .tc__flip{-webkit-transform-style:preserve-3d;transform-style:preserve-3d}
+.bz-tarocchi .tc__flip{-webkit-transform-style:preserve-3d;transform-style:preserve-3d;will-change:transform}
 .bz-tarocchi .tc__face,.bz-tarocchi .tc__face *{-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .bz-tarocchi .tc__front{transition:opacity 0s linear var(--face-swap),visibility 0s linear var(--face-swap)}
 .bz-tarocchi .tc__back{opacity:0;visibility:hidden;transition:opacity 0s linear var(--face-swap),visibility 0s linear var(--face-swap)}
@@ -198,56 +186,118 @@
 .bz-tarocchi .tc .tc__sym--art img{filter:brightness(1.32) contrast(1.18) saturate(1.15) drop-shadow(0 0 .45px rgba(255,236,180,.95)) drop-shadow(0 0 calc(2.2*var(--k)) rgba(227,203,149,.34))}
 .bz-tarocchi .tc .tc__sym--art img:is(.tc__art-image--amore,.tc__art-image--comunicazione,.tc__art-image--purificazione,.tc__art-image--confusione,.tc__art-image--serenita){
   filter:brightness(1.36) contrast(1.18) saturate(1.15) drop-shadow(0 0 .6px #f3dfa6) drop-shadow(0 0 .6px #f3dfa6) drop-shadow(0 0 calc(2.2*var(--k)) rgba(227,203,149,.34))}
-/* nomi: Baskervville 500 (più marcato e, in questo taglio, più stretto: «Concentrazione» 6,28em), tracking .02em, avorio pieno.
-   Corpo uguale su tutte le carte, deciso da «Concentrazione» (6,55em con il tracking; 6,75 con margine) */
-.bz-tarocchi .tc__title{--tfit:calc((92cqw - 2 * var(--cpad)) / 6.75);font-weight:500;letter-spacing:.02em;color:#fbf4e4;text-shadow:0 1px 2px rgba(0,0,0,.55);
-  font-size:max(min(9.5px,var(--tfit)),min(13cqw,var(--tfit)))}
-@media (min-width:768px){.bz-tarocchi .tc__title{font-size:max(min(9.5px,var(--tfit)),min(13cqw,var(--tfit),calc((74cqw - 4px - var(--cpad)) / 6.75)))}}
+/* Titolo del fronte: il cartiglio riserva sempre lo spazio per due righe. */
+.bz-tarocchi .tc__title {
+  display: block;
+  align-content: center;
+  --title-current-width: max(100%, var(--title-min-width, 0px));
+  width: var(--title-current-width);
+  height: 2.3em;
+  margin-inline: calc((100% - var(--title-current-width)) / 2);
+  font: 400 var(--bz-fs-xs)/1.15 var(--serif);
+  letter-spacing: 0;
+  color: #fbf4e4;
+  text-shadow: 0 1px 2px rgba(0,0,0,.55);
+  white-space: pre-line;
+  text-wrap: balance;
+  text-align: center;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
 
-/* ==========================================================================
-   GIRO DEFINITIVO (19/11 notte) · regole universali
-   FRONTE · nome: Baskervville 400 (come nei giri approvati), nessun tracking. Il corpo qui è il TETTO;
-   decks.js (fitTexts) misura ogni nome senza trasformazioni e lo riduce finché sta nella fascia con
-   aria laterale pari allo spazio cornice-bordo (3,6cqw), poi a capo bilanciato, mai sotto 9px.
-   Vale con qualsiasi font (anche il ripiego di sistema, se il webfont non arrivasse).
-   ========================================================================== */
-.bz-tarocchi .tc__title{font-weight:400;letter-spacing:0;font-size:13cqw}
-@media (min-width:768px){.bz-tarocchi .tc__title{font-size:min(13cqw,calc((74cqw - 4px - var(--cpad)) / 7.2))}}
-
-/* RETRO · stessa carta del fronte: stesso bordo esterno, stesso filetto interno (3,6cqw, raggio 2,6cqw), stesso raggio.
-   Unità unica u = 3,6cqw (lo spazio cornice-bordo del fronte). Margine dal filetto al contenuto = 1u su tutti e 4 i lati
-   (padding 2u dal bordo). Colonna: sigillo in alto, gruppo al centro dello spazio che resta (aria uguale sopra e sotto),
-   firma in basso, speculare al sigillo. Passi del gruppo = g (0,75u mobile, 1u desktop); decks.js stringe prima il motto,
-   poi g, solo se il gruppo non ci sta. Corpi a schermo (÷ --sa, la scala della carta scelta): nome 13,5px mobile / 20px desktop,
-   pietre 10 / 12px, motto 9,5 / 11px. */
-.bz-tarocchi .tc__back{--u:3.6cqw;--g:var(--u);--pad:calc(var(--u) * 2);padding:var(--pad);justify-content:space-between;
+/* RETRO arioso: un solo filetto vicino al bordo, sigillo, titolo, micro-frase, categorie e conteggio.
+   I corpi sono px ÷ --sa (2,15 su mobile, scala della carta attiva su desktop) così a schermo restano 20 / 14 / 12 px. */
+.bz-tarocchi .tc__back{
+  --u:3.6cqw;
+  --pad:calc(var(--u) * 1.65);
+  padding:var(--pad);
+  justify-content:space-between;
   background:
    radial-gradient(70% 38% at 50% 50%,rgba(227,203,149,.10),transparent 72%),
    repeating-linear-gradient(45deg,rgba(201,169,110,.075) 0 1px,transparent 1px 7cqw),
    repeating-linear-gradient(-45deg,rgba(201,169,110,.075) 0 1px,transparent 1px 7cqw),
    linear-gradient(180deg,var(--back1,#1c1712),var(--back2,#0f0d0b));
   border:1px solid rgba(201,169,110,.55)}
-.bz-tarocchi .tc__back::before{inset:3.6cqw;border:1px solid rgba(201,169,110,.42);border-radius:2.6cqw}
-.bz-tarocchi .tc__back::after{content:none}
-.bz-tarocchi .tc__back .tc__seal{width:24cqw;filter:drop-shadow(0 0 2cqw rgba(227,203,149,.18))}
-.bz-tarocchi .tc__bgroup{gap:var(--g);width:100%;margin:0}
-.bz-tarocchi .tc__bname{margin:0;font:400 calc(20px / var(--sa,1))/1.06 var(--serif,Baskervville,Georgia,serif);letter-spacing:0;color:var(--goldl);white-space:pre;text-wrap:balance}
-.bz-tarocchi .tc__brule{width:calc(var(--u) * 7);height:1px;margin:0}
-.bz-tarocchi .tc__brule::after{width:calc(var(--u) * .5);height:calc(var(--u) * .5)}
-.bz-tarocchi .tc__brule--plain{width:calc(var(--u) * 4.5)}
-.bz-tarocchi .tc__stones{font:500 calc(12px / var(--sa,1))/1.18 var(--sans,Figtree,Arial,sans-serif);letter-spacing:0}
-.bz-tarocchi .tc__stones > span + span::before{width:calc(var(--u) * .35);height:calc(var(--u) * .35);margin:calc(var(--u) * .3) auto}
-.bz-tarocchi .tc__bmotto{margin:0;font:italic 400 calc(11px * var(--mk,1) / var(--sa,1))/1.18 var(--serif,Baskervville,Georgia,serif)}
-.bz-tarocchi .tc__brand{font-size:calc(7px / var(--sa,1))}
-@media (max-width:767.98px){
-  .bz-tarocchi .tc__back{--g:calc(var(--u) * .75)}
-  .bz-tarocchi .tc__back .tc__seal{width:24cqw}
-  .bz-tarocchi .tc__bname{font-size:calc(13.5px / var(--sa,1));line-height:1.04;margin:0}
-  .bz-tarocchi .tc__stones{font-size:calc(10px / var(--sa,1));line-height:1.15}
-  .bz-tarocchi .tc__stones > span + span::before{margin:calc(var(--u) * .25) auto}
-  .bz-tarocchi .tc__bmotto{font-size:calc(9.5px * var(--mk,1) / var(--sa,1));margin:0}
-  .bz-tarocchi .tc__brand{font-size:calc(6.5px / var(--sa,1))}
+.bz-tarocchi .tc__back::before{inset:2.6cqw;border:1px solid rgba(201,169,110,.45);border-radius:2.6cqw}
+.bz-tarocchi .tc__back::after{content:"";position:absolute;inset:-10%;z-index:2;border:0;border-radius:0;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 28%,rgba(245,224,170,.14) 45%,rgba(255,248,224,.26) 50%,rgba(245,224,170,.10) 55%,transparent 72%);
+  transform:translateX(-125%) skewX(-8deg)}
+@media (prefers-reduced-motion:no-preference){
+  .bz-tarocchi .tc.is-active .tc__back::after{
+    animation:bz-foil-sheen 720ms var(--bz-ease-reveal,cubic-bezier(.22,1,.36,1)) calc(var(--fd,0ms) + var(--face-swap) + 30ms) both;
+  }
 }
+@keyframes bz-foil-sheen{
+  0%{opacity:0;transform:translateX(-125%) skewX(-8deg)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translateX(125%) skewX(-8deg)}
+}
+.bz-tarocchi .tc__back .tc__seal{width:18cqw;filter:drop-shadow(0 0 2cqw rgba(227,203,149,.18))}
+.bz-tarocchi .tc__bgroup{
+  flex:1 1 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  margin:0}
+.bz-tarocchi .tc__bname{
+  display:block;
+  max-width:100%;
+  margin:0 0 calc(var(--u) * 1.25);
+  font-family:var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);
+  font-style:normal;
+  font-weight:400;
+  font-size:calc(20px / var(--sa, 1));
+  line-height:1.12;
+  letter-spacing:0;
+  color:#e3cb95;
+  white-space:pre-line;
+  text-wrap:balance}
+.bz-tarocchi .tc__brule{
+  width:calc(var(--u) * 7);
+  height:1px;
+  margin:0 0 calc(var(--u) * 1.35);
+  background:linear-gradient(90deg, transparent, rgba(227,203,149,.75), transparent)}
+.bz-tarocchi .tc__brule::after{content:none}
+.bz-tarocchi .tc__bmotto{
+  display:block;
+  max-width:100%;
+  margin:0;
+  font-family:var(--sans,Figtree,"Figtree Fallback",Arial,sans-serif);
+  font-style:normal;
+  font-weight:400;
+  font-size:calc(14px / var(--sa, 1));
+  line-height:1.4;
+  color:#eee7db;
+  text-wrap:balance}
+.bz-tarocchi .tc__cats{
+  display:inline-flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  width:100%;
+  max-width:100%;
+  margin-top:calc(var(--u) * 1.4);
+  font-family:var(--sans,Figtree,"Figtree Fallback",Arial,sans-serif);
+  font-size:calc(12px / var(--sa, 1));
+  font-weight:500;
+  line-height:1.35;
+  color:#cdc4b4}
+.bz-tarocchi .tc__cats > span{display:inline-flex;white-space:nowrap}
+.bz-tarocchi .tc__cats > span:not(:last-child)::after{content:"·";padding-inline:.4em}
+.bz-tarocchi .tc__count{
+  display:block;
+  max-width:100%;
+  margin-top:calc(var(--u) * .35);
+  font-family:var(--sans,Figtree,"Figtree Fallback",Arial,sans-serif);
+  font-size:calc(12px / var(--sa, 1));
+  font-weight:400;
+  line-height:1.35;
+  color:rgba(227,203,149,.85)}
 
 /* ==========================================================================
    Benessere Zen · mazzi delle intenzioni: due pannelli come «La storia» e «Le pietre e il resto» di Chi siamo
@@ -262,8 +312,8 @@
 /* margini laterali: quelli della home (var(--side), 20/28px), così i pannelli stanno in colonna con hero, «I più scelti», FAQ.
    (Chi siamo usa 1,7vw: in home darebbe 14/17/24px e i pannelli uscirebbero dalla colonna di 6–11px.) */
 .bz-tarocchi{
-  --serif:var(--bz-font-serif,Baskervville,Georgia,serif);
-  --sans:var(--bz-font-sans,Figtree,Arial,sans-serif);
+  --serif:var(--bz-font-serif,Baskervville,"Baskervville Fallback",Georgia,serif);
+  --sans:var(--bz-font-sans,Figtree,"Figtree Fallback",Arial,sans-serif);
   --title-duration:calc(var(--bz-dur-large) + 20ms);
   --glow-duration:calc(var(--bz-dur-hover) * 2);
   --face-swap:calc(var(--bz-dur-flip) * .193);
@@ -271,59 +321,120 @@
   padding:0;
 }
 .bz-tarocchi .tar-table{display:flex;flex-direction:column;gap:6vw}
-.bz-tarocchi .deck{position:relative;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);min-width:0;min-height:330px;
+.bz-tarocchi .deck{position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-width:0;min-height:330px;
   border-radius:28px;border:1px solid rgba(238,231,219,.11);overflow:hidden;isolation:isolate;background:var(--tint)}
-.bz-tarocchi .deck--des{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.bz-tarocchi .deck--des{grid-template-columns:minmax(0,1fr)}
 /* tinte: stessa luminosità di .history e .stones di Chi siamo, virate sui dorsi (bordeaux #3a1621→#1d0a10, blu notte #18233d→#0b111f) */
 .bz-tarocchi .deck--senti{--tint:linear-gradient(120deg,#26141a 0%,#2e171d 60%,#1f1115 100%);--tint-end:#2e171d;--sky:linear-gradient(120deg,#3a1621,#1d0a10)}
 .bz-tarocchi .deck--des{--tint:linear-gradient(120deg,#171b24 0%,#1b202d 55%,#14161e 100%);--tint-end:#1b202d;--sky:linear-gradient(120deg,#18233d,#0b111f)}
 /* testo */
 .bz-tarocchi .deck__head{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;min-width:0;
-  padding:32px 4vw;text-align:left;background:linear-gradient(90deg,transparent 60%,var(--tint-end)),var(--tint)}
-.bz-tarocchi .deck--des .deck__head{grid-column:2;background:linear-gradient(270deg,transparent 60%,var(--tint-end)),var(--tint)}
-.bz-tarocchi .deck__head h2{margin:0;font:400 clamp(30px,3vw,44px)/1.1 var(--serif,Baskervville,Georgia,serif);color:var(--ivory,#eee7db)}
+  padding:26px 24px 30px;text-align:left;background:linear-gradient(0deg,var(--tint-end),transparent 40%),var(--tint)}
+.bz-tarocchi .deck--des .deck__head{grid-column:1;background:linear-gradient(0deg,var(--tint-end),transparent 40%),var(--tint)}
+.bz-tarocchi .deck__head h2{margin:0;font:400 clamp(30px,3vw,44px)/1.1 var(--serif,Baskervville,"Baskervville Fallback",Georgia,serif);color:var(--ivory,#eee7db)}
 .bz-tarocchi .deck__head h2 em{color:var(--gold,#c9a96e);font-style:italic}
-.bz-tarocchi .deck__head p{margin:16px 0 0;max-width:48em;font:400 clamp(16px,1.25vw,18px)/1.55 var(--sans,Figtree,Arial,sans-serif);color:var(--ivory2,#cdc4b4)}
+.bz-tarocchi .deck__head p{margin:16px 0 0;max-width:48em;font:400 clamp(16px,1.25vw,18px)/1.55 var(--sans,Figtree,"Figtree Fallback",Arial,sans-serif);color:var(--ivory2,#cdc4b4)}
 /* link come «Vedi tutto →» della home (.bz-sh-more) */
 .bz-tarocchi .deck__more{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;color:var(--goldl,#e3cb95);
-  font:500 14px var(--sans,Figtree,Arial,sans-serif);text-decoration:none;white-space:nowrap}
+  font:500 14px var(--sans,Figtree,"Figtree Fallback",Arial,sans-serif);text-decoration:none;white-space:nowrap}
 .bz-tarocchi .deck__more:hover{color:var(--ivory,#eee7db)}
 .bz-tarocchi .deck__more:focus-visible{outline:2px solid #f3e2b6;outline-offset:4px;border-radius:4px}
 /* mazzo: il cielo a puntini prende il posto della foto */
-.bz-tarocchi .deck__body{grid-column:2;grid-row:1;position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:18px 0;
+.bz-tarocchi .deck__body{grid-column:1;grid-row:2;position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:24px 12px 28px;
   background:url(bz-tarot-cielo-punti-a.svg) 0 0/523px 467px repeat,url(bz-tarot-cielo-punti-b.svg) 137px 211px/811px 613px repeat,var(--sky)}
-.bz-tarocchi .deck--des .deck__body{grid-column:1}
+.bz-tarocchi .deck--des .deck__body{grid-column:1;grid-row:2}
 .bz-tarocchi .deck__body::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:rgba(13,12,11,.18)}
-.bz-tarocchi .deck__body::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,var(--tint-end),transparent 35%)}
-.bz-tarocchi .deck--des .deck__body::after{background:linear-gradient(270deg,var(--tint-end),transparent 35%)}
+.bz-tarocchi .deck__body::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,var(--tint-end),transparent 35%)}
+.bz-tarocchi .deck--des .deck__body::after{background:linear-gradient(180deg,var(--tint-end),transparent 35%)}
 .bz-tarocchi .deck__stage,.bz-tarocchi .deck__actions{position:relative;z-index:1}
 .bz-tarocchi .deck__stage{height:var(--stage-h,330px);touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .bz-tarocchi .deck__fan{position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .bz-tarocchi .deck__fan .tc{margin:0;padding:0;list-style:none}
 .bz-tarocchi .deck__fan .tc{position:absolute;left:calc(50% - var(--cw) / 2);top:var(--top,40px);transform-origin:50% 50%;
-  transition:transform var(--bz-dur-fan) var(--bz-ease-enter),opacity var(--title-duration) ease;transition-delay:var(--d,0ms);will-change:transform}
-.bz-tarocchi .deck:not(.is-live) .tc{will-change:auto}
+  transition:transform var(--bz-dur-fan) var(--bz-ease-enter),opacity var(--title-duration) ease;transition-delay:var(--d,0ms)}
+.bz-tarocchi .deck.is-fan-motion .tc{will-change:transform}
 .bz-tarocchi .tc__hit{position:absolute;inset:0;display:block;border-radius:7px;color:inherit;text-decoration:none;outline:none}
 .bz-tarocchi .tc__hit:focus-visible{outline:2px solid #f3e2b6;outline-offset:5px}
 /* titoli delle carte coperte: scivolano a sinistra nella striscia scoperta (mazzo aperto); la carta attiva torna centrata */
 .bz-tarocchi .deck .tc__title{transition:transform var(--title-duration) var(--bz-ease-enter)}
-.bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title{transform:translateX(var(--tx,0px))}
-/* «Apri la carta» (touch): spazio sempre riservato, niente salti di layout */
-.bz-tarocchi .deck__actions{display:flex;justify-content:center;align-items:center;min-height:52px;margin-top:6px}
+.bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+  --title-current-width: var(--title-width, 100%);
+  transform: translateX(var(--tx, 0px));
+}
+/* «Vedi i prodotti» (touch): spazio sempre riservato, niente salti di layout */
+.bz-tarocchi .deck__actions{display:flex;justify-content:center;align-items:center;min-height:56px;margin-top:12px;padding-bottom:4px}
 .bz-tarocchi .deck__open{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 26px;border-radius:999px;
   background:var(--goldl,#e3cb95);color:#16130f;font:600 14px/1 var(--sans);text-decoration:none;white-space:nowrap;
   opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity var(--bz-dur-ui) ease,transform var(--bz-dur-ui) ease;box-shadow:0 10px 26px -10px rgba(227,203,149,.55)}
 .bz-tarocchi .deck.has-sel .deck__open{opacity:1;transform:none;pointer-events:auto}
 .bz-tarocchi .deck__open:focus-visible{outline:2px solid #f3e2b6;outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.bz-tarocchi .deck__actions{display:none}}
+@media (768px <= width < 1024px) {
+  .bz-tarocchi .deck {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bz-tarocchi :is(.deck--des, .deck--senti) .deck__head {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 36px 36px 8px;
+    background: var(--tint);
+  }
+  .bz-tarocchi .deck__head p {
+    max-width: 38em;
+  }
+  .bz-tarocchi :is(.deck--des, .deck--senti) .deck__body {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 24px 12px 28px;
+  }
+  .bz-tarocchi :is(.deck--des, .deck--senti) .deck__body::after {
+    background: linear-gradient(180deg, var(--tint-end), transparent 28%);
+  }
+  .bz-tarocchi .deck .tc__title {
+    width: 100%;
+    height: auto;
+    margin-inline: 0;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-wrap: nowrap;
+    overflow: visible;
+  }
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    transform: none;
+  }
+}
 /* una colonna: testo sopra e mazzo sotto, padding e sfumature come Chi siamo sotto i 600px (girate: qui il mazzo sta sotto) */
 .bz-tarocchi.tar-1col .deck,.bz-tarocchi.tar-1col .deck--des{grid-template-columns:minmax(0,1fr)}
 .bz-tarocchi.tar-1col .deck__head,.bz-tarocchi.tar-1col .deck--des .deck__head{grid-column:1;grid-row:1;padding:26px 24px 30px;background:linear-gradient(0deg,var(--tint-end),transparent 40%),var(--tint)}
-.bz-tarocchi.tar-1col .deck__body,.bz-tarocchi.tar-1col .deck--des .deck__body{grid-column:1;grid-row:2;padding:10px 0 22px}
+.bz-tarocchi.tar-1col .deck__body,.bz-tarocchi.tar-1col .deck--des .deck__body{grid-column:1;grid-row:2;padding:24px 12px 28px}
 .bz-tarocchi.tar-1col .deck__body::after,.bz-tarocchi.tar-1col .deck--des .deck__body::after{background:linear-gradient(180deg,var(--tint-end),transparent 35%)}
 @media (max-width:767.98px){
   .bz-tarocchi .tar-table{gap:54px}
   .bz-tarocchi .deck__more{font-size:13px}
+  .bz-tarocchi .tc__cart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: calc(2.3em + 5.2cqw);
+  }
+  .bz-tarocchi .deck .tc__title,
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    width: max-content;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+    font-size: var(--bz-mobile-title-size, 11px);
+    letter-spacing: -.03em;
+    text-align: center;
+    white-space: nowrap;
+    text-wrap: nowrap;
+    -webkit-hyphens: none;
+    hyphens: none;
+    overflow: visible;
+    transform: none;
+  }
 }
 .bz-tarocchi .tar-credit{margin:18px 0 0;text-align:center;font:400 12px/1.4 var(--sans);color:var(--mute,#958d7f)}
 .bz-tarocchi .tar-credit a{color:inherit}
@@ -333,4 +444,402 @@
 .bz-tarocchi .tar-toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){
   .bz-tarocchi .deck__fan .tc,.bz-tarocchi .deck__open,.bz-tarocchi .deck .tc__title,.bz-tarocchi .deck .tc__title *{transition:none!important}
+}
+@media (max-width:767.98px){
+  /* Isolamento 3D anti-clipping su iOS Safari: il preserve-3d resta confinato dentro .tc__flip */
+  .bz-tarocchi .deck__fan .tc{
+    -webkit-transform-style:flat;
+    transform-style:flat;
+    isolation:isolate;
+    transition-property:transform, opacity;
+    transition-duration:var(--bz-dur-ui), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-standard), var(--bz-ease-standard);
+  }
+  .bz-tarocchi .deck__fan .tc.is-active{
+    z-index:60;
+    transition-duration:var(--bz-dur-large), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-enter), var(--bz-ease-enter);
+  }
+  .bz-tarocchi .deck__fan .tc.is-returning{
+    z-index:55;
+    transition-duration:var(--bz-dur-large), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-exit), var(--bz-ease-exit);
+  }
+  .bz-tarocchi .deck__fan .tc.is-swapping-out{
+    z-index:55;
+    transition-duration:var(--bz-dur-ui), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-exit), var(--bz-ease-exit);
+  }
+  .bz-tarocchi .deck.is-welcoming .deck__fan .tc:not(.is-returning){
+    transition-duration:var(--bz-dur-ui), var(--bz-dur-ui);
+    transition-timing-function:var(--bz-ease-enter), var(--bz-ease-enter);
+  }
+  .bz-tarocchi .deck.is-fan-motion .tc{will-change:transform, opacity}
+}
+@media (max-width:767.98px) and (prefers-reduced-motion:reduce){
+  .bz-tarocchi .deck__fan .tc,
+  .bz-tarocchi .deck__fan .tc.is-active,
+  .bz-tarocchi .deck__fan .tc.is-returning,
+  .bz-tarocchi .deck__fan .tc.is-swapping-out,
+  .bz-tarocchi .deck.is-welcoming .deck__fan .tc:not(.is-returning){
+    transition-property:opacity;
+    transition-duration:150ms;
+    transition-timing-function:linear;
+  }
+}
+
+/* ---------- Variante B (V3.1): fronte chiaro a 2 cornici, arte +80%, simmetria e leggibilità titoli ---------- */
+.bz-tarocchi .tc__front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6.2cqw 4.8cqw 5.8cqw;
+  background: radial-gradient(120% 100% at 50% 18%, #F5EBD6 0%, #EFE3C8 68%, #E5D4B0 100%);
+  color: var(--bz-on-gold, #17140f);
+  border: 1px solid rgba(58, 42, 24, 0.48);
+  transform: translateZ(0.1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow:
+    0 2px 5px rgba(10, 7, 4, 0.45),
+    0 10px 22px -6px rgba(6, 4, 2, 0.58),
+    inset 0 1px 0 rgba(255, 252, 242, 0.78),
+    inset 0 0 0 1px rgba(154, 118, 66, 0.22);
+}
+.bz-tarocchi .tc__front::before {
+  content: "";
+  position: absolute;
+  inset: 3.6cqw;
+  border: 1px solid rgba(154, 118, 66, 0.58);
+  border-radius: max(4px, 2.8cqw);
+  pointer-events: none;
+}
+.bz-tarocchi .tc__front::after { display: none; }
+.bz-tarocchi .tc__front .tc__num { margin-top: 0; flex-shrink: 0; }
+.bz-tarocchi .tc__front .tc__num::before,
+.bz-tarocchi .tc__front .tc__num::after { display: none; }
+.bz-tarocchi .tc__bz {
+  width: 12cqw;
+  height: 10.6cqw;
+  background-color: #7D5E34;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+.bz-tarocchi .tc__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 82cqw;
+  aspect-ratio: 4 / 5;
+  margin: 0.8cqw 0 0.6cqw;
+  flex: 0 1 auto;
+  min-height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  container-type: size;
+}
+.bz-tarocchi .tc__art::before,
+.bz-tarocchi .tc__art::after { display: none; }
+.bz-tarocchi .tc__sym,
+.bz-tarocchi .tc__sym--art {
+  position: relative;
+  z-index: auto;
+  width: 100%;
+  height: 100%;
+  filter: none;
+  clip-path: none;
+}
+.bz-tarocchi .tc__sym svg,
+.bz-tarocchi .tc__sym img,
+.bz-tarocchi .tc__sym--art img,
+.bz-tarocchi .tc .tc__sym--art img,
+.bz-tarocchi .tc .tc__sym--art img:is(.tc__art-image--amore,.tc__art-image--comunicazione,.tc__art-image--purificazione,.tc__art-image--confusione,.tc__art-image--serenita),
+.bz-tarocchi .tc__sym--art img.tc__art-image--concentrazione {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: none;
+  transform: none;
+}
+.bz-tarocchi .tc__cart,
+.bz-tarocchi .tc__front .tc__cart {
+  --cpad: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-inline: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.bz-tarocchi .tc__cart::before,
+.bz-tarocchi .tc__cart::after { display: none; }
+.bz-tarocchi .tc__title {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  font-family: var(--bz-font-serif, Baskervville, Georgia, serif);
+  font-weight: 500;
+  color: var(--bz-on-gold, #17140f);
+  text-shadow: none;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-align: center;
+  white-space: pre-line;
+  text-wrap: balance;
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+  -webkit-font-smoothing: antialiased;
+}
+@media (min-width: 768px) {
+  .bz-tarocchi .deck .tc__title,
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    font-size: clamp(11px, 8.8cqw, 12.8px);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    white-space: pre-line;
+    text-wrap: balance;
+    hyphens: none;
+    height: auto;
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    transform: none;
+  }
+}
+@media (max-width: 767.98px) {
+  .bz-tarocchi .deck .tc__title,
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+    font-size: var(--bz-mobile-title-size, 10.5px);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    white-space: pre-line;
+    text-wrap: balance;
+    hyphens: none;
+    overflow: visible;
+    transform: none;
+  }
+}
+
+.bz-tarocchi .deck__body,
+.bz-tarocchi .deck--des .deck__body,
+.bz-tarocchi.tar-1col .deck__body,
+.bz-tarocchi.tar-1col .deck--des .deck__body {
+  padding: 24px 12px 28px;
+}
+
+@media (min-width: 1024px) {
+  .bz-tarocchi .deck {
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+  }
+  .bz-tarocchi .deck--des {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  }
+  .bz-tarocchi .deck__head {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 32px clamp(24px, 3.2vw, 48px);
+    background: linear-gradient(90deg, transparent 60%, var(--tint-end)), var(--tint);
+  }
+  .bz-tarocchi .deck--des .deck__head {
+    grid-column: 2;
+    background: linear-gradient(270deg, transparent 60%, var(--tint-end)), var(--tint);
+  }
+  .bz-tarocchi .deck__body {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 24px 12px 28px;
+  }
+  .bz-tarocchi .deck--des .deck__body {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .bz-tarocchi .deck__body::after {
+    background: linear-gradient(90deg, var(--tint-end), transparent 35%);
+  }
+  .bz-tarocchi .deck--des .deck__body::after {
+    background: linear-gradient(270deg, var(--tint-end), transparent 35%);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .bz-tarocchi .deck.has-sel .deck__fan .tc:not(.is-active) {
+    opacity: 0.34;
+    filter: saturate(0.75) brightness(0.80);
+    pointer-events: none;
+  }
+  .bz-tarocchi .deck.has-sel .tc.is-active {
+    box-shadow: none;
+  }
+  .bz-tarocchi .deck.has-sel .deck__actions {
+    margin-top: 16px;
+    padding-bottom: 12px;
+  }
+}
+@media (min-width: 768px) {
+  .bz-tarocchi .deck.has-sel .deck__fan .tc:not(.is-active) {
+    opacity: 0.72;
+    filter: saturate(0.86);
+  }
+}
+
+.bz-tarocchi .tc__flip {
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.bz-tarocchi .tc__back {
+  transform: rotateY(180deg) translateZ(0.1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  /* Blink arrotonda sempre border-width 1.5px a 1px (floor intero a DPR 1x/2x/3x): 2px garantisce bordo nitido e costante */
+  border: 2px solid rgba(227, 203, 149, 0.85);
+  box-shadow:
+    0 1px 0 rgba(255, 246, 218, 0.22) inset,
+    0 18px 36px -10px rgba(0, 0, 0, 0.84),
+    0 4px 12px rgba(0, 0, 0, 0.55);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bz-tarocchi .tc__back { transform: none; }
+}
+
+/* ---------- V3.2: apertura cerimoniale del ventaglio + invito elegante al tap (Variante A / B) ---------- */
+.bz-tarocchi .deck.is-fan-opening .deck__fan .tc {
+  transition-property: transform, opacity;
+  transition-duration: 820ms, 520ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+
+/* Micro-peek 3D interrompibile sulla carta centrale (solo transform, CLS = 0) */
+.bz-tarocchi .tc.is-hint-peek:not(.is-active) .tc__flip {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: perspective(calc(var(--cw, 140px) * 6)) translate3d(0, -4px, 0) rotateY(12deg);
+}
+
+/* Overlay invito al tap: pointer-events: none, CLS = 0, solo transform e opacity */
+.bz-tarocchi .tc__hint {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.bz-tarocchi .tc__hint-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 169, 110, 0.85);
+  background: transparent;
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(0.45);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.bz-tarocchi .tc.is-hint-enter .tc__hint-ring {
+  opacity: 0.75;
+  transform: translate3d(0, 0, 0) scale(0.85);
+}
+.bz-tarocchi .tc.is-hint-peak .tc__hint-ring {
+  opacity: 0.92;
+  transform: translate3d(0, 0, 0) scale(1.62);
+}
+.bz-tarocchi .tc.is-hint-out .tc__hint-ring {
+  opacity: 0;
+  transform: translate3d(0, 0, 0) scale(1.95);
+  transition-duration: 280ms, 260ms;
+}
+
+/* Variante A: icona reale Lucide pointer (stroke 1.25px oro #C9A96E, fill none) */
+.bz-tarocchi .tc__hint-hand {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  color: var(--bz-gold, #c9a96e);
+  opacity: 0;
+  transform: translate3d(16px, 22px, 0) scale(0.92);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(20, 19, 18, 0.45));
+}
+.bz-tarocchi .tc__hint-hand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bz-tarocchi .tc.is-hint-enter .tc__hint-hand {
+  opacity: 0.96;
+  transform: translate3d(7px, 11px, 0) scale(1);
+}
+.bz-tarocchi .tc.is-hint-peak .tc__hint-hand {
+  opacity: 1;
+  transform: translate3d(5px, 8px, 0) scale(0.93);
+  transition-duration: 220ms, 180ms;
+}
+.bz-tarocchi .tc.is-hint-out .tc__hint-hand {
+  opacity: 0;
+  transform: translate3d(12px, 18px, 0) scale(0.94);
+  transition-duration: 280ms, 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bz-tarocchi .deck.is-fan-opening .deck__fan .tc {
+    transition-property: opacity;
+    transition-duration: 150ms;
+    transition-timing-function: linear;
+    transition-delay: 0ms;
+  }
+  .bz-tarocchi .tc.is-hint-peek:not(.is-active) .tc__flip {
+    transform: none;
+    transition: none;
+  }
+  .bz-tarocchi .tc__hint {
+    display: none;
+  }
+}
+
+/* ---------- V3.2b (Variante B scelta da Michael): anello oro più visibile a doppia onda + doppio impulso tattile con micro-peek 3D ---------- */
+.bz-tarocchi .tc__hint-ring{border:2px solid #9E7428;width:36px;height:36px}
+.bz-tarocchi .tc__hint-ring--2{border-width:1.5px}
+.bz-tarocchi .tc.is-hint-play .tc__hint-ring{transition:none;animation:bz-hint-wave 620ms cubic-bezier(0.22,1,0.36,1) both}
+.bz-tarocchi .tc.is-hint-play .tc__hint-ring--2{animation-delay:480ms}
+.bz-tarocchi .tc.is-hint-play:not(.is-active) .tc__flip{transition:none;animation:bz-hint-hop 1350ms cubic-bezier(0.22,1,0.36,1) both}
+@keyframes bz-hint-wave{0%{opacity:0;transform:scale(.5)}25%{opacity:.95}100%{opacity:0;transform:scale(2)}}
+@keyframes bz-hint-hop{
+  0%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,0,0) rotateY(0deg)}
+  13%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,-6px,0) rotateY(14deg)}
+  26%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,0,0) rotateY(2deg)}
+  36%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,0,0) rotateY(2deg)}
+  49%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,-4.5px,0) rotateY(11deg)}
+  100%{transform:perspective(calc(var(--cw,140px) * 6)) translate3d(0,0,0) rotateY(0deg)}
+}
+@media (prefers-reduced-motion:reduce){.bz-tarocchi .tc.is-hint-play .tc__flip,.bz-tarocchi .tc.is-hint-play .tc__hint-ring{animation:none}}
+
+/* ---------- V3.3: illustrazioni +10% lineare (~+21% area) solo sotto 768 px. Da 768 in su resta V3.2: con +10% i titoli su 2 righe toccherebbero l'arte ---------- */
+@media (max-width: 767.98px) {
+  .bz-tarocchi .tc__front { padding: 4.8cqw 3.0cqw 4.6cqw; }
+  .bz-tarocchi .tc__art { width: 88.5cqw; margin: 0; }
+  .bz-tarocchi .deck .tc__title,
+  .bz-tarocchi .deck.is-open .tc:not(.is-active) .tc__title {
+    font-size: var(--bz-mobile-title-size, 10.2px);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+  }
 }

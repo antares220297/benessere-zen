@@ -1,13 +1,15 @@
 {%- liquid
-  assign og_title = page_title | default: shop.name
+  assign og_title = social_title | default: page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin
   assign og_type = 'website'
-  assign og_description = page_description | default: shop.description | default: shop.name
+  assign og_description = social_description | default: page_description | strip
 
   if request.page_type == 'product'
     assign og_type = 'product'
   elsif request.page_type == 'article'
     assign og_type = 'article'
+    assign og_url = shop.url | append: article.url
+    assign og_description = social_description | strip
   elsif request.page_type == 'password'
     assign og_url = request.origin
   endif
@@ -17,13 +19,21 @@
 <meta property="og:url" content="{{ og_url }}">
 <meta property="og:title" content="{{ og_title | escape }}">
 <meta property="og:type" content="{{ og_type }}">
-<meta property="og:description" content="{{ og_description | escape }}">
+{% if og_description != blank %}<meta property="og:description" content="{{ og_description | escape_once }}">{% endif %}
 
 {%- if page_image -%}
   <meta property="og:image" content="http:{{ page_image | image_url }}">
   <meta property="og:image:secure_url" content="https:{{ page_image | image_url }}">
   <meta property="og:image:width" content="{{ page_image.width }}">
   <meta property="og:image:height" content="{{ page_image.height }}">
+{%- endif -%}
+
+{%- if request.page_type == 'article' -%}
+  {%- capture bz_published_iso -%}{% render 'bz-article-iso', at: article.published_at %}{%- endcapture -%}
+  {%- capture bz_modified_iso -%}{% render 'bz-article-iso', at: article.updated_at %}{%- endcapture -%}
+  <meta property="article:published_time" content="{{ bz_published_iso | strip }}">
+  <meta property="article:modified_time" content="{{ bz_modified_iso | strip }}">
+  <meta property="article:author" content="{{ 'bz.article.author_name' | t | escape }}">
 {%- endif -%}
 
 {%- if request.page_type == 'product' -%}
@@ -36,4 +46,4 @@
 {%- endif -%}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ og_title | escape }}">
-<meta name="twitter:description" content="{{ og_description | escape }}">
+{% if og_description != blank %}<meta name="twitter:description" content="{{ og_description | escape_once }}">{% endif %}

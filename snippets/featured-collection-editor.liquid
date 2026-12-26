@@ -23,7 +23,7 @@
       x-intersect.once.margin.200px.once='select(2)'
     >
       {% if section.blocks.size > 1 %}
-        <div class="h-10 md:h-auto relative lg:mb-4 mb-2 mr-5 ml-5 z-20 overflow-auto hide-scrollbar{% unless section.settings.full_width %} pr-0 pl-0 page-width md:mx-auto{% else %} md:ml-0 md:mr-0{% endunless %}">
+        <div class="h-10 md:h-auto relative lg:mb-4 mb-2 mr-5 ml-5 z-20 overflow-auto bz-scroll-x hide-scrollbar{% unless section.settings.full_width %} pr-0 pl-0 page-width md:mx-auto{% else %} md:ml-0 md:mr-0{% endunless %}">
           <div class="flex flex-row items-center h-full md:justify-center">
             {%- for block in section.blocks -%}
               {%- liquid

@@ -8,7 +8,12 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const FINE = matchMedia('(hover:hover) and (pointer:fine)');
   const rad = degrees => degrees * Math.PI / 180;
-  const label = title => title.replace(/\s+/g, ' ').trim();
+  const plainTitle = title => title.replace(/\u00ad/g, '');
+  const label = title => plainTitle(title).replace(/\s+/g, ' ').trim();
+  const mobileTitles = new Map([
+    ['agitazione', 'Rabbia'], ['tristezza', 'Tristezza'], ['blocco', 'Blocco']
+  ]);
+  const clamp01 = value => Math.max(0, Math.min(1, value));
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -31,36 +36,65 @@
      Carta centrale dritta e più alta, laterali ±6° e ±12° (rotMobile 6 per posizione) con caduta 0,07 × altezza × posizione² (0,07 e 0,28);
      carte quasi affiancate (passo 0,78 della carta nel 5+5, 0,85 nel 3+3; nomi coperti ≥ 85%), fila sotto uguale (wideMobile 1), file distanziate 1,1 × altezza. Il 3+3 segue la stessa logica.
      Desktop invariato. */
-  const P={rot:6,curve:.07,rowGap:1.02,wide:1,sp:.79,spMax:.95,spMobile:.78,sp3:.95,sp3Mobile:.85,fw:.92,sideMobile:11,cap:156,minTwoCol:100,deckCol:.6,edge:16,edgeMobile:8,rotMobile:6,curveMobile:.07,wideMobile:1,stagMobile:0,rowGapMobile:1.1,cwMinMobile:78,spMinMobile:.6,
+  const P={rot:6,curve:.07,sp:.79,spMax:.95,sp3:.95,fw:.92,cap:156,rowGap:1.02,wide:1,spMobile:.78,sp3Mobile:.85,edge:16,edgeMobile:8,rotMobile:6,curveMobile:.07,wideMobile:1,stagMobile:0,
     /* 19/11 23:10: mobile misurato carta per carta su ricerca/iphone-michael-2302/riferimento.png (Gioia 146×242 px immagine, pannello 732 px):
        carta 3:5; per posizione dal centro [x in larghezze carta, caduta in altezze carta, rotazione]; file a 1,124 altezze; margine minimo 2px */
-    ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965};
+    ratMobile:5/3, arcMobile:[[0,0,0],[.893,.087,12.35],[1.770,.277,19.1]], rowGapRef:1.124, sideRef:.4, cwMinRef:72, cwShrink:.965, cwBoostFrom: 414, cwBoost: 1.05, cwBoostCap: 78, sideWideMobile: 12};
   const MOB=()=>innerWidth<768;
+  const S1=()=>!MOB() && innerWidth<1024;
+  const TWOCOL=()=>innerWidth>=1024;
+  const DISMISS=()=>innerWidth<1024;
+  const vwNow=()=>document.documentElement.clientWidth;
+  const mobileSa=cw=>Math.min(2.35, Math.max(1.58, 178 / cw));
   const RAT=()=>MOB()?P.ratMobile:1.5; // 19/11 22:46 (Michael): carta corta e piena (2:3) ovunque, come rif-arco-michael.png; le pietre stanno sul retro
-  const spNow=()=>MOB()?P.spMobile:P.sp;
-  const rotNow=()=>MOB()?P.rotMobile:P.rot, curveNow=()=>MOB()?P.curveMobile:P.curve, wideNow=()=>MOB()?P.wideMobile:P.wide, stagNow=()=>MOB()?P.stagMobile:0;
-  const sp3Now=()=>MOB()?P.sp3Mobile:P.sp3; // passo delle file da 3 (il 3+3): può essere più ampio, c'è spazio ai lati
-  /* la carta più grande per cui il mazzo da 10 (5+5) sta nella larghezza W (desktop: 92% di W; mobile: W meno 18px per lato) */
-  /* 20/11 00:12 (Michael): il 5+5 non tocca più il pannello. Margine laterale dallo stage: 7px a 318px di stage (telefono 360) → 11px a 388 (telefono 430),
-     +1px di bordo del pannello = 8…12px. Prima si stringe il passo (arcSqueeze), la carta cala al massimo del 3,5% rispetto a prima (cwShrink). */
-  const sideMob=W=>Math.max(7,Math.min(11,7+(W-318)/70*4));
-  function fit10(W,spk){
-    if(MOB()){ const [tx,,ro]=P.arcMobile[2], r=rad(ro), k=tx+.5*Math.cos(r)+RAT()/2*Math.sin(r);
-      const cw0=Math.max(P.cwMinRef,(W-2*P.sideRef)/(2*k)), cwT=(W-2*sideMob(W))/(2*k);
-      return Math.floor(Math.max(cwT,cw0*P.cwShrink)*10)/10; }
-    const sp=spk||spNow(), avail=P.fw*W;
-    for(let cw=P.cap;cw>=50;cw-=.5){ const ch=cw*RAT(); let a=0;
-      for(let i=0;i<10;i++){ const row=i<5?0:1,rel=i%5-2,x=rel*sp*cw*(row?wideNow():1)+(row?-1:1)*stagNow()*sp*cw/2,r=rad(rel*rotNow());
-        a=Math.max(a,Math.abs(x)+cw/2*Math.cos(r)+ch/2*Math.abs(Math.sin(r))); }
-      if(2*a<=avail) return cw; }
-    return 50; }
-  /* telefoni stretti (sotto ~410px): la carta non scende sotto cwMinRef (72px, nomi ~9px); l'arco si stringe in larghezza quanto serve */
-  function arcSqueeze(W,cw,ch){ const [tx,,ro]=P.arcMobile[2], r=rad(ro), ext=cw/2*Math.cos(r)+ch/2*Math.sin(r);
-    return Math.min(1,(W/2-sideMob(W)-ext)/(tx*cw)); }
+  function rowsFor(key) {
+    if (key === 'senti') return [3, 3];
+    return MOB() ? [3, 4, 3] : [5, 5];
+  }
+  function layoutParams(key, vw) {
+    if (vw < 768) {
+      return key === 'senti'
+        ? { side: 10, gap: vw <= 340 ? 5 : 8, rotStep: 2.8, dropFrac: 0.052, rowGapFrac: 1.08, cap: 118, minCw: 74, padTop: 12, padBot: 16 }
+        : { side: 8, gap: vw <= 340 ? 3 : 6, rotStep: 2.2, dropFrac: 0.048, rowGapFrac: 1.06, cap: 92, minCw: 56, padTop: 12, padBot: 16 };
+    }
+    if (vw < 1024) {
+      return key === 'senti'
+        ? { side: 18, gap: 18, rotStep: 3.2, dropFrac: 0.055, rowGapFrac: 1.08, cap: 150, minCw: 100, padTop: 16, padBot: 20 }
+        : { side: 14, gap: 10, rotStep: 2.6, dropFrac: 0.06, rowGapFrac: 1.08, cap: 126, minCw: 90, padTop: 16, padBot: 20 };
+    }
+    const capSenti = vw >= 1360 ? 162 : vw >= 1200 ? 148 : 132;
+    const capDes = vw >= 1360 ? 146 : vw >= 1200 ? 132 : 114;
+    return key === 'senti'
+      ? { side: 18, gap: vw >= 1280 ? 18 : 12, rotStep: 3.4, dropFrac: 0.055, rowGapFrac: 1.08, cap: capSenti, minCw: 96, padTop: 18, padBot: 22 }
+      : { side: 12, gap: vw >= 1280 ? 9 : 4, rotStep: 2.6, dropFrac: 0.065, rowGapFrac: 1.08, cap: capDes, minCw: 86, padTop: 18, padBot: 22 };
+  }
+  function solveLayout(W, rows, params) {
+    const maxRel = Math.max(...rows.map(count => (count - 1) / 2));
+    const rOuter = rad(maxRel * params.rotStep);
+    const fits = cw => {
+      const ch = cw * RAT();
+      const step = cw + params.gap;
+      const halfSpan = maxRel * step + (cw / 2) * Math.cos(rOuter) + (ch / 2) * Math.sin(rOuter);
+      return 2 * halfSpan <= W - 2 * params.side;
+    };
+    let cw = params.cap;
+    while (cw > params.minCw && !fits(cw)) cw -= 0.5;
+    cw = Math.max(params.minCw, Math.round(cw * 2) / 2);
+    const ch = cw * RAT();
+    let step = cw + params.gap;
+    if (cw >= params.cap - 0.01) {
+      const halfAvail = (W - 2 * params.side) / 2;
+      const edge = (cw / 2) * Math.cos(rOuter) + (ch / 2) * Math.sin(rOuter);
+      const maxStepAvail = maxRel > 0 ? (halfAvail - edge) / maxRel : step;
+      step = Math.min(cw + Math.max(params.gap, cw * 0.14), Math.max(cw + params.gap, maxStepAvail));
+    }
+    return { cw, ch, step, maxRel };
+  }
   function init(section) {
     if (instances.has(section)) return;
 
-    const { cards, backs } = JSON.parse(section.querySelector('[data-deck-data]').textContent);
+    const deckData = JSON.parse(section.querySelector('[data-deck-data]').textContent);
+    const { cards, backs } = deckData;
     const controller = new AbortController();
     const { signal } = controller;
     const decks = [];
@@ -72,50 +106,63 @@
         fn();
       }, delay);
       timers.add(id);
+      return id;
     };
+    // V3.2: opzione variante invito al tap ('B' = solo anello + micro-peek 3D raccomandata, 'A' = Lucide pointer + anello + micro-peek, 'OFF' = spento)
+    const tapHintVariant = String(section.dataset.tapHint || deckData.tapHintVariant || 'B').toUpperCase();
+    // Icona reale da libreria gratuita Lucide (lucide-static v1.94.0, pointer.svg), stroke 1.25px oro
+    const LUCIDE_POINTER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2 2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
+    const FAN_OPEN_DUR = 820;
+
+    // Allo scroll ogni ventaglio si apre una volta sola, SOLO quando lo stage è davvero nel viewport
+    // (mobile >= 0.68, desktop >= 0.55, con guardia dinamica per schermi bassi così non resta mai chiuso).
+    const revealed = new WeakSet();
+    function revealOnce(deck) {
+      if (!deck || revealed.has(deck)) return;
+      revealed.add(deck);
+      observer.unobserve(deck.stage);
+      deck.setOpen(true);
+    }
+    function neededRatio(stageEl) {
+      const base = MOB() ? 0.46 : 0.40;
+      const h = stageEl.getBoundingClientRect().height || stageEl.offsetHeight || 1;
+      return Math.min(base, Math.max(0.28, (window.innerHeight * 0.45) / h));
+    }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const deck = decks.find(item => item.stage === entry.target);
-        deck.root.classList.toggle('is-live', entry.isIntersecting);
-        if (entry.intersectionRatio >= .55) deck.setOpen(true);
-        else if (entry.intersectionRatio < .12 &&
-          !(deck.root.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) {
-          deck.setOpen(false);
-        }
+        if (!deck || revealed.has(deck)) continue;
+        if (entry.intersectionRatio < neededRatio(deck.stage)) continue;
+        revealOnce(deck);
       }
-    }, { threshold: [0, .12, .3, .55, .8, 1] });
+    }, { threshold: [0, 0.2, 0.28, 0.35, 0.4, 0.46, 0.55, 0.68, 0.85, 1], rootMargin: '0px 0px -2% 0px' });
 
     function columns() {
-      section.classList.remove('tar-1col');
-      if (MOB() || fit10(section.querySelector('.deck').clientWidth * P.deckCol) < P.minTwoCol) {
-        section.classList.add('tar-1col');
-      }
+      section.classList.toggle('tar-1col', !TWOCOL());
     }
 
+    function categoryMarkup(value) {
+      const items = String(value || '').split('·').map(item => item.trim()).filter(Boolean);
+      if (!items.length) return '';
+      return `<span class="tc__cats">${items.map(item => `<span>${escape(item)}</span>`).join('')}</span>`;
+    }
     function face(card, deck) {
       const art = card.art
-        ? `<img class="tc__art-image--${escape(card.slug)}" src="${escape(card.art)}" alt="" decoding="async">`
+        ? `<img class="tc__art-image--${escape(card.slug)}" src="${escape(card.art)}" alt="" loading="lazy" decoding="async">`
         : '';
-      const motto = card.motto
-        ? `<span class="tc__brule tc__brule--plain"></span><span class="tc__bmotto">${escape(card.motto)}</span>`
-        : '';
+      const motto = card.motto ? `<span class="tc__bmotto">${escape(card.motto)}</span>` : '';
       return `<span class="tc__glow" aria-hidden="true"></span><span class="tc__flip" aria-hidden="true">
 <span class="tc__face tc__front"><span class="tc__num"><i class="tc__bz"></i></span><span class="tc__art"><span class="tc__sym tc__sym--art">${art}</span></span>
 <span class="tc__cart"><span class="tc__title">${escape(card.title)}</span></span></span>
 <span class="tc__face tc__back"><span class="tc__seal"><img src="${escape(backs[deck])}" width="320" height="279" alt="" decoding="async"></span>
-<span class="tc__bgroup"><span class="tc__bname">${escape(card.title)}</span><span class="tc__brule"></span>
-<span class="tc__stones">${card.stones.filter(Boolean).map(stone => `<span>${escape(stone)}</span>`).join('')}</span>${motto}</span>
-<span class="tc__brand">Benessere Zen</span></span></span>`;
+<span class="tc__bgroup"><span class="tc__bname">${escape(plainTitle(card.title))}</span><span class="tc__brule"></span>
+${motto}${categoryMarkup(card.categories)}</span></span></span>`;
     }
 
-    /* GIRO DEFINITIVO · i testi stanno SEMPRE nelle loro fasce, con qualsiasi font (anche il ripiego di sistema).
-       Misura senza trasformazioni (copia nascosta nello stesso contenitore, offsetWidth), quindi vale anche sulle carte ruotate.
-       Fronte: aria laterale = spazio cornice-bordo (3,6% della carta); prima si riduce il corpo, poi a capo bilanciato,
-       mai sotto 9px (in extremis tracking fino a −0,04em). Retro: il nome sta nella larghezza del gruppo; se il gruppo
-       non ci sta in altezza si stringe prima il motto (fino a 0,85), poi i passi (fino a 0,4u). */
+    /* Il fitting del retro conserva la tipografia del nome e del motto a carta girata. */
     function natW(el,ws){ const m=el.cloneNode(true); m.style.cssText+=';position:absolute;visibility:hidden;left:0;top:0;width:max-content;max-width:none;min-height:0;margin:0;padding:0;white-space:'+(ws||'pre')+';display:block';
       el.parentElement.appendChild(m); const w=m.offsetWidth; m.remove(); return w; }
-    function fitLine(t,avail,minPx){
+    function fitBackLine(t,avail,minPx){
       t.style.fontSize=t.style.letterSpacing=t.style.whiteSpace=''; const f0=parseFloat(getComputedStyle(t).fontSize);
       if (f0 < minPx) t.style.fontSize = minPx + 'px';
       const base = Math.max(f0, minPx);
@@ -131,23 +178,28 @@
         while(w2>avail&&l2>-.04){ l2=Math.max(-.04,l2-.005); t.style.letterSpacing=l2.toFixed(3)+'em'; w2=natW(t); }
          }
       t.style.fontSize=(Math.floor(f*100)/100)+'px'; return f; }
-    function fitTexts(root,lims){
-      root.querySelectorAll('.tc').forEach((li,ix)=>{
+    function fitBacks(root){
+      root.querySelectorAll('.tc').forEach(li=>{
         const cw=li.offsetWidth; if(!cw) return;
-        const t=li.querySelector('.tc__title'), L=lims&&lims[ix];
-        const f1=fitLine(t,(L?L.band[1]-L.band[0]:t.parentElement.clientWidth-2*.036*cw)-1,9);
-        // carta coperta: il nome prova a stare anche nella parte scoperta del cartiglio, senza scendere sotto 9px
-        if(L){ const av=L.vis[1]-L.vis[0]-1, w=natW(t); if(w>av){ const f2=Math.max(9,f1*av/w); if(f2<f1) t.style.fontSize=(Math.floor(f2*100)/100)+'px';
-          const w9=natW(t); if(w9>av){ const nch=Math.max(1,t.textContent.trim().length-1), fz=parseFloat(t.style.fontSize)||f1; t.style.letterSpacing=Math.max(-.04,(av-w9)/(nch*fz)).toFixed(3)+'em'; } } }
-        const b=li.querySelector('.tc__back'), g=b.querySelector('.tc__bgroup'), nm=b.querySelector('.tc__bname'), mo=b.querySelector('.tc__bmotto');
-        b.style.removeProperty('--mk'); b.style.removeProperty('--g');
-        fitLine(nm,g.clientWidth-1,1);
-        const cs=getComputedStyle(b), u=parseFloat(cs.getPropertyValue('--u'))||.036*cw;
-        const need=()=>{ const k=[...g.children]; const gap=parseFloat(getComputedStyle(g).rowGap)||0; return k.reduce((a,e)=>a+e.offsetHeight,0)+gap*(k.length+1); };
-        // spazio per il gruppo: alto della carta − padding − sigillo − firma (il gruppo ha anche un passo libero sopra e sotto)
-        const room=()=>b.clientHeight-2*parseFloat(cs.paddingTop)-b.querySelector('.tc__seal').offsetHeight-b.querySelector('.tc__brand').offsetHeight;
-        let mk=1; while(mo&&need()>room()&&mk>.86){ mk-=.05; b.style.setProperty('--mk',mk.toFixed(2)); }
-        let gk=parseFloat(getComputedStyle(g).rowGap)/u; while(need()>room()&&gk>.41){ gk-=.05; b.style.setProperty('--g',`calc(var(--u) * ${gk.toFixed(2)})`); }
+        const b=li.querySelector('.tc__back'), group=b&&b.querySelector('.tc__bgroup'), nm=b&&b.querySelector('.tc__bname');
+        if(!b||!group||!nm) return;
+        nm.style.fontSize=nm.style.letterSpacing=nm.style.whiteSpace='';
+        const mo=b.querySelector('.tc__bmotto');
+        if(mo) mo.style.fontSize='';
+        const avail=Math.max(0, group.clientWidth-1);
+        if(avail && natW(nm)>avail) fitBackLine(nm, avail, 8);
+        const need=()=>[...group.children].reduce((sum,el)=>{
+          const s=getComputedStyle(el);
+          return sum+el.offsetHeight+parseFloat(s.marginTop)+parseFloat(s.marginBottom);
+        },0);
+        let guard=0;
+        while(group.clientHeight>0 && need()>group.clientHeight+1 && guard<8){
+          const target=mo && parseFloat(getComputedStyle(mo).fontSize)>8 ? mo : nm;
+          const cur=parseFloat(getComputedStyle(target).fontSize);
+          if(!(cur>8)) break;
+          target.style.fontSize=(cur*.94).toFixed(2)+'px';
+          guard++;
+        }
       }); }
     function Deck(root){
       const key=root.dataset.deck, deckCards=cards.filter(card => card.deck === key);
@@ -158,118 +210,516 @@
       if (!n) return null;
       fan.innerHTML=deckCards.map((card,i)=>`<li class="tc tc--${escape(card.slug)}" data-i="${i}"><a class="tc__hit" href="${escape(card.href)}" aria-label="${escape(label(card.title || ''))}, carta ${i+1} di ${n}" data-i="${i}">${face(card,key)}</a></li>`).join('');
       const els=[...fan.children],links=els.map(e=>e.firstElementChild);
-      const rowsArr=n%2===0?[n/2,n/2]:[Math.floor(n/2),Math.ceil(n/2)];
-      let st={open:false,active:-1,sel:-1},G={},lastPtr='mouse',downIdx=-1;
+      const titles = els.map(el => el.querySelector('.tc__title'));
+      const originalTitles = titles.map(title => title.textContent);
+      let rowsArr = rowsFor(key);
+      let st={open:false,active:-1,sel:-1,returning:-1},G={},lastPtr='mouse',downIdx=-1;
+      let returnTimer = 0;
+      const zTimers = new Array(n).fill(0);
+      function clearReturn() {
+        if (returnTimer) {
+          clearTimeout(returnTimer);
+          timers.delete(returnTimer);
+          returnTimer = 0;
+        }
+        st.returning = -1;
+      }
+      function clearZTimer(idx) {
+        const id = zTimers[idx];
+        if (!id) return;
+        clearTimeout(id);
+        timers.delete(id);
+        zTimers[idx] = 0;
+      }
 
       /* posa di una carta (serve sia al disegno sia al calcolo dell'ingombro) */
-      function rowOf(i){ let s=0,r=0; while(i>=s+rowsArr[r]){ s+=rowsArr[r]; r++; } return [r,i-s]; }
+      function rowOf(i) {
+        let col = i;
+        let row = 0;
+        while (col >= rowsArr[row]) col -= rowsArr[row++];
+        return [row, col];
+      }
+      function stackOrder(i, upperRowFirst) {
+        const [row, col] = rowOf(i);
+        const rel = col - (rowsArr[row] - 1) / 2;
+        // On desktop the upper row covers the top of the lower cards, leaving both rows' titles exposed.
+        return 11 + (upperRowFirst ? 1 - row : row) * 12 - Math.round(Math.abs(rel) * 2);
+      }
       function pose(i,o,g){
         const open=o.open, act=open?o.act:-1, [row,col]=rowOf(i), cnt=rowsArr[row], rel=col-(cnt-1)/2;
         // riposo: pila ordinata a fronte in su al centro, a metà tra le due file (ogni carta 0,6px sopra la precedente)
-        if(!open) return {rel,isA:false,x:0,y:g.rowGap/2-i*.6,rot:0,sc:1};
-        const k=open?1:g.ck, wf=row===rowsArr.length-1?g.wide:1, st=rowsArr.length>1?(row===0?1:-1)*g.stag/2:0;
-        let x=(rel*wf*Math.min(1,4/Math.max(1,cnt-1))+st)*(cnt<=3?g.sp3:g.sp)*k, a=rel*g.rot*(open?1:.45), y=row*g.rowGap+g.curve*rel*rel*(open?1:.45)+(open?0:g.ch*.03);
-        if(g.arc){ const edge = (cnt-1)/2;
-          const index = cnt > 5 ? Math.abs(rel)*2/edge : Math.abs(rel);
-          const t=g.arc[Math.round(index)], sg=Math.sign(rel);
-          const offset = index % 1 === 0 ? t : g.arc[Math.floor(index)].map((value,j) => value+(g.arc[Math.ceil(index)][j]-value)*(index%1));
-          x=sg*offset[0]*g.cw*(cnt>3?g.xs:1); a=sg*offset[2]; y=row*g.rowGap+offset[1]*g.ch; }
+        if(!open) return {rel,isA:false,x:(g.ox||0),y:g.rowGap/2-i*.6+(g.oy||0),rot:0,sc:1};
+        const rowMaxRel = (cnt - 1) / 2;
+        const norm = rowMaxRel > 0 ? rel / rowMaxRel : 0;
+        let x = rel * (g.step || g.sp);
+        let a = rel * (g.rotStep || g.rot);
+        let y = row * (g.ch * (g.rowGapFrac || 1.08)) + (g.ch * (g.dropFrac || 0.055)) * (norm * norm);
         const isA=i===act;
-        if(act>=0&&!isA&&rowOf(act)[0]===row) x+=Math.sign(i-act)*g.pushX;
+        if (act >= 0 && !isA && rowOf(act)[0] === row && g.pushX) {
+          const angle = rad(a);
+          const edge = .97 * (g.cw / 2 * Math.cos(angle) + g.ch / 2 * Math.abs(Math.sin(angle)));
+          const limit = Math.max(0, g.hw - edge);
+          x = Math.max(-limit, Math.min(limit, x + Math.sign(i - act) * g.pushX));
+        }
         let rot=a, sc=act>=0?(isA?g.scale:.97):1;
-        if(isA){ const grow=(sc-1)*g.ch/2; // la fila sopra cresce verso il basso, quella sotto verso l'alto: resta nell'ingombro delle file
-          y+=row===0?grow-g.lift:-grow-g.lift; rot=a*.12;
+        if(isA){ const grow=(sc-1)*g.ch/2;
+          // Center the selected desktop card vertically within the shorter panel.
+          if(g.s1) y=g.rowGap/2;
+          else y+=row===0?grow-g.lift:-grow-g.lift;
+          rot=a*.12;
           const r=rad(rot), ex=sc*(g.cw/2*Math.cos(r)+g.ch/2*Math.abs(Math.sin(r))); x=Math.max(-(g.hw-ex),Math.min(g.hw-ex,x)); }
+        // Solo sotto i 768 px: la carta scelta si centra nello stage.
+        // Le altre si scostano di 6 px (carta aperta) o accolgono il rientro di 14 px.
+        if (MOB() && !g.desktop && open) {
+          const refIdx = act >= 0 ? act : (o.ret >= 0 ? o.ret : -1);
+          if (isA && Number.isFinite(g.H)) {
+            x = 0;
+            rot = 0;
+            sc = g.scale;
+            y = (g.H - g.ch) / 2;
+          } else if (refIdx >= 0 && i !== refIdx) {
+            const sameRow = rowOf(refIdx)[0] === row;
+            const push = act >= 0 ? 6 : 14;
+            if (sameRow) {
+              const ang = rad(a);
+              const scEff = act >= 0 ? 0.95 : 1;
+              const edge = scEff * (g.cw / 2 * Math.cos(ang) + g.ch / 2 * Math.abs(Math.sin(ang)));
+              const lim = Math.max(0, g.hw - edge);
+              x = Math.max(-lim, Math.min(lim, x + Math.sign(i - refIdx) * push));
+            } else if (act < 0 && o.ret >= 0) {
+              y += row < rowOf(refIdx)[0] ? -6 : 6;
+            }
+            if (act >= 0) sc = 0.95;
+          }
+        }
+        if (!(MOB() && !g.desktop && open && isA)) {
+          x += g.ox || 0;
+          y += g.oy || 0;
+        }
         return {rel,isA,x,y,rot,sc};
       }
       const states=()=>{ const S=[{open:false,act:-1},{open:true,act:-1}]; for(let j=0;j<n;j++) S.push({open:true,act:j}); return S; };
       /* ingombro su tutti gli stati raggiungibili. Coordinate: x dal centro dello stage, y dal top delle carte */
       function extent(g){ let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
-        for(const o of states()) for(let i=0;i<n;i++){ const p=pose(i,o,g), r=rad(p.rot), c=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r));
-          const ex=p.sc*(g.cw/2*c+g.ch/2*sn), ey=p.sc*(g.cw/2*sn+g.ch/2*c), cy=p.y+g.ch/2;
-          minX=Math.min(minX,p.x-ex); maxX=Math.max(maxX,p.x+ex); minY=Math.min(minY,cy-ey); maxY=Math.max(maxY,cy+ey); }
+        for(const o of states()){
+          // La carta alzata non entra nell'ingombro mobile: lo stage resta quello del ventaglio e non salta al tap.
+          if (MOB() && !g.desktop && o.act >= 0) continue;
+          for(let i=0;i<n;i++){ const p=pose(i,o,g), r=rad(p.rot), c=Math.abs(Math.cos(r)), sn=Math.abs(Math.sin(r));
+            const ex=p.sc*(g.cw/2*c+g.ch/2*sn), ey=p.sc*(g.cw/2*sn+g.ch/2*c), cy=p.y+g.ch/2;
+            minX=Math.min(minX,p.x-ex); maxX=Math.max(maxX,p.x+ex); minY=Math.min(minY,cy-ey); maxY=Math.max(maxY,cy+ey); }
+        }
         return {minX,maxX,minY,maxY,w:Math.max(-minX,maxX)}; }
-      /* le carte a destra stanno sopra: di ogni carta coperta resta una striscia a sinistra larga quanto il passo.
-         Il titolo delle coperte scivola a sinistra (al massimo fino al bordo interno del cartiglio) quanto basta per stare nella striscia. */
-      function geom(){
-        const W=stage.clientWidth; let spk=spNow(), cw=fit10(W,spk);
-        // mobile: carta mai sotto cwMinMobile (78px: «Concentrazione» intero a 9,5px); se non ci sta, si stringe il passo del 5+5
-        const ch=cw*RAT();
-        // carta al tetto (schermi larghi): lo spazio che avanza allarga il passo, fino a spMax, senza rimpicciolire la carta
-        if(!MOB()&&cw>=P.cap) while(spk+.01<=P.spMax&&fit10(W,spk+.01)>=P.cap) spk+=.01;
-        const sp=cw*spk, sp3=cw*(MOB()?P.sp3Mobile:Math.max(P.sp3,spk)), fine=FINE.matches;
-        root.style.setProperty('--cw',cw+'px'); root.style.setProperty('--sa',FINE.matches?1.1:(MOB()?1.3:1.15));
-        const g={cw,ch,sp,sp3,rot:rotNow(),wide:wideNow(),stag:stagNow(),rowGap:ch*(MOB()?P.rowGapRef:P.rowGap),arc:MOB()?P.arcMobile:null,xs:MOB()?arcSqueeze(W,cw,ch):1,curve:ch*curveNow(),ck:.34,pushX:MOB()?0:cw*.05,lift:ch*(fine?.05:.07),scale:fine?1.1:(MOB()?1.3:1.15),hw:W/2-(MOB()?P.edgeMobile:P.edge)};
-        // GIRO DEFINITIVO · parte scoperta del cartiglio di ogni carta nella posa aperta (coordinate della carta, px dal bordo sinistro):
-        // tolgo dalla fascia del nome l'ingombro reale (ruotato) di ogni carta che le sta sopra; il nome si adatta a quella parte e ci si centra.
-        const PO=els.map((_,i)=>pose(i,{open:true,act:-1},g)), Z=els.map((_,i)=>1+rowOf(i)[0]*12+(10-Math.round(Math.abs(PO[i].rel)*2)));
-        const clipX=(pts,y0,y1)=>{ const cut=(P,f,k)=>{ const o=[]; for(let q=0;q<P.length;q++){ const A=P[q],B=P[(q+1)%P.length],ia=f(A),ib=f(B);
-            if(ia) o.push(A); if(ia!==ib){ const t=(k-A[1])/(B[1]-A[1]); o.push([A[0]+t*(B[0]-A[0]),k]); } } return o; };
-          let P=cut(pts,v=>v[1]>=y0,y0); if(P.length) P=cut(P,v=>v[1]<=y1,y1); return P.length?[Math.min(...P.map(v=>v[0])),Math.max(...P.map(v=>v[0]))]:null; };
-        const lims=els.map((li,i)=>{ const t=li.querySelector('.tc__title'),cart=t.parentElement,pad=.036*cw, cl=cart.offsetLeft, cr=cl+cart.offsetWidth;
-          const y0=cart.offsetTop-ch/2, y1=y0+cart.offsetHeight; let segs=[[0,cw]];
-          for(let j=0;j<n;j++){ if(Z[j]<=Z[i]) continue; const a=rad(PO[i].rot), b=rad(PO[j].rot), dx=PO[j].x-PO[i].x, dy=PO[j].y-PO[i].y;
-            const pts=[[-cw/2,-ch/2],[cw/2,-ch/2],[cw/2,ch/2],[-cw/2,ch/2]].map(([u,v])=>{ const X=dx+u*Math.cos(b)-v*Math.sin(b), Y=dy+u*Math.sin(b)+v*Math.cos(b);
-              return [X*Math.cos(a)+Y*Math.sin(a)+cw/2, -X*Math.sin(a)+Y*Math.cos(a)]; });
-            const xs=clipX(pts,y0,y1); if(!xs) continue;
-            segs=segs.flatMap(([s0,e0])=>{ const o=[]; if(xs[0]>s0) o.push([s0,Math.min(e0,xs[0])]); if(xs[1]<e0) o.push([Math.max(s0,xs[1]),e0]); return o.filter(q=>q[1]-q[0]>.5); }); }
-          segs.sort((p,q)=>(q[1]-q[0])-(p[1]-p[0])); const sg=segs[0]||[cw/2,cw/2];
-          return {band:[cl+pad,cr-pad],vis:[Math.max(sg[0]+2,cl+pad),Math.min(sg[1]-2,cr-pad)],mid:(cl+cr)/2}; });
-        fitTexts(root,lims);
-        const tx=els.map((li,i)=>{ const L=lims[i]; if(L.vis[0]<=L.band[0]+.01&&L.vis[1]>=L.band[1]-.01) return 0; const w=natW(li.querySelector('.tc__title'));
-          let c=(L.vis[0]+L.vis[1])/2; c=Math.min(Math.max(c,L.band[0]+w/2),L.band[1]-w/2); return c-L.mid; });
-        els.forEach((el,i)=>el.style.setProperty('--tx',tx[i].toFixed(1)+'px'));
-        const e=extent(g), top=-e.minY+2, H=Math.ceil(e.maxY-e.minY+4);
-        G={W,top,H,H0:H,...g,ext:e};
-        root.style.setProperty('--cw',cw+'px'); root.style.setProperty('--sa',g.scale); stage.style.setProperty('--top',top+'px'); stage.style.height=H+'px';
+      function desktopGeometry(g, reservePush = true) {
+        const bodyStyle = getComputedStyle(stage.parentElement);
+        const actions = openBtn.parentElement;
+        const actionsHeight = actions.offsetHeight ? actions.offsetHeight + parseFloat(getComputedStyle(actions).marginTop) : 0;
+        const maxHeight = parseFloat(getComputedStyle(root).getPropertyValue('--deck-max-height'));
+        const verticalSpace = maxHeight - 2 * root.clientTop - parseFloat(bodyStyle.paddingTop) -
+          parseFloat(bodyStyle.paddingBottom) - actionsHeight;
+        const maxRel = (Math.ceil(n / 2) - 1) / 2;
+        const angle = rad(maxRel * g.rot);
+        const cardEdge = g.cw / 2 * Math.cos(angle) + g.ch / 2 * Math.sin(angle);
+        const maxOffset = g.hw - cardEdge - (reservePush ? g.pushX : 0);
+        g.sp = g.sp3 = Math.min(g.cw * .98, maxOffset / Math.max(1, Math.min(2, maxRel)));
+        g.rowGap = n > 1 ? Math.max(0, Math.floor(verticalSpace - g.ch - 4)) : 0;
+        while (g.rowGap > 0) {
+          const bounds = extent(g);
+          const excess = Math.ceil(bounds.maxY - bounds.minY + 4 - verticalSpace);
+          if (excess <= 0) break;
+          g.rowGap = Math.max(0, g.rowGap - excess);
+        }
       }
-      function render(instant){
+
+      function s1Geometry(width, forcedCw) {
+        const minStageW = Number.isFinite(forcedCw) ? null : width;
+        const cw = Number.isFinite(forcedCw)
+          ? forcedCw
+          : Math.min(148, Math.floor((width - 24) / 4.78));
+        const ch = cw * 1.5;
+        const maxRel = (Math.ceil(n / 2) - 1) / 2;
+        const rot = 2;
+        const angle = rad(maxRel * rot);
+        const edge = cw / 2 * Math.cos(angle) + ch / 2 * Math.sin(angle);
+        const maxOffset = Math.max(0, width / 2 - 12 - edge);
+        const step = Math.min(cw * .96, maxOffset / Math.max(1, maxRel));
+        return { cw, ch, sp: step, sp3: step, rot, rowGap: Math.round(ch * 1.06), curve: 6, minStageW };
+      }
+
+      // Misura il fronte con il font corrente, usando gli stessi punti di a capo del cartiglio.
+      function titleMetrics(title) {
+        const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+        const probe = title.cloneNode(true);
+        Object.assign(probe.style, {
+          position: 'absolute', visibility: 'hidden', height: 'auto', maxWidth: 'none',
+          margin: '0', textAlign: 'start', transform: 'none'
+        });
+        title.parentElement.appendChild(probe);
+        let low = 1, high = natW(probe, 'pre') + 2;
+        while (high - low > 1) {
+          const width = Math.floor((low + high) / 2);
+          probe.style.width = width + 'px';
+          if (probe.scrollWidth > width || probe.offsetHeight > Math.ceil(2 * lineHeight)) {
+            low = width;
+          } else {
+            high = width;
+          }
+        }
+        probe.remove();
+        return { width: high + 1, height: 2 * lineHeight };
+      }
+
+      function mobileGeometry(g, width, viewportWidth) {
+        const maxRel = (Math.ceil(n / 2) - 1) / 2;
+        const t = mobileT(viewportWidth);
+        const rotStep = 4.5 + t * 1.0;
+        const side = 4 + t * 4;
+        const outerIndex = maxRel >= 2 ? 2 : 1;
+        const r = rad(outerIndex * rotStep);
+        const edge = g.cw / 2 * Math.cos(r) + g.ch / 2 * Math.sin(r);
+        const maxOff = width / 2 - side - edge;
+        const step = Math.min(g.cw * .96, Math.max(0, maxOff / Math.max(1, maxRel)));
+        g.step = step;
+        g.rot = rotStep;
+        g.arc = P.arcMobile.map(([, drop], index) => [
+          step * index / g.cw, drop, index * rotStep
+        ]);
+      }
+
+      function finishGeometry(g, width) {
+        fitBacks(root);
+        g.ox = 0;
+        g.oy = 0;
+        g.top = 0;
+        let bounds = extent(g);
+        g.ox = -((bounds.minX + bounds.maxX) / 2);
+        g.oy = g.padTop - bounds.minY;
+        bounds = extent(g);
+        g.H = Math.ceil((bounds.maxY - bounds.minY) + g.padTop + g.padBot);
+        G = { W: width, top: 0, H: g.H, H0: g.H, ...g, ext: bounds };
+        stage.style.setProperty('--top', '0px');
+        stage.style.height = g.H + 'px';
+      }
+
+      function geom(){
+        rowsArr = rowsFor(key);
+        const W = stage.clientWidth;
+        const desktop = !MOB();
+        const viewportWidth = vwNow();
+        const params = layoutParams(key, viewportWidth);
+        const solved = solveLayout(W, rowsArr, params);
+        const cw = solved.cw;
+        const ch = solved.ch;
+        const fine = FINE.matches;
+        const sa = MOB() ? mobileSa(cw) : 1.12;
+        const g = {
+          cw, ch, step: solved.step, sp: solved.step, sp3: solved.step, desktop, s1: S1(),
+          rot: params.rotStep, rotStep: params.rotStep, wide: 1, stag: 0,
+          rowGap: ch * params.rowGapFrac, rowGapFrac: params.rowGapFrac, dropFrac: params.dropFrac,
+          curve: ch * params.dropFrac, ck: .34,
+          pushX: MOB() ? 0 : cw * .05, lift: ch * (fine ? .05 : .07),
+          scale: sa, hw: W / 2 - params.side, ox: 0, oy: 0,
+          padTop: params.padTop, padBot: params.padBot
+        };
+        root.style.setProperty('--cw', cw + 'px');
+        root.style.setProperty('--sa', String(sa));
+        const useShort = MOB() && cw < 72;
+        if (!desktop) {
+          const maxFs = useShort ? Math.min(10.2, (cw * 0.82) / 5.1) : Math.min(12.2, (cw * 0.84) / 6.75);
+          const titleSize = Math.min(12.2, Math.max(8.4, maxFs));
+          root.style.setProperty('--bz-mobile-title-size', titleSize.toFixed(2) + 'px');
+        } else {
+          root.style.removeProperty('--bz-mobile-title-size');
+        }
+
+        // V3.1: misura la larghezza reale di ogni titolo (senza soft-hyphen e immune alla rotazione della carta)
+        // e adatta il corpo solo se supera la luce interna sicura. Parole singole lunghe: aria laterale ridotta.
+        const probe = document.createElement('span');
+        probe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;visibility:hidden;pointer-events:none;white-space:pre;display:inline-block;padding:0;margin:0;border:0;';
+        document.body.appendChild(probe);
+        const minFs = 7.4;
+
+        titles.forEach((title, i) => {
+          const original = originalTitles[i];
+          const cleanOrig = plainTitle(original);
+          const text = useShort ? (mobileTitles.get(deckCards[i].slug) ?? label(cleanOrig)) : cleanOrig;
+          if (title.textContent !== text) title.textContent = text;
+          title.style.removeProperty('font-size');
+          title.style.removeProperty('letter-spacing');
+          elTxReset(i);
+
+          const cs = getComputedStyle(title);
+          const baseFs = parseFloat(cs.fontSize) || 10.5;
+          probe.style.fontFamily = cs.fontFamily;
+          probe.style.fontWeight = cs.fontWeight;
+          probe.style.fontStyle = cs.fontStyle;
+          probe.style.letterSpacing = cs.letterSpacing;
+          probe.style.fontSize = baseFs + 'px';
+
+          const lines = text.split('\n');
+          const longSingle = lines.length === 1 && !/\s/.test(lines[0]) && lines[0].length >= 12;
+          const sideAir = longSingle
+            ? Math.max(2.6, cw * 0.042)
+            : Math.max(cw >= 82 ? 5.5 : 4.2, cw * 0.064);
+          const maxTitleW = Math.max(24, cw - sideAir * 2);
+          let maxLineW = 0;
+          for (const ln of lines) {
+            probe.textContent = ln;
+            const w = probe.getBoundingClientRect().width;
+            if (w > maxLineW) maxLineW = w;
+          }
+
+          if (maxLineW > maxTitleW) {
+            let fitted = Math.max(minFs, Math.floor((baseFs * (maxTitleW / maxLineW)) * 100) / 100);
+            probe.style.fontSize = fitted + 'px';
+            let recheck = 0;
+            for (const ln of lines) {
+              probe.textContent = ln;
+              const w = probe.getBoundingClientRect().width;
+              if (w > recheck) recheck = w;
+            }
+            if (recheck > maxTitleW) {
+              fitted = Math.max(minFs, Math.floor((fitted * (maxTitleW / recheck) - 0.05) * 100) / 100);
+            }
+            title.style.fontSize = fitted.toFixed(2) + 'px';
+            if (fitted <= 8.5) {
+              title.style.letterSpacing = '-0.03em';
+            }
+          }
+        });
+        probe.remove();
+        finishGeometry(g, W);
+      }
+      function elTxReset(i) {
+        els[i].style.setProperty('--tx', '0px');
+      }
+      let painted = false;
+      let motionTimer = 0;
+      let openingTimer = 0;
+      let hintPlayed = false;
+      const hintTimers = [];
+      let hintTargetEl = null;
+
+      function cancelTapHint() {
+        while (hintTimers.length) {
+          const id = hintTimers.pop();
+          clearTimeout(id);
+          timers.delete(id);
+        }
+        if (hintTargetEl) {
+          hintTargetEl.classList.remove('is-hint-enter', 'is-hint-peak', 'is-hint-out', 'is-hint-peek', 'is-hint-play');
+          const overlay = hintTargetEl.querySelector('.tc__hint');
+          if (overlay) overlay.remove();
+          hintTargetEl = null;
+        }
+      }
+
+      function scheduleTapHint(lastCardEndMs) {
+        if (hintPlayed || RM.matches || tapHintVariant === 'OFF') return;
+        if (window.__bzTarotFlippedOnce || st.sel >= 0 || st.active >= 0) return;
+        hintPlayed = true;
+        const preferredSlug = key === 'senti' ? 'tristezza' : 'serenita';
+        let idx = deckCards.findIndex(c => c.slug === preferredSlug);
+        if (idx < 0) idx = Math.floor(deckCards.length / 2);
+        const targetEl = els[idx];
+        if (!targetEl) return;
+
+        const startDelay = lastCardEndMs + 280;
+        const peakOffset = 340; // t = +620ms dalla posa (280 + 340)
+        const outOffset = tapHintVariant === 'A' ? 820 : 1350; // t = +1100ms (A) / +950ms (B)
+        const cleanupOffset = outOffset + 320;
+
+        hintTimers.push(later(() => {
+          if (RM.matches || window.__bzTarotFlippedOnce || st.sel >= 0 || st.active >= 0) return;
+          hintTargetEl = targetEl;
+          const overlay = document.createElement('span');
+          overlay.className = 'tc__hint';
+          overlay.setAttribute('aria-hidden', 'true');
+          overlay.innerHTML = '<span class="tc__hint-ring"></span>' + (tapHintVariant === 'A' ? '' : '<span class="tc__hint-ring tc__hint-ring--2"></span>')
+            + (tapHintVariant === 'A' ? `<span class="tc__hint-hand">${LUCIDE_POINTER_SVG}</span>` : '');
+          targetEl.appendChild(overlay);
+          // forza reflow prima di attivare le transizioni
+          void overlay.offsetWidth;
+          if (tapHintVariant === 'A') targetEl.classList.add('is-hint-enter'); else targetEl.classList.add('is-hint-play');
+
+          hintTimers.push(later(() => {
+            if (!hintTargetEl || window.__bzTarotFlippedOnce || st.sel >= 0 || tapHintVariant !== 'A') return;
+            targetEl.classList.remove('is-hint-enter');
+            targetEl.classList.add('is-hint-peak', 'is-hint-peek');
+          }, peakOffset));
+
+          hintTimers.push(later(() => {
+            if (!hintTargetEl) return;
+            targetEl.classList.remove('is-hint-peak', 'is-hint-peek');
+            targetEl.classList.add('is-hint-out');
+          }, outOffset));
+
+          hintTimers.push(later(() => {
+            cancelTapHint();
+          }, cleanupOffset));
+        }, startDelay));
+      }
+
+      function armFanMotion(durationMs = 1000, isOpening = false) {
+        if (RM.matches) {
+          root.classList.remove('is-fan-motion', 'is-fan-opening');
+          return;
+        }
+        root.classList.add('is-fan-motion');
+        if (isOpening) {
+          root.classList.add('is-fan-opening');
+          if (openingTimer) {
+            clearTimeout(openingTimer);
+            timers.delete(openingTimer);
+          }
+          openingTimer = later(() => {
+            openingTimer = 0;
+            root.classList.remove('is-fan-opening');
+          }, Math.max(200, durationMs - 80));
+        }
+        if (motionTimer) {
+          clearTimeout(motionTimer);
+          timers.delete(motionTimer);
+        }
+        motionTimer = later(() => {
+          motionTimer = 0;
+          root.classList.remove('is-fan-motion');
+        }, durationMs);
+      }
+
+      function render(instant, isOpening = false){
         const open=st.open||RM.matches;
         root.classList.toggle('is-open',open);
-        const act=st.active>=0?st.active:st.sel, o={open,act};
+        const mobileRaise=MOB() && !G.desktop;
+        const act=st.active>=0?st.active:st.sel;
+        const ret=(mobileRaise && !RM.matches && act<0) ? st.returning : -1;
+        const prevActive=els.findIndex(el => el.classList.contains('is-active'));
+        const isMobileSwap=mobileRaise && !RM.matches && prevActive>=0 && act>=0 && prevActive!==act;
+        const isMobileReturn=mobileRaise && !RM.matches && prevActive>=0 && act<0 && ret===prevActive;
+        const o={open,act,ret};
+        let maxStagger = 0;
+        if (isOpening && !instant && !RM.matches) {
+          els.forEach((_, i) => {
+            const p0 = pose(i, o, G);
+            const stg = Math.round(Math.abs(p0.rel) * 75 + rowOf(i)[0] * 110);
+            if (stg > maxStagger) maxStagger = stg;
+          });
+          const lastCardEndMs = maxStagger + FAN_OPEN_DUR;
+          armFanMotion(lastCardEndMs + 140, true);
+          scheduleTapHint(lastCardEndMs);
+        } else if (painted) {
+          armFanMotion(700, false);
+        }
         els.forEach((el,i)=>{ const p=pose(i,o,G);
-          el.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
+          el.style.transform=`translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.rot.toFixed(2)}deg) scale(${p.sc})`;
           const was=el.classList.contains('is-active');
-          // ordine come la mano di carte di Michael: in ogni fila la centrale davanti, poi a scalare verso i bordi; la fila sotto sopra quella sopra
-          const [rw]=rowOf(i), zb=1+rw*12+(10-Math.round(Math.abs(p.rel)*2));
-          el.style.zIndex=p.isA?50:(was?49:zb); el.classList.toggle('is-active',p.isA);
-          // apertura e chiusura a cascata dal centro della fila; scelta: la carta esce e poi gira (flip con 140ms di ritardo);
-          // lasciata: prima si rigira, poi rientra (spostamento con 260ms di ritardo)
-          let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*45+rowOf(i)[0]*60), fd=0;
-          if(!RM.matches){ if(p.isA&&!was){ d=0; fd=140; } else if(was&&!p.isA){ d=260; fd=0; } }
+          el.style.opacity = '';
+          clearZTimer(i);
+          el.classList.toggle('is-active', p.isA);
+          el.classList.toggle('is-returning', mobileRaise && ((isMobileReturn && i === ret) || (isMobileSwap && was)));
+          el.classList.toggle('is-swapping-out', isMobileSwap && was);
+          const zb=stackOrder(i,S1()&&open);
+          el.style.zIndex=mobileRaise
+            ? (p.isA ? 60 : (((isMobileReturn && i === ret) || (isMobileSwap && was) || ret === i) ? 55 : zb))
+            : (p.isA ? 50 : (was ? 49 : zb));
+          // Apertura cerimoniale: stagger 75ms centro->lati + 110ms per fila.
+          // Desktop: scelta con flip a 140ms, rientro a 260ms. Mobile: scambio a 90ms, rientro a 80ms.
+          let d=instant||RM.matches?0:Math.round(Math.abs(p.rel)*75+rowOf(i)[0]*110), fd=0;
+          if(!RM.matches){
+            if(mobileRaise){
+              if(p.isA&&!was){ d=isMobileSwap?90:0; fd=isMobileSwap?160:100; }
+              else if(was&&!p.isA){ d=isMobileSwap?0:80; fd=0; }
+              else d=0;
+            } else if(p.isA&&!was){ d=0; fd=140; }
+            else if(was&&!p.isA){ d=260; fd=0; }
+          }
           el.style.setProperty('--d',d+'ms'); el.style.setProperty('--fd',fd+'ms');
-          if(!p.isA&&was) later(()=>{ if(!el.classList.contains('is-active')) el.style.zIndex=zb; },900);
-          if(i===st.sel) links[i].setAttribute('aria-current','true'); else links[i].removeAttribute('aria-current'); });
+          if(!p.isA&&was){
+            const zDelay=mobileRaise ? (isMobileSwap ? 260 : 340) : 900;
+            zTimers[i]=later(()=>{
+              zTimers[i]=0;
+              if(!el.classList.contains('is-active')){
+                el.classList.remove('is-returning','is-swapping-out');
+                el.style.zIndex=stackOrder(i,S1()&&(st.open||RM.matches));
+              }
+            }, zDelay);
+          }
+          if(i===st.sel) links[i].setAttribute('aria-current','true'); else links[i].removeAttribute('aria-current');
+          if (mobileRaise && st.sel >= 0 && i !== st.sel) {
+            links[i].tabIndex = -1;
+            el.setAttribute('aria-hidden', 'true');
+          } else {
+            links[i].tabIndex = 0;
+            el.removeAttribute('aria-hidden');
+          }
+        });
         root.classList.toggle('has-sel',st.sel>=0&&open);
+        root.classList.toggle('is-welcoming', mobileRaise && ret>=0);
         openBtn.tabIndex = st.sel>=0&&open ? 0 : -1;
         openBtn.setAttribute('aria-hidden', String(!(st.sel>=0&&open)));
-        if(st.sel>=0){ openBtn.href=deckCards[st.sel].href; openBtn.setAttribute('aria-label',`Apri la carta ${label(deckCards[st.sel].title || '')}`); }
+        if(st.sel>=0){ openBtn.href=deckCards[st.sel].href; openBtn.setAttribute('aria-label',`Vedi i prodotti: ${label(deckCards[st.sel].title || '')}`); }
+        painted = true;
       }
-      function setOpen(v){ if(st.open===v) return; st.open=v; if(!v){st.active=-1;st.sel=-1;} render(); }
+      function setOpen(v){ if(st.open===v) return; const opening = v && !st.open; st.open=v; if(!v){st.active=-1;st.sel=-1;cancelTapHint();} render(false, opening); }
       function setActive(i){ if(st.active===i) return; st.active=i; render(true); }
-      function select(i){ st.sel=i; render(true); // una sola carta scelta nella sezione
+      function closeOpen(){
+        if(st.sel<0) return;
+        const closing=st.sel;
+        clearReturn();
+        st.sel=-1;
+        st.active=-1;
+        if(MOB() && !G.desktop && !RM.matches){
+          st.returning=closing;
+          render(true);
+          returnTimer=later(()=>{
+            returnTimer=0;
+            if(st.sel<0 && st.returning===closing){
+              st.returning=-1;
+              render(true);
+            }
+          }, 340);
+        } else render(true);
+      }
+      function select(i){
+        window.__bzTarotFlippedOnce = true;
+        decks.forEach(deck => deck.cancelTapHint && deck.cancelTapHint());
+        cancelTapHint();
+        clearReturn();
+        st.sel=i;
+        render(true); // una sola carta scelta nella sezione
         decks.forEach(deck => {
           if (deck.root !== root && deck.st.sel >= 0) {
-            deck.st.sel = -1;
-            deck.render(true);
+            if (deck.closeOpen) deck.closeOpen();
+            else if (deck.closeMobile) deck.closeMobile();
+            else {
+              deck.st.sel = -1;
+              deck.render(true);
+            }
           }
         });
       }
       function go(i) { location.href = deckCards[i].href; }
-      /* desktop: la carta (posa aperta) sotto il puntatore; vince quella sopra */
+      /* desktop: la carta (posa aperta) sotto il puntatore; priorità alla carta attiva per evitare zone morte tra le file */
       function pickFromPointer(e){
         const r=stage.getBoundingClientRect(), px=e.clientX-r.left-r.width/2, py=e.clientY-r.top;
-        // vince la carta che sta davanti (stesso ordine di render: fila sotto, poi la più vicina al centro)
-        const zOf=i=>{ const [r,c]=rowOf(i); return r*12-Math.abs(c-(rowsArr[r]-1)/2)*2; };
-        for(const i of [...Array(n).keys()].sort((a,b)=>zOf(b)-zOf(a))){ const p=pose(i,{open:true,act:-1},G), t=-rad(p.rot), dx=px-p.x, dy=py-(G.top+p.y+G.ch/2);
-          const u=dx*Math.cos(t)-dy*Math.sin(t), v=dx*Math.sin(t)+dy*Math.cos(t); if(Math.abs(u)<=G.cw/2&&Math.abs(v)<=G.ch/2) return i; }
+        const hitPose = (p, pad = 0) => {
+          const t=-rad(p.rot), dx=px-p.x, dy=py-(G.top+p.y+G.ch/2);
+          const u=dx*Math.cos(t)-dy*Math.sin(t), v=dx*Math.sin(t)+dy*Math.cos(t);
+          return Math.abs(u)<=G.cw*p.sc/2+pad && Math.abs(v)<=G.ch*p.sc/2+pad;
+        };
+        if (st.active >= 0 && hitPose(pose(st.active, { open: true, act: st.active }, G), 4)) return st.active;
+        const zOf=i=>stackOrder(i,G.desktop);
+        for(const i of [...Array(n).keys()].sort((a,b)=>zOf(b)-zOf(a))){
+          if (hitPose(pose(i,{open:true,act:-1},G))) return i;
+        }
         return -1;
       }
       listen(stage, 'pointermove',e=>{ if(e.pointerType!=='mouse'&&e.pointerType!=='pen') return; lastPtr='mouse';
         if(!st.open) setOpen(true); setActive(pickFromPointer(e)); stage.style.cursor=st.active>=0?'pointer':''; });
       listen(stage, 'pointerleave',e=>{ if(e.pointerType==='mouse'||e.pointerType==='pen') setActive(-1); });
-      listen(stage, 'pointerenter',e=>{ if(e.pointerType==='mouse') setOpen(true); });
-      listen(stage, 'pointerdown',e=>{ if(e.pointerType==='mouse') return; lastPtr='touch';
+      listen(stage, 'pointerenter',e=>{ cancelTapHint(); if(e.pointerType==='mouse') setOpen(true); });
+      listen(stage, 'mouseenter', () => { cancelTapHint(); });
+      listen(stage, 'focusin', () => { cancelTapHint(); });
+      listen(stage, 'pointerdown',e=>{ cancelTapHint(); if(e.pointerType==='mouse') return; lastPtr='touch';
         // il touch di Chrome «aggiusta» il bersaglio verso la carta vicina: prendo quella che sta davvero sotto il dito
         const h=document.elementFromPoint(e.clientX,e.clientY), tc=h&&h.closest('.tc'); downIdx=tc&&fan.contains(tc)?+tc.dataset.i:-1; });
       listen(stage, 'click',e=>{
@@ -280,43 +730,66 @@
         const i=(lastPtr==='touch'&&downIdx>=0&&e.detail>0)?downIdx:+a.dataset.i;
         if(e.detail===0){ go(i); return; } // tastiera: Invio
         if(!st.open) setOpen(true);
+        if (DISMISS() && st.sel >= 0 && st.sel !== i) { closeOpen(); return; }
         if(st.sel===i) go(i); else select(i);
       });
       links.forEach((l,i)=>{
         listen(l, 'focus',()=>{ if(!l.matches(':focus-visible')) return; if(!st.open) st.open=true;
           if(FINE.matches||lastPtr==='mouse'){ st.active=i; render(true); } else select(i); });
-        listen(l, 'blur',()=>{ later(()=>{ if(!root.contains(document.activeElement)){ st.active=-1; render(true); } },0); });
+        listen(l, 'blur',()=>{ later(()=>{
+          if(!root.contains(document.activeElement)){
+            // Il blur mobile arriva ~10ms dopo closeMobile/select: un render azzererebbe
+            // is-returning, is-swapping-out e --d. Vale se la carta è già chiusa, in rientro, o se active è già -1.
+            if(MOB() && !G.desktop && ((st.sel<0 && st.active<0) || st.returning>=0 || st.active<0)) return;
+            st.active=-1;
+            render(true);
+          }
+        },0); });
         listen(l, 'keydown',e=>{
           if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); links[Math.max(0,Math.min(n-1,i+(e.key==='ArrowRight'?1:-1)))].focus(); }
           else if(e.key===' '||e.key==='Spacebar'){ e.preventDefault(); go(i); }
-          else if(e.key==='Escape'){ e.preventDefault(); st.active=-1; st.sel=-1; st.open=false; render(); } });
+          else if(e.key==='Escape'){ e.preventDefault();
+            if (DISMISS()) { closeOpen(); return; }
+            st.active=-1; st.sel=-1; st.open=false; render(); } });
       });
       listen(openBtn, 'click',e=>{ e.preventDefault(); if(st.sel>=0) go(st.sel); });
+      listen(document, 'click', e => {
+        if (e.target.closest('.deck__open') && root.contains(e.target)) return;
+        if (DISMISS() && st.sel >= 0) {
+          if (e.target.closest('.tc.is-active') && root.contains(e.target)) return;
+          closeOpen();
+          return;
+        }
+        if (!FINE.matches && innerWidth >= 1024 && innerWidth < 1280 && st.sel >= 0) {
+          if (e.target.closest('.tc') && root.contains(e.target)) return;
+          st.sel = -1;
+          st.active = -1;
+          render(true);
+        }
+      });
       geom();
       render(true);
       observer.observe(stage);
-      return { root, stage, st, setOpen, render, geom, get G() { return G; } };
+      return { root, stage, st, setOpen, render, geom, cancelTapHint, closeMobile: closeOpen, closeOpen, get G() { return G; } };
     }
 
     function equalize() {
-      if (decks.length < 2 || section.classList.contains('tar-1col')) return;
-      const height = Math.max(...decks.map(deck => deck.G.H0));
+      if (decks.length < 2 || !TWOCOL()) return;
+      const maxH = Math.max(...decks.map(deck => deck.G.H));
       for (const deck of decks) {
         const g = deck.G;
-        g.top += (height - g.H) / 2;
-        g.H = height;
-        deck.stage.style.height = height + 'px';
-        deck.stage.style.setProperty('--top', g.top + 'px');
+        g.oy = (g.oy || 0) + (maxH - g.H) / 2;
+        g.H = maxH;
+        deck.stage.style.height = maxH + 'px';
+        deck.stage.style.setProperty('--top', '0px');
       }
     }
 
     function relayout() {
       columns();
-      for (const deck of decks) {
-        deck.geom();
-        deck.render(true);
-      }
+      for (const deck of decks) deck.geom();
       equalize();
+      for (const deck of decks) deck.render(true);
     }
 
     let resizeTimer;
@@ -331,6 +804,7 @@
       if (deck) decks.push(deck);
     }
     equalize();
+    for (const deck of decks) deck.render(true);
     listen(window, 'resize', onResize);
     listen(window, 'orientationchange', onResize);
     listen(RM, 'change', relayout);

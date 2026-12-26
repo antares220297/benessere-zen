@@ -1,0 +1,233 @@
+{%- comment -%}
+  Three scannable PDP facts. Prefer dedicated metafields, then structured product data.
+  @param {product} product
+{%- endcomment -%}
+{%- liquid
+  assign fact_1 = ''
+  assign fact_2 = ''
+  assign fact_3 = ''
+  assign fact_count = 0
+
+  assign dedicated = product.metafields.custom.bz_facts.value | default: product.metafields.custom.bz_facts
+  if dedicated == blank
+    assign dedicated = product.metafields.bz.facts.value | default: product.metafields.bz.facts
+  endif
+  if dedicated == blank
+    assign dedicated = product.metafields.custom.fatti_bz.value | default: product.metafields.custom.fatti_bz
+  endif
+  if dedicated == blank
+    assign dedicated = product.metafields.bz.bz_facts.value | default: product.metafields.bz.bz_facts
+  endif
+
+  assign dedicated_type = product.metafields.custom.bz_facts.type | default: product.metafields.bz.facts.type | default: product.metafields.custom.fatti_bz.type | default: product.metafields.bz.bz_facts.type
+  if dedicated != blank
+    if dedicated_type contains 'list'
+      for item in dedicated
+        assign line = item | strip
+        if line == blank
+          continue
+        endif
+        assign fact_count = fact_count | plus: 1
+        if fact_count == 1
+          assign fact_1 = line
+        elsif fact_count == 2
+          assign fact_2 = line
+        elsif fact_count == 3
+          assign fact_3 = line
+        endif
+        if fact_count >= 3
+          break
+        endif
+      endfor
+    else
+      assign dedicated_text = dedicated | metafield_text | default: dedicated | strip
+      assign dedicated_lines = dedicated_text | newline_to_br | replace: '<br />', '|' | replace: '<br>', '|' | split: '|'
+      for item in dedicated_lines
+        assign line = item | strip
+        if line == blank
+          continue
+        endif
+        assign fact_count = fact_count | plus: 1
+        if fact_count == 1
+          assign fact_1 = line
+        elsif fact_count == 2
+          assign fact_2 = line
+        elsif fact_count == 3
+          assign fact_3 = line
+        endif
+        if fact_count >= 3
+          break
+        endif
+      endfor
+    endif
+  endif
+-%}
+
+{%- if fact_count < 3 -%}
+  {%- liquid
+    assign specs = product.metafields.custom.dettagli_bz.value
+    assign description_text = ''
+    if product.metafields.custom.descrizione_bz != blank
+      assign description_text = product.metafields.custom.descrizione_bz | metafield_text | strip
+    elsif product.description != blank
+      assign description_text = product.description | strip_html | strip
+    endif
+
+    assign formato = ''
+    assign materiale = ''
+    assign misura = ''
+    assign profumo = ''
+    assign utilizzo = ''
+    assign pietra_label = ''
+    for spec in specs
+      unless spec contains ':'
+        continue
+      endunless
+      assign raw_label = spec | split: ':' | first | strip | downcase
+      assign prefix = spec | split: ':' | first | append: ':'
+      assign value = spec | remove_first: prefix | strip
+      if value == blank
+        continue
+      endif
+      if formato == blank
+        if raw_label == 'formato' or raw_label == 'contenuto' or raw_label == 'capacità' or raw_label == 'capacita'
+          assign formato = value
+        endif
+      endif
+      if materiale == blank
+        if raw_label == 'materiale'
+          assign materiale = value
+        endif
+      endif
+      if profumo == blank
+        if raw_label == 'profumazione' or raw_label == 'fragranza' or raw_label == 'profumo'
+          assign profumo = value
+        endif
+      endif
+      if misura == blank
+        if raw_label == 'dimensioni' or raw_label == 'misura' or raw_label == 'misure' or raw_label == 'diametro'
+          assign misura = value
+        endif
+      endif
+      if utilizzo == blank
+        if raw_label == 'utilizzo' or raw_label == 'uso' or raw_label == 'applicazione'
+          assign utilizzo = value
+        endif
+      endif
+      if pietra_label == blank
+        if raw_label == 'pietra' or raw_label == 'pietre'
+          assign pietra_label = value
+        endif
+      endif
+    endfor
+
+    if fact_1 == blank and profumo != blank
+      assign fact_1 = profumo
+    endif
+    if fact_1 == blank and materiale != blank
+      assign fact_1 = materiale
+    endif
+    if fact_1 == blank and pietra_label != blank
+      assign fact_1 = pietra_label
+    endif
+    if fact_1 == blank and description_text != blank
+      assign sentence = description_text | split: '. ' | first | replace: '.', '' | strip
+      assign sentence_down = sentence | downcase
+      unless sentence_down contains 'guar' or sentence_down contains 'terap' or sentence_down contains 'farmac' or sentence_down contains 'diagnos' or sentence_down contains 'cura il' or sentence_down contains 'cura la'
+        if sentence.size <= 52
+          assign fact_1 = sentence
+        endif
+      endunless
+    endif
+
+    if fact_2 == blank
+      if formato != blank and misura != blank
+        assign fact_2 = formato | append: ' · ' | append: misura
+      elsif formato != blank and pietra_label != blank
+        assign fact_2 = pietra_label | append: ' · ' | append: formato
+      elsif formato != blank and materiale != blank and materiale != fact_1
+        assign fact_2 = materiale | append: ' · ' | append: formato
+      elsif formato != blank
+        assign fact_2 = formato
+      elsif misura != blank
+        assign fact_2 = misura
+      elsif materiale != blank and materiale != fact_1
+        assign fact_2 = materiale
+      elsif product.type != blank
+        assign fact_2 = product.type
+      endif
+    endif
+
+    if fact_3 == blank and utilizzo != blank
+      assign fact_3 = utilizzo
+    endif
+    if fact_3 == blank
+      for tag in product.tags
+        assign tag_key = tag | downcase
+        if tag_key contains 'uso:'
+          assign uso = tag_key | remove_first: 'uso:' | replace: '-', ' '
+          break
+        endif
+      endfor
+      if uso != blank
+        assign fact_3 = 'Uso tradizionale: ' | append: uso
+      endif
+    endif
+    if fact_3 == blank
+      assign benefits = product.metafields.custom.benefici_bz.value
+      assign first_benefit = benefits | first | strip
+      if first_benefit != blank
+        if first_benefit contains ': '
+          assign fact_3 = first_benefit | split: ': ' | first | strip
+        else
+          assign fact_3 = first_benefit
+        endif
+      endif
+    endif
+    if fact_3 == blank and product.metafields.custom.variante_vetrina.value != blank
+      assign fact_3 = product.metafields.custom.variante_vetrina.value
+    endif
+    if fact_3 == blank and product.type != blank and product.type != fact_2
+      assign fact_3 = product.type
+    endif
+
+    if fact_1 == blank and product.type != blank
+      assign fact_1 = product.type
+    endif
+    if fact_2 == blank and product.vendor != blank and product.vendor != 'Benessere Zen'
+      assign fact_2 = product.vendor
+    endif
+    if fact_2 == blank and misura != blank
+      assign fact_2 = misura
+    endif
+  -%}
+{%- endif -%}
+
+{%- capture clipped_1 -%}{%- render 'bz-clip-fact', text: fact_1 -%}{%- endcapture -%}
+{%- capture clipped_2 -%}{%- render 'bz-clip-fact', text: fact_2 -%}{%- endcapture -%}
+{%- capture clipped_3 -%}{%- render 'bz-clip-fact', text: fact_3 -%}{%- endcapture -%}
+{%- assign clipped_1 = clipped_1 | strip | escape -%}
+{%- assign clipped_2 = clipped_2 | strip | escape -%}
+{%- assign clipped_3 = clipped_3 | strip | escape -%}
+{%- capture clipped_1_nbsp -%}{%- render 'bz-nbsp-units', text: clipped_1 -%}{%- endcapture -%}
+{%- capture clipped_2_nbsp -%}{%- render 'bz-nbsp-units', text: clipped_2 -%}{%- endcapture -%}
+{%- capture clipped_3_nbsp -%}{%- render 'bz-nbsp-units', text: clipped_3 -%}{%- endcapture -%}
+
+{%- capture fact_icons -%}{%- render 'bz-fact-family', product: product -%}{%- endcapture -%}
+{%- assign fact_icon_parts = fact_icons | strip | split: '|' -%}
+{%- assign fact_icon_1 = fact_icon_parts[0] -%}
+{%- assign fact_icon_2 = fact_icon_parts[1] -%}
+{%- assign fact_icon_3 = fact_icon_parts[2] -%}
+{%- if clipped_1 != blank or clipped_2 != blank or clipped_3 != blank -%}
+  <ul class="bz-facts" role="list">
+    {%- if clipped_1 != blank -%}
+      <li>{% render 'bz-fact-icon', name: fact_icon_1 %}<span>{{ clipped_1_nbsp }}</span></li>
+    {%- endif -%}
+    {%- if clipped_2 != blank -%}
+      <li>{% render 'bz-fact-icon', name: fact_icon_2 %}<span>{{ clipped_2_nbsp }}</span></li>
+    {%- endif -%}
+    {%- if clipped_3 != blank -%}
+      <li>{% render 'bz-fact-icon', name: fact_icon_3 %}<span>{{ clipped_3_nbsp }}</span></li>
+    {%- endif -%}
+  </ul>
+{%- endif -%}

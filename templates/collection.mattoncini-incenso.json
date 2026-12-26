@@ -14,7 +14,7 @@
       "settings": {
         "heading": "Gioielli",
         "heading_accent": "con pietre",
-        "intro": "Bracciali elastici, ciondoli grezzi e mala in pietra naturale. Ogni pezzo è anche in negozio: lo ordini qui e lo ritiri gratis.",
+        "intro": "",
         "per_page": 16
       },
       "blocks": {
@@ -43,9 +43,17 @@
         "chip-ma",
         "promo-1"
       ]
+    },
+    "bz_collection_faq": {
+      "type": "bz-collection-faq",
+      "settings": {
+        "heading": "Domande frequenti",
+        "heading_accent": "frequenti"
+      }
     }
   },
   "order": [
-    "bz_collection"
+    "bz_collection",
+    "bz_collection_faq"
   ]
 }

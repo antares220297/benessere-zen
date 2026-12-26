@@ -22,24 +22,36 @@
             "link_1": "/collections/gioielli-con-pietre",
             "label_2": "Mala tibetani",
             "link_2": "/collections/mala-tibetani",
-            "label_3": "Pietre e cristalli",
-            "link_3": "/collections/pietre-grezze",
-            "label_4": "Incensi e palo santo",
-            "link_4": "/collections/incensi-e-brucia-incensi"
+            "label_3": "Pietre naturali",
+            "link_3": "/collections/pietre-burattate",
+            "label_4": "Incensi e smudge",
+            "link_4": "/collections/incensi-e-brucia-incensi",
+            "label_5": "Candele",
+            "link_5": "/collections/candele-e-brucia-candele",
+            "label_6": "Aromaterapia",
+            "link_6": "/collections/essenze-e-brucia-essenze",
+            "label_7": "Profumi in olio",
+            "link_7": "/collections/profumi-in-olio",
+            "label_8": "Cosmesi viso, corpo e capelli",
+            "link_8": "/pages/cura-di-se",
+            "label_9": "Tè e tisane",
+            "link_9": "/collections/te-tisane",
+            "label_10": "E tanto altro",
+            "link_10": "/collections/all"
           }
         },
         "col-help": {
           "type": "links",
           "settings": {
             "heading": "Aiuto",
-            "label_1": "Resi",
-            "link_1": "/policies/refund-policy",
-            "label_2": "Contatti",
-            "link_2": "/pages/contact",
-            "label_3": "",
-            "link_3": "",
-            "label_4": "",
-            "link_4": ""
+            "label_1": "Spedizioni",
+            "link_1": "/pages/spedizioni",
+            "label_2": "Resi",
+            "link_2": "/policies/refund-policy",
+            "label_3": "Domande frequenti",
+            "link_3": "/pages/faq",
+            "label_4": "Contatti",
+            "link_4": "/pages/contact"
           }
         },
         "col-social": {
@@ -73,7 +85,7 @@
       "settings": {
         "word_first": "Benessere",
         "word_second": "Zen",
-        "about": "Via Marcello Provenzali 1, 44042 Cento FE. Tel +39 347 088 3168. info@benesserezen.shop. Orari: lun, mar, mer, ven, sab 9:30-12:30 e 16:00-19:30, gio 9:00-13:00.",
+        "about": "Via Marcello Provenzali 1, 44042 Cento FE. Tel +39 393 799 2157. info@benesserezen.shop. Orari: mar–sab 9:30–12:30 e 16:00–19:30, dom e lun chiuso.",
         "vat": "Benessere Zen di Balboni Simona, P. IVA 02091600383 (REA FE-257570). Sede legale Via Olindo Malagodi 2, 44042 Cento FE.",
         "privacy_link": "/policies/privacy-policy",
         "terms_link": "/policies/terms-of-service"

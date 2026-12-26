@@ -427,7 +427,7 @@
             {% endif %}
             <div class="slideshow-scroll-product flex justify-{{ block.settings.alignment }} ltr">
               <div class="relative{% if block.settings.list_products.count > 1 %} pl-4 pr-4{% endif %}" {% if block.settings.list_products.count > 1 %}x-data="{ prev: false, next: true}"{% endif %}>
-                <div class="flex max-w-[250px] lg:max-w-[300px] scroll-product-{{ block.id }} hide-scrollbar overflow-auto relative scroll-smooth">
+                <div class="flex max-w-[250px] lg:max-w-[300px] scroll-product-{{ block.id }} hide-scrollbar bz-scroll-x relative scroll-smooth">
                   {% if block.settings.list_products.count > 1 %}
                     <div x-intersect:leave.full="prev = true" x-intersect="prev = false" class="h-full w-0"></div>
                   {% endif %}

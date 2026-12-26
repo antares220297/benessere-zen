@@ -399,7 +399,7 @@
                           {% endif %}
                           <div class="{% if block.settings.list_products.count == 1 %}flex{% else %}flex md:block{% endif %} ltr justify-{{ block.settings.alignment }}">
                             <div {% if block.settings.list_products.count > 1 %}x-data="{ prev: false, next: true}"{% endif %} class="slideshow-scroll-product relative{% if block.settings.list_products.count > 1 %} pl-4 pr-4 md:pl-0 md:pr-0{% endif %}">
-                              <div class="flex max-w-[250px] md:max-w-full hide-scrollbar scroll-product-{{ block.id }} overflow-auto relative scroll-smooth w-full">
+                              <div class="flex max-w-[250px] md:max-w-full hide-scrollbar scroll-product-{{ block.id }} bz-scroll-x relative scroll-smooth w-full">
                                 {% if block.settings.list_products.count > 1 %}
                                   <div x-intersect:leave.full="prev = true" x-intersect="prev = false" class="h-full w-0"></div>
                                 {% endif %}
@@ -668,7 +668,7 @@
                           {% endif %}
                           <div class="slideshow-scroll-product flex ltr justify-{{ block.settings.alignment }}">
                             <div {% if block.settings.list_products.count > 1 %}x-data="{ prev: false, next: true}"{% endif %} class="relative{% if block.settings.list_products.count > 1 %} pl-4 pr-4{% endif %}">
-                              <div class="flex max-w-[250px] lg:max-w-[300px] scroll-product-{{ block.id }} hide-scrollbar overflow-auto relative scroll-smooth">
+                              <div class="flex max-w-[250px] lg:max-w-[300px] scroll-product-{{ block.id }} hide-scrollbar bz-scroll-x relative scroll-smooth">
                                 {% if block.settings.list_products.count > 1 %}
                                   <div x-intersect:leave.full="prev = true" x-intersect="prev = false" class="h-full w-0"></div>
                                 {% endif %}

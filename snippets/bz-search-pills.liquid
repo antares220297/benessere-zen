@@ -1,0 +1,91 @@
+{%- comment -%}
+  Pillole Tutti / Pietre / Gioielli / Oggetti sulla ricerca.
+{%- endcomment -%}
+{%- liquid
+  assign tipo_filter = nil
+  for filter in search.filters
+    assign filter_key = filter.param_name | default: ''
+    assign filter_label = filter.label | downcase | strip
+    if filter_key == 'filter.p.product_type' or filter_label == 'tipo'
+      assign tipo_filter = filter
+    endif
+  endfor
+  assign pietre_n = pietre_n | default: 0 | plus: 0
+  assign gioielli_n = gioielli_n | default: 0 | plus: 0
+  assign oggetti_n = oggetti_n | default: 0 | plus: 0
+  assign pietre_hits = 0
+  assign gioielli_hits = 0
+  assign oggetti_hits = 0
+  assign active_count = 0
+  if tipo_filter
+    assign active_count = tipo_filter.active_values.size
+    for value in tipo_filter.active_values
+      capture group_name
+        render 'bz-search-groups', type: value.label
+      endcapture
+      assign group_name = group_name | strip
+      case group_name
+        when 'pietre'
+          assign pietre_hits = pietre_hits | plus: 1
+        when 'gioielli'
+          assign gioielli_hits = gioielli_hits | plus: 1
+        else
+          assign oggetti_hits = oggetti_hits | plus: 1
+      endcase
+    endfor
+  endif
+  assign groups_with = 0
+  if pietre_n > 0
+    assign groups_with = groups_with | plus: 1
+  endif
+  if gioielli_n > 0
+    assign groups_with = groups_with | plus: 1
+  endif
+  if oggetti_n > 0
+    assign groups_with = groups_with | plus: 1
+  endif
+  assign tutti_n = pietre_n | plus: gioielli_n | plus: oggetti_n
+  assign type_filtered = false
+  if active_count > 0
+    assign type_filtered = true
+  endif
+  assign base = routes.search_url | append: '?q=' | append: search.terms | url_param_escape | append: '&type=product&options[prefix]=last'
+  assign pietre_types = 'Pietre burattate|Pietre grezze' | split: '|'
+  assign gioielli_types = 'Bracciali|Ciondoli|Collane|Mala' | split: '|'
+  assign oggetti_types = 'Pendoli|Candele|Portacandele|Oggettistica|Incensi e smudge|Oli e profumi|Cosmetici|Tè e tisane|Sali da bagno' | split: '|'
+-%}
+{%- if tipo_filter and groups_with >= 2 or type_filtered -%}
+<nav class="bz-formats" aria-label="Filtra per tipo" data-bz-formats>
+  <ul>
+    <li>
+      <a href="{{ base }}"{% if active_count == 0 %} aria-current="true"{% endif %}>
+        Tutti <span>{{ tutti_n }}</span>
+      </a>
+    </li>
+    {%- if pietre_n > 0 or type_filtered -%}
+      {%- capture pietre_href -%}{{ base }}{%- for item in pietre_types -%}&filter.p.product_type={{ item | url_param_escape }}{%- endfor -%}{%- endcapture -%}
+      <li>
+        <a href="{{ pietre_href | strip }}"{% if active_count == pietre_types.size and pietre_hits == pietre_types.size %} aria-current="true"{% endif %}>
+          Pietre <span>{{ pietre_n }}</span>
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if gioielli_n > 0 or type_filtered -%}
+      {%- capture gioielli_href -%}{{ base }}{%- for item in gioielli_types -%}&filter.p.product_type={{ item | url_param_escape }}{%- endfor -%}{%- endcapture -%}
+      <li>
+        <a href="{{ gioielli_href | strip }}"{% if active_count == gioielli_types.size and gioielli_hits == gioielli_types.size %} aria-current="true"{% endif %}>
+          Gioielli <span>{{ gioielli_n }}</span>
+        </a>
+      </li>
+    {%- endif -%}
+    {%- if oggetti_n > 0 or type_filtered -%}
+      {%- capture oggetti_href -%}{{ base }}{%- for item in oggetti_types -%}&filter.p.product_type={{ item | url_param_escape }}{%- endfor -%}{%- endcapture -%}
+      <li>
+        <a href="{{ oggetti_href | strip }}"{% if active_count == oggetti_types.size and oggetti_hits == oggetti_types.size %} aria-current="true"{% endif %}>
+          Oggetti <span>{{ oggetti_n }}</span>
+        </a>
+      </li>
+    {%- endif -%}
+  </ul>
+</nav>
+{%- endif -%}

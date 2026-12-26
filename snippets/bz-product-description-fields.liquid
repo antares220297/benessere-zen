@@ -1,0 +1,186 @@
+{% doc %}
+  PDP sheet from dedicated product metafields: open narrative, then at most three technical rows.
+  @param {product} product - Current product
+  @param {string} section_id - Section id for the description body
+  @param {number} [ship_euros] - Free-shipping threshold in euros
+{% enddoc %}
+{%- liquid
+  assign description = product.metafields.custom.descrizione_bz
+  assign benefits = product.metafields.custom.benefici_bz.value
+  assign specs = product.metafields.custom.dettagli_bz.value
+  assign notes = product.metafields.custom.note_bz
+  assign details_heading = 'Dettagli e misure'
+  for spec in specs
+    assign spec_label = spec | split: ':' | first | strip | downcase
+    if spec_label contains 'inci' or spec_label contains 'composizion'
+      assign details_heading = 'Dettagli e composizione'
+    endif
+  endfor
+-%}
+{%- capture tradition_icons -%}
+  {%- for benefit in benefits -%}
+    {%- if benefit == blank -%}{%- continue -%}{%- endif -%}
+    {%- render 'bb-benefit-icon', benefit: benefit -%};
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign tradition_icon_rows = tradition_icons | split: ';' -%}
+{%- assign use_reserve_icon = false -%}
+{%- if tradition_icon_rows contains 'riserva|check-circle' -%}
+  {%- assign use_reserve_icon = true -%}
+{%- endif -%}
+{%- assign icon_index = 0 -%}
+{%- capture tradition_rows -%}
+  {%- for benefit in benefits -%}
+    {%- liquid
+      if benefit == blank
+        continue
+      endif
+      assign title = ''
+      assign sentence = benefit
+      if benefit contains ': '
+        assign candidate = benefit | split: ': ' | first
+        if candidate != blank and candidate.size <= 60
+          assign title = candidate | strip
+          assign prefix = candidate | append: ': '
+          assign sentence = benefit | remove_first: prefix | strip
+        endif
+      endif
+    -%}
+    {%- liquid
+      assign category_icon = tradition_icon_rows[icon_index]
+      assign icon_index = icon_index | plus: 1
+      if use_reserve_icon
+        assign category_icon = 'riserva|check-circle'
+      endif
+      assign icon_fields = category_icon | split: '|'
+    -%}
+    <li class="bb-ben" data-cat="{{ icon_fields[0] }}">
+      <span class="bb-ben__ic">{% render 'bb-phosphor-icon', name: icon_fields[1] %}</span>
+      <div class="bb-ben__tx">
+      {%- if title != blank -%}<p class="bzs-benefit-title">{{ title | escape }}</p>{%- endif -%}
+      <p>{{ sentence | escape }}</p>
+      </div>
+    </li>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- assign next_row = 0 -%}
+{%- capture detail_rows -%}
+  {%- for spec in specs -%}
+    {%- liquid
+      if forloop.index0 < next_row or spec == blank
+        continue
+      endif
+      assign raw_label = spec | split: ':' | first
+      assign label = raw_label | strip
+      assign value = ''
+      if spec contains ':'
+        assign prefix = raw_label | append: ':'
+        assign value = spec | remove_first: prefix | strip
+      endif
+
+      assign next_row = forloop.index
+      assign continuation_label = label | append: ' (segue)'
+      for continuation in specs offset: next_row
+        assign raw_following_label = continuation | split: ':' | first
+        assign following_label = raw_following_label | strip
+        if following_label != continuation_label
+          break
+        endif
+        assign prefix = raw_following_label | append: ':'
+        assign piece = continuation | remove_first: prefix | strip
+        assign first_character = piece | slice: 0, 1
+        if first_character == ','
+          assign piece = piece | remove_first: ',' | strip
+        endif
+        if piece != blank
+          assign last_character = value | slice: -1, 1
+          if last_character == ','
+            assign length = value.size | minus: 1
+            assign value = value | slice: 0, length | strip
+          endif
+          unless value == blank
+            assign value = value | append: ', '
+          endunless
+          assign value = value | append: piece
+        endif
+        assign next_row = next_row | plus: 1
+      endfor
+    -%}
+    <div>
+      <dt>{{ label | remove: ' (segue)' | escape }}</dt>
+      <dd>{{ value | escape }}</dd>
+    </div>
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- capture care_body -%}{%- render 'bz-product-care-faq', product: product, part: 'care' -%}{%- endcapture -%}
+{%- assign care_body = care_body | strip -%}
+{%- assign tradition_rows = tradition_rows | strip -%}
+{%- assign detail_rows = detail_rows | strip -%}
+
+{%- if description != blank or tradition_rows != blank or detail_rows != blank or notes != blank or care_body != blank or product.metafields.custom.sicurezza_bz != blank -%}
+  <div class="bzs bz-description bz-description--fields">
+    {%- if description != blank or tradition_rows != blank -%}
+      <div class="bzs-cose">
+        {%- if description != blank -%}
+          {%- assign description_html = description | metafield_tag | replace: '<h3>✨ In breve:</h3>', '' | replace: '<h3>In breve:</h3>', '' | replace: '<h3>In breve: </h3>', '' | replace: '<h3>In breve</h3>', '' | replace: '<h2>In breve:</h2>', '' | replace: '<h2>In breve</h2>', '' -%}
+          <div class="bzs-prose bz-description__body" id="BzDescription-{{ section_id }}">{{ description_html }}</div>
+        {%- endif -%}
+        {%- if tradition_rows != blank -%}
+          <div class="bzs-tradition">
+            <p class="bzs-tradition__label">Nella tradizione</p>
+            <ul class="bzs-tr" role="list">{{ tradition_rows }}</ul>
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="bzs-tech">
+      {%- if detail_rows != blank or notes != blank -%}
+        <details class="bzs-item">
+          <summary class="bzs-head">
+            <span class="bzs-hd">{{ details_heading }}</span>
+            {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
+          </summary>
+          <div class="bzs-details">
+            {%- if detail_rows != blank -%}
+              <dl class="bzs-dl">{{ detail_rows }}</dl>
+            {%- endif -%}
+            {%- if notes != blank -%}
+              {%- liquid
+                assign notes_html = notes | metafield_tag
+                assign heading_levels = '1 2 4 5 6' | split: ' '
+                for level in heading_levels
+                  assign heading = 'h' | append: level
+                  assign opening = '<' | append: heading
+                  assign closing = '</' | append: heading | append: '>'
+                  assign notes_html = notes_html | replace: opening, '<h3' | replace: closing, '</h3>'
+                endfor
+              -%}
+              <div class="bzs-note">{{ notes_html }}</div>
+            {%- endif -%}
+          </div>
+        </details>
+      {%- endif -%}
+
+      {%- if care_body != blank -%}
+        <details class="bzs-item">
+          <summary class="bzs-head">
+            <span class="bzs-hd">Cura, uso e avvertenze</span>
+            {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
+          </summary>
+          {{ care_body }}
+        </details>
+      {%- endif -%}
+
+      <details class="bzs-item">
+        <summary class="bzs-head">
+          <span class="bzs-hd">Spedizione e reso</span>
+          {%- render 'bb-icon', name: 'expand_more', icon_class: 'bzs-ch' -%}
+        </summary>
+        {%- render 'bz-product-care-faq', product: product, part: 'ship', ship_euros: ship_euros -%}
+      </details>
+    </div>
+  </div>
+{%- endif -%}

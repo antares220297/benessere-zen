@@ -1,0 +1,215 @@
+{% doc %}
+  Rail orizzontale a 1 riga per le collezioni PLP.
+  Modalità: nav (sottocategorie), intent (filtro intenzione), group (tipologia in pagina).
+  Non stampa nulla se la modalità non produce pillole.
+  @param {collection} collection - Collezione corrente
+  @param {string} [mode] - nav | intent | group
+  @param {boolean} [grouped] - true se la griglia è raggruppata
+  @param {string} [group_chips_html] - Chip tipologia da bz-collection-groups
+  @param {number} [visible_total] - Conteggio pezzi visibili
+  @param {filter} [intent_filter] - Filtro Search & Discovery intenzione, se esposto
+  @param {object} [current_tags] - Tag attivi della collezione
+{% enddoc %}
+{%- liquid
+  assign rail_mode = mode | default: ''
+  if rail_mode == blank
+    assign nav_fallback = '|ayurveda|gioielli-con-pietre|pietre-burattate|incensi-e-brucia-incensi|cosmetica|cosmesi-corpo|cura-della-persona|essenze-e-brucia-essenze|all|cosa-desideri|come-ti-senti|'
+    assign handle_key = collection.handle | prepend: '|' | append: '|'
+    if nav_fallback contains handle_key
+      assign rail_mode = 'nav'
+    endif
+  endif
+  assign subnav_map = ''
+  assign nav_label = 'Sottocategorie'
+  assign show_tutti = false
+  if rail_mode == 'nav'
+    case collection.handle
+      when 'ayurveda'
+        assign subnav_map = 'Saponi ayurvedici|saponi-naturali-ayurvedici;Capelli|prodotti-per-capelli-ayurvedici;Oli viso e corpo|oli-viso-e-corpo-ayurvedici;Gel doccia e bagnoschiuma|gel-doccia-ayurvedici;Oil Pulling|oil-pulling;Profumi in olio|profumi-ayurvedici-in-olio;Tè e tisane|te-tisane'
+      when 'gioielli-con-pietre'
+        assign subnav_map = 'Bracciali|bracciali;Ciondoli|ciondoli;Collane e amuleti|collane-e-braccialetti;Collane Genesa|gemese;Mala tibetani|mala-tibetani;Ambra baltica|ambra-baltica'
+      when 'pietre-burattate'
+        assign subnav_map = 'Pietre grezze|pietre-grezze;Pendoli|pendoli'
+      when 'incensi-e-brucia-incensi'
+        assign subnav_map = "Incensi e porta incensi|incensi-e-brucia-incensi-1;Smudge e Palo Santo|smudge-e-paolo-santo;Coni a riflusso|brucia-incensi-a-riflusso-e-coni-a-riflusso;Incensi a mattoncino|brucia-incensi-e-incensi-a-mattoncino;Carta d'Eritrea|carta-deritrea"
+      when 'cosmetica'
+        assign subnav_map = 'Detergenti e scrub|latte-detergente;Tonici|tonico;Sieri|siero-viso;Creme giorno e notte|crema-giorno;Contorno occhi|contorno-occhi;Maschere|maschera'
+      when 'cosmesi-corpo'
+        assign subnav_map = 'Oli e creme corpo|creme-e-latti-corpo;Scrub corpo|scrub-corpo;Balsami corpo|balsami-corpo;Mani e piedi|creme-mani-e-piedi;Solari|solari;Capelli|prodotti-per-capelli'
+      when 'cura-della-persona'
+        assign subnav_map = 'Saponi naturali|saponi-naturali;Doccia e intimo|bagnoschiuma;Sali da bagno|sali-da-bagno;Balsami labbra|balsamo-labbra;Oil pulling|oil-pulling'
+      when 'essenze-e-brucia-essenze'
+        assign subnav_map = 'Profumi in olio|profumi-in-olio;Diffusori per ambienti|diffusori-per-ambienti;Roll-on viso e corpo|roll-on-viso-e-corpo;Fiori di Bach|roll-on-ai-fiori-di-bach'
+      when 'all'
+        assign subnav_map = 'Pietre e cristalli|pietre-burattate;Gioielli con pietre|gioielli-con-pietre;Incensi|incensi-e-brucia-incensi;Candele|candele-e-brucia-candele;Ayurveda|ayurveda;Cosmesi viso|cosmetica;Cosmesi corpo|cosmesi-corpo'
+      when 'cosa-desideri'
+        assign nav_label = 'Desideri'
+        assign show_tutti = true
+        assign subnav_map = 'Serenità|desiderio-serenita;Protezione|desiderio-protezione;Purificazione|desiderio-purificazione;Intuizione|desiderio-intuizione;Amore|desiderio-amore;Concentrazione|desiderio-concentrazione;Coraggio|desiderio-coraggio;Abbondanza|desiderio-abbondanza;Gioia|desiderio-gioia;Comunicazione|desiderio-comunicazione'
+      when 'come-ti-senti'
+        assign nav_label = 'Stati d’animo'
+        assign show_tutti = true
+        assign subnav_map = 'Agitazione|senti-agitazione;Paura|senti-paura;Insicurezza|senti-insicurezza;Confusione|senti-confusione;Blocco|senti-blocco;Tristezza|senti-tristezza'
+    endcase
+  endif
+-%}
+{%- if rail_mode == 'nav' and subnav_map != blank -%}
+  {%- assign subnav_rows = subnav_map | split: ';' -%}
+  {%- assign subnav_count = 0 -%}
+  {%- for row in subnav_rows -%}
+    {%- assign fields = row | split: '|' -%}
+    {%- assign h = fields[1] -%}
+    {%- assign target = collections[h] -%}
+    {%- if target != blank and target.products_count > 0 -%}
+      {%- assign subnav_count = subnav_count | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if subnav_count > 0 or show_tutti -%}
+    <nav class="bz-subnav bz-ayur-rail--pills" aria-label="{{ nav_label | escape }}">
+      <div class="bz-ayur-rail__track">
+        {%- if show_tutti -%}
+          <a class="is-active" href="{{ collection.url }}" aria-current="page">Tutti</a>
+        {%- endif -%}
+        {%- for row in subnav_rows -%}
+          {%- assign fields = row | split: '|' -%}
+          {%- assign label = fields[0] -%}
+          {%- assign h = fields[1] -%}
+          {%- assign target = collections[h] -%}
+          {%- if target != blank and target.products_count > 0 -%}
+            <a href="{{ target.url }}">{{ label | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </nav>
+  {%- endif -%}
+{%- elsif rail_mode == 'intent' -%}
+  {%- liquid
+    assign intent_rows = 'Serenità|serenita|intenzione:serenita;Protezione|protezione|intenzione:protezione;Concentrazione|concentrazione|intenzione:concentrazione;Affetti|affetti|intenzione:affetti;Coraggio|coraggio|intenzione:coraggio' | split: ';'
+    assign tutti_url = collection.url
+    assign intent_active = false
+    if intent_filter != blank and intent_filter.active_values.size > 0
+      assign intent_active = true
+      assign tutti_url = intent_filter.url_to_remove
+    elsif current_tags != blank and current_tags.size > 0
+      assign intent_active = true
+    endif
+    if collection.sort_by != blank and intent_filter == blank
+      if tutti_url contains '?'
+        assign tutti_url = tutti_url | append: '&sort_by=' | append: collection.sort_by
+      else
+        assign tutti_url = tutti_url | append: '?sort_by=' | append: collection.sort_by
+      endif
+    endif
+  -%}
+  <nav class="bz-subnav bz-ayur-rail--pills" aria-label="Intenzioni">
+    <div class="bz-ayur-rail__track">
+      {%- if intent_active -%}
+        <a href="{{ tutti_url }}">Tutti</a>
+      {%- else -%}
+        <a class="is-active" href="{{ tutti_url }}" aria-current="page">Tutti</a>
+      {%- endif -%}
+      {%- for row in intent_rows -%}
+        {%- liquid
+          assign fields = row | split: '|'
+          assign intent_label = fields[0]
+          assign intent_slug = fields[1]
+          assign tag_name = fields[2]
+          assign intent_label_down = intent_label | downcase
+          assign pill_url = ''
+          assign pill_active = false
+          assign pill_show = false
+        -%}
+        {%- if intent_filter != blank -%}
+          {%- for value in intent_filter.values -%}
+            {%- liquid
+              assign value_label = value.label | downcase | strip
+              assign value_raw = value.value | downcase | strip
+              assign value_handle = value.label | handle
+              assign matched = false
+              if value_label == intent_label_down or value_label == intent_slug or value_raw == intent_slug or value_handle == intent_slug
+                assign matched = true
+              elsif value_raw contains intent_slug or value_label contains intent_slug
+                assign matched = true
+              endif
+            -%}
+            {%- if matched -%}
+              {%- if value.count > 0 or value.active -%}
+                {%- assign pill_show = true -%}
+                {%- if value.active -%}
+                  {%- assign pill_active = true -%}
+                  {%- assign pill_url = value.url_to_remove -%}
+                {%- elsif intent_filter.active_values.size > 0 -%}
+                  {%- assign encoded_value = value.value | url_encode -%}
+                  {%- assign pill_url = intent_filter.url_to_remove -%}
+                  {%- if pill_url contains '?' -%}
+                    {%- assign pill_url = pill_url | append: '&' | append: value.param_name | append: '=' | append: encoded_value -%}
+                  {%- else -%}
+                    {%- assign pill_url = pill_url | append: '?' | append: value.param_name | append: '=' | append: encoded_value -%}
+                  {%- endif -%}
+                {%- else -%}
+                  {%- assign pill_url = value.url_to_add -%}
+                {%- endif -%}
+              {%- endif -%}
+              {%- break -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+          {%- liquid
+            assign tag_handle = tag_name | handle
+            assign pill_url = collection.url | append: '/' | append: tag_handle
+            if collection.sort_by != blank
+              assign pill_url = pill_url | append: '?sort_by=' | append: collection.sort_by
+            endif
+            if current_tags contains tag_name
+              assign pill_active = true
+              assign pill_show = true
+            elsif collection.all_tags contains tag_name
+              assign pill_show = true
+            endif
+          -%}
+        {%- endif -%}
+        {%- if pill_show and pill_url != blank -%}
+          {%- if pill_active -%}
+            <a class="is-active" href="{{ pill_url }}" aria-current="true">{{ intent_label | escape }}</a>
+          {%- else -%}
+            <a href="{{ pill_url }}">{{ intent_label | escape }}</a>
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </nav>
+{%- elsif rail_mode == 'group' and grouped and group_chips_html != blank -%}
+  {%- liquid
+    assign all_label = 'Tutti'
+    if collection.handle == 'candele-e-brucia-candele'
+      assign all_label = 'Tutte'
+    endif
+    assign rail_chips = group_chips_html
+    if collection.handle == 'candele-e-brucia-candele'
+      assign chip_candele = ''
+      assign chip_porta = ''
+      assign chip_rest = ''
+      assign chip_bits = group_chips_html | split: '<button'
+      for bit in chip_bits
+        if bit == blank
+          continue
+        endif
+        assign chip_btn = bit | prepend: '<button'
+        if chip_btn contains 'data-bz-chip="2"'
+          assign chip_candele = chip_btn
+        elsif chip_btn contains 'data-bz-chip="1"'
+          assign chip_porta = chip_btn
+        else
+          assign chip_rest = chip_rest | append: chip_btn
+        endif
+      endfor
+      assign rail_chips = chip_candele | append: chip_porta | append: chip_rest
+    endif
+  -%}
+  <nav class="bz-subnav bz-ayur-rail--pills" aria-label="Tipologie" data-group-rail>
+    <div class="bz-ayur-rail__track">
+      <button type="button" data-bz-chip="all" data-count="{{ visible_total }}" aria-pressed="true" class="is-active">{{ all_label }}</button>
+      {{ rail_chips }}
+    </div>
+  </nav>
+{%- endif -%}

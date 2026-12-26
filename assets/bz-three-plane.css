@@ -1,0 +1,430 @@
+@font-face {
+  font-family: Figtree;
+  src: url("figtree-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+.bz-three-plane-section {
+  background: #141312;
+}
+
+@media (max-width: 899px) {
+  .bz-three-plane-section {
+    padding-bottom: calc(24px + 64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html .bz-scope .bz-tp,
+html .bz-scope .bz-tp *,
+html .bz-scope .bz-tp *::before,
+html .bz-scope .bz-tp *::after {
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
+}
+
+html .bz-scope .bz-tp {
+  --bz-tp-cream: #f5f2eb;
+  --bz-tp-stage: #5b3480;
+  --bz-tp-accent: #4a276b;
+  --tp-accent: var(--bz-tp-accent);
+  --tp-h: 221px;
+  --tp-h-scale: clamp(0.74537, calc(0.74537 + (100vw - 320px) / 40px * 0.092593), 0.837963);
+  --tp-stage-h: clamp(266px, calc(266px + (100vw - 320px) * 0.65), 292px);
+  --tp-line-em: 5.2;
+  --tp-word-gutter: 3vw;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  container-type: inline-size;
+  container-name: bz-tp;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--bz-tp-cream);
+  color: #23201e;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
+  font-weight: 400;
+  font-style: normal;
+}
+
+html .bz-scope .bz-tp *,
+html .bz-scope .bz-tp *::before,
+html .bz-scope .bz-tp *::after {
+  box-sizing: border-box;
+}
+
+@media (min-width: 360px) {
+  html .bz-scope .bz-tp {
+    --tp-h-scale: clamp(0.837963, calc(0.837963 + (100vw - 360px) / 70px * 0.162037), 1);
+    --tp-stage-h: clamp(292px, calc(292px + (100vw - 360px) * 0.742857), 344px);
+  }
+}
+
+@media (min-width: 430px) {
+  html .bz-scope .bz-tp {
+    --tp-h-scale: 1;
+    --tp-stage-h: 344px;
+  }
+}
+
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp {
+    --tp-word-gutter: 3cqi;
+  }
+}
+
+html .bz-scope .bz-tp .bz-tp__stage {
+  position: relative;
+  height: min(76vw, 426px);
+  height: 76cqi;
+  background: var(--bz-tp-stage);
+  overflow: visible;
+  z-index: 0;
+}
+
+html .bz-scope .bz-tp .bz-tp__stage:has(.is-two-lines) {
+  height: min(84vw, 470px);
+  height: 84cqi;
+}
+
+html .bz-scope .bz-tp .bz-tp__word,
+html .bz-scope .bz-tp h2.bz-tp__word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  margin: 0 !important;
+  padding: 0 var(--tp-word-gutter);
+  width: 100%;
+  max-width: none;
+  pointer-events: none;
+  white-space: nowrap;
+  text-align: center;
+  text-wrap: nowrap;
+  font-family: "Figtree", sans-serif !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.04em !important;
+  text-transform: uppercase;
+  color: rgba(245, 242, 235, 0.90) !important;
+  transform-origin: top center;
+  hyphens: manual;
+}
+
+/*
+  Figtree 800 uppercase ink ends ~16–22px above the CSS line-box bottom.
+  Drop the wordmark so the specimen bites the painted capitals, not the
+  empty descender band. Centering stays on left/right/width, never translateX.
+*/
+html .bz-scope .bz-tp .bz-tp__word.is-one-line,
+html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
+  top: 8.5vw;
+  font-size: min(
+    19vw,
+    calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+  ) !important;
+  line-height: 0.88 !important;
+  transform: scaleY(1.12) !important;
+}
+
+html .bz-scope .bz-tp .bz-tp__word.is-two-lines,
+html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
+  top: 4.5vw;
+  font-size: min(
+    14.8vw,
+    calc((100vw - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+  ) !important;
+  line-height: 0.86 !important;
+  transform: scaleY(1.10) !important;
+}
+
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp .bz-tp__word.is-one-line,
+  html .bz-scope .bz-tp h2.bz-tp__word.is-one-line {
+    top: 8.5cqi;
+    font-size: min(
+      19cqi,
+      calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+    ) !important;
+  }
+
+  html .bz-scope .bz-tp .bz-tp__word.is-two-lines,
+  html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines {
+    top: 4.5cqi;
+    font-size: min(
+      14.8cqi,
+      calc((100cqi - (2 * var(--tp-word-gutter))) / var(--tp-line-em))
+    ) !important;
+  }
+}
+
+/* Longest painted line, in ems of Figtree 800 at -0.04em tracking. */
+html .bz-scope .bz-tp[data-block="ametista"] { --tp-line-em: 4.72; }
+html .bz-scope .bz-tp[data-block="7chakra"] { --tp-line-em: 4.14; }
+html .bz-scope .bz-tp[data-block="lavanda"] { --tp-line-em: 4.58; }
+html .bz-scope .bz-tp[data-block="legno-mango"] { --tp-line-em: 3.77; }
+html .bz-scope .bz-tp[data-block="dosha"] { --tp-line-em: 5.28; }
+html .bz-scope .bz-tp[data-block="palo-santo"] { --tp-line-em: 3.37; }
+html .bz-scope .bz-tp[data-block="salvia-bianca"] { --tp-line-em: 3.71; }
+html .bz-scope .bz-tp[data-block="sandalo"] { --tp-line-em: 5.82; }
+html .bz-scope .bz-tp[data-block="resine-sacre"] { --tp-line-em: 3.33; }
+html .bz-scope .bz-tp[data-block="sangue-di-drago"] { --tp-line-em: 4.59; }
+html .bz-scope .bz-tp[data-block="note-orientali"] { --tp-line-em: 4.95; }
+html .bz-scope .bz-tp[data-block="rosa-damascena"],
+html .bz-scope .bz-tp[data-block="rosa"] { --tp-line-em: 6.22; }
+html .bz-scope .bz-tp[data-block="erbe-officinali"] { --tp-line-em: 5.28; }
+html .bz-scope .bz-tp[data-block="balsamiche"] { --tp-line-em: 6.17; }
+html .bz-scope .bz-tp[data-block="spezie-calde"] { --tp-line-em: 3.16; }
+html .bz-scope .bz-tp[data-block="sale-himalaya"] { --tp-line-em: 5.05; }
+html .bz-scope .bz-tp[data-block="cera-di-soia"] { --tp-line-em: 3.45; }
+html .bz-scope .bz-tp[data-block="pietra-ollare"] { --tp-line-em: 3.69; }
+html .bz-scope .bz-tp[data-block="ceramica-rame"] { --tp-line-em: 5.11; }
+html .bz-scope .bz-tp[data-block="geometria-sacra"] { --tp-line-em: 5.60; }
+
+/*
+  Eleven-character wordmarks use a dedicated cqi size and a lower top
+  so the shorter capitals still meet the specimen without wrapping.
+*/
+html .bz-scope .bz-tp h2.bz-tp__word.is-one-line[data-wm-len="11"] {
+  top: 13.5vw;
+  font-size: 13.6vw !important;
+}
+
+html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines[data-wm-len="11"] {
+  top: 6.5vw;
+  font-size: 13.6vw !important;
+}
+
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp h2.bz-tp__word.is-one-line[data-wm-len="11"] {
+    top: 13.5cqi;
+    font-size: 13.6cqi !important;
+  }
+
+  html .bz-scope .bz-tp h2.bz-tp__word.is-two-lines[data-wm-len="11"] {
+    top: 6.5cqi;
+    font-size: 13.6cqi !important;
+  }
+}
+
+html .bz-scope .bz-tp .bz-tp__subject {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6vw;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 3;
+  pointer-events: none;
+}
+
+html .bz-scope .bz-tp .bz-tp__subject img {
+  display: block;
+  width: auto;
+  height: 57vw;
+  max-width: 72%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.24));
+  box-shadow: none;
+}
+
+html .bz-scope .bz-tp .bz-tp__stage:has(.is-two-lines) .bz-tp__subject img {
+  height: 60vw;
+  max-width: 72%;
+}
+
+@supports (width: 1cqi) {
+  html .bz-scope .bz-tp .bz-tp__subject {
+    bottom: -6cqi;
+  }
+
+  html .bz-scope .bz-tp .bz-tp__subject img {
+    height: 57cqi;
+  }
+
+  html .bz-scope .bz-tp .bz-tp__stage:has(.is-two-lines) .bz-tp__subject img {
+    height: 60cqi;
+  }
+}
+
+html .bz-scope .bz-tp .bz-tp__body {
+  padding: clamp(36px, 11cqi, 56px) 24px 28px;
+  background: var(--bz-tp-cream);
+  color: #23201e;
+}
+
+html .bz-scope .bz-tp .bz-tp__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+html .bz-scope .bz-tp button.bz-tp__tab {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 8px;
+  border: 1px solid #e2ddd3;
+  border-radius: 999px;
+  background: #f0ece3;
+  color: #23201e;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.15;
+  text-align: center;
+  text-transform: none;
+  white-space: normal;
+  cursor: pointer;
+}
+
+html .bz-scope .bz-tp button.bz-tp__tab.is-active,
+html .bz-scope .bz-tp button.bz-tp__tab[aria-selected="true"] {
+  background: var(--bz-tp-accent);
+  border-color: var(--bz-tp-accent);
+  color: #f5f2eb;
+  font-weight: 500;
+}
+
+html .bz-scope .bz-tp button.bz-tp__tab:focus-visible {
+  outline: 2px solid var(--bz-tp-accent);
+  outline-offset: 2px;
+}
+
+html .bz-scope .bz-tp .bz-tp__panel[aria-hidden="true"] {
+  display: none;
+}
+
+html .bz-scope .bz-tp h3.bz-tp__h3 {
+  margin: 0 0 8px !important;
+  font-family: var(--bz-font-serif, "Baskervville", Georgia, serif) !important;
+  font-size: clamp(1.5rem, 6.2vw, 1.8rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.18 !important;
+  letter-spacing: -0.01em !important;
+  color: #23201e !important;
+  text-wrap: pretty;
+  hyphens: manual;
+}
+
+html .bz-scope .bz-tp p.bz-tp__p {
+  margin: 0 0 20px !important;
+  max-width: none;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
+  font-size: 16px !important;
+  font-weight: 400;
+  line-height: 1.5 !important;
+  color: #3a3531 !important;
+  text-wrap: pretty;
+}
+
+html .bz-scope .bz-tp .bz-tp__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(35, 32, 30, 0.14);
+}
+
+html .bz-scope .bz-tp .bz-tp__fact-k {
+  margin: 0 0 4px !important;
+  max-width: none;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: #6b635c;
+}
+
+html .bz-scope .bz-tp .bz-tp__fact-v {
+  margin: 0 !important;
+  max-width: none;
+  font-family: var(--bz-font-sans, "Figtree", sans-serif) !important;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #23201e;
+}
+
+@media (max-width: 360px) {
+  html .bz-scope .bz-tp button.bz-tp__tab {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .bz-scope .bz-tp button.bz-tp__tab {
+    transition: none;
+  }
+}
+
+/*
+  Lower half only. Static #f5f2eb / #f0ece3 stay in force for browsers
+  that cannot derive the family tint. No glow.
+*/
+@supports (color: oklch(from red l c h)) and (color: color-mix(in oklch, red, black)) {
+  html .bz-scope .bz-tp .bz-tp__body {
+    background: color-mix(in oklch, #f5f2eb 93%, var(--tp-accent));
+  }
+
+  html .bz-scope .bz-tp button.bz-tp__tab {
+    background: color-mix(in oklch, #f5f2eb 86%, var(--tp-accent));
+    border-color: oklch(from var(--tp-accent) 0.52 min(c, 0.08) h);
+  }
+
+  /*
+    The charcoal family accent is nearly neutral. In Chromium, color-mix(in oklch)
+    treats that low chroma as a powerless hue and paints it magenta. Mix that
+    family in oklab so the lower half stays stone, not pink.
+  */
+  html .bz-scope .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"], [data-tone="charcoal"]) .bz-tp__body {
+    background: color-mix(in oklab, #f5f2eb 93%, var(--tp-accent));
+  }
+
+  html .bz-scope .bz-tp:is([data-block="pietra-ollare"], [data-block="geometria-sacra"], [data-tone="charcoal"]) button.bz-tp__tab:not(.is-active):not([aria-selected="true"]) {
+    background: color-mix(in oklab, #f5f2eb 86%, var(--tp-accent));
+  }
+
+  html .bz-scope .bz-tp button.bz-tp__tab.is-active,
+  html .bz-scope .bz-tp button.bz-tp__tab[aria-selected="true"] {
+    background: var(--bz-tp-accent);
+    border-color: var(--bz-tp-accent);
+    color: #f5f2eb;
+  }
+}
+
+@media (forced-colors: active) {
+  html .bz-scope .bz-tp .bz-tp__body {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  html .bz-scope .bz-tp button.bz-tp__tab {
+    background: ButtonFace;
+    border-color: ButtonText;
+    color: ButtonText;
+  }
+
+  html .bz-scope .bz-tp h3.bz-tp__h3,
+  html .bz-scope .bz-tp p.bz-tp__p,
+  html .bz-scope .bz-tp .bz-tp__fact-v {
+    color: CanvasText !important;
+  }
+
+  html .bz-scope .bz-tp button.bz-tp__tab.is-active,
+  html .bz-scope .bz-tp button.bz-tp__tab[aria-selected="true"] {
+    background: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+  }
+}

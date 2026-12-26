@@ -1,0 +1,15 @@
+{%- comment -%}
+  Gruppo di product.type. Stampa pietre, gioielli oppure oggetti.
+  Un tipo nuovo finisce in oggetti.
+{%- endcomment -%}
+{%- liquid
+  assign group = 'oggetti'
+  assign group_type = type | default: '' | strip
+  case group_type
+    when 'Pietre burattate', 'Pietre grezze'
+      assign group = 'pietre'
+    when 'Bracciali', 'Ciondoli', 'Collane', 'Mala'
+      assign group = 'gioielli'
+  endcase
+-%}
+{{- group -}}

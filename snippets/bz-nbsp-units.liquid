@@ -1,0 +1,24 @@
+{%- comment -%}
+  Keep quantity units on the same line as the number.
+  @param {string} text
+{%- endcomment -%}
+{%- liquid
+  assign bz_nbsp_text = text | default: '' | strip
+  assign bz_nbsp_units = 'ml,cl,kg,cm,mm,gr,pz,g,l' | split: ','
+  assign bz_nbsp_text = bz_nbsp_text | append: ' '
+  for bz_nbsp_unit in bz_nbsp_units
+    assign bz_nbsp_plain = ' ' | append: bz_nbsp_unit | append: ' '
+    assign bz_nbsp_nbsp = '&nbsp;' | append: bz_nbsp_unit | append: ' '
+    assign bz_nbsp_text = bz_nbsp_text | replace: bz_nbsp_plain, bz_nbsp_nbsp
+    assign bz_nbsp_plain_cap = ' ' | append: bz_nbsp_unit | upcase | append: ' '
+    assign bz_nbsp_nbsp_cap = '&nbsp;' | append: bz_nbsp_unit | upcase | append: ' '
+    assign bz_nbsp_text = bz_nbsp_text | replace: bz_nbsp_plain_cap, bz_nbsp_nbsp_cap
+    assign bz_nbsp_plain_comma = ' ' | append: bz_nbsp_unit | append: ','
+    assign bz_nbsp_nbsp_comma = '&nbsp;' | append: bz_nbsp_unit | append: ','
+    assign bz_nbsp_text = bz_nbsp_text | replace: bz_nbsp_plain_comma, bz_nbsp_nbsp_comma
+    assign bz_nbsp_plain_dot = ' ' | append: bz_nbsp_unit | append: '.'
+    assign bz_nbsp_nbsp_dot = '&nbsp;' | append: bz_nbsp_unit | append: '.'
+    assign bz_nbsp_text = bz_nbsp_text | replace: bz_nbsp_plain_dot, bz_nbsp_nbsp_dot
+  endfor
+  echo bz_nbsp_text | strip
+-%}

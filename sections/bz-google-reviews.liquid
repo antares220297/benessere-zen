@@ -1,0 +1,635 @@
+{%- liquid
+  assign visible_count = 0
+  assign review_list = shop.metaobjects.google_review.values
+  if review_list == blank
+    assign review_list = metaobjects.google_review.values
+  endif
+  if review_list != blank
+    for rev in review_list
+      assign review_body = rev.body.value | default: '' | strip
+      assign author_name = rev.author_name.value | strip
+      if rev.published_on_home.value == true and author_name != blank
+        assign visible_count = visible_count | plus: 1
+      endif
+    endfor
+  endif
+  assign heading = section.settings.heading | default: 'Valutato 5,0 su Google'
+  assign rating_label = section.settings.rating_label | default: '5,0'
+  assign reviews_url = section.settings.google_reviews_url | default: 'https://www.google.com/maps/place/Benessere+Zen/@40.0569757,21.8381794,3z/data=!4m8!3m7!1s0x477fc90024d2a5bb:0xff3051eec8b3de01!8m2!3d44.7268775!4d11.2919479!9m1!1b1!16s%2Fg%2F11zjb5xrjw?hl=it'
+  assign footer_link_label = section.settings.footer_link_label | default: 'Verifica su Google →'
+  assign title_id = 'bz-google-reviews-title-' | append: section.id
+-%}
+{%- if visible_count > 0 -%}
+  {%- capture google_g -%}
+    <svg class="bz-gr__g" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+      <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+    </svg>
+  {%- endcapture -%}
+  {%- capture star_icon -%}
+    <svg class="bz-gr__star" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.4 14.7 9l7 .6-5.3 4.6 1.6 6.8L12 17.8 5.99 21l1.61-6.8L2.3 9.6l7-.6L12 2.4z"/></svg>
+  {%- endcapture -%}
+  {%- capture star_icon_lg -%}
+    <svg class="bz-gr__star bz-gr__star--lg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.4 14.7 9l7 .6-5.3 4.6 1.6 6.8L12 17.8 5.99 21l1.61-6.8L2.3 9.6l7-.6L12 2.4z"/></svg>
+  {%- endcapture -%}
+  <section class="bz-gr" data-bz-reviews aria-labelledby="{{ title_id }}">
+    <header class="bz-gr__head">
+      <h2 id="{{ title_id }}">{{ heading | escape }}</h2>
+      <p class="bz-gr__rating">
+        {{ google_g }}
+        <span class="bz-gr__stars" aria-hidden="true">{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}</span>
+        <span class="bz-gr__score">{{ rating_label | escape }}</span>
+        <span class="bz-vh">{{ rating_label | escape }} su 5 su Google</span>
+      </p>
+    </header>
+
+    <div
+      class="bz-stage-rail{% if visible_count == 2 %} bz-stage-rail--two{% endif %}{% if visible_count == 3 %} bz-stage-rail--three{% endif %}"
+      data-bz-rail
+      tabindex="0"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="{{ heading | escape }}"
+    >
+      {%- assign card_index = 0 -%}
+      {%- assign rendered_keys = '|' -%}
+      {%- for sort_i in (1..20) -%}
+        {%- for rev in review_list -%}
+          {%- assign review_body = rev.body.value | default: '' | strip -%}
+          {%- assign author_name = rev.author_name.value | strip -%}
+          {%- assign sort_n = rev.sort_order.value | plus: 0 -%}
+          {%- if rev.published_on_home.value == true and author_name != blank and sort_n == sort_i -%}
+            {%- assign card_index = card_index | plus: 1 -%}
+            {%- assign rendered_keys = rendered_keys | append: rev.system.id | append: '|' -%}
+            {%- assign initials = rev.author_initials.value | strip -%}
+            {%- if initials == blank -%}
+              {%- assign initials = author_name | slice: 0, 1 | upcase -%}
+            {%- endif -%}
+            {%- assign review_rating = rev.rating.value | default: 5 -%}
+            {%- assign review_rating_n = review_rating | plus: 0 -%}
+            {%- if review_rating_n == 5 -%}
+              {%- assign review_rating_display = '5,0' -%}
+            {%- else -%}
+              {%- assign review_rating_display = review_rating | replace: '.', ',' -%}
+              {%- unless review_rating_display contains ',' -%}
+                {%- assign review_rating_display = review_rating_display | append: ',0' -%}
+              {%- endunless -%}
+            {%- endif -%}
+            <article class="bz-gr__card{% if review_body == blank %} bz-gr__card--rating-only{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ card_index }} di {{ visible_count }}">
+              <span class="bz-gr__badge" aria-hidden="true">
+                <svg class="bz-gr__g bz-gr__g--sm" viewBox="0 0 24 24" width="16" height="16" focusable="false">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+              </span>
+              <div class="bz-gr__who">
+                <span class="bz-gr__avatar" aria-hidden="true">{{ initials | escape }}</span>
+                <div class="bz-gr__meta">
+                  <p class="bz-gr__name">{{ author_name | escape }}</p>
+                  <p class="bz-gr__verified">
+                    <svg class="bz-gr__check" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false">
+                      <circle cx="7" cy="7" r="7" fill="#CDC4B4"/>
+                      <path d="M3.8 7.15 6.05 9.3 10.2 4.7" fill="none" stroke="#201E1B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Verificata
+                  </p>
+                </div>
+              </div>
+              {%- if review_body != blank -%}
+                <p class="bz-gr__card-stars" aria-hidden="true">{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}</p>
+                <p class="bz-gr__body">{{ rev.body.value | escape | newline_to_br }}</p>
+              {%- else -%}
+                <div class="bz-gr__only-body">
+                  <div class="bz-gr__only-score" aria-label="{{ review_rating | escape }} stelle su 5">
+                    <span class="bz-gr__only-stars" aria-hidden="true">{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}</span>
+                    <span class="bz-gr__only-num">{{ review_rating_display }}</span>
+                  </div>
+                  <p class="bz-gr__only-label">
+                    <svg class="bz-gr__check" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false">
+                      <circle cx="7" cy="7" r="7" fill="#CDC4B4"/>
+                      <path d="M3.8 7.15 6.05 9.3 10.2 4.7" fill="none" stroke="#201E1B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Valutazione 5 stelle su Google · Verificata
+                  </p>
+                </div>
+              {%- endif -%}
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+      {%- for rev in review_list -%}
+        {%- assign review_body = rev.body.value | default: '' | strip -%}
+        {%- assign author_name = rev.author_name.value | strip -%}
+        {%- assign rev_key = rev.system.id | append: '' | prepend: '|' | append: '|' -%}
+        {%- unless rendered_keys contains rev_key -%}
+          {%- if rev.published_on_home.value == true and author_name != blank -%}
+            {%- assign card_index = card_index | plus: 1 -%}
+            {%- assign initials = rev.author_initials.value | strip -%}
+            {%- if initials == blank -%}
+              {%- assign initials = author_name | slice: 0, 1 | upcase -%}
+            {%- endif -%}
+            {%- assign review_rating = rev.rating.value | default: 5 -%}
+            {%- assign review_rating_n = review_rating | plus: 0 -%}
+            {%- if review_rating_n == 5 -%}
+              {%- assign review_rating_display = '5,0' -%}
+            {%- else -%}
+              {%- assign review_rating_display = review_rating | replace: '.', ',' -%}
+              {%- unless review_rating_display contains ',' -%}
+                {%- assign review_rating_display = review_rating_display | append: ',0' -%}
+              {%- endunless -%}
+            {%- endif -%}
+            <article class="bz-gr__card{% if review_body == blank %} bz-gr__card--rating-only{% endif %}" role="group" aria-roledescription="slide" aria-label="{{ card_index }} di {{ visible_count }}">
+              <span class="bz-gr__badge" aria-hidden="true">
+                <svg class="bz-gr__g bz-gr__g--sm" viewBox="0 0 24 24" width="16" height="16" focusable="false">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+              </span>
+              <div class="bz-gr__who">
+                <span class="bz-gr__avatar" aria-hidden="true">{{ initials | escape }}</span>
+                <div class="bz-gr__meta">
+                  <p class="bz-gr__name">{{ author_name | escape }}</p>
+                  <p class="bz-gr__verified">
+                    <svg class="bz-gr__check" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false">
+                      <circle cx="7" cy="7" r="7" fill="#CDC4B4"/>
+                      <path d="M3.8 7.15 6.05 9.3 10.2 4.7" fill="none" stroke="#201E1B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Verificata
+                  </p>
+                </div>
+              </div>
+              {%- if review_body != blank -%}
+                <p class="bz-gr__card-stars" aria-hidden="true">{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}{{ star_icon }}</p>
+                <p class="bz-gr__body">{{ rev.body.value | escape | newline_to_br }}</p>
+              {%- else -%}
+                <div class="bz-gr__only-body">
+                  <div class="bz-gr__only-score" aria-label="{{ review_rating | escape }} stelle su 5">
+                    <span class="bz-gr__only-stars" aria-hidden="true">{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}{{ star_icon_lg }}</span>
+                    <span class="bz-gr__only-num">{{ review_rating_display }}</span>
+                  </div>
+                  <p class="bz-gr__only-label">
+                    <svg class="bz-gr__check" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false">
+                      <circle cx="7" cy="7" r="7" fill="#CDC4B4"/>
+                      <path d="M3.8 7.15 6.05 9.3 10.2 4.7" fill="none" stroke="#201E1B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Valutazione 5 stelle su Google · Verificata
+                  </p>
+                </div>
+              {%- endif -%}
+            </article>
+          {%- endif -%}
+        {%- endunless -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="bz-gr__nav" data-bz-nav>
+      <div class="bz-gr__dots" role="tablist" aria-label="Recensioni">
+        {%- for i in (1..visible_count) -%}
+          <button
+            type="button"
+            class="bz-gr__dot"
+            data-bz-dot="{{ forloop.index0 }}"
+            role="tab"
+            aria-label="Recensione {{ forloop.index }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+          ></button>
+        {%- endfor -%}
+      </div>
+      <div class="bz-gr__arrows">
+        <button type="button" class="bz-gr__arrow" data-bz-prev aria-label="Recensione precedente">&lsaquo;</button>
+        <button type="button" class="bz-gr__arrow" data-bz-next aria-label="Recensione successiva">&rsaquo;</button>
+      </div>
+    </div>
+
+    <p class="bz-gr__foot">
+      <a class="bz-gr__link" href="{{ reviews_url }}" target="_blank" rel="noopener noreferrer">{{ footer_link_label | escape }}</a>
+    </p>
+    <p class="bz-vh" data-bz-live aria-live="polite"></p>
+  <script>
+    (function () {
+      var root = document.currentScript && document.currentScript.parentElement;
+      if (!root || !root.hasAttribute('data-bz-reviews') || root.dataset.bzReady) return;
+      root.dataset.bzReady = '1';
+      var rail = root.querySelector('[data-bz-rail]');
+      var nav = root.querySelector('[data-bz-nav]');
+      var live = root.querySelector('[data-bz-live]');
+      var dots = Array.prototype.slice.call(root.querySelectorAll('[data-bz-dot]'));
+      var cards = Array.prototype.slice.call(rail.children);
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      function pad() { return parseFloat(getComputedStyle(rail).paddingLeft) || 0; }
+      function index() {
+        var x = rail.scrollLeft + pad(), best = 0, dist = Infinity;
+        cards.forEach(function (card, i) {
+          var d = Math.abs(card.offsetLeft - x);
+          if (d < dist) { dist = d; best = i; }
+        });
+        return best;
+      }
+      function sync(announce) {
+        var i = index();
+        dots.forEach(function (dot, n) { dot.setAttribute('aria-selected', n === i ? 'true' : 'false'); });
+        if (announce && live) live.textContent = 'Recensione ' + (i + 1) + ' di ' + cards.length;
+      }
+      function go(i) {
+        var n = (i + cards.length) % cards.length;
+        var left = cards[n].offsetLeft - pad();
+        rail.scrollTo({ left: left, behavior: reduce.matches ? 'auto' : 'smooth' });
+        dots.forEach(function (dot, d) { dot.setAttribute('aria-selected', d === n ? 'true' : 'false'); });
+        if (live) live.textContent = 'Recensione ' + (n + 1) + ' di ' + cards.length;
+      }
+      function layout() {
+        if (!nav) return;
+        nav.hidden = rail.scrollWidth <= rail.clientWidth + 2;
+      }
+      rail.addEventListener('scroll', function () { sync(false); }, { passive: true });
+      root.querySelector('[data-bz-prev]').addEventListener('click', function () { go(index() - 1); });
+      root.querySelector('[data-bz-next]').addEventListener('click', function () { go(index() + 1); });
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () { go(parseInt(dot.getAttribute('data-bz-dot'), 10) || 0); });
+      });
+      window.addEventListener('resize', layout);
+      layout();
+      sync(false);
+    })();
+  </script>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .bz-gr {
+    background: var(--bz-bg, #141312);
+    color: var(--bz-text, #eee7db);
+    padding: var(--bz-section-gap, 56px) 0 8px;
+    margin-inline: calc(-1 * var(--side, 0px));
+    overflow-x: clip;
+  }
+  html .bz-scope .bz-gr h2 {
+    margin: 0 0 12px !important;
+    font-family: var(--bz-font-serif) !important;
+    font-size: var(--bz-fs-h2) !important;
+    font-weight: 400 !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.005em;
+    color: var(--bz-text, #eee7db) !important;
+  }
+  .bz-gr__head,
+  .bz-gr__nav,
+  .bz-gr__foot {
+    padding-inline: 20px;
+  }
+  .bz-gr__rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 20px;
+    color: var(--bz-text, #eee7db);
+    font-family: var(--bz-font-sans);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .bz-gr__g {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+  }
+  .bz-gr__g--sm {
+    width: 16px;
+    height: 16px;
+  }
+  .bz-gr__stars,
+  .bz-gr__card-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--bz-gold, #c9a96e);
+  }
+  .bz-gr__star {
+    display: block;
+    width: 17px;
+    height: 17px;
+  }
+  .bz-gr__score {
+    font-variant-numeric: lining-nums;
+  }
+  .bz-stage-rail {
+    display: flex;
+    align-items: stretch;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    gap: 12px;
+    padding-inline: 20px;
+    scroll-padding-inline: 20px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  .bz-stage-rail::-webkit-scrollbar {
+    display: none;
+  }
+  .bz-gr__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 calc(100% - 24px);
+    scroll-snap-align: start;
+    min-width: 0;
+    box-sizing: border-box;
+    background: var(--bz-surface, #201e1b);
+    border: 1px solid var(--bz-line, rgba(238, 231, 219, 0.11));
+    border-radius: var(--bz-r-card, 18px);
+    padding: 20px;
+  }
+  .bz-gr__badge {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--bz-surface-2, #29261f);
+    border: 1px solid var(--bz-line, rgba(238, 231, 219, 0.11));
+  }
+  .bz-gr__who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 36px;
+  }
+  .bz-gr__avatar {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 50%;
+    background: var(--bz-surface-2, #29261f);
+    border: 1px solid rgba(201, 169, 110, 0.3);
+    color: var(--bz-text, #eee7db);
+    font: 600 13px/1 var(--bz-font-sans);
+  }
+  .bz-gr__name {
+    margin: 0;
+    color: var(--bz-text, #eee7db);
+    font: 600 15px/1.3 var(--bz-font-sans);
+  }
+  .bz-gr__verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 0;
+    color: var(--bz-text-2, #cdc4b4);
+    font: 500 13px/1.3 var(--bz-font-sans);
+  }
+  .bz-gr__check {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+  .bz-gr__card-stars {
+    margin: 14px 0 10px;
+  }
+  .bz-gr__body {
+    margin: 0;
+    color: var(--bz-text, #eee7db);
+    font: 400 var(--bz-fs-body, 16px) / 1.6 var(--bz-font-sans);
+  }
+  .bz-gr__card--rating-only .bz-gr__only-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    padding-block: 12px 4px;
+    border-top: 1px solid var(--bz-line, rgba(238, 231, 219, 0.11));
+    margin-top: 14px;
+  }
+  .bz-gr__only-score {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .bz-gr__only-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--bz-gold, #c9a96e);
+  }
+  .bz-gr__only-stars svg,
+  .bz-gr__star--lg {
+    width: 20px;
+    height: 20px;
+  }
+  .bz-gr__only-num {
+    font-family: var(--bz-font-serif, 'Baskervville', Georgia, serif);
+    font-size: 22px;
+    line-height: 1;
+    color: var(--bz-text, #eee7db);
+  }
+  .bz-gr__only-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--bz-text-2, #cdc4b4);
+  }
+  .bz-gr__nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    min-height: 44px;
+  }
+  .bz-gr__nav[hidden] {
+    display: none;
+  }
+  .bz-gr__dots {
+    display: flex;
+    align-items: center;
+  }
+  .bz-gr__dot {
+    appearance: none;
+    width: 24px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+  }
+  .bz-gr__dot::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(238, 231, 219, 0.24);
+    transform: translate(-50%, -50%);
+  }
+  .bz-gr__dot[aria-selected="true"]::before {
+    width: 22px;
+    background: var(--bz-gold, #c9a96e);
+  }
+  .bz-gr__arrows {
+    display: flex;
+    gap: 8px;
+  }
+  .bz-gr__arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--bz-surface, #201e1b);
+    border: 1px solid var(--bz-line-2, rgba(238, 231, 219, 0.24));
+    color: var(--bz-text, #eee7db);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 100ms ease;
+  }
+  .bz-gr__arrow:active {
+    transform: scale(0.97);
+  }
+  .bz-gr__foot {
+    margin: 8px 0 0;
+    text-align: center;
+  }
+  .bz-gr__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    color: var(--bz-text-2, #cdc4b4);
+    font: 500 14px/1.3 var(--bz-font-sans);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .bz-gr :focus-visible {
+    outline: 2px solid var(--bz-gold, #c9a96e);
+    outline-offset: 3px;
+  }
+  .bz-gr .bz-vh {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media (min-width: 768px) {
+    .bz-gr {
+      margin-inline: 0;
+      padding-top: var(--bz-section-gap, 72px);
+    }
+    .bz-gr__head,
+    .bz-gr__nav,
+    .bz-gr__foot,
+    .bz-stage-rail {
+      padding-inline: 0;
+    }
+    .bz-stage-rail {
+      scroll-padding-inline: 0;
+      gap: 16px;
+    }
+    .bz-stage-rail--two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      overflow: visible;
+    }
+    .bz-stage-rail:not(.bz-stage-rail--two) .bz-gr__card {
+      flex: 0 0 calc((100% - 16px) / 2);
+    }
+    .bz-gr__card {
+      padding: 20px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .bz-gr {
+      padding-top: var(--bz-section-gap, 88px);
+    }
+    .bz-stage-rail {
+      gap: 20px;
+    }
+    .bz-gr__card {
+      padding: 24px;
+    }
+    .bz-stage-rail:not(.bz-stage-rail--two) .bz-gr__card {
+      flex: 0 0 calc((100% - 40px) / 3);
+    }
+    .bz-stage-rail--three {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+      overflow: visible;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bz-gr__arrow {
+      transition: none;
+    }
+    .bz-gr__arrow:active {
+      transform: none;
+    }
+    .bz-stage-rail {
+      scroll-behavior: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Recensioni Google",
+  "tag": "div",
+  "class": "bz-home",
+  "enabled_on": {
+    "templates": ["index"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Titolo",
+      "default": "Valutato 5,0 su Google"
+    },
+    {
+      "type": "text",
+      "id": "rating_label",
+      "label": "Voto",
+      "default": "5,0"
+    },
+    {
+      "type": "url",
+      "id": "google_reviews_url",
+      "label": "Link recensioni Google"
+    },
+    {
+      "type": "text",
+      "id": "footer_link_label",
+      "label": "Testo link in calce",
+      "default": "Verifica su Google →"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Recensioni Google"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,108 @@
+/* Proposta desktop-only: fold delle 3 sezioni home + simmetria ruota. Iniettata solo via Playwright. */
+@media (min-width: 1024px) {
+
+  /* ===== A) Ruota del cielo: cerchi giorno centrati, piu' piccoli, finestrella sopra l'arco ===== */
+  #cielo .vv-dy {
+    width: max(44px, calc(var(--D) * .084));
+    height: max(44px, calc(var(--D) * .084));
+    margin: calc(max(44px, calc(var(--D) * .084)) / -2) 0 0 calc(max(44px, calc(var(--D) * .084)) / -2);
+  }
+  #cielo .vv-dy span {
+    width: calc(var(--D) * .074);
+    height: calc(var(--D) * .074);
+  }
+  #cielo .vv-win {
+    top: calc(var(--D) * .026);
+    height: calc(var(--D) * .246);
+  }
+
+  /* ===== B) Cielo nel fold ===== */
+  #cielo {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    --D: clamp(420px, min(calc(100vh - 180px), 44vw, 600px), 600px);
+  }
+  #cielo .c3-head { gap: 8px; }
+  #cielo .c2-alm { margin: 8px auto; min-height: 0; }
+  #cielo .c3-stage { grid-template-rows: auto auto auto; }
+  #cielo .c2-alm { align-self: start; }
+  #cielo .c3-cart { align-self: end; }
+  html #cielo .c3-cart { margin-top: 16px; }
+  html #cielo .c3-cart h3 { margin: 0 0 12px !important; }
+  #cielo .c3-cart .bz-pick { gap: 14px; }
+  #cielo .c3-cart .bz-pick__rows { gap: 8px; }
+  #cielo .c3-cart .bz-pick__row {
+    --pk-thumb: 56px;
+    min-height: 76px;
+    padding: 8px 14px;
+  }
+  html .bz-scope #cielo .c3-cart .bz-pick .bz-pick__cta { min-height: 48px; }
+
+  /* ===== C) Completa il rituale nel fold ===== */
+  html .bz-scope .ritual-section.ritual-section--home {
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+  html .bz-scope .ritual-section--home .bz-sh { row-gap: 12px; }
+  html .bz-scope .ritual-section--home .ritual-grid { margin-top: 16px; }
+  html .bz-scope .ritual-section--home .ritual-list { padding: 16px; }
+  html .bz-scope .ritual-section--home .bz-pick { gap: 14px; }
+  html .bz-scope .ritual-section--home .bz-pick__rows { gap: 10px; }
+  html .bz-scope .ritual-section--home .bz-pick__row {
+    --pk-thumb: 72px;
+    min-height: 96px;
+    padding: 12px 20px 12px 16px;
+  }
+  html .bz-scope .ritual-section--home .bz-pick .bz-pick__cta { min-height: 48px; }
+  html .bz-scope .ritual-section--home .ritual-visual {
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: stretch;
+    height: 100%;
+  }
+  html .bz-scope .ritual-section--home .ritual-visual { position: relative; }
+  html .bz-scope .ritual-section--home .ritual-shot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: calc(100% - var(--bz-sp-8) - 73.2px);
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+  html .bz-scope .ritual-section--home .ritual-caption {
+    grid-row: 2;
+    min-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  /* ===== D) Officina del corpo nel fold: una riga di 3 card ===== */
+  .bz-officina { padding-top: 16px; padding-bottom: 16px; }
+  .bz-officina > .bz-sh { margin-bottom: 16px; }
+  .bz-officina-prods { grid-template-rows: minmax(0, 1fr); }
+  html .bz-scope .bz-officina .bz-officina-prods > :nth-child(n+4) { display: none; }
+}
+
+/* ===== E) Senza «Per me / È un regalo» (Michael, 17/12: «Sì toglilo»). Respiro nella colonna destra ===== */
+@media (min-width: 1024px) {
+  #cielo .c2-alm { margin: 20px auto; }
+  html #cielo .c3-cart { margin-top: 20px; }
+}
+
+/* ===== F) Contrasto titolo / data (Michael, 17/12: «Ci vuole contrasto»). Solo desktop ===== */
+@media (min-width: 1024px) {
+  html #cielo .c2-alm h3 {
+    font-family: Figtree, "Figtree Fallback", Arial, sans-serif !important;
+    font-size: var(--bz-fs-body) !important; /* 16px */
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    letter-spacing: 0.04em;
+    font-style: normal;
+    color: var(--gold) !important; /* #c9a96e, lo stesso oro di h2 em */
+  }
+  html #cielo .c2-alm h3 em {
+    font-style: normal;
+    color: var(--gold);
+  }
+  #cielo .c2-facts { margin-top: 12px; }
+}

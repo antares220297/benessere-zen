@@ -1,0 +1,125 @@
+{% doc %}
+  JSON-LD Product completo per Google Search, Merchant Listings e AEO.
+  @param {product} product - Prodotto della PDP
+  @example
+  {% render 'schema-product', product: product %}
+{% enddoc %}
+{%- comment -%}
+  Snippet: snippets/schema-product.liquid (v2.0 post-QA)
+  JSON-LD Product completo per Google Search, Merchant Listings e AEO (ChatGPT, Gemini, Perplexity).
+  Integrazione: sostituire direttamente sections/bz-product.liquid righe 347-366 con:
+    {% render 'schema-product', product: product %}
+  NON richiamare in layout/theme.liquid per evitare blocchi Product duplicati.
+{%- endcomment -%}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign clean_description = product.description | strip_html | strip_newlines | replace: '  ', ' ' | strip | truncate: 5000
+  assign canonical_product_url = shop.url | append: product.url
+
+  comment
+    Parametri spedizione e reso Italia (confermare con Michael prima del deploy live)
+  endcomment
+  assign shipping_rate_it = '5.90'
+  assign free_shipping_cents = 4500
+  assign handling_min = 1
+  assign handling_max = 2
+  assign transit_min = 1
+  assign transit_max = 3
+  assign return_days = 14
+  assign return_fees_schema = 'https://schema.org/ReturnFeesCustomerResponsibility'
+
+  assign next_year = 'now' | date: '%Y' | plus: 1
+  assign price_valid_until = next_year | append: '-12-31'
+
+  assign bc = current_variant.barcode | default: '' | strip
+  assign bc_digits = bc | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+-%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "@id": {{ canonical_product_url | append: '#product' | json }},
+  "name": {{ product.title | json }},
+  "url": {{ canonical_product_url | json }},
+  "description": {{ clean_description | json }},
+  "image": [
+    {%- for img in product.images limit: 6 -%}
+      {{ img | image_url: width: 1200 | prepend: 'https:' | json }}{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ],
+  "brand": {
+    "@type": "Brand",
+    "name": {{ product.vendor | default: shop.name | json }}
+  },
+  {%- if current_variant.sku != blank -%}
+  "sku": {{ current_variant.sku | json }},
+  {%- endif -%}
+  {%- if bc.size == 13 and bc_digits == '' -%}
+  "gtin13": {{ bc | json }},
+  {%- elsif current_variant.sku != blank -%}
+  "mpn": {{ current_variant.sku | json }},
+  {%- endif -%}
+  "offers": [
+    {%- for variant in product.variants -%}
+      {%- assign p_int = variant.price | divided_by: 100 -%}
+      {%- assign p_dec = variant.price | modulo: 100 -%}
+      {%- assign v_bc = variant.barcode | default: '' | strip -%}
+      {%- assign v_bc_digits = v_bc | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9' -%}
+      {
+        "@type": "Offer",
+        "url": {{ shop.url | append: variant.url | json }},
+        "priceCurrency": {{ cart.currency.iso_code | default: 'EUR' | json }},
+        "price": "{{ p_int }}.{% if p_dec < 10 %}0{% endif %}{{ p_dec }}",
+        "priceValidUntil": {{ price_valid_until | json }},
+        "itemCondition": "https://schema.org/NewCondition",
+        "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}",
+        {%- if variant.sku != blank -%}
+        "sku": {{ variant.sku | json }},
+        {%- endif -%}
+        {%- if v_bc.size == 13 and v_bc_digits == '' -%}
+        "gtin13": {{ v_bc | json }},
+        {%- endif -%}
+        "seller": {
+          "@type": "Organization",
+          "name": {{ shop.name | json }}
+        },
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "{% if variant.price >= free_shipping_cents %}0.00{% else %}{{ shipping_rate_it }}{% endif %}",
+            "currency": "EUR"
+          },
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "IT"
+          },
+          "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "handlingTime": {
+              "@type": "QuantitativeValue",
+              "minValue": {{ handling_min }},
+              "maxValue": {{ handling_max }},
+              "unitCode": "DAY"
+            },
+            "transitTime": {
+              "@type": "QuantitativeValue",
+              "minValue": {{ transit_min }},
+              "maxValue": {{ transit_max }},
+              "unitCode": "DAY"
+            }
+          }
+        },
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "IT",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": {{ return_days }},
+          "returnMethod": "https://schema.org/ReturnByMail",
+          "returnFees": {{ return_fees_schema | json }}
+        }
+      }{%- unless forloop.last -%},{%- endunless -%}
+    {%- endfor -%}
+  ]
+}
+</script>

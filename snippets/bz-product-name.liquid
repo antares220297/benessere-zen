@@ -1,0 +1,8 @@
+{%- assign name = product.metafields.custom.nome_vetrina.value | strip -%}
+{%- if name == blank -%}
+  {%- assign name = product.title | strip -%}
+{%- endif -%}
+{%- if name contains ' | ' -%}
+  {%- assign name = name | split: ' | ' | first | strip -%}
+{%- endif -%}
+{{- name -}}

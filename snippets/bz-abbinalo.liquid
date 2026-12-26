@@ -1,0 +1,82 @@
+{%- comment -%}
+  «Abbinalo con» nel carrello laterale (sections/bz-header.liquid).
+  Il punto di innesto [data-bz-abb-slot] c'è sempre: il render normale mette solo i pezzi fissi per i mala,
+  le raccomandazioni Shopify (complementary, poi related) arrivano da bz-v411c.js, che richiede questa
+  stessa sezione a /recommendations/products e rimpiazza il contenuto del punto di innesto.
+  @param {string} section_id
+{%- endcomment -%}
+{%- liquid
+  assign abb_max = 1
+  assign abb_n = 0
+  assign abb_shown = '|'
+  assign abb_in_cart = '|'
+  assign abb_has_mala = false
+  assign abb_has_set = false
+  assign abb_anchor = cart.items.last.product
+  if recommendations.performed and product != blank
+    assign abb_anchor = product
+  endif
+  for item in cart.items
+    assign abb_in_cart = abb_in_cart | append: item.product_id | append: '|'
+    if item.product.type == 'Mala'
+      assign abb_has_mala = true
+    endif
+    if item.properties._bz_set != blank
+      assign abb_has_set = true
+    endif
+  endfor
+  assign abb_default_handles = 'piatto-di-ricarica-in-selenite-10-cm-albero-della-vita,ciotola-di-ricarica-in-selenite-10-cm-cuore,piatto-di-ricarica-in-selenite-10-cm-mandala'
+  assign abb_mala_handles = ''
+  for chosen in settings.bz_drawer_mala_products
+    assign abb_mala_handles = abb_mala_handles | append: chosen.handle | append: ','
+  endfor
+  if abb_mala_handles == ''
+    assign abb_mala_handles = abb_default_handles
+  endif
+-%}
+{%- capture abb_rows -%}
+  {%- unless abb_has_set -%}
+  {%- if abb_has_mala -%}
+    {%- assign abb_handle_list = abb_mala_handles | split: ',' -%}
+    {%- for handle in abb_handle_list -%}
+      {%- if abb_n >= abb_max or handle == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign candidate = all_products[handle] -%}
+      {%- assign marker = '|' | append: candidate.id | append: '|' -%}
+      {%- assign abb_ok = false -%}
+      {%- if candidate.id and candidate.available -%}{%- assign abb_ok = true -%}{%- endif -%}
+      {%- if abb_in_cart contains marker or abb_shown contains marker -%}{%- assign abb_ok = false -%}{%- endif -%}
+      {%- if abb_ok -%}
+        {%- render 'bz-abbinalo-row', product: candidate -%}
+        {%- assign abb_shown = abb_shown | append: candidate.id | append: '|' -%}
+        {%- assign abb_n = abb_n | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    {%- for candidate in recommendations.products -%}
+      {%- if abb_n >= abb_max -%}{%- break -%}{%- endif -%}
+      {%- assign marker = '|' | append: candidate.id | append: '|' -%}
+      {%- assign abb_ok = false -%}
+      {%- if candidate.available -%}{%- assign abb_ok = true -%}{%- endif -%}
+      {%- if abb_in_cart contains marker or abb_shown contains marker -%}{%- assign abb_ok = false -%}{%- endif -%}
+      {%- if abb_ok and abb_anchor != blank -%}
+        {%- capture abb_verdict -%}{%- render 'bz-compat', anchor: abb_anchor, candidate: candidate -%}{%- endcapture -%}
+        {%- unless abb_verdict contains 'ok' -%}{%- assign abb_ok = false -%}{%- endunless -%}
+      {%- endif -%}
+      {%- if abb_ok -%}
+        {%- render 'bz-abbinalo-row', product: candidate -%}
+        {%- assign abb_shown = abb_shown | append: candidate.id | append: '|' -%}
+        {%- assign abb_n = abb_n | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+  {%- endunless -%}
+{%- endcapture -%}
+<div data-bz-abb-slot data-abb-n="{{ abb_n }}" data-abb-intent="{{ recommendations.intent }}"{% if abb_has_set %} data-abb-skip="1"{% endif %}>
+  {%- if abb_n > 0 -%}
+    <section class="abb" aria-labelledby="abb-title" data-bz-abbinalo>
+      <h3 id="abb-title" tabindex="-1">Abbinalo con</h3>
+      <ul class="abb__list">{{ abb_rows }}</ul>
+    </section>
+  {%- endif -%}
+</div>

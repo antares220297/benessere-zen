@@ -1,0 +1,504 @@
+{%- comment -%}
+  Three-Plane Depth Stage v13.
+  Light editorial island on the dark PDP. No price and no add-to-cart:
+  mobile conversion stays on #bbBottom.
+  Handle census lives in bz-tp-map; category copy lives in bz-tp-data-1..4.
+  Wordmarks always use designer wordmark_lines. The 12 live_v4 stories stay
+  the approved v4 copy. Figtree is forced on the island so theme heading
+  rules cannot switch it to Baskervville.
+{%- endcomment -%}
+{%- liquid
+  assign tp_show = false
+  assign tp_key = ''
+  assign tp_slug = ''
+  assign tp_word = ''
+  assign tp_stage = ''
+  assign tp_accent = ''
+  assign tp_w = 0
+  assign tp_h = 0
+  assign tp_opt = '200'
+  assign tp_wm11 = false
+  assign tp_tone = ''
+-%}
+{%- capture tp_key -%}
+  {%- render 'bz-tp-map', product: product -%}
+{%- endcapture -%}
+{%- liquid
+  assign tp_key = tp_key | strip
+
+  if section.settings.enable_custom and section.settings.block_slug != blank
+    assign tp_key = section.settings.block_slug
+  endif
+
+  case tp_key
+    when 'rosa-damascena'
+      assign tp_key = 'rosa'
+    when '7chakra'
+      assign tp_key = 'quarzo-rosa'
+    when 'dosha'
+      assign tp_key = 'cera-di-soia'
+    when 'resine-sacre'
+      assign tp_key = 'olibano'
+    when 'note-orientali'
+      assign tp_key = 'nag-champa'
+    when 'balsamiche'
+      assign tp_key = 'eucalipto'
+    when 'spezie-calde'
+      assign tp_key = 'cannella'
+    when 'ceramica-rame'
+      assign tp_key = 'ceramica'
+    when 'geometria-sacra'
+      assign tp_key = 'selenite'
+  endcase
+-%}
+{%- capture tp_blob -%}
+  {%- render 'bz-tp-data-1', tp_key: tp_key -%}
+  {%- render 'bz-tp-data-2', tp_key: tp_key -%}
+  {%- render 'bz-tp-data-3', tp_key: tp_key -%}
+  {%- render 'bz-tp-data-4', tp_key: tp_key -%}
+{%- endcapture -%}
+{%- liquid
+  assign tp_blob = tp_blob | strip
+  if tp_blob != blank
+    assign tp_parts = tp_blob | split: '||'
+    assign tp_asset = tp_parts[0]
+    assign tp_stage = tp_parts[1]
+    assign tp_accent = tp_parts[2]
+    assign tp_wm1 = tp_parts[3]
+    assign tp_wm2 = tp_parts[4]
+    if tp_wm2 == '~'
+      assign tp_wm2 = ''
+    endif
+    if tp_parts[5] == '1'
+      assign tp_wm11 = true
+    endif
+    assign tp_label_2 = tp_parts[6]
+    assign tp_h3_1 = tp_parts[7]
+    assign tp_story_1 = tp_parts[8]
+    assign tp_f1_k1 = tp_parts[9]
+    assign tp_f1_v1 = tp_parts[10]
+    assign tp_f1_k2 = tp_parts[11]
+    assign tp_f1_v2 = tp_parts[12]
+    assign tp_h3_2 = tp_parts[13]
+    assign tp_story_2 = tp_parts[14]
+    assign tp_f2_k1 = tp_parts[15]
+    assign tp_f2_v1 = tp_parts[16]
+    assign tp_f2_k2 = tp_parts[17]
+    assign tp_f2_v2 = tp_parts[18]
+    assign tp_h3_3 = tp_parts[19]
+    assign tp_story_3 = tp_parts[20]
+    assign tp_f3_k1 = tp_parts[21]
+    assign tp_f3_v1 = tp_parts[22]
+    assign tp_f3_k2 = tp_parts[23]
+    assign tp_f3_v2 = tp_parts[24]
+    assign tp_h3_4 = tp_parts[25]
+    assign tp_story_4 = tp_parts[26]
+    assign tp_f4_k1 = tp_parts[27]
+    assign tp_f4_v1 = tp_parts[28]
+    assign tp_f4_k2 = tp_parts[29]
+    assign tp_f4_v2 = tp_parts[30]
+    assign tp_w = tp_parts[31]
+    assign tp_h = tp_parts[32]
+    assign tp_opt = tp_parts[33]
+    assign tp_slug = tp_key
+    assign tp_word = tp_wm1
+    assign tp_word_line = 'is-one-line'
+    assign tp_word_head = tp_wm1
+    assign tp_word_tail = ''
+    if tp_wm2 != blank
+      assign tp_word_line = 'is-two-lines'
+      assign tp_word_tail = tp_wm2
+      assign tp_word = tp_wm1 | append: ' ' | append: tp_wm2
+    endif
+
+    assign tp_word_key = 'long'
+    assign tp_word_chars = tp_word | size
+    if tp_wm2 == blank
+      assign tp_word_key = 'one'
+      if tp_word_chars == 7
+        assign tp_word_key = 'one7'
+      endif
+    elsif tp_word_chars <= 10
+      assign tp_word_key = 'short2'
+    elsif tp_word_chars >= 14
+      assign tp_word_key = 'tight'
+    endif
+
+    if tp_stage == '#2B2D30'
+      assign tp_tone = 'charcoal'
+    endif
+
+    if tp_word != blank and tp_asset != blank
+      assign tp_show = true
+    endif
+  endif
+
+  assign tp_alt = product.title | default: tp_word
+  if product != blank
+    capture tp_alt
+      render 'bz-product-name', product: product
+    endcapture
+  endif
+-%}
+
+{%- if tp_show -%}
+  {{ 'bz-three-plane.css' | asset_url | stylesheet_tag }}
+  <div
+    class="bz-tp"
+    role="region"
+    data-bz-three-plane
+    data-block="{{ tp_slug | escape }}"
+    data-word="{{ tp_word_key | escape }}"
+    {% if tp_tone != blank %}data-tone="{{ tp_tone | escape }}"{% endif %}
+    style="--bz-tp-stage: {{ tp_stage }}; --bz-tp-accent: {{ tp_accent }}; --tp-accent: {{ tp_accent }}; --tp-h: {{ tp_opt }}px;"
+    aria-label="{{ tp_word | escape }}"
+  >
+    <div class="bz-tp__stage">
+      <h2 class="bz-tp__word {{ tp_word_line }}"{% if tp_wm11 %} data-wm-len="11"{% endif %}>
+        {%- if tp_word_tail != blank -%}
+          {{ tp_word_head | escape }}<br>{{ tp_word_tail | escape }}
+        {%- else -%}
+          {{ tp_word_head | escape }}
+        {%- endif -%}
+      </h2>
+      <div class="bz-tp__subject">
+        <img
+          src="{{ tp_asset | asset_url }}"
+          alt="{{ tp_alt | escape }}"
+          width="{{ tp_w }}"
+          height="{{ tp_h }}"
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+    </div>
+
+    <div class="bz-tp__body">
+      <div class="bz-tp__tabs" role="tablist" aria-label="Racconto del prodotto">
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            <button
+              class="bz-tp__tab{% if forloop.first %} is-active{% endif %}"
+              type="button"
+              role="tab"
+              id="TpTab-{{ section.id }}-{{ block.id }}"
+              aria-controls="TpPanel-{{ section.id }}-{{ block.id }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+              {{ block.shopify_attributes }}
+            >
+              {{ block.settings.label | escape }}
+            </button>
+          {%- endfor -%}
+        {%- else -%}
+          {%- assign tp_labels = 'Origine e lavorazione|' | append: tp_label_2 | append: '|Uso e cura pratica|Il consiglio di Simona' | split: '|' -%}
+          {%- for label in tp_labels -%}
+            <button
+              class="bz-tp__tab{% if forloop.first %} is-active{% endif %}"
+              type="button"
+              role="tab"
+              id="TpTab-{{ section.id }}-{{ forloop.index }}"
+              aria-controls="TpPanel-{{ section.id }}-{{ forloop.index }}"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+            >
+              {{ label | escape }}
+            </button>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      <div class="bz-tp__panels">
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            <div
+              class="bz-tp__panel"
+              role="tabpanel"
+              id="TpPanel-{{ section.id }}-{{ block.id }}"
+              aria-labelledby="TpTab-{{ section.id }}-{{ block.id }}"
+              {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+            >
+              {%- if block.settings.body != blank -%}
+                {%- if block.settings.label != blank -%}
+                  <h3 class="bz-tp__h3">{{ block.settings.label | escape }}</h3>
+                {%- endif -%}
+                <p class="bz-tp__p">{{ block.settings.body | escape }}</p>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..4) -%}
+            {%- liquid
+              assign tp_story = ''
+              assign tp_heading = ''
+              assign tp_fact_k1 = ''
+              assign tp_fact_v1 = ''
+              assign tp_fact_k2 = ''
+              assign tp_fact_v2 = ''
+              if i == 1
+                assign tp_story = tp_story_1
+                assign tp_heading = tp_h3_1
+                assign tp_fact_k1 = tp_f1_k1
+                assign tp_fact_v1 = tp_f1_v1
+                assign tp_fact_k2 = tp_f1_k2
+                assign tp_fact_v2 = tp_f1_v2
+              elsif i == 2
+                assign tp_story = tp_story_2
+                assign tp_heading = tp_h3_2
+                assign tp_fact_k1 = tp_f2_k1
+                assign tp_fact_v1 = tp_f2_v1
+                assign tp_fact_k2 = tp_f2_k2
+                assign tp_fact_v2 = tp_f2_v2
+              elsif i == 3
+                assign tp_story = tp_story_3
+                assign tp_heading = tp_h3_3
+                assign tp_fact_k1 = tp_f3_k1
+                assign tp_fact_v1 = tp_f3_v1
+                assign tp_fact_k2 = tp_f3_k2
+                assign tp_fact_v2 = tp_f3_v2
+              elsif i == 4
+                assign tp_story = tp_story_4
+                assign tp_heading = tp_h3_4
+                assign tp_fact_k1 = tp_f4_k1
+                assign tp_fact_v1 = tp_f4_v1
+                assign tp_fact_k2 = tp_f4_k2
+                assign tp_fact_v2 = tp_f4_v2
+              endif
+            -%}
+            <div
+              class="bz-tp__panel"
+              role="tabpanel"
+              id="TpPanel-{{ section.id }}-{{ i }}"
+              aria-labelledby="TpTab-{{ section.id }}-{{ i }}"
+              {% unless forloop.first %}aria-hidden="true" inert{% endunless %}
+            >
+              {%- if tp_heading != blank -%}
+                <h3 class="bz-tp__h3">{{ tp_heading | escape }}</h3>
+              {%- endif -%}
+              {%- if tp_story != blank -%}
+                <p class="bz-tp__p">{{ tp_story | escape }}</p>
+              {%- endif -%}
+              {%- if tp_fact_k1 != blank and tp_fact_v1 != blank and tp_fact_k2 != blank and tp_fact_v2 != blank -%}
+                <div class="bz-tp__facts">
+                  <div>
+                    <p class="bz-tp__fact-k">{{ tp_fact_k1 | escape }}</p>
+                    <p class="bz-tp__fact-v">{{ tp_fact_v1 | escape }}</p>
+                  </div>
+                  <div>
+                    <p class="bz-tp__fact-k">{{ tp_fact_k2 | escape }}</p>
+                    <p class="bz-tp__fact-v">{{ tp_fact_v2 | escape }}</p>
+                  </div>
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+  <script src="{{ 'bz-three-plane.js' | asset_url }}" defer></script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Three-Plane Depth Stage",
+  "tag": "section",
+  "class": "bz-three-plane-section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    { "type": "checkbox", "id": "enable_custom", "label": "Forza un blocco su questo prodotto", "default": false },
+    {
+      "type": "select",
+      "id": "block_slug",
+      "label": "Blocco",
+      "default": "ametista",
+      "options": [
+        { "value": "abalone", "label": "Conchiglia abalone (madreperla)" },
+        { "value": "acciaio", "label": "Acciaio inossidabile" },
+        { "value": "acquamarina", "label": "Acquamarina" },
+        { "value": "agata-albero-avventurina-verde-pietra-del-sangue", "label": "Agata albero + avventurina + diaspro sanguigno" },
+        { "value": "agata-bianca-labradorite", "label": "agata bianca + labradorite" },
+        { "value": "agata-grigia", "label": "Agata grigia" },
+        { "value": "agata-nera-diaspro-fantasia-quarzo-rosa", "label": "agata nera + diaspro fantasia + quarzo rosa" },
+        { "value": "agrumi", "label": "Agrumi" },
+        { "value": "allume-di-rocca", "label": "Allume di rocca" },
+        { "value": "alluminio", "label": "Alluminio smaltato" },
+        { "value": "aloe-vera", "label": "Aloe vera" },
+        { "value": "amazzonite", "label": "Amazzonite" },
+        { "value": "ambra-aromatica", "label": "Ambra (nota aromatica)" },
+        { "value": "ambra-baltica", "label": "Ambra baltica (resina fossile)" },
+        { "value": "ametista", "label": "Ametista" },
+        { "value": "ametista-avventurina-bianca-quarzo", "label": "ametista + avventurina bianca + quarzo" },
+        { "value": "ametista-avventurina-cristallo", "label": "ametista + avventurina verde + cristallo di rocca" },
+        { "value": "ametista-chevron-cristallo-di-rocca", "label": "ametista chevron + cristallo di rocca" },
+        { "value": "ametista-cristallo-di-rocca", "label": "ametista + cristallo di rocca" },
+        { "value": "ametista-fluorite", "label": "ametista + fluorite" },
+        { "value": "angelite", "label": "Angelite" },
+        { "value": "angelite-cristallo-di-rocca", "label": "angelite + cristallo di rocca" },
+        { "value": "apatite", "label": "Apatite" },
+        { "value": "argilla-verde", "label": "Argilla verde" },
+        { "value": "arnica", "label": "Arnica" },
+        { "value": "avventurina-arancione", "label": "Avventurina arancione" },
+        { "value": "avventurina-verde", "label": "Avventurina verde" },
+        { "value": "avventurina-verde-diaspro-kambaba", "label": "avventurina verde + diaspro kambaba" },
+        { "value": "bambu", "label": "Bambù" },
+        { "value": "bardana", "label": "Bardana" },
+        { "value": "base-cosmetica", "label": "Base cosmetica senza botanica dominante dichiarata" },
+        { "value": "benzoino", "label": "Resina di benzoino" },
+        { "value": "calcedonio", "label": "Calcedonio (blu)" },
+        { "value": "calcite-arancione", "label": "Calcite arancione" },
+        { "value": "calcite-blu", "label": "Calcite blu" },
+        { "value": "calcite-gialla", "label": "Calcite gialla" },
+        { "value": "calcite-miele", "label": "Calcite miele" },
+        { "value": "calendula", "label": "Calendula" },
+        { "value": "cannella", "label": "Cannella e spezie calde" },
+        { "value": "carta-aromatica-eritrea", "label": "Carta aromatica d'Eritrea" },
+        { "value": "caucciu", "label": "Caucciù" },
+        { "value": "centella", "label": "Centella" },
+        { "value": "cera-di-palma", "label": "Cera vegetale di palma" },
+        { "value": "cera-di-soia", "label": "Cera di soia" },
+        { "value": "cera-non-dichiarata", "label": "Cera (tipo non dichiarato in scheda)" },
+        { "value": "ceramica", "label": "Ceramica smaltata" },
+        { "value": "chiodi-di-garofano", "label": "Chiodi di garofano" },
+        { "value": "cianite-blu", "label": "Cianite blu" },
+        { "value": "cocco", "label": "Cocco" },
+        { "value": "copale", "label": "Resina di copale" },
+        { "value": "corniola", "label": "Corniola" },
+        { "value": "corniola-diaspro-rosso-avventurina-gialla", "label": "corniola + diaspro rosso + avventurina gialla" },
+        { "value": "cotone", "label": "Cotone" },
+        { "value": "crisocolla", "label": "Crisocolla" },
+        { "value": "cristallo-di-rocca", "label": "Cristallo di rocca" },
+        { "value": "curcuma", "label": "Curcuma" },
+        { "value": "diaspro-bianco", "label": "Diaspro bianco" },
+        { "value": "diaspro-giallo", "label": "Diaspro giallo" },
+        { "value": "diaspro-giallo-occhio-di-tigre-quarzo-fume", "label": "diaspro giallo + occhio di tigre + quarzo fume" },
+        { "value": "diaspro-kambaba", "label": "Diaspro kambaba" },
+        { "value": "diaspro-policromo", "label": "Diaspro policromo" },
+        { "value": "diaspro-rosso", "label": "Diaspro rosso" },
+        { "value": "diaspro-rosso-larvikite", "label": "diaspro rosso + larvikite" },
+        { "value": "diaspro-zebra", "label": "Diaspro zebra" },
+        { "value": "ematite", "label": "Ematite" },
+        { "value": "epidoto", "label": "Epidoto" },
+        { "value": "erba-sacra", "label": "Erba sacra odorosa" },
+        { "value": "erbe-officinali", "label": "Erbe officinali ayurvediche" },
+        { "value": "eucalipto", "label": "Eucalipto" },
+        { "value": "fiori-di-bach", "label": "Fiori di Bach" },
+        { "value": "fluorite", "label": "Fluorite" },
+        { "value": "fluorite-gialla", "label": "Fluorite gialla" },
+        { "value": "fluorite-verde", "label": "Fluorite verde" },
+        { "value": "frutti-rossi", "label": "Frutti rossi" },
+        { "value": "gelsomino", "label": "Gelsomino" },
+        { "value": "geranio", "label": "Geranio" },
+        { "value": "giada", "label": "Giada" },
+        { "value": "granato-quarzo-rosa", "label": "granato + quarzo rosa" },
+        { "value": "granuli-vegetali", "label": "Granuli vegetali (mandorle e nocciole)" },
+        { "value": "howlite", "label": "Howlite" },
+        { "value": "howlite-turchese-onice-nero", "label": "howlite turchese + onice nero" },
+        { "value": "incenso-masala", "label": "Incenso masala su bastoncino" },
+        { "value": "karite", "label": "Burro di karité" },
+        { "value": "kewra", "label": "Kewra" },
+        { "value": "kunzite", "label": "Kunzite" },
+        { "value": "labradorite", "label": "Labradorite" },
+        { "value": "lapislazzuli", "label": "Lapislazzuli" },
+        { "value": "lava-vulcanica", "label": "Lava vulcanica" },
+        { "value": "lavanda", "label": "Lavanda" },
+        { "value": "legno-mango", "label": "Legno di mango" },
+        { "value": "legno-naturale", "label": "Legno naturale (specie non dichiarata)" },
+        { "value": "loto", "label": "Fiore di loto" },
+        { "value": "magnolia", "label": "Magnolia" },
+        { "value": "malachite", "label": "Malachite" },
+        { "value": "mango", "label": "Mango (frutto)" },
+        { "value": "menta", "label": "Menta piperita" },
+        { "value": "metallo", "label": "Metallo (lucidato, dorato o brunito)" },
+        { "value": "mirra", "label": "Resina di mirra" },
+        { "value": "mirto", "label": "Mirto" },
+        { "value": "miswak", "label": "Miswak" },
+        { "value": "nag-champa", "label": "Nag champa (champa)" },
+        { "value": "neem", "label": "Neem e tulsi" },
+        { "value": "neroli", "label": "Neroli (fiori d'arancio)" },
+        { "value": "occhio-di-falco", "label": "Occhio di falco" },
+        { "value": "occhio-di-tigre", "label": "Occhio di tigre" },
+        { "value": "oli-aromatici", "label": "Olio aromatico / profumo in olio" },
+        { "value": "oli-essenziali", "label": "Oli essenziali (miscele)" },
+        { "value": "olibano", "label": "Olibano (franchincenso)" },
+        { "value": "onice-nero", "label": "Onice nero" },
+        { "value": "onice-zebrata", "label": "Onice zebrata" },
+        { "value": "opale-blu", "label": "Opale blu" },
+        { "value": "opale-giallo", "label": "Opale giallo" },
+        { "value": "opale-rosa", "label": "Opale rosa" },
+        { "value": "oppio", "label": "Oppio (nota aromatica)" },
+        { "value": "orchidea", "label": "Orchidea" },
+        { "value": "ossidiana-nera", "label": "Ossidiana nera" },
+        { "value": "ossidiana-neve", "label": "Ossidiana neve" },
+        { "value": "ottone", "label": "Ottone" },
+        { "value": "oud", "label": "Oud / legno di oud" },
+        { "value": "palo-santo", "label": "Legno di palo santo" },
+        { "value": "patchouli", "label": "Patchouli" },
+        { "value": "pietra-del-sole", "label": "Pietra del sole" },
+        { "value": "pietra-di-luna", "label": "Pietra di luna" },
+        { "value": "pietra-di-luna-arcobaleno", "label": "Pietra di luna arcobaleno" },
+        { "value": "pietra-ollare", "label": "Pietra ollare (steatite)" },
+        { "value": "pirite", "label": "Pirite" },
+        { "value": "pirite-tormalina-nera", "label": "pirite + tormalina nera" },
+        { "value": "porcellana", "label": "Porcellana" },
+        { "value": "prehnite", "label": "Prehnite" },
+        { "value": "quarzo-citrino", "label": "Quarzo citrino" },
+        { "value": "quarzo-ematoide", "label": "Quarzo ematoide" },
+        { "value": "quarzo-fragola-quarzo-rosa", "label": "quarzo fragola + quarzo rosa" },
+        { "value": "quarzo-fume", "label": "Quarzo fumé" },
+        { "value": "quarzo-grigio-rodonite", "label": "quarzo grigio + rodonite" },
+        { "value": "quarzo-latteo", "label": "Quarzo latteo" },
+        { "value": "quarzo-rosa", "label": "Quarzo rosa" },
+        { "value": "quarzo-rosa-rodonite", "label": "quarzo rosa + rodonite" },
+        { "value": "rame", "label": "Rame" },
+        { "value": "resina", "label": "Resina / poliresina" },
+        { "value": "rodocrosite", "label": "Rodocrosite" },
+        { "value": "rodonite", "label": "Rodonite" },
+        { "value": "rosa", "label": "Rosa" },
+        { "value": "rosmarino", "label": "Rosmarino" },
+        { "value": "rubino-zoisite", "label": "Rubino zoisite (anyolite)" },
+        { "value": "ruda", "label": "Ruda (arruda)" },
+        { "value": "sagrada-madre", "label": "Pasta botanica Sagrada Madre" },
+        { "value": "sale-himalaya", "label": "Sale himalayano" },
+        { "value": "sale-marino", "label": "Sale marino" },
+        { "value": "salvia-bianca", "label": "Salvia bianca" },
+        { "value": "sandalo", "label": "Legno di sandalo" },
+        { "value": "sangue-di-drago", "label": "Resina sangue di drago" },
+        { "value": "selenite", "label": "Selenite" },
+        { "value": "septaria", "label": "Septaria" },
+        { "value": "serpentino-zoisite", "label": "serpentino + zoisite" },
+        { "value": "sesamo", "label": "Semi e olio di sesamo" },
+        { "value": "shikakai", "label": "Shikakai" },
+        { "value": "shiva-lingam", "label": "Shiva Lingam" },
+        { "value": "shungite", "label": "Shungite" },
+        { "value": "smeraldo", "label": "Smeraldo" },
+        { "value": "sodalite", "label": "Sodalite" },
+        { "value": "te", "label": "Foglie di tè e tisane" },
+        { "value": "tea-tree", "label": "Tea tree" },
+        { "value": "terracotta", "label": "Terracotta" },
+        { "value": "tormalina-nera", "label": "Tormalina nera" },
+        { "value": "triphala", "label": "Triphala ed erbe ayurvediche per capelli" },
+        { "value": "unakite", "label": "Unakite" },
+        { "value": "vaniglia", "label": "Vaniglia" },
+        { "value": "velluto", "label": "Velluto" },
+        { "value": "vetiver", "label": "Vetiver" },
+        { "value": "vetro-satinato", "label": "Vetro (anche smerigliato)" },
+        { "value": "viola", "label": "Viola" },
+        { "value": "ylang-ylang", "label": "Ylang ylang" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "trigger",
+      "name": "Trigger",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "label", "label": "Etichetta" },
+        { "type": "textarea", "id": "body", "label": "Racconto" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Three-Plane Depth Stage" }]
+}
+{% endschema %}

@@ -58,7 +58,7 @@
               {%- endfor -%}
             </ul>
             {%- if door_href != blank -%}
-              <a class="bz-doors__go" href="{{ door_href }}">{{ block.settings.cta | default: 'Vedi i pezzi' | escape }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="bz-doors__go" href="{{ door_href }}">{{ block.settings.cta | default: 'Vedi i pezzi' | escape }} {% render 'bz-icon', name: 'arrow_forward' %}</a>
             {%- endif -%}
           </div>
         </article>
