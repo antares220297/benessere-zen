@@ -67,9 +67,7 @@
   }
 
   function displayName(product) {
-    var title = String((product && product.title) || "").trim();
-    var cut = title.indexOf(" | ");
-    return cut === -1 ? title : title.slice(0, cut).trim();
+    return String((product && product.title) || "").trim();
   }
 
   function centsFromJson(price) {
@@ -106,7 +104,7 @@
       : "";
     var noteHtml = note ? '<p class="card__note">' + escapeHtml(note) + "</p>" : "";
     var action = available
-      ? '<button type="button" class="add" data-add>Aggiungi</button><div class="qty" data-qty hidden><button type="button" data-dec aria-label="Togli un pezzo">−</button><span data-qty-value>1</span><button type="button" data-inc aria-label="Aggiungi un pezzo">+</button></div>'
+      ? '<button type="button" class="bz-cr-add" data-add>Aggiungi</button><div class="qty" data-qty hidden><button type="button" data-dec aria-label="Togli un pezzo">−</button><span data-qty-value>1</span><button type="button" data-inc aria-label="Aggiungi un pezzo">+</button></div>'
       : '<span class="card__sold">Esaurito</span>';
     var variantJson = variants.map(function (item) {
       return {
@@ -326,6 +324,7 @@
         var on = other === tab;
         other.classList.toggle("is-active", on);
         other.setAttribute("aria-selected", on ? "true" : "false");
+        other.setAttribute("aria-current", on ? "true" : "false");
       });
       root.querySelectorAll("[data-panel]").forEach(function (panel) {
         var on = panel.getAttribute("data-panel") === id;

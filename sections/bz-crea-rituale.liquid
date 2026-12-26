@@ -17,12 +17,12 @@
   data-discount-3="{{ discount_3 }}"
   style="--paper:#F5F2EB;--ink:#24201B;--meta:#4A433B;--line:rgba(36,32,27,.24);"
 >
-  <header class="hero">
+  <div class="bz-cr-hero">
     {%- if hero_image != blank -%}
-      {{ hero_image | image_url: width: 1800 | image_tag: class: 'hero__photo', widths: '800, 1200, 1600, 1800', sizes: '100vw', loading: 'eager', fetchpriority: 'high', preload: true, alt: section.settings.hero_alt }}
+      {{ hero_image | image_url: width: 1800 | image_tag: class: 'bz-cr-hero__photo', widths: '800, 1200, 1600, 1800', sizes: '100vw', loading: 'eager', fetchpriority: 'high', preload: true, alt: section.settings.hero_alt }}
     {%- else -%}
       <img
-        class="hero__photo"
+        class="bz-cr-hero__photo"
         src="{{ hero_asset | asset_url }}"
         alt="{{ section.settings.hero_alt | escape }}"
         width="1600"
@@ -31,12 +31,12 @@
         fetchpriority="high"
       >
     {%- endif -%}
-    <span class="hero__veil" aria-hidden="true"></span>
-    <div class="hero__copy">
+    <span class="bz-cr-hero__veil" aria-hidden="true"></span>
+    <div class="bz-cr-hero__copy">
       <h1><span>Crea il tuo</span><em>rituale</em></h1>
       <p>Incensi, pietre e accessori scelti da te.</p>
     </div>
-  </header>
+  </div>
 
   <div class="sheet">
     <div class="ledger" aria-label="Soglie del rituale">
@@ -50,16 +50,17 @@
       </div>
     </div>
 
-    <div class="tabs" role="tablist" aria-label="Categorie del rituale">
+    <div class="bz-cr-tabs" role="tablist" aria-label="Categorie del rituale">
       {%- for block in section.blocks -%}
         {%- if block.type == 'category' -%}
           <button
             type="button"
-            class="tab{% if forloop.first %} is-active{% endif %}"
+            class="bz-cr-tab{% if forloop.first %} is-active{% endif %}"
             role="tab"
             id="bz-crea-tab-{{ block.id }}"
             aria-controls="bz-crea-panel-{{ block.id }}"
             aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
             data-tab="{{ block.id }}"
             {{ block.shopify_attributes }}
           >{{ block.settings.label | escape }}</button>
@@ -86,7 +87,7 @@
         >
               {%- for product in coll.products -%}
                 {%- assign variant = product.selected_or_first_available_variant -%}
-                {%- capture display_name -%}{% render 'bz-product-name', product: product %}{%- endcapture -%}
+                {%- assign display_name = product.title | strip -%}
                 {%- assign card_image = product.featured_image -%}
                 <article
                   class="card"
@@ -117,7 +118,7 @@
                   <div class="card__row">
                     <span class="card__price">{{ variant.price | money }}</span>
                     {%- if product.available -%}
-                      <button type="button" class="add" data-add>Aggiungi</button>
+                      <button type="button" class="bz-cr-add" data-add>Aggiungi</button>
                       <div class="qty" data-qty hidden>
                         <button type="button" data-dec aria-label="Togli un pezzo">−</button>
                         <span data-qty-value>1</span>
